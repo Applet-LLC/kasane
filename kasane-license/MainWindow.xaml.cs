@@ -39,6 +39,7 @@ public partial class MainWindow : Window
         LblLicenseKey.Text = Strings.Get("Label_LicenseKey");
         BtnActivate.Content = Strings.Get("Btn_Activate");
         LblLicenseKeyRegistered.Text = Strings.Get("Label_LicenseKeyRegistered");
+        BtnChangeKey.Content = Strings.Get("Btn_ChangeKey");
         LblPurchase.Text = Strings.Get("Purchase_Label");
         RunLinkGumroad.Text = Strings.Get("Purchase_Link");
 
@@ -94,6 +95,7 @@ public partial class MainWindow : Window
             if (result.Success)
             {
                 SetDiag(TxtDiagGumroad, Strings.Get("Diag_GumroadLabel"), Strings.Get("Diag_OK_LicenseValid"), OkBrush);
+                _enteringNewKey = false;
                 ShowMessage(result.Edition switch
                 {
                     "free" => Strings.Get("Msg_FreeActivated"),
@@ -118,6 +120,17 @@ public partial class MainWindow : Window
         {
             SetBusy(false);
         }
+    }
+
+    // 有効な間に、別のキーを入れようとしているか。true の間は、状態を取り直してもキーの入力欄を隠さない。
+    private bool _enteringNewKey;
+
+    private void BtnChangeKey_Click(object sender, RoutedEventArgs e)
+    {
+        _enteringNewKey = true;
+        PanelActivated.Visibility = Visibility.Collapsed;
+        PanelActivateInput.Visibility = Visibility.Visible;
+        TxtLicenseKey.Focus();
     }
 
     private async void BtnRefresh_Click(object sender, RoutedEventArgs e)
@@ -269,8 +282,8 @@ public partial class MainWindow : Window
             }
             TxtUser.Text   = string.IsNullOrEmpty(status.User) ? string.Empty : Strings.Format("Status_User", status.User);
 
-            PanelActivateInput.Visibility = Visibility.Collapsed;
-            PanelActivated.Visibility = Visibility.Visible;
+            PanelActivateInput.Visibility = _enteringNewKey ? Visibility.Visible : Visibility.Collapsed;
+            PanelActivated.Visibility = _enteringNewKey ? Visibility.Collapsed : Visibility.Visible;
             TxtActivatedKey.Text = status.MaskedLicenseKey ?? string.Empty;
         }
         else

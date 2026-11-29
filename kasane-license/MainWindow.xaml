@@ -87,10 +87,20 @@
             <!-- アクティベート済み表示（マスク済みキー、再入力不可） -->
             <StackPanel Grid.Row="2" x:Name="PanelActivated" Visibility="Collapsed">
                 <TextBlock x:Name="LblLicenseKeyRegistered" Margin="0,0,0,4"/>
-                <TextBox x:Name="TxtActivatedKey" IsReadOnly="True"
-                         Height="28" VerticalContentAlignment="Center"
-                         FontFamily="Consolas" FontSize="13"
-                         Background="{DynamicResource Theme.LicenseReadOnly}" Foreground="{DynamicResource Theme.LicenseMuted}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="8"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="TxtActivatedKey" Grid.Column="0" IsReadOnly="True"
+                             Height="28" VerticalContentAlignment="Center"
+                             FontFamily="Consolas" FontSize="13"
+                             Background="{DynamicResource Theme.LicenseReadOnly}" Foreground="{DynamicResource Theme.LicenseMuted}"/>
+                    <!-- 別の版のキー（フリー版から有料版へ、など）に入れ替えるとき -->
+                    <Button x:Name="BtnChangeKey" Grid.Column="2"
+                            Click="BtnChangeKey_Click"/>
+                </Grid>
             </StackPanel>
 
             <!-- アクティベート処理中の接続診断 -->

@@ -85,8 +85,15 @@ public sealed class LicenseService
             DebugTrace.Log($"ActivateAsync: validation failed reason={result.FailureReason} message={result.GumroadMessage} -> {errorCode}");
             _logger.LogWarning("License validation failed for key {Key}: reason={Reason} message={Message}",
                 MaskKey(licenseKey), result.FailureReason, result.GumroadMessage);
-            // Gumroad が明示的に拒否した場合のみ理由を保存する（ネットワーク不調等では保存しない）。
-            ClearInternal(result.FailureReason == VerifyFailureReason.GumroadRejected ? result.GumroadMessage : null);
+            // 有効なライセンスがある間に、別のキー（フリー版から有料版へ、など）を試して失敗したときは、
+            // 今のライセンスを残す（License Manager の「別のキーを入れる」）。
+            bool keepCurrent;
+            lock (_lock) { keepCurrent = _isActive; }
+            if (!keepCurrent)
+            {
+                // Gumroad が明示的に拒否した場合のみ理由を保存する（ネットワーク不調等では保存しない）。
+                ClearInternal(result.FailureReason == VerifyFailureReason.GumroadRejected ? result.GumroadMessage : null);
+            }
             return new ActivateResult(false, errorCode, result.GumroadMessage, null, default);
         }
 

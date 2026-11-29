@@ -237,4 +237,7 @@ Details: {1}</value>
   <data name="Msg_FreeActivated" xml:space="preserve">
     <value>The Free edition has been activated. All keyboards use the same settings.</value>
   </data>
+  <data name="Btn_ChangeKey" xml:space="preserve">
+    <value>Use another key</value>
+  </data>
 </root>

@@ -237,4 +237,7 @@
   <data name="Msg_FreeActivated" xml:space="preserve">
     <value>フリー版が有効になりました。すべてのキーボードで同じ設定を使います。</value>
   </data>
+  <data name="Btn_ChangeKey" xml:space="preserve">
+    <value>別のキーを入れる</value>
+  </data>
 </root>
