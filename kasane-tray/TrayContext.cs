@@ -189,7 +189,9 @@ public sealed class TrayContext : ApplicationContext
         }
     }
 
-    // ライセンス管理（kasane-license.exe）が見つからないとき（買い切り版 kasane Pro はこれを入れない）は、「ライセンス」を出さない。メニューを開くたびに調べる。
+    // ライセンス管理（kasane-license.exe）が見つからないときは、「ライセンス」を出さない。メニューを開くたびに調べる。
+    // 配布するインストーラーは、どの版のキーでも License Manager を入れるので、ふつうは常に出る。出ないのは、
+    // ライセンス判定のない素のドライバの版（setup-pro。kasane-license.exe を入れない）だけ。
     private void UpdateLicenseItem()
     {
         _licenseItem.Visible = AppLauncher.FindLicense() != null;
