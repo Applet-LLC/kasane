@@ -22,6 +22,7 @@
 #include <kbdmou.h>
 #include "..\\common\\kbdlayer_ioctl.h"
 #include "NicolaCore.h"
+#include "PriorityCore.h"
 
 // カーネル内部専用の可変長レイヤーマップテーブル（1回のプール割り当てで確保する）。
 // ワイヤー/レジストリ形式（KBDLAYER_MAP_HEADER, common/kbdlayer_ioctl.h）と
@@ -387,6 +388,29 @@ typedef struct _DEVICE_EXTENSION {
     // （押下を捨てたキーの解放だけがOSに漏れないようにするため）。
     UCHAR SuppressedDown[96];
     ULONG SuppressedDownCount;      // SuppressedDownで立っているビットの数（0ならホットパスで素通し）
+
+    // --- 優先キーボード（2026-11-29。Priority.c・PriorityCore.h、common/kbdlayer_ioctl.h参照） ---
+    // AddDeviceで一度だけ設定し、以後は不変: InstanceId・PriorityIsInternal・PriorityIsVirtual・
+    // PriorityContainerId・PriorityHasContainerId。
+    WCHAR InstanceId[KBDLAYER_PRIORITY_ID_CHARS]; // デバイスインスタンスID（収まらなければ空）
+    BOOLEAN PriorityIsInternal;     // 内蔵（ContainerIdがコンピューター本体、またはACPI\）
+    BOOLEAN PriorityIsVirtual;      // 仮想（ROOT\）。どのモードでも捨てない
+    BOOLEAN PriorityHasContainerId; // PriorityContainerId を取得できた
+    GUID PriorityContainerId;       // 機器のコンテナID。同じ値の口は、1台のキーボードとしてまとめる
+    // 接続してから1回でもキーを押した（使用中）。ServiceCallbackがFALSEからTRUEにするだけ。
+    volatile BOOLEAN PriorityHasInput;
+    // 今、入力を捨てているか。PriorityRecomputeがg_PriorityLock保持中に書き、ServiceCallbackは
+    // バッチの先頭で1回だけ読む（ロック無し。境界のずれは高々1バッチ）。
+    volatile BOOLEAN PrioritySuppressed;
+    ULONG PriorityRank;             // 一致したエントリの位置（同じ機器でまとめた後。表示用）。g_PriorityLock保持中に読み書きする
+    // 判定の途中の値（PriorityEvaluateLocked だけが使う。g_PriorityLock と g_listLock の保持中のみ有効）。
+    ULONG PriorityWorkOwnRank;      // この口自身の順位
+    ULONG PriorityWorkGroupRank;    // 同じ機器でまとめた順位
+    BOOLEAN PriorityWorkGroupInput; // 同じ機器のどれかの口が使用中
+    // 押下を通したキー・捨てたキーのビットマップ（PriorityFilterEvent）。OutputLock保持中に読み書きする。
+    UCHAR PriorityPassedDown[PRIORITY_KEY_BITMAP_SIZE];
+    UCHAR PriorityDroppedDown[PRIORITY_KEY_BITMAP_SIZE];
+    ULONG PriorityDroppedCount;
 } DEVICE_EXTENSION, *PDEVICE_EXTENSION;
 
 #define KBDLAYER_POOL_TAG 'diLk'

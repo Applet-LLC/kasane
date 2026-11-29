@@ -25,6 +25,7 @@
 #include "I8042Override.h"
 #include "ControlDevice.h"
 #include "License.h"
+#include "Priority.h"
 #include "token.h"
 
 #ifndef DBG
@@ -143,6 +144,7 @@ NTSTATUS DriverEntry(IN PDRIVER_OBJECT DriverObject, IN PUNICODE_STRING Registry
     InitializeHelperNotify(); // WAIT_HELPER_EVENTのイベントと保留IRPのキュー（HelperNotify.c）
     InitializeKeyStream();    // WAIT_KEY_EVENTのイベントと保留IRPのキュー・所有者の表（KeyStream.c）
     InitializeI8042Override(); // i8042prt書き換えの直列化用ミューテックス（I8042Override.c）
+    InitializePriority();      // 優先キーボードのポリシー（Priority.c）。AddDeviceより前に読む
 
     DriverObject->DriverExtension->AddDevice = AddDevice;
     DriverObject->DriverUnload = Unload;
@@ -282,6 +284,7 @@ NTSTATUS AddDevice(IN PDRIVER_OBJECT DriverObject, IN PDEVICE_OBJECT PhysicalDev
     // common/kbdlayer_ioctl.hのコメント参照）。DeviceInstanceIdの取得自体は元々
     // DeviceIdMode==0のときだけ行っていたが、ここでは無条件にする。
     WCHAR instanceIdBuf[512] = {0};
+    BOOLEAN instanceIdValid = FALSE;
     {
         ULONG instanceIdLen = sizeof(instanceIdBuf);
         DEVPROPTYPE propertyType = 0;
@@ -300,6 +303,7 @@ NTSTATUS AddDevice(IN PDRIVER_OBJECT DriverObject, IN PDEVICE_OBJECT PhysicalDev
             instanceIdBuf[instanceIdLen / sizeof(WCHAR) - 1] == L'\0' && instanceIdBuf[0] != L'\0') {
             DbgPrint("kbdlayer: DeviceInstanceId=%ws (from IoGetDevicePropertyData, type=0x%08X)\n", instanceIdBuf, propertyType);
             devExt->InstanceKey = Fnv1aHash16Upper(instanceIdBuf);
+            instanceIdValid = TRUE;
         } else {
             DbgPrint("kbdlayer: IoGetDevicePropertyData failed, status=0x%08X, required length=%lu, type=0x%08X\n",
                      instanceIdStatus, instanceIdLen, propertyType);
@@ -308,6 +312,10 @@ NTSTATUS AddDevice(IN PDRIVER_OBJECT DriverObject, IN PDEVICE_OBJECT PhysicalDev
     if (NT_SUCCESS(hwidStatus) && hwidBuf[0]) {
         devExt->ModelKey = Fnv1aHash16Upper(hwidBuf);
     }
+
+    // 優先キーボード（Priority.c）: InstanceId・内蔵・仮想を決める。DeviceIdやライセンスとは無関係に行う
+    // （ポリシーはライセンスの状態に関わらず働く）。
+    PriorityInitDevice(devExt, PhysicalDeviceObject, instanceIdValid ? instanceIdBuf : NULL);
 
     // i8042prtのParametersを、このキーボードの型番に合わせて書き換える／初期化する
     // （オプションが無効なら何もしない）。port driverがStartされる前の、PASSIVE_LEVELのここで行う。
@@ -390,6 +398,10 @@ NTSTATUS AddDevice(IN PDRIVER_OBJECT DriverObject, IN PDEVICE_OBJECT PhysicalDev
 #endif
     InsertTailList(&g_deviceList, &devExt->ListEntry);
     KeReleaseSpinLock(&g_listLock, oldIrql);
+
+    // 台数が変わったので、優先キーボードの抑止を決め直す（許可リストなら、このキーボードを捨てるかが
+    // ここで決まる。ServiceCallbackはまだ呼ばれない＝CONNECTの前なので、最初の入力から効く）。
+    PriorityRecompute();
 
     deviceObject->Flags |= devExt->LowerDevice->Flags & (DO_BUFFERED_IO | DO_DIRECT_IO | DO_POWER_PAGABLE);
     deviceObject->DeviceType = devExt->LowerDevice->DeviceType;
@@ -476,6 +488,9 @@ NTSTATUS DispatchPnp(IN PDEVICE_OBJECT DeviceObject, IN PIRP Irp) {
         KeAcquireSpinLock(&g_listLock, &oldIrql);
         RemoveEntryList(&devExt->ListEntry);
         KeReleaseSpinLock(&g_listLock, oldIrql);
+
+        // 優先キーボード: 抜いたキーボードが優先していたものなら、ほかのキーボードの抑止を解く。
+        PriorityRecompute();
 
         // Phase 2: HoldTimer/HoldDpcはServiceCallbackの呼び出し経路とは独立に
         // （タイマー満了によって）DPCがキューされるため、上のIoCallDriver完了だけでは
@@ -575,6 +590,19 @@ NTSTATUS DispatchInternalIoctl(IN PDEVICE_OBJECT DeviceObject, IN PIRP Irp) {
     return lockStatus;
 }
 
+// 許可リストで捨てているキーボードの、緊急解除の途中の状態を消す（OutputLock保持中）。抑止の前に押し始めた
+// 組み合わせが、抑止のあとに揃ったとみなされないようにする。
+_IRQL_requires_max_(DISPATCH_LEVEL)
+static VOID
+ResetEmergencyKeys(
+    _In_ PDEVICE_EXTENSION devExt)
+{
+    if (devExt->EmergencyKeysDownMask != 0) {
+        devExt->EmergencyKeysDownMask = 0;
+        KeCancelTimer(&devExt->EmergencyTimer);
+    }
+}
+
 // kbdclassがClassServiceを呼ぶ前に、レイヤーマップの解決とExtraInformationへの
 // DeviceId書き込みを行う。DISPATCH_LEVEL以下で呼ばれる。非ページメモリのみ使用、
 // ブロッキング処理は一切行わない。
@@ -604,13 +632,39 @@ VOID ServiceCallback(
     // （キャリブレーションウィザードのCAPTURE_NEXT_KEYはDeviceId確定後にしか呼べないため、
     // この経路には影響しない）
     BOOLEAN licensed = (devExt->DeviceId != 0 && LicenseIsEffective());
-    if (licensed) {
-        // 緊急時の解除手段（release-roadmap-priority.md 項番3）。レイヤーマップ・
-        // マクロ・コンボの内容に一切依存せず必ず動くよう、生の物理スキャンコードの
-        // 段階で、どの処理よりも先に見る（キャリブレーションの抑止中でも見逃さない）。
-        // イベント自体は書き換えない（観測のみ）。
-        CheckEmergencyRelease(devExt, InputDataStart, InputDataEnd);
 
+    // 優先キーボード（Priority.c）。ライセンスの状態・DeviceIdに関わらず働く。最初の押下で、この
+    // キーボードを使用中にする（ほかのキーボードの抑止が、ここで決まることがある）。
+    PriorityNoteInput(devExt, InputDataStart, InputDataEnd);
+
+    // 緊急時の解除手段（release-roadmap-priority.md 項番3）。レイヤーマップ・
+    // マクロ・コンボの内容に一切依存せず必ず動くよう、生の物理スキャンコードの
+    // 段階で、どの処理よりも先に見る（キャリブレーションの抑止中・優先キーボードの抑止中でも
+    // 見逃さない）。イベント自体は書き換えない（観測のみ）。ライセンスが実効でない間も、優先キーボードの
+    // ポリシーが有効なら見る（抑止から抜け出す手段として）。ただし許可リストで捨てているキーボードからは
+    // 発動させない（登録していないキーボードに、許可リストを解除させないため）。
+    if (licensed || PriorityIsEnabled()) {
+        if (PriorityBlocksEmergency(devExt)) {
+            ResetEmergencyKeys(devExt);
+        } else {
+            CheckEmergencyRelease(devExt, InputDataStart, InputDataEnd);
+        }
+    }
+
+    // 優先キーボードの抑止。捨てたイベントを配列から取り除く。抑止していなくても、押下を通したキーを
+    // 記録するために毎回通す（抑止を始めたときに押されていたキーの解放を通すため）。
+    {
+        PKEYBOARD_INPUT_DATA priorityEnd = PriorityFilterInput(devExt, InputDataStart, InputDataEnd);
+        if (priorityEnd != InputDataEnd) {
+            compacted = TRUE;
+            InputDataEnd = priorityEnd;
+            if (InputDataEnd == InputDataStart) {
+                goto consumed;
+            }
+        }
+    }
+
+    if (licensed) {
         // 生の物理キーの押下・解放を、WAIT_KEY_EVENTで待っている設定画面へ渡す（観測のみ。
         // 所有者がいなければ、すぐ戻る）。ResolveCalibrationの入力抑止より前に見るので、抑止中のキーも見える。
         KeyStreamObserve(devExt, InputDataStart, InputDataEnd);

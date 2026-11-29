@@ -141,6 +141,7 @@
     <ClCompile Include="HelperNotify.c" />
     <ClCompile Include="KeyStream.c" />
     <ClCompile Include="I8042Override.c" />
+    <ClCompile Include="Priority.c" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\common\devprop.h" />
@@ -156,6 +157,8 @@
     <ClInclude Include="KeyOverrideSelect.h" />
     <ClInclude Include="ControlDevice.h" />
     <ClInclude Include="NicolaCore.h" />
+    <ClInclude Include="Priority.h" />
+    <ClInclude Include="PriorityCore.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

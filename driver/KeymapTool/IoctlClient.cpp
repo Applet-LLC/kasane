@@ -800,3 +800,97 @@ bool IoctlClient::SetDeviceScope(ULONG uniqId, ULONG binding, KBDLAYER_DEVICE_SC
     }
     return true;
 }
+
+bool IoctlClient::GetPriorityPolicy(KBDLAYER_PRIORITY_POLICY* out) {
+    DWORD bytesReturned = 0;
+    BOOL ok = DeviceIoControl(handle_, IOCTL_KBDLAYER_GET_PRIORITY_POLICY,
+                              NULL, 0,
+                              out, sizeof(*out),
+                              &bytesReturned, NULL);
+    if (!ok) {
+        fprintf(stderr, "IOCTL_KBDLAYER_GET_PRIORITY_POLICY failed. Error: %lu "
+                "(1 = this driver has no priority keyboard support)\n", GetLastError());
+        return false;
+    }
+    return true;
+}
+
+bool IoctlClient::SetPriorityPolicy(const KBDLAYER_PRIORITY_POLICY& policy) {
+    if (!RequireWriteAccess("IOCTL_KBDLAYER_SET_PRIORITY_POLICY")) return false;
+    DWORD bytesReturned = 0;
+    BOOL ok = DeviceIoControl(handle_, IOCTL_KBDLAYER_SET_PRIORITY_POLICY,
+                              (LPVOID)&policy, sizeof(policy),
+                              NULL, 0,
+                              &bytesReturned, NULL);
+    if (!ok) {
+        DWORD error = GetLastError();
+        if (error == ERROR_BAD_COMMAND) { // STATUS_INVALID_DEVICE_STATE
+            fprintf(stderr, "IOCTL_KBDLAYER_SET_PRIORITY_POLICY refused: with this allowlist, none of the "
+                    "keyboards connected now could type. Add one of them (see --priority-status).\n");
+        } else {
+            fprintf(stderr, "IOCTL_KBDLAYER_SET_PRIORITY_POLICY failed. Error: %lu "
+                    "(87 = invalid policy)\n", error);
+        }
+        return false;
+    }
+    return true;
+}
+
+bool IoctlClient::SetPriorityEnabled(bool enabled) {
+    KBDLAYER_SET_PRIORITY_ENABLED_INPUT input = {};
+    input.Enabled = enabled ? 1 : 0;
+    DWORD bytesReturned = 0;
+    BOOL ok = DeviceIoControl(handle_, IOCTL_KBDLAYER_SET_PRIORITY_ENABLED,
+                              &input, sizeof(input),
+                              NULL, 0,
+                              &bytesReturned, NULL);
+    if (!ok) {
+        DWORD error = GetLastError();
+        if (error == ERROR_ACCESS_DENIED) {
+            fprintf(stderr, "IOCTL_KBDLAYER_SET_PRIORITY_ENABLED refused: an allowlist can only be changed "
+                    "with --priority-set or --priority-clear from an elevated prompt.\n");
+        } else if (error == ERROR_BAD_COMMAND) { // STATUS_INVALID_DEVICE_STATE
+            fprintf(stderr, "IOCTL_KBDLAYER_SET_PRIORITY_ENABLED refused: no policy is set yet "
+                    "(use --priority-set first).\n");
+        } else {
+            fprintf(stderr, "IOCTL_KBDLAYER_SET_PRIORITY_ENABLED failed. Error: %lu\n", error);
+        }
+        return false;
+    }
+    return true;
+}
+
+bool IoctlClient::GetPriorityState(KBDLAYER_PRIORITY_STATE_OUTPUT* outHeader,
+                                   std::vector<KBDLAYER_PRIORITY_DEVICE_STATE>* outDevices) {
+    // 台数は少ないが、足りなければ大きくして取り直す。
+    std::vector<unsigned char> buffer(sizeof(KBDLAYER_PRIORITY_STATE_OUTPUT) +
+                                      16 * sizeof(KBDLAYER_PRIORITY_DEVICE_STATE));
+    for (int attempt = 0; attempt < 3; attempt++) {
+        DWORD bytesReturned = 0;
+        BOOL ok = DeviceIoControl(handle_, IOCTL_KBDLAYER_GET_PRIORITY_STATE,
+                                  NULL, 0,
+                                  buffer.data(), (DWORD)buffer.size(),
+                                  &bytesReturned, NULL);
+        if (ok) {
+            const KBDLAYER_PRIORITY_STATE_OUTPUT* header = (const KBDLAYER_PRIORITY_STATE_OUTPUT*)buffer.data();
+            size_t needed = sizeof(*header) + (size_t)header->DeviceCount * sizeof(KBDLAYER_PRIORITY_DEVICE_STATE);
+            if (bytesReturned < sizeof(*header) || bytesReturned < needed) {
+                fprintf(stderr, "IOCTL_KBDLAYER_GET_PRIORITY_STATE returned a short buffer\n");
+                return false;
+            }
+            *outHeader = *header;
+            const KBDLAYER_PRIORITY_DEVICE_STATE* devices =
+                (const KBDLAYER_PRIORITY_DEVICE_STATE*)(buffer.data() + sizeof(*header));
+            outDevices->assign(devices, devices + header->DeviceCount);
+            return true;
+        }
+        DWORD error = GetLastError();
+        if (error != ERROR_INSUFFICIENT_BUFFER && error != ERROR_MORE_DATA) {
+            break;
+        }
+        buffer.resize(buffer.size() * 4);
+    }
+    fprintf(stderr, "IOCTL_KBDLAYER_GET_PRIORITY_STATE failed. Error: %lu "
+            "(1 = this driver has no priority keyboard support)\n", GetLastError());
+    return false;
+}

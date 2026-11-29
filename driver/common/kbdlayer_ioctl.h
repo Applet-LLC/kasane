@@ -846,6 +846,7 @@ typedef struct _KBDLAYER_SET_DEVICE_SCOPE_INPUT {
 // 判定はレイヤーマップ解決より前の生の物理スキャンコード段階で行うため、マップ・マクロ・
 // コンボの内容がどれだけ壊れていても必ず動く。ドライバ全体で1つの設定（キーボードごとでは
 // ない）なので、これらのIOCTLは KBDLAYER_TARGET を取らない。
+// 優先キーボードのポリシー（KBDLAYER_PRIORITY_POLICY）が有効なら、それも無効にして保存する（2026-11-29）。
 // 詳細: .plans/emergency-release.md
 
 #define KBDLAYER_EMERGENCY_MIN_KEYS 2
@@ -922,6 +923,128 @@ typedef struct _KBDLAYER_SEND_KEY_INPUT {
     UCHAR Mods;
     UCHAR Flags;
 } KBDLAYER_SEND_KEY_INPUT, *PKBDLAYER_SEND_KEY_INPUT;
+
+// --- 優先キーボード（2026-11-29） ---
+//
+// 特定のキーボードが使われている間、ほかのキーボードの入力を捨てる。ドライバ全体で1つの設定で、
+// KBDLAYER_TARGET は取らない。ライセンスの状態に関わらず働く（ライセンスが無効でも、抑止は続く）。
+// 入力を捨てるのは ServiceCallback なので、OS から見て、抑止したキーボードは何も押されていない状態になる
+// （Raw Input を読むアプリにも届かない）。画面上のキーボード（SendInput）は対象外で、常に使える。
+//
+// モード:
+//   PRIORITY  … Entries の並び順を優先順位として、「使用中」のうち最上位のエントリに一致するキーボード
+//               だけを通し、それ以外（下位のエントリ・どのエントリにも一致しない）を捨てる。MODEL の
+//               エントリに同じ型番の複数台が一致したら、その全部を通す。使用中のキーボードが1台も
+//               一致しなければ、何も捨てない（通常どおり）。
+//   ALLOWLIST … Entries のどれかに一致するキーボードだけを通し、それ以外は常に捨てる（使用中かどうかに
+//               依らない。許可したキーボードが無くても、通常には戻らない）。FLAG_ALLOW_INTERNAL なら、
+//               内蔵キーボードも通す。新しく接続したキーボードは、一致しなければ最初から捨てる。
+//   INTERNAL  … 外付けのキーボードが1台でも「使用中」なら、内蔵キーボードを捨てる。Entries は使わない。
+//
+// 「使用中」は、接続してから1回でもキーを押したキーボード。キーを送らない入力デバイス（キーボードの
+// 機能を持つマウス・受信機など）や、接続しただけのキーボードで、ほかのキーボードが止まらないようにするため。
+// 内蔵は、ContainerId がコンピューター本体のもの、または HardwareId が ACPI\ で始まる（PS/2）キーボード。
+// InstanceId が ROOT\ で始まる仮想のキーボード（リモートデスクトップ等）は、どのモードでも捨てない。
+//
+// 同じ機器の口は1台として扱う: 1つのキーボードが複数のデバイス（例: HID\...&MI_00 と HID\...&MI_01&Col03。
+// メディアキーや多数同時押しの入力が別の口から来る）に見えることがあるので、ContainerId が同じデバイスは、
+// どれか1つの口がエントリに一致すれば全部が一致したものとし（順位は、まとめた中で最上位）、どれか1つの口で
+// キーを押せば全部を使用中とする。ContainerId を取得できないデバイスは、まとめない。内蔵キーボードは
+// コンピューター本体の ContainerId を共有するので、内蔵どうしもまとまる。1つの受信機に複数のキーボードを
+// つなぐ製品（受信機の ContainerId を共有する）は、1台として扱われる。
+//
+// 一致の判定（大文字・小文字は区別しない）:
+//   MATCH_INSTANCE … Id とデバイスインスタンスID（例: HID\VID_046D&PID_C31C&MI_00\7&1A2B3C4D&0&0000）が同じ。
+//                    この差し込み口のこの1台。
+//   MATCH_MODEL    … Id と HardwareId の先頭の文字列（例: HID\VID_046D&PID_C31C&REV_6400&MI_00）が同じ。
+//                    同じ型番のすべて。
+// ALLOWLIST は偽装に強くない（VID/PID や InstanceId は、悪意のあるデバイスが似せられる）。「登録していない
+// キーボードが挿されても入力が通らない」程度の対策で、ほかの経路（SendInput 等）からの入力は防げない。
+//
+// 緊急解除（EMERGENCY_RELEASE）が発動すると、このポリシーも無効にする（Enabled=0 にして保存する）。
+// PRIORITY・INTERNAL では、捨てているキーボードからも緊急解除を発動できる。ALLOWLIST では、捨てている
+// キーボードの緊急解除は効かない（登録していないキーボードに解除されないように）。
+//
+// 抑止を始めたときに押されていたキーは、離すまで通す（リピートも含む）。抑止中に押したキーは、抑止を
+// やめたあとに届く解放・リピートも捨てる（押下だけ・解放だけが OS に届かないように）。
+//
+// 永続化: Parameters の値 PriorityPolicy（REG_BINARY、KBDLAYER_PRIORITY_POLICY そのまま）。DriverEntry で読む。
+
+#define KBDLAYER_PRIORITY_POLICY_VERSION 1
+#define KBDLAYER_PRIORITY_MAX_ENTRIES    8
+#define KBDLAYER_PRIORITY_ID_CHARS       200 // 終端のNULを含む（MAX_DEVICE_ID_LEN と同じ）
+
+// KBDLAYER_PRIORITY_POLICY.Mode。0 は未設定（Enabled=1 にはできない）。
+#define KBDLAYER_PRIORITY_MODE_NONE      0
+#define KBDLAYER_PRIORITY_MODE_PRIORITY  1
+#define KBDLAYER_PRIORITY_MODE_ALLOWLIST 2
+#define KBDLAYER_PRIORITY_MODE_INTERNAL  3
+
+// KBDLAYER_PRIORITY_POLICY.Flags
+#define KBDLAYER_PRIORITY_FLAG_ALLOW_INTERNAL 0x00000001 // ALLOWLIST: 内蔵キーボードを常に通す
+#define KBDLAYER_PRIORITY_FLAG_ALL            0x00000001
+
+// KBDLAYER_PRIORITY_ENTRY.Match
+#define KBDLAYER_PRIORITY_MATCH_INSTANCE 0
+#define KBDLAYER_PRIORITY_MATCH_MODEL    1
+
+typedef struct _KBDLAYER_PRIORITY_ENTRY {
+    ULONG Match;                           // KBDLAYER_PRIORITY_MATCH_*
+    WCHAR Id[KBDLAYER_PRIORITY_ID_CHARS];  // NUL終端。空は不可
+} KBDLAYER_PRIORITY_ENTRY, *PKBDLAYER_PRIORITY_ENTRY;
+
+// IOCTL_KBDLAYER_GET/SET_PRIORITY_POLICY の入出力（常にこのサイズ全体）。
+// SET の検証: Version が一致、Enabled は 0/1、Mode は NONE〜INTERNAL、知らない Flags は不可、
+// EntryCount ≦ MAX_ENTRIES、各エントリの Match が既知で Id が空でなく NUL 終端。使わない Entries は0で埋める。
+// Enabled=1 のときはさらに、Mode が NONE でないこと、PRIORITY は EntryCount ≧ 1、ALLOWLIST は
+// EntryCount ≧ 1 か FLAG_ALLOW_INTERNAL。ALLOWLIST は、今つながっている（仮想でない）キーボードが
+// 1台も通らなくなる設定を STATUS_INVALID_DEVICE_STATE で拒否する（その場で入力できなくなるのを防ぐ）。
+typedef struct _KBDLAYER_PRIORITY_POLICY {
+    ULONG Version;    // KBDLAYER_PRIORITY_POLICY_VERSION
+    ULONG Enabled;    // 0 / 1
+    ULONG Mode;       // KBDLAYER_PRIORITY_MODE_*
+    ULONG Flags;      // KBDLAYER_PRIORITY_FLAG_*
+    ULONG EntryCount; // 0〜KBDLAYER_PRIORITY_MAX_ENTRIES
+    KBDLAYER_PRIORITY_ENTRY Entries[KBDLAYER_PRIORITY_MAX_ENTRIES];
+} KBDLAYER_PRIORITY_POLICY, *PKBDLAYER_PRIORITY_POLICY;
+
+// IOCTL_KBDLAYER_SET_PRIORITY_ENABLED の入力。今の Mode・Entries のまま、有効・無効だけを切り替えて保存する。
+// ALLOWLIST のときは STATUS_ACCESS_DENIED（管理者が SET_PRIORITY_POLICY で変える）。Mode が NONE のときと、
+// PRIORITY で EntryCount が0のときに有効にしようとすると STATUS_INVALID_DEVICE_STATE。
+typedef struct _KBDLAYER_SET_PRIORITY_ENABLED_INPUT {
+    ULONG Enabled; // 0 / 1
+} KBDLAYER_SET_PRIORITY_ENABLED_INPUT, *PKBDLAYER_SET_PRIORITY_ENABLED_INPUT;
+
+// KBDLAYER_PRIORITY_DEVICE_STATE.Flags
+#define KBDLAYER_PRIORITY_DEV_INTERNAL   0x00000001 // 内蔵キーボード
+#define KBDLAYER_PRIORITY_DEV_VIRTUAL    0x00000002 // 仮想のキーボード（ROOT\）。捨てない
+#define KBDLAYER_PRIORITY_DEV_HAS_INPUT  0x00000004 // 使用中（接続してから1回でもキーを押した）
+#define KBDLAYER_PRIORITY_DEV_SUPPRESSED 0x00000008 // 今、入力を捨てている
+#define KBDLAYER_PRIORITY_DEV_HAS_CONTAINER 0x00000010 // ContainerId が有効
+
+// KBDLAYER_PRIORITY_DEVICE_STATE.Rank: どのエントリにも一致しない
+#define KBDLAYER_PRIORITY_RANK_NONE 0xFFFFFFFFUL
+
+// IOCTL_KBDLAYER_GET_PRIORITY_STATE の出力に含まれる1台分の情報。LIST_DEVICES と違い、
+// ライセンスの状態に関わらず、接続中のキーボードをすべて返す。
+typedef struct _KBDLAYER_PRIORITY_DEVICE_STATE {
+    ULONG UniqId;  // LIST_DEVICES の UniqId と同じ値（0 = 未識別）
+    ULONG Flags;   // KBDLAYER_PRIORITY_DEV_*
+    ULONG Rank;    // 一致した最初のエントリの位置（0始まり。同じ機器の口でまとめた後）。KBDLAYER_PRIORITY_RANK_NONE = 一致なし
+    ULONG Reserved;
+    GUID ContainerId; // 機器のコンテナID（DEV_HAS_CONTAINER のときだけ有効。同じ値の口は1台として扱う）
+    WCHAR InstanceId[KBDLAYER_PRIORITY_ID_CHARS]; // デバイスインスタンスID（取得できなければ空）
+    WCHAR HardwareId[KBDLAYER_PRIORITY_ID_CHARS]; // HardwareId の先頭の文字列（収まらなければ空）
+} KBDLAYER_PRIORITY_DEVICE_STATE, *PKBDLAYER_PRIORITY_DEVICE_STATE;
+
+// IOCTL_KBDLAYER_GET_PRIORITY_STATE の出力。続けて DeviceCount 個の KBDLAYER_PRIORITY_DEVICE_STATE。
+// バッファが足りなければ STATUS_BUFFER_TOO_SMALL で、Information に必要なバイト数を返す（LIST_DEVICES と同じ）。
+typedef struct _KBDLAYER_PRIORITY_STATE_OUTPUT {
+    ULONG Enabled;     // 今のポリシーの Enabled
+    ULONG Mode;        // 今のポリシーの Mode
+    ULONG DeviceCount;
+    ULONG Reserved;
+} KBDLAYER_PRIORITY_STATE_OUTPUT, *PKBDLAYER_PRIORITY_STATE_OUTPUT;
 
 #pragma pack(pop)
 
@@ -1037,6 +1160,16 @@ typedef struct _KBDLAYER_SEND_KEY_INPUT {
 // 入出力なし。キー入力は読めず、できるのは選択範囲を広げる動作を止めることだけなので、
 // 昇格していないトレイから呼べるよう FILE_READ_ACCESS にする（WAIT_HELPER_EVENTと同じ考え方）。
 #define IOCTL_KBDLAYER_CLEAR_MARK     CTL_CODE(FILE_DEVICE_KBDLAYER, 0x822, METHOD_BUFFERED, FILE_READ_ACCESS)
+
+// 優先キーボード（2026-11-29）。ポリシーの書き換え（モード・対象のキーボード）は、許可リストで
+// 登録していないキーボードを止める用途があるので、管理者のみ（FILE_WRITE_ACCESS）。
+// SET_PRIORITY_ENABLED は、今のポリシーの有効・無効だけを切り替える。昇格していないトレイの
+// ホットキーから呼べるよう FILE_READ_ACCESS にし、許可リスト（ALLOWLIST）のときはドライバが拒否する。
+// GET_PRIORITY_POLICY・GET_PRIORITY_STATE は読み出しのみ。
+#define IOCTL_KBDLAYER_GET_PRIORITY_POLICY  CTL_CODE(FILE_DEVICE_KBDLAYER, 0x823, METHOD_BUFFERED, FILE_READ_ACCESS)
+#define IOCTL_KBDLAYER_SET_PRIORITY_POLICY  CTL_CODE(FILE_DEVICE_KBDLAYER, 0x824, METHOD_BUFFERED, FILE_WRITE_ACCESS)
+#define IOCTL_KBDLAYER_SET_PRIORITY_ENABLED CTL_CODE(FILE_DEVICE_KBDLAYER, 0x825, METHOD_BUFFERED, FILE_READ_ACCESS)
+#define IOCTL_KBDLAYER_GET_PRIORITY_STATE   CTL_CODE(FILE_DEVICE_KBDLAYER, 0x826, METHOD_BUFFERED, FILE_READ_ACCESS)
 
 // ライセンスの状態（KBDLAYER_REVALIDATE_LICENSE_OUTPUT::State）。
 #define KBDLAYER_LICENSE_STATE_INVALID      0UL // 無効

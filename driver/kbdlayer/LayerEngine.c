@@ -8,6 +8,7 @@
 #include "LayerEngine.h"
 #include "License.h"
 #include "KeyOverrideSelect.h"
+#include "Priority.h"
 #include "..\\common\\regutil.h"
 #include "token.h" // KBDLAYER_TRACE
 
@@ -4582,6 +4583,9 @@ EmergencyReleaseWorkRoutine(
         SetLayerMapEnabledForDevice(targets[i], FALSE);
         IoReleaseRemoveLock(&targets[i]->RemoveLock, NULL);
     }
+
+    // 優先キーボードのポリシーも無効にして保存する（抑止しているキーボードを使えるように戻す）。
+    PriorityEmergencyDisable();
 
     InterlockedExchange(&g_EmergencyReleaseInFlight, 0);
 }

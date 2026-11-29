@@ -10,6 +10,7 @@
 #include "ControlDevice.h"
 #include "I8042Override.h"
 #include "License.h"
+#include "Priority.h"
 #include "..\\common\\kbdlayer_ioctl.h"
 
 #ifndef DBG
@@ -1527,6 +1528,79 @@ HandleSendKey(
     return status;
 }
 
+// 優先キーボード（2026-11-29、Priority.c）。ドライバ全体の設定なので KBDLAYER_TARGET を取らない。
+// ライセンスの状態に関わらず受け付ける（ポリシーはライセンスと無関係に働くので、無効の間も解除・確認できるように）。
+_IRQL_requires_max_(PASSIVE_LEVEL)
+static NTSTATUS
+HandleGetPriorityPolicy(
+    _In_ PIO_STACK_LOCATION IrpSp,
+    _In_opt_ PVOID SystemBuffer,
+    _Out_ PULONG BytesReturned
+    )
+{
+    ULONG outputLen = IrpSp->Parameters.DeviceIoControl.OutputBufferLength;
+
+    *BytesReturned = 0;
+
+    if (SystemBuffer == NULL || outputLen < sizeof(KBDLAYER_PRIORITY_POLICY)) {
+        return STATUS_BUFFER_TOO_SMALL;
+    }
+
+    GetPriorityPolicy((PKBDLAYER_PRIORITY_POLICY)SystemBuffer);
+    *BytesReturned = sizeof(KBDLAYER_PRIORITY_POLICY);
+    return STATUS_SUCCESS;
+}
+
+_IRQL_requires_max_(PASSIVE_LEVEL)
+static NTSTATUS
+HandleSetPriorityPolicy(
+    _In_ PIO_STACK_LOCATION IrpSp,
+    _In_opt_ PVOID SystemBuffer,
+    _Out_ PULONG BytesReturned
+    )
+{
+    ULONG inputLen = IrpSp->Parameters.DeviceIoControl.InputBufferLength;
+
+    *BytesReturned = 0;
+
+    if (SystemBuffer == NULL || inputLen != sizeof(KBDLAYER_PRIORITY_POLICY)) {
+        return STATUS_INVALID_PARAMETER;
+    }
+
+    // SystemBufferは非ページで、このIRPを完了するまで中身は変わらない。検証と反映はSetPriorityPolicyが行う。
+    return SetPriorityPolicy((const KBDLAYER_PRIORITY_POLICY*)SystemBuffer);
+}
+
+_IRQL_requires_max_(PASSIVE_LEVEL)
+static NTSTATUS
+HandleSetPriorityEnabled(
+    _In_ PIO_STACK_LOCATION IrpSp,
+    _In_opt_ PVOID SystemBuffer,
+    _Out_ PULONG BytesReturned
+    )
+{
+    ULONG inputLen = IrpSp->Parameters.DeviceIoControl.InputBufferLength;
+
+    *BytesReturned = 0;
+
+    if (SystemBuffer == NULL || inputLen < sizeof(KBDLAYER_SET_PRIORITY_ENABLED_INPUT)) {
+        return STATUS_INVALID_PARAMETER;
+    }
+
+    return SetPriorityEnabled(((PKBDLAYER_SET_PRIORITY_ENABLED_INPUT)SystemBuffer)->Enabled);
+}
+
+_IRQL_requires_max_(PASSIVE_LEVEL)
+static NTSTATUS
+HandleGetPriorityState(
+    _In_ PIO_STACK_LOCATION IrpSp,
+    _In_opt_ PVOID SystemBuffer,
+    _Out_ PULONG BytesReturned
+    )
+{
+    return GetPriorityState(SystemBuffer, IrpSp->Parameters.DeviceIoControl.OutputBufferLength, BytesReturned);
+}
+
 NTSTATUS
 DispatchControlIoctl(
     IN PDEVICE_OBJECT DeviceObject,
@@ -1668,6 +1742,18 @@ DispatchControlIoctl(
         // 入出力なし。全キーボードのマークモードを終わらせる（前面のウィンドウが変わったとき、トレイが送る）。
         ClearMarkAllDevices();
         status = STATUS_SUCCESS;
+        break;
+    case IOCTL_KBDLAYER_GET_PRIORITY_POLICY:
+        status = HandleGetPriorityPolicy(irpSp, systemBuffer, &bytesReturned);
+        break;
+    case IOCTL_KBDLAYER_SET_PRIORITY_POLICY:
+        status = HandleSetPriorityPolicy(irpSp, systemBuffer, &bytesReturned);
+        break;
+    case IOCTL_KBDLAYER_SET_PRIORITY_ENABLED:
+        status = HandleSetPriorityEnabled(irpSp, systemBuffer, &bytesReturned);
+        break;
+    case IOCTL_KBDLAYER_GET_PRIORITY_STATE:
+        status = HandleGetPriorityState(irpSp, systemBuffer, &bytesReturned);
         break;
     default:
         status = STATUS_INVALID_DEVICE_REQUEST;

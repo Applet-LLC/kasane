@@ -134,6 +134,15 @@ public:
     bool GetFeatures(ULONG uniqId, ULONG* outFeatures);
     bool SetFeatures(ULONG uniqId, ULONG features);
 
+    // 優先キーボード（ドライバ全体）。SET_PRIORITY_POLICYは管理者のみ。SET_PRIORITY_ENABLEDと
+    // GETは昇格していなくても使える（許可リストのときは、SET_PRIORITY_ENABLEDをドライバが拒否する）。
+    bool GetPriorityPolicy(KBDLAYER_PRIORITY_POLICY* out);
+    bool SetPriorityPolicy(const KBDLAYER_PRIORITY_POLICY& policy);
+    bool SetPriorityEnabled(bool enabled);
+    // header と、DeviceCount個のデバイスの状態。
+    bool GetPriorityState(KBDLAYER_PRIORITY_STATE_OUTPUT* outHeader,
+                          std::vector<KBDLAYER_PRIORITY_DEVICE_STATE>* outDevices);
+
     ~IoctlClient() { Close(); }
 
 private:

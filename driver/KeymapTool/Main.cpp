@@ -774,6 +774,134 @@ int CmdSetEmergencyRelease(IoctlClient* client, int argc, char** argv) {
     return 0;
 }
 
+// --- 優先キーボード（ドライバ全体） ---
+
+const char* PriorityModeName(ULONG mode) {
+    switch (mode) {
+    case KBDLAYER_PRIORITY_MODE_PRIORITY:  return "priority";
+    case KBDLAYER_PRIORITY_MODE_ALLOWLIST: return "allowlist";
+    case KBDLAYER_PRIORITY_MODE_INTERNAL:  return "internal";
+    default:                               return "none";
+    }
+}
+
+// --priority-status: ポリシーと、接続中の全キーボードの状態（ライセンスの状態に関わらず全台）を表示する。
+int CmdPriorityStatus(IoctlClient* client) {
+    KBDLAYER_PRIORITY_POLICY policy;
+    if (!client->GetPriorityPolicy(&policy)) return 1;
+
+    printf("Policy: Enabled=%lu Mode=%s%s EntryCount=%lu\n", policy.Enabled, PriorityModeName(policy.Mode),
+           (policy.Flags & KBDLAYER_PRIORITY_FLAG_ALLOW_INTERNAL) ? " allow-internal" : "", policy.EntryCount);
+    for (ULONG i = 0; i < policy.EntryCount && i < KBDLAYER_PRIORITY_MAX_ENTRIES; i++) {
+        printf("  [%lu] %s:%ls\n", i,
+               policy.Entries[i].Match == KBDLAYER_PRIORITY_MATCH_MODEL ? "model" : "instance",
+               policy.Entries[i].Id);
+    }
+
+    KBDLAYER_PRIORITY_STATE_OUTPUT header;
+    std::vector<KBDLAYER_PRIORITY_DEVICE_STATE> devices;
+    if (!client->GetPriorityState(&header, &devices)) return 1;
+
+    printf("Keyboards: %lu\n", header.DeviceCount);
+    for (const KBDLAYER_PRIORITY_DEVICE_STATE& d : devices) {
+        printf("  UniqId=%08X %s%s%s%s", d.UniqId,
+               (d.Flags & KBDLAYER_PRIORITY_DEV_SUPPRESSED) ? "SUPPRESSED" : "passing",
+               (d.Flags & KBDLAYER_PRIORITY_DEV_INTERNAL) ? " internal" : "",
+               (d.Flags & KBDLAYER_PRIORITY_DEV_VIRTUAL) ? " virtual" : "",
+               (d.Flags & KBDLAYER_PRIORITY_DEV_HAS_INPUT) ? " in-use" : "");
+        if (d.Rank != KBDLAYER_PRIORITY_RANK_NONE) {
+            printf(" entry=%lu", d.Rank);
+        }
+        printf("\n    instance:%ls\n    model:%ls\n", d.InstanceId, d.HardwareId);
+        if (d.Flags & KBDLAYER_PRIORITY_DEV_HAS_CONTAINER) {
+            // 同じ値のキーボードは、1台のキーボード（同じ機器の別の口）として扱う。
+            const GUID& g = d.ContainerId;
+            printf("    container:{%08lX-%04X-%04X-%02X%02X-%02X%02X%02X%02X%02X%02X}\n",
+                   g.Data1, g.Data2, g.Data3, g.Data4[0], g.Data4[1], g.Data4[2], g.Data4[3],
+                   g.Data4[4], g.Data4[5], g.Data4[6], g.Data4[7]);
+        }
+    }
+    return 0;
+}
+
+// --priority-set <priority|allowlist|internal> [allow-internal] [instance:<ID>|model:<ID> ...]
+// 並べた順が優先順位（priority）。有効にして保存する。管理者のみ。
+int CmdPrioritySet(IoctlClient* client, int argc, char** argv) {
+    KBDLAYER_PRIORITY_POLICY policy;
+    RtlZeroMemory(&policy, sizeof(policy));
+    policy.Version = KBDLAYER_PRIORITY_POLICY_VERSION;
+    policy.Enabled = 1;
+
+    if (argc < 1) {
+        fprintf(stderr, "--priority-set: need a mode (priority, allowlist or internal)\n");
+        return 1;
+    }
+    if (strcmp(argv[0], "priority") == 0) {
+        policy.Mode = KBDLAYER_PRIORITY_MODE_PRIORITY;
+    } else if (strcmp(argv[0], "allowlist") == 0) {
+        policy.Mode = KBDLAYER_PRIORITY_MODE_ALLOWLIST;
+    } else if (strcmp(argv[0], "internal") == 0) {
+        policy.Mode = KBDLAYER_PRIORITY_MODE_INTERNAL;
+    } else {
+        fprintf(stderr, "--priority-set: unknown mode \"%s\"\n", argv[0]);
+        return 1;
+    }
+
+    for (int i = 1; i < argc; i++) {
+        const char* arg = argv[i];
+        const char* id = nullptr;
+        ULONG match = 0;
+        if (strcmp(arg, "allow-internal") == 0) {
+            policy.Flags |= KBDLAYER_PRIORITY_FLAG_ALLOW_INTERNAL;
+            continue;
+        }
+        if (strncmp(arg, "instance:", 9) == 0) {
+            match = KBDLAYER_PRIORITY_MATCH_INSTANCE;
+            id = arg + 9;
+        } else if (strncmp(arg, "model:", 6) == 0) {
+            match = KBDLAYER_PRIORITY_MATCH_MODEL;
+            id = arg + 6;
+        } else {
+            fprintf(stderr, "--priority-set: \"%s\" is not allow-internal, instance:<ID> or model:<ID>\n", arg);
+            return 1;
+        }
+        if (policy.EntryCount >= KBDLAYER_PRIORITY_MAX_ENTRIES) {
+            fprintf(stderr, "--priority-set: at most %d keyboards\n", KBDLAYER_PRIORITY_MAX_ENTRIES);
+            return 1;
+        }
+        KBDLAYER_PRIORITY_ENTRY& e = policy.Entries[policy.EntryCount];
+        e.Match = match;
+        int written = MultiByteToWideChar(CP_ACP, 0, id, -1, e.Id, KBDLAYER_PRIORITY_ID_CHARS);
+        if (written <= 1) {
+            fprintf(stderr, "--priority-set: \"%s\" is empty or longer than %d characters\n",
+                    arg, KBDLAYER_PRIORITY_ID_CHARS - 1);
+            return 1;
+        }
+        policy.EntryCount++;
+    }
+
+    if (!client->SetPriorityPolicy(policy)) return 1;
+    printf("SET_PRIORITY_POLICY ok.\n");
+    return CmdPriorityStatus(client);
+}
+
+// --priority-on / --priority-off: 今のポリシーのまま、有効・無効だけを切り替える（昇格不要。許可リストは不可）。
+int CmdPriorityEnabled(IoctlClient* client, bool enabled) {
+    if (!client->SetPriorityEnabled(enabled)) return 1;
+    printf("SET_PRIORITY_ENABLED ok (%s).\n", enabled ? "on" : "off");
+    return 0;
+}
+
+// --priority-clear: ポリシーを消す（無効・モードなし）。管理者のみ。許可リストを解除するときにも使う。
+int CmdPriorityClear(IoctlClient* client) {
+    KBDLAYER_PRIORITY_POLICY policy;
+    RtlZeroMemory(&policy, sizeof(policy));
+    policy.Version = KBDLAYER_PRIORITY_POLICY_VERSION;
+    if (!client->SetPriorityPolicy(policy)) return 1;
+    printf("SET_PRIORITY_POLICY ok (cleared).\n");
+    return 0;
+}
+
 void PrintI8042Config(const KBDLAYER_I8042_CONFIG& c) {
     printf("Enabled=%lu ProfileCount=%lu\n", c.Enabled, c.ProfileCount);
     for (ULONG i = 0; i < c.ProfileCount && i < KBDLAYER_I8042_MAX_PROFILES; i++) {
@@ -1331,6 +1459,23 @@ void PrintUsage() {
         "      works no matter how broken the current layer map is, since it is checked\n"
         "      on the raw physical scancodes before any layer/macro/combo resolution.\n"
         "      Default if never set: KC_LCTL KC_RCTL KC_LSFT KC_RSFT.\n"
+        "  KeymapTool.exe --priority-status\n"
+        "      Show the priority keyboard policy and every connected keyboard (whether it is\n"
+        "      suppressed, built-in, virtual, in use, and its instance:/model: IDs).\n"
+        "  KeymapTool.exe --priority-set priority|allowlist|internal [allow-internal] [instance:<ID>|model:<ID> ...]\n"
+        "      Set and enable the priority keyboard policy (driver-wide, saved, works without a license):\n"
+        "      priority  - while a listed keyboard is in use (has typed since it was connected), the\n"
+        "                  highest-listed one in use types and every other keyboard is ignored.\n"
+        "      allowlist - only listed keyboards type, always (allow-internal also lets built-in ones type).\n"
+        "                  Refused if no keyboard connected now could type.\n"
+        "      internal  - while any external keyboard is in use, built-in keyboards are ignored.\n"
+        "      instance:<ID> matches that one keyboard on that port; model:<ID> matches every keyboard of\n"
+        "      that model. Quote IDs (they contain &). The emergency-release combination also turns the\n"
+        "      policy off (in allowlist mode, only from a keyboard that is allowed). Needs an elevated prompt.\n"
+        "  KeymapTool.exe --priority-on | --priority-off\n"
+        "      Turn the current policy on or off without changing it (no elevation needed; not for allowlist).\n"
+        "  KeymapTool.exe --priority-clear\n"
+        "      Remove the policy (needs an elevated prompt; also the way to turn an allowlist off).\n"
         "  KeymapTool.exe --get-i8042\n"
         "      Show the i8042prt override settings (driver-wide).\n"
         "  KeymapTool.exe --set-i8042-enabled 0|1\n"
@@ -1553,6 +1698,22 @@ int main(int rawArgc, char** rawArgv) {
 
     if (strcmp(cmd, "--set-emergency-release") == 0) {
         return CmdSetEmergencyRelease(&client, argc - 2, argv + 2);
+    }
+
+    if (strcmp(cmd, "--priority-status") == 0) {
+        return CmdPriorityStatus(&client);
+    }
+
+    if (strcmp(cmd, "--priority-set") == 0) {
+        return CmdPrioritySet(&client, argc - 2, argv + 2);
+    }
+
+    if (strcmp(cmd, "--priority-on") == 0 || strcmp(cmd, "--priority-off") == 0) {
+        return CmdPriorityEnabled(&client, strcmp(cmd, "--priority-on") == 0);
+    }
+
+    if (strcmp(cmd, "--priority-clear") == 0) {
+        return CmdPriorityClear(&client);
     }
 
     if (strcmp(cmd, "--get-i8042") == 0) {
