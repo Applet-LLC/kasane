@@ -27,7 +27,15 @@
   INVALIDへの遷移では、全キーボードの生きた状態（押下中のmakeのbreak、保留中の判定、
   アクティブなレイヤー）を中止する。永続設定（LayerMaps\...\Enabled等）は書き換えない。
 
-  買い切り版（KBDLAYER_PRO）は、常にVALID。タイマーも永続化も無い。
+  制限（2026-11-30）: トークンの版（"ed"）から、KBDLAYER_LICENSE_FLAG_* が決まる。フリー版（"ed":"f"）は
+  KBDLAYER_LICENSE_FLAG_GLOBAL_ONLY で、永続化の保存先が Global（すべてのキーボードで共有）のキーボード
+  だけ機能が効く（LicenseIsEffectiveForDevice）。ほかのキーボードは、ライセンスが無効のときと同じく
+  素通しになる（押下中のキーの解放の処理と、修飾キーの追跡は続ける。dev-notes D-19）。フラグは状態と
+  一緒に更新し、Parameters\LicenseLastFlags に保存する（ドライバだけが書く）。PROVISIONAL の間は
+  保存したフラグを使い、値が無ければ GLOBAL_ONLY として扱う（フェイルクローズ）。制限が付いたときは、
+  Global 以外のキーボードの生きた状態を中止する。
+
+  買い切り版（KBDLAYER_PRO）は、常にVALIDで制限なし。タイマーも永続化も無い。
 */
 
 #ifndef _KBDLAYER_LICENSE_H_
@@ -36,11 +44,13 @@
 #include <ntddk.h>
 #include <wdm.h>
 #include "..\\common\\kbdlayer_ioctl.h"
+#include "DeviceExtension.h"
 
 #ifndef KBDLAYER_PRO
 // LicenseIsEffective()のインライン展開のために公開している。License.c以外から書かないこと。
 extern volatile LONG g_LicenseState;
 extern volatile LONGLONG g_LicenseProvisionalDeadline; // KeQueryInterruptTime()基準（100ns単位）
+extern volatile LONG g_LicenseFlags;                   // KBDLAYER_LICENSE_FLAG_*
 #endif
 
 // ライセンスが今、実効（機能を使ってよい）かどうか。DISPATCH_LEVELまでで呼べる（非ページ）。
@@ -67,6 +77,30 @@ LicenseIsEffective(
 #endif
 }
 
+// このキーボードで、ライセンスが今、実効かどうか。LicenseIsEffective() に、版の制限（フリー版は
+// 保存先が Global のキーボードだけ）を加えたもの。キー入力の処理（ServiceCallback から呼ばれる経路）と
+// ExtraInformation の刻印は、こちらで判定する。DISPATCH_LEVELまでで呼べる（非ページ）。
+_IRQL_requires_max_(DISPATCH_LEVEL)
+FORCEINLINE
+BOOLEAN
+LicenseIsEffectiveForDevice(
+    _In_ PDEVICE_EXTENSION devExt
+    )
+{
+#ifdef KBDLAYER_PRO
+    UNREFERENCED_PARAMETER(devExt);
+    return TRUE;
+#else
+    if (!LicenseIsEffective()) {
+        return FALSE;
+    }
+    if (((ULONG)g_LicenseFlags & KBDLAYER_LICENSE_FLAG_GLOBAL_ONLY) == 0) {
+        return TRUE;
+    }
+    return devExt->PersistBinding == KBDLAYER_BINDING_GLOBAL;
+#endif
+}
+
 // DriverEntryから呼ぶ（制御デバイスの作成の後）。ControlDeviceObjectは作業項目の確保に使う。
 // NULLなら（制御デバイスの作成に失敗した場合）再検証はできず、暫定有効の期限で自動的に無効になる。
 _IRQL_requires_max_(PASSIVE_LEVEL)
@@ -82,12 +116,21 @@ TeardownLicense(
     VOID
     );
 
-// 再検証IOCTLの実処理。ModeはKBDLAYER_REVALIDATE_*。戻りのStateは、再検証の後のKBDLAYER_LICENSE_STATE_*。
+// 再検証IOCTLの実処理。ModeはKBDLAYER_REVALIDATE_*。戻りのStateは、再検証の後のKBDLAYER_LICENSE_STATE_*、
+// FlagsはKBDLAYER_LICENSE_FLAG_*（無効なら0）。
 _IRQL_requires_max_(PASSIVE_LEVEL)
 NTSTATUS
 LicenseRevalidate(
     _In_ ULONG Mode,
-    _Out_ PULONG State
+    _Out_ PULONG State,
+    _Out_ PULONG Flags
+    );
+
+// 今の制限（KBDLAYER_LICENSE_FLAG_*）。ライセンスが実効でなければ0。
+_IRQL_requires_max_(DISPATCH_LEVEL)
+ULONG
+LicenseGetFlags(
+    VOID
     );
 
 // 現在の状態（診断用）。KBDLAYER_LICENSE_STATE_*。期限切れの暫定有効はINVALIDとして返す。

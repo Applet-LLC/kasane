@@ -19,6 +19,7 @@
 #define KBDLAYER_LICENSE_SERVICE_NAME      L"kbdlayer"
 #define KBDLAYER_LICENSE_TOKEN_VALUE       L"LicenseToken"
 #define KBDLAYER_LICENSE_LASTSTATE_VALUE   L"LicenseLastState" // 1 = 前回はVALIDだった。ドライバだけが書く
+#define KBDLAYER_LICENSE_LASTFLAGS_VALUE   L"LicenseLastFlags" // 前回VALIDだったときのKBDLAYER_LICENSE_FLAG_*。ドライバだけが書く
 #define KBDLAYER_LICENSE_TOKEN_CHARS       512
 
 #ifndef KBDLAYER_PRO
@@ -29,6 +30,10 @@
 
 volatile LONG g_LicenseState = (LONG)KBDLAYER_LICENSE_STATE_INVALID;
 volatile LONGLONG g_LicenseProvisionalDeadline = 0;
+volatile LONG g_LicenseFlags = (LONG)KBDLAYER_LICENSE_FLAG_GLOBAL_ONLY; // 分からない間は制限あり（フェイルクローズ）
+
+// LicenseLastFlags の値が無い（まだ読んでいない・書いていない）ことを表す。
+#define KBDLAYER_LICENSE_FLAGS_UNKNOWN 0xFFFFFFFFUL
 
 // 再検証の契機。
 typedef enum _LICENSE_TRIGGER {
@@ -41,6 +46,7 @@ typedef enum _LICENSE_TRIGGER {
 // FAST_MUTEXはAPC_LEVELに上がり、Zw*のレジストリ呼び出しの前提を崩すのでKMUTEXにする。
 static KMUTEX g_LicenseMutex;
 static ULONG g_LicensePersistedLastState = 0; // 直近で読んだ／書いたLicenseLastState
+static ULONG g_LicensePersistedLastFlags = KBDLAYER_LICENSE_FLAGS_UNKNOWN; // 直近で読んだ／書いたLicenseLastFlags
 
 static KTIMER g_LicenseRetryTimer;
 static KDPC g_LicenseRetryDpc;
@@ -87,33 +93,38 @@ CollectLicenseTargets(
 }
 
 // INVALIDへ遷移したときに、全キーボードの生きた状態を中止する。永続設定は書き換えない。
+// NonGlobalOnly: フリー版の制限が付いたとき。保存先が Global 以外のキーボードだけを中止する
+// （そのキーボードは、これ以後ライセンスが無効のときと同じく素通しになる）。
 _IRQL_requires_max_(PASSIVE_LEVEL)
 static VOID
 AbortAllDevicesForLicense(
-    VOID
+    _In_ BOOLEAN NonGlobalOnly
     )
 {
     PDEVICE_EXTENSION targets[KBDLAYER_LICENSE_MAX_TARGETS];
     ULONG count = CollectLicenseTargets(targets);
 
     for (ULONG i = 0; i < count; i++) {
-        AbortLiveStateForDevice(targets[i]);
+        if (!NonGlobalOnly || targets[i]->PersistBinding != KBDLAYER_BINDING_GLOBAL) {
+            AbortLiveStateForDevice(targets[i]);
+        }
         IoReleaseRemoveLock(&targets[i]->RemoveLock, NULL);
     }
 }
 
-// LicenseTokenを読んで検証する。PASSIVE_LEVEL。
+// LicenseTokenを読んで検証する。有効ならFlagsにKBDLAYER_LICENSE_FLAG_*を返す。PASSIVE_LEVEL。
 _IRQL_requires_max_(PASSIVE_LEVEL)
 static BOOLEAN
 CheckLicenseToken(
-    VOID
+    _Out_ PULONG Flags
     )
 {
     WCHAR tokenBuf[KBDLAYER_LICENSE_TOKEN_CHARS] = {0};
 
+    *Flags = 0;
     RegReadServiceString(KBDLAYER_LICENSE_SERVICE_NAME, KBDLAYER_LICENSE_TOKEN_VALUE,
                          tokenBuf, RTL_NUMBER_OF(tokenBuf));
-    return (tokenBuf[0] != 0 && ValidateLicenseToken(tokenBuf)) ? TRUE : FALSE;
+    return (tokenBuf[0] != 0 && ValidateLicenseToken(tokenBuf, Flags)) ? TRUE : FALSE;
 }
 
 // 検証して、結果を状態へ反映する。戻りは反映後の状態。PASSIVE_LEVEL。
@@ -123,16 +134,29 @@ RevalidateAndApply(
     _In_ LICENSE_TRIGGER Trigger
     )
 {
-    BOOLEAN valid = CheckLicenseToken();
+    ULONG tokenFlags = 0;
+    BOOLEAN valid = CheckLicenseToken(&tokenFlags);
     LONG prev;
     LONG next;
+    ULONG prevFlags;
+    BOOLEAN restricted = FALSE; // フリー版の制限が新たに付いた
 
     KeWaitForSingleObject(&g_LicenseMutex, Executive, KernelMode, FALSE, NULL);
 
     prev = g_LicenseState;
+    prevFlags = (ULONG)g_LicenseFlags;
     next = prev;
     if (valid) {
         next = (LONG)KBDLAYER_LICENSE_STATE_VALID;
+        // フラグを状態より先に書く（制限を外すのも付けるのも、VALIDになる前に済ませる）。
+        if (tokenFlags != prevFlags) {
+            InterlockedExchange(&g_LicenseFlags, (LONG)tokenFlags);
+            DbgPrintEx(DPFLTR_IHVDRIVER_ID, DPFLTR_WARNING_LEVEL,
+                       "kbdlayer: license flags 0x%lx -> 0x%lx\n", prevFlags, tokenFlags);
+        }
+        restricted = (prev != (LONG)KBDLAYER_LICENSE_STATE_INVALID &&
+                      (tokenFlags & KBDLAYER_LICENSE_FLAG_GLOBAL_ONLY) != 0 &&
+                      (prevFlags & KBDLAYER_LICENSE_FLAG_GLOBAL_ONLY) == 0);
     } else {
         switch (Trigger) {
         case LicenseTriggerDefinitive:
@@ -175,12 +199,25 @@ RevalidateAndApply(
                        "kbdlayer: LicenseLastState write failed 0x%08X\n", st);
         }
     }
+    // 次回起動の暫定有効の間の制限に使う。VALIDで、値が変わったときだけ書く。
+    if (next == (LONG)KBDLAYER_LICENSE_STATE_VALID && g_LicensePersistedLastFlags != tokenFlags) {
+        NTSTATUS st = RegWriteDword(KBDLAYER_LICENSE_SERVICE_NAME, NULL, KBDLAYER_LICENSE_LASTFLAGS_VALUE, tokenFlags);
+        if (NT_SUCCESS(st)) {
+            g_LicensePersistedLastFlags = tokenFlags;
+        } else {
+            DbgPrintEx(DPFLTR_IHVDRIVER_ID, DPFLTR_ERROR_LEVEL,
+                       "kbdlayer: LicenseLastFlags write failed 0x%08X\n", st);
+        }
+    }
 
     KeReleaseMutex(&g_LicenseMutex, FALSE);
 
     // 有効だったものが無効になったら、生きた状態を中止する（永続設定は書き換えない）。
+    // フリー版の制限が付いたら、Global 以外のキーボードだけ中止する。
     if (prev != (LONG)KBDLAYER_LICENSE_STATE_INVALID && next == (LONG)KBDLAYER_LICENSE_STATE_INVALID) {
-        AbortAllDevicesForLicense();
+        AbortAllDevicesForLicense(FALSE);
+    } else if (restricted) {
+        AbortAllDevicesForLicense(TRUE);
     }
     return (ULONG)next;
 }
@@ -264,6 +301,16 @@ InitializeLicense(
     RegReadDword(KBDLAYER_LICENSE_SERVICE_NAME, KBDLAYER_LICENSE_LASTSTATE_VALUE, &lastState, 0);
     g_LicensePersistedLastState = (lastState == 1) ? 1 : 0;
 
+    // 暫定有効の間の制限。値が無ければ（以前のドライバから更新した直後など）、制限ありとして扱う。
+    {
+        ULONG lastFlags = KBDLAYER_LICENSE_FLAGS_UNKNOWN;
+        RegReadDword(KBDLAYER_LICENSE_SERVICE_NAME, KBDLAYER_LICENSE_LASTFLAGS_VALUE, &lastFlags,
+                     KBDLAYER_LICENSE_FLAGS_UNKNOWN);
+        g_LicensePersistedLastFlags = lastFlags;
+        g_LicenseFlags = (LONG)((lastFlags == KBDLAYER_LICENSE_FLAGS_UNKNOWN)
+                                ? KBDLAYER_LICENSE_FLAG_GLOBAL_ONLY : lastFlags);
+    }
+
     // 再検証を続ける期間（と、暫定有効の期限）。ここからの5分。
     g_LicenseProvisionalDeadline = (LONGLONG)(KeQueryInterruptTime() + KBDLAYER_LICENSE_PROVISIONAL_100NS);
     g_LicenseState = (lastState == 1)
@@ -271,7 +318,8 @@ InitializeLicense(
         : (LONG)KBDLAYER_LICENSE_STATE_INVALID;
 
     DbgPrintEx(DPFLTR_IHVDRIVER_ID, DPFLTR_INFO_LEVEL,
-               "kbdlayer: license initial state=%ld (LicenseLastState=%lu)\n", g_LicenseState, lastState);
+               "kbdlayer: license initial state=%ld flags=0x%lx (LicenseLastState=%lu)\n",
+               g_LicenseState, (ULONG)g_LicenseFlags, lastState);
 
     // 制御デバイスが無いと作業項目を確保できず、再検証できない。暫定有効は期限で自動的に無効になる。
     if (ControlDeviceObject != NULL) {
@@ -321,7 +369,8 @@ _IRQL_requires_max_(PASSIVE_LEVEL)
 NTSTATUS
 LicenseRevalidate(
     _In_ ULONG Mode,
-    _Out_ PULONG State
+    _Out_ PULONG State,
+    _Out_ PULONG Flags
     )
 {
     LICENSE_TRIGGER trigger;
@@ -334,10 +383,12 @@ LicenseRevalidate(
         trigger = LicenseTriggerSoft;
     } else {
         *State = LicenseGetState();
+        *Flags = LicenseGetFlags();
         return STATUS_INVALID_PARAMETER;
     }
 
     *State = RevalidateAndApply(trigger);
+    *Flags = LicenseGetFlags();
     return STATUS_SUCCESS;
 }
 
@@ -351,6 +402,15 @@ LicenseGetState(
         return KBDLAYER_LICENSE_STATE_INVALID; // 期限切れ（再検証のタイマーがまだ状態を落としていない）
     }
     return (ULONG)g_LicenseState;
+}
+
+_IRQL_requires_max_(DISPATCH_LEVEL)
+ULONG
+LicenseGetFlags(
+    VOID
+    )
+{
+    return LicenseIsEffective() ? (ULONG)g_LicenseFlags : 0;
 }
 
 #else // KBDLAYER_PRO
@@ -380,10 +440,12 @@ _IRQL_requires_max_(PASSIVE_LEVEL)
 NTSTATUS
 LicenseRevalidate(
     _In_ ULONG Mode,
-    _Out_ PULONG State
+    _Out_ PULONG State,
+    _Out_ PULONG Flags
     )
 {
     *State = KBDLAYER_LICENSE_STATE_VALID;
+    *Flags = 0;
     return (Mode == KBDLAYER_REVALIDATE_DEFINITIVE || Mode == KBDLAYER_REVALIDATE_SOFT)
         ? STATUS_SUCCESS : STATUS_INVALID_PARAMETER;
 }
@@ -395,6 +457,15 @@ LicenseGetState(
     )
 {
     return KBDLAYER_LICENSE_STATE_VALID;
+}
+
+_IRQL_requires_max_(DISPATCH_LEVEL)
+ULONG
+LicenseGetFlags(
+    VOID
+    )
+{
+    return 0;
 }
 
 #endif // KBDLAYER_PRO

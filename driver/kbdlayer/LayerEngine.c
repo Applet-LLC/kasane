@@ -937,7 +937,7 @@ ResolveLayerAction(
     // キャリブレーションウィザードのキャプチャ記録は、Combo/TapHold等より前に
     // 動く必要があるためResolveCalibration（ServiceCallbackの先頭）へ移した。
 
-    if (!devExt->LayerMapEnabled || devExt->LayerMap == NULL || !LicenseIsEffective()) {
+    if (!devExt->LayerMapEnabled || devExt->LayerMap == NULL || !LicenseIsEffectiveForDevice(devExt)) {
         // マップが無効・未設定、またはライセンスが実効でなくても、有効だった間に押されたキーの
         // 解放だけは記録どおりに処理する（押しっぱなしを残さないため）。記録が無ければ何もしない。
         if (devExt->HeldKeyCount == 0) {
@@ -2390,7 +2390,7 @@ ResolveModdedKey(
             // マップがOFFのとき（押している間にOFF・緊急解除された）は、One Shotにしない（実機試験D-2:
             // OFFの後に離したOSMが、次のキーまで修飾キーを持ち越していた）。
             BOOLEAN toOneShot = (action.Type == KBDLAYER_ACTION_ONESHOT_MOD &&
-                                 devExt->LayerMapEnabled && LicenseIsEffective() &&
+                                 devExt->LayerMapEnabled && LicenseIsEffectiveForDevice(devExt) &&
                                  !devExt->OsmUsedWhileHeld && devExt->OsmHeldScanCode == scanCode);
             SetHeldAddedModsLocked(devExt, held, 0);
             SetHeldKeyLocked(devExt, scanCode, KBDLAYER_HELD_NONE, NULL);
@@ -2442,7 +2442,7 @@ ResolveModdedKey(
 
         if (isBreak) {
             SetHeldKeyLocked(devExt, scanCode, KBDLAYER_HELD_NONE, NULL);
-        } else if ((devExt->EnabledFeatures & KBDLAYER_FEATURE_MACRO) && LicenseIsEffective()) {
+        } else if ((devExt->EnabledFeatures & KBDLAYER_FEATURE_MACRO) && LicenseIsEffectiveForDevice(devExt)) {
             // まだ押されている条件の修飾キーだけを離す。
             UCHAR stillDown = (UCHAR)(held->Action.Param2 & (devExt->RealModsDown | AddedModsUnion(devExt)));
             BeginKeyOverrideMacroLocked(devExt, held->Action.Param1, stillDown,
@@ -2460,7 +2460,7 @@ ResolveModdedKey(
 
     // --- 新しい押下 ---
     if (isBreak || held->State != KBDLAYER_HELD_NONE ||
-        !devExt->LayerMapEnabled || devExt->LayerMap == NULL || !LicenseIsEffective()) {
+        !devExt->LayerMapEnabled || devExt->LayerMap == NULL || !LicenseIsEffectiveForDevice(devExt)) {
         KeReleaseSpinLock(&devExt->EngineLock, oldIrql);
         return FALSE;
     }
@@ -2650,7 +2650,7 @@ NeedsSingleEventDispatch(
     // Key Overrideの表がある間も1件ずつ（条件の修飾キーの判定と、一時的に離す処理を1件ずつ行うため）。
     needs = (devExt->ModdedHeldCount != 0) ||
             devExt->ComboPendingActive || devExt->ComboConfirmed || devExt->ComboDraining ||
-            (devExt->LayerMapEnabled && devExt->LayerMap != NULL && LicenseIsEffective() &&
+            (devExt->LayerMapEnabled && devExt->LayerMap != NULL && LicenseIsEffectiveForDevice(devExt) &&
              (devExt->LayerMap->NeedsSingleEvents || anyCombo ||
               (devExt->KeyOverrideCount != 0 && (devExt->EnabledFeatures & KBDLAYER_FEATURE_KEYOVERRIDE))));
     KeReleaseSpinLock(&devExt->EngineLock, oldIrql);
@@ -6401,7 +6401,7 @@ NicolaIsActiveLocked(
 
     // ライセンスが実効でない間は無効（INVALIDへの遷移では、AbortLiveStateForDeviceが状態を片付ける）。
     if (table == NULL || !table->Enabled || !devExt->LayerMapEnabled || devExt->LayerMap == NULL ||
-        !LicenseIsEffective()) {
+        !LicenseIsEffectiveForDevice(devExt)) {
         return FALSE;
     }
     return (EffectiveLayerMaskLocked(devExt) & (1UL << table->Layer)) != 0;

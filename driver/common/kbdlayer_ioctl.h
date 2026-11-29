@@ -1188,8 +1188,18 @@ typedef struct _KBDLAYER_REVALIDATE_LICENSE_INPUT {
     ULONG Mode; // KBDLAYER_REVALIDATE_*
 } KBDLAYER_REVALIDATE_LICENSE_INPUT, *PKBDLAYER_REVALIDATE_LICENSE_INPUT;
 
+// ライセンスの制限（KBDLAYER_REVALIDATE_LICENSE_OUTPUT::Flags。2026-11-30）。トークンのペイロードの
+// "ed"（版）から決まる。ed が無いトークン（以前のサブスク版）は、制限なし（0）。
+// GLOBAL_ONLY: フリー版（"ed":"f"）。キーボードを区別しないモードだけで動く。永続化の保存先が
+//   すべてのキーボードで共有（KBDLAYER_BINDING_GLOBAL）のキーボードだけ機能が効き、ほかのキーボードは
+//   ライセンスが無効のときと同じく素通しになる。SET_DEVICE_SCOPE で Global 以外へ切り替えることは
+//   STATUS_ACCESS_DENIED で拒否する（Global へは切り替えられる）。
+#define KBDLAYER_LICENSE_FLAG_GLOBAL_ONLY  0x00000001UL
+
+// 出力バッファは State だけ（4バイト）でもよい。8バイト以上あれば Flags も返す。
 typedef struct _KBDLAYER_REVALIDATE_LICENSE_OUTPUT {
     ULONG State; // 再検証の後のKBDLAYER_LICENSE_STATE_*
+    ULONG Flags; // KBDLAYER_LICENSE_FLAG_*（State が INVALID のときは 0）
 } KBDLAYER_REVALIDATE_LICENSE_OUTPUT, *PKBDLAYER_REVALIDATE_LICENSE_OUTPUT;
 
 #endif // _KBDLAYER_COMMON_IOCTL_H_

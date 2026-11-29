@@ -1,12 +1,15 @@
 /*
  * kbdlayer LicenseToken validation -- ECDSA P-256 + SHA-256 + expiry + machine binding
  *
- * kbdaddid/token.c からのフォーク。検証ロジック自体は変更していない。
+ * kbdaddid/token.c からのフォーク。2026-11-30 に、版（"ed"）の読み取りを足した。
  *
  * Token format:
  *   <base64url(payloadJSON)>.<base64url(sig)>
  *
- *   payloadJSON  : {"uid":"...","mid":"<MachineGuid>","exp":<unix_ts>,"ver":1}
+ *   payloadJSON  : {"mid":"<MachineGuid>","exp":<unix_ts>,"ver":1,"ed":"s|f|p|t","uid":"..."}
+ *                  ed は無くてもよい（以前のトークン。制限なし）。"f"（フリー版）のときだけ制限がつく。
+ *                  ed は uid より前に置かれる（uid は利用者の入力に由来しうる。JsonGetStr は最初の一致を
+ *                  返すので、uid の中に "ed":"f" のような文字列を入れられても、前にある本物を読む）。
  *   sig          : ECDSA P-256 raw r||s (64 bytes) over SHA-256(base64url(payloadJSON))
  *
  * Public key is embedded in s_PubKeyBlob below (BCRYPT_ECCPUBLIC_BLOB, 72 bytes).
@@ -21,6 +24,7 @@
 #include <bcrypt.h>
 #include "token.h"
 #include "..\common\regutil.h"
+#include "..\common\kbdlayer_ioctl.h"
 
 #if defined(ALLOC_PRAGMA)
 #pragma alloc_text(PAGE, ValidateLicenseToken)
@@ -352,10 +356,11 @@ static BOOLEAN AsciiEqCI(const char* a, const char* b)
 /* ================================================================== */
 
 _IRQL_requires_max_(PASSIVE_LEVEL)
-BOOLEAN ValidateLicenseToken(_In_ PCWSTR tokenStr)
+BOOLEAN ValidateLicenseToken(_In_ PCWSTR tokenStr, _Out_ PULONG Flags)
 {
     PAGED_CODE();
 
+    *Flags = 0;
     if (!tokenStr || tokenStr[0] == 0) return FALSE;
 
     /* -- Measure token string length (cap at safety limit) -- */
@@ -461,6 +466,14 @@ BOOLEAN ValidateLicenseToken(_In_ PCWSTR tokenStr)
         return FALSE;
     }
     KBDLAYER_TRACE("token: machine ID OK\n");
+
+    /* -- Edition (optional). "f" = free: keyboard-indistinguishing mode only -- */
+    char edTok[8];
+    if (JsonGetStr((char*)json, jsonLen, "ed", edTok, sizeof(edTok)) &&
+        edTok[0] == 'f' && edTok[1] == '\0') {
+        *Flags = KBDLAYER_LICENSE_FLAG_GLOBAL_ONLY;
+    }
+    KBDLAYER_TRACE("token: flags=0x%lx\n", *Flags);
 
     return TRUE;
 }

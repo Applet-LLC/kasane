@@ -426,6 +426,12 @@ HandleSetDeviceScope(
         return STATUS_INVALID_PARAMETER;
     }
 
+    // フリー版は、キーボードを区別しないモード（Global）だけで動く。Global 以外への切り替えは拒否する。
+    if ((LicenseGetFlags() & KBDLAYER_LICENSE_FLAG_GLOBAL_ONLY) != 0 &&
+        input->Binding != KBDLAYER_BINDING_GLOBAL) {
+        return STATUS_ACCESS_DENIED;
+    }
+
     devExt = FindDeviceExtensionByUniqId(input->Target.UniqId, Irp);
     if (devExt == NULL) {
         return STATUS_NOT_FOUND;
@@ -1461,6 +1467,7 @@ HandleRevalidateLicense(
     ULONG outputLen = IrpSp->Parameters.DeviceIoControl.OutputBufferLength;
     ULONG mode;
     ULONG state = 0;
+    ULONG flags = 0;
     NTSTATUS status;
 
     *BytesReturned = 0;
@@ -1468,20 +1475,25 @@ HandleRevalidateLicense(
     if (SystemBuffer == NULL || inputLen < sizeof(KBDLAYER_REVALIDATE_LICENSE_INPUT)) {
         return STATUS_INVALID_PARAMETER;
     }
-    if (outputLen < sizeof(KBDLAYER_REVALIDATE_LICENSE_OUTPUT)) {
+    // State だけ（4バイト）の出力も受け付ける（Flags は 2026-11-30 に足した）。
+    if (outputLen < RTL_SIZEOF_THROUGH_FIELD(KBDLAYER_REVALIDATE_LICENSE_OUTPUT, State)) {
         return STATUS_BUFFER_TOO_SMALL;
     }
 
     // METHOD_BUFFERED: 出力は同じバッファに書くので、入力を先に読んでおく。
     mode = ((PKBDLAYER_REVALIDATE_LICENSE_INPUT)SystemBuffer)->Mode;
 
-    status = LicenseRevalidate(mode, &state);
+    status = LicenseRevalidate(mode, &state, &flags);
     if (!NT_SUCCESS(status)) {
         return status;
     }
 
     ((PKBDLAYER_REVALIDATE_LICENSE_OUTPUT)SystemBuffer)->State = state;
-    *BytesReturned = sizeof(KBDLAYER_REVALIDATE_LICENSE_OUTPUT);
+    *BytesReturned = RTL_SIZEOF_THROUGH_FIELD(KBDLAYER_REVALIDATE_LICENSE_OUTPUT, State);
+    if (outputLen >= sizeof(KBDLAYER_REVALIDATE_LICENSE_OUTPUT)) {
+        ((PKBDLAYER_REVALIDATE_LICENSE_OUTPUT)SystemBuffer)->Flags = flags;
+        *BytesReturned = sizeof(KBDLAYER_REVALIDATE_LICENSE_OUTPUT);
+    }
     return STATUS_SUCCESS;
 }
 

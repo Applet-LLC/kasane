@@ -624,14 +624,15 @@ VOID ServiceCallback(
     // （DeviceExtension.hのOutputLockの説明参照）。出口（関数末尾）まで保持する。
     KeAcquireSpinLock(&devExt->OutputLock, &outputIrql);
 
-    // DeviceIdが0（未識別）か、ライセンスが実効でない間は素通し。DeviceIdはライセンスと無関係に
+    // DeviceIdが0（未識別）か、ライセンスが実効でない間は素通し（フリー版で、保存先が Global でない
+    // キーボードも同じ。LicenseIsEffectiveForDevice）。DeviceIdはライセンスと無関係に
     // AddDeviceで算出済みなので、DeviceId != 0 だけでは足りない。VALIDのときはLicenseIsEffectiveの
     // 判定はvolatileの読み出し1回で済む。判定は、この呼び出しの中で1回だけ行う（OutputLockを保持して
     // いる間にINVALIDへ遷移しても、AbortLiveStateForDeviceがOutputLockを待つので、この呼び出しは
     // 最後まで一貫した状態で動く）。
     // （キャリブレーションウィザードのCAPTURE_NEXT_KEYはDeviceId確定後にしか呼べないため、
     // この経路には影響しない）
-    BOOLEAN licensed = (devExt->DeviceId != 0 && LicenseIsEffective());
+    BOOLEAN licensed = (devExt->DeviceId != 0 && LicenseIsEffectiveForDevice(devExt));
 
     // 優先キーボード（Priority.c）。ライセンスの状態・DeviceIdに関わらず働く。最初の押下で、この
     // キーボードを使用中にする（ほかのキーボードの抑止が、ここで決まることがある）。
@@ -939,7 +940,7 @@ NTSTATUS ReadComplete(PDEVICE_OBJECT DeviceObject, PIRP Irp, PVOID Context) {
     PDEVICE_EXTENSION devExt = (PDEVICE_EXTENSION)DeviceObject->DeviceExtension;
 
     // DeviceIdが未識別、またはライセンスが実効でないなら何もしない
-    if (devExt->DeviceId == 0 || !LicenseIsEffective()) {
+    if (devExt->DeviceId == 0 || !LicenseIsEffectiveForDevice(devExt)) {
         DbgPrint("kbdlayer: License disabled; not modifying ExtraInformation\n");
         if (Irp->PendingReturned) {
             IoMarkIrpPending(Irp);
