@@ -25,6 +25,8 @@ public sealed class LicenseService
     // 直近のアクティベートの版（LicenseEditions.*）。評価版と Pro の間は、RefreshAsync が
     // ライセンスサーバーに一切問い合わせない（評価版は期限で終わり、Pro は有効にした後は止めないため）。
     private string _edition = LicenseEditions.Subscription;
+    // キーの有効化で版が変わったことを Worker に知らせる（Pro の間は定期チェックを止めて、これを待つ）。
+    private readonly SemaphoreSlim _editionChanged = new(0, 1);
 
     public LicenseService(
         ILogger<LicenseService> logger,
@@ -44,6 +46,15 @@ public sealed class LicenseService
     // ---------------------------------------------------------------
     // 状態読み取り（スレッドセーフ）
     // ---------------------------------------------------------------
+
+    /// <summary>今の版（LicenseEditions.*）。</summary>
+    public string CurrentEdition
+    {
+        get { lock (_lock) { return _edition; } }
+    }
+
+    /// <summary>キーの有効化で版が変わるまで待つ。</summary>
+    public Task WaitForEditionChangeAsync(CancellationToken ct) => _editionChanged.WaitAsync(ct);
 
     public LicenseStatus GetStatus()
     {
@@ -243,14 +254,21 @@ public sealed class LicenseService
         // 再アクティベートに成功したので、古い無効化理由は表示され続けないよう消す。
         _state.ClearLastRejectionReason();
 
+        bool editionChanged;
         lock (_lock)
         {
+            editionChanged = _edition != edition;
             _isActive = true;
             _licenseKey = licenseKey;
             _userEmail = email;
             _tokenExpiry = expiry;
             _lastRejectionReason = null;
             _edition = edition;
+        }
+        if (editionChanged)
+        {
+            // 最大 1 なので、待っている側が受け取る前に続けて変わっても、知らせは 1 回分だけ残る。
+            try { _editionChanged.Release(); } catch (SemaphoreFullException) { }
         }
 
         _logger.LogInformation("License applied. expiry={Expiry} email={Email} edition={Edition}", expiry, email, edition);

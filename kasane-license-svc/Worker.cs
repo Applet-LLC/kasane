@@ -3,6 +3,9 @@ namespace KasaneLicenseSvc;
 /// <summary>
 /// 24 時間ごとにサブスクリプション状態を Gumroad で再検証する。
 /// サービス起動時にも一度実行して保存済みライセンスキーを回復する。
+/// Pro の間は、起動時の 1 回だけにして、定期チェックを止める（Pro は有効にした後は再確認しないので、
+/// 24 時間ごとに見直すものが無い）。License Manager で別の版のキーを有効にしたら、定期チェックを再開する。
+/// License Manager の「ライセンスを再確認」は、この定期チェックとは別の経路（PipeServer の refresh）で動く。
 /// </summary>
 public sealed class Worker : BackgroundService
 {
@@ -56,9 +59,19 @@ public sealed class Worker : BackgroundService
         {
             try
             {
+                if (_license.CurrentEdition == LicenseEditions.Pro)
+                {
+                    // Pro の間は止める。別の版のキーが有効になったら、そこから 24 時間ごとに戻る。
+                    _logger.LogInformation("Worker: Pro license, periodic refresh stopped until the edition changes");
+                    await _license.WaitForEditionChangeAsync(stoppingToken);
+                    continue;
+                }
                 await Task.Delay(CheckInterval, stoppingToken);
             }
             catch (OperationCanceledException) { break; }
+
+            // 待っている間に Pro のキーが有効になったら、何もしない（次の周で止まる）。
+            if (_license.CurrentEdition == LicenseEditions.Pro) continue;
 
             try
             {
