@@ -66,9 +66,11 @@ try {
     Select-TabById $dlg "TabHelper"
     $actions = Find-ChildByAutomationId $dlg "ActionsList"
     $triggers = Find-ChildByAutomationId $dlg "TriggersList"
+    Select-Radio (Find-ChildByAutomationId $dlg "HelperScopeGlobal")
+    Start-Sleep -Milliseconds 300
+    # 「全キーボード共通」に切り替えてから数える（切り替える前に数えると、試験機の「このキーボード」に動作があるときに食い違う）
     $a0 = Count-Items $actions
     $t0 = Count-Items $triggers
-    Select-Radio (Find-ChildByAutomationId $dlg "HelperScopeGlobal")
 
     $before = Get-AllTopWindowHandles $proc.Id
     Invoke-Element (Find-ChildByAutomationId $dlg "AddActionButton")

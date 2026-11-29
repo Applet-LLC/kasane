@@ -882,6 +882,26 @@ int CmdPrioritySet(IoctlClient* client, int argc, char** argv) {
 
     if (!client->SetPriorityPolicy(policy)) return 1;
     printf("SET_PRIORITY_POLICY ok.\n");
+
+    // ID は全体の一致（大文字・小文字は区別しない）なので、先頭だけ（例: REV_ の無い model:）を渡すと、黙って効かない。
+    // 今つながっているどのキーボードにも一致しないエントリを知らせる（保存はそのまま。挿していないキーボードを登録することもある）。
+    KBDLAYER_PRIORITY_STATE_OUTPUT header;
+    std::vector<KBDLAYER_PRIORITY_DEVICE_STATE> devices;
+    if (client->GetPriorityState(&header, &devices)) {
+        for (ULONG i = 0; i < policy.EntryCount; i++) {
+            const KBDLAYER_PRIORITY_ENTRY& e = policy.Entries[i];
+            bool hit = false;
+            for (const KBDLAYER_PRIORITY_DEVICE_STATE& d : devices) {
+                const WCHAR* target = e.Match == KBDLAYER_PRIORITY_MATCH_MODEL ? d.HardwareId : d.InstanceId;
+                if (_wcsicmp(target, e.Id) == 0) { hit = true; break; }
+            }
+            if (!hit) {
+                printf("Warning: [%lu] %s:%ls matches no keyboard connected now. The ID must be the whole "
+                       "instance: or model: line of --priority-status (model: includes REV_).\n",
+                       i, e.Match == KBDLAYER_PRIORITY_MATCH_MODEL ? "model" : "instance", e.Id);
+            }
+        }
+    }
     return CmdPriorityStatus(client);
 }
 
