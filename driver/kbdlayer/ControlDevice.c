@@ -1497,6 +1497,29 @@ HandleRevalidateLicense(
     return STATUS_SUCCESS;
 }
 
+// ライセンスの状態の取得（GET_LICENSE_STATE。読み出しのみ。再検証はしない）。
+_IRQL_requires_max_(PASSIVE_LEVEL)
+static NTSTATUS
+HandleGetLicenseState(
+    _In_ PIO_STACK_LOCATION IrpSp,
+    _In_opt_ PVOID SystemBuffer,
+    _Out_ PULONG BytesReturned
+    )
+{
+    ULONG outputLen = IrpSp->Parameters.DeviceIoControl.OutputBufferLength;
+    PKBDLAYER_REVALIDATE_LICENSE_OUTPUT out = (PKBDLAYER_REVALIDATE_LICENSE_OUTPUT)SystemBuffer;
+
+    *BytesReturned = 0;
+
+    if (SystemBuffer == NULL || outputLen < sizeof(KBDLAYER_REVALIDATE_LICENSE_OUTPUT)) {
+        return STATUS_BUFFER_TOO_SMALL;
+    }
+    out->State = LicenseGetState();
+    out->Flags = LicenseGetFlags();
+    *BytesReturned = sizeof(KBDLAYER_REVALIDATE_LICENSE_OUTPUT);
+    return STATUS_SUCCESS;
+}
+
 // キーを送出する（KBDLAYER_SEND_KEY_INPUTのコメント参照）。同期で完了し、保留しない。
 _IRQL_requires_max_(PASSIVE_LEVEL)
 static NTSTATUS
@@ -1706,6 +1729,9 @@ DispatchControlIoctl(
         break;
     case IOCTL_KBDLAYER_GET_DEVICE_SCOPE:
         status = HandleGetDeviceScope(Irp, irpSp, systemBuffer, &bytesReturned);
+        break;
+    case IOCTL_KBDLAYER_GET_LICENSE_STATE:
+        status = HandleGetLicenseState(irpSp, systemBuffer, &bytesReturned);
         break;
     case IOCTL_KBDLAYER_SET_DEVICE_SCOPE:
         status = HandleSetDeviceScope(Irp, irpSp, systemBuffer, &bytesReturned);
