@@ -11,7 +11,7 @@
 
   <PropertyGroup>
     <!--
-      Edition: Subscription（既定。kasane-subscription.zip）または Pro（買い切り版 kasane Pro。kasane-pro.zip）。
+      Edition: Subscription（既定。kasane.zip）または Pro（買い切り版 kasane Pro。kasane-pro.zip）。
       msbuild setup\KasaneSetup.csproj /p:Edition=Pro で Pro を作る。Pro は、ライセンス管理サービスと License Manager を作らず・入れず、
       キーの確認ツール kasane-pro-activator を MSI に埋め込む。ドライバは Prepare-Staging.ps1 が driver\signed-pro か Release-Pro を使う。
     -->
@@ -81,7 +81,7 @@
           DestinationFolder="$(MSBuildProjectDirectory)\bin\$(Configuration)\"
           Condition="Exists('$(MSBuildProjectDirectory)\staging\launcher\$(LauncherExe)')" />
     <!-- Step 7: bundle the launcher + both MSIs + bilingual READMEs/licenses into a single
-         distributable zip (dist\kasane-subscription.zip。Pro は dist\kasane-pro.zip). -->
+         distributable zip (dist\kasane.zip。Pro は dist\kasane-pro.zip). -->
     <Exec Command="powershell -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\Package-Dist.ps1&quot; -Configuration &quot;$(Configuration)&quot; -Edition $(Edition)" />
   </Target>
 </Project>

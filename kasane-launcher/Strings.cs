@@ -52,11 +52,11 @@ internal static class Strings
 
     public static string VerifyFailedTitle => IsJapanese ? "ライセンスキーを確認できません" : "License Key Check Failed";
 #else
-    public static string WindowTitle => IsJapanese ? "かさね Subscription セットアップ" : "kasane Subscription Setup";
+    public static string WindowTitle => IsJapanese ? "かさね セットアップ" : "kasane Setup";
 
     public static string Description => IsJapanese
-        ? "かさね サブスクリプションライセンス版をインストールします。\nライセンスキーの入力は、インストール完了後に表示される「License Manager」から行います。"
-        : "This installs the kasane subscription license edition.\nYou'll enter your license key afterward, from the License Manager it installs.";
+        ? "かさねをインストールします。\nライセンスキー（サブスク、Pro、フリー版、評価版）の入力は、インストール完了後に表示される「License Manager」から行います。"
+        : "This installs kasane.\nYou'll enter your license key (Subscription, Pro, Free, or Trial) afterward, from the License Manager it installs.";
 #endif
 
     /// <summary>二重起動したときに、先のウィンドウを探すための、両言語のタイトル。</summary>

@@ -6,7 +6,8 @@
 # $ErrorActionPreference の設定より前に置く必要がある。
 param(
     [string] $Configuration = "Release",
-    # Subscription（kasane-subscription.zip）または Pro（買い切り版。kasane-pro.zip）
+    # Subscription（kasane.zip。フリー・評価・サブスク・Pro のどのキーでも使う配布物）または
+    # Pro（ライセンスの絡まない素のドライバの版。kasane-pro.zip）
     [ValidateSet("Subscription", "Pro")][string] $Edition = "Subscription"
 )
 
@@ -21,7 +22,7 @@ $launcherName = if ($isPro) { "Install-kasane-pro.exe" } else { "Install-kasane.
 $msiPrefix = if ($isPro) { "KasaneProSetup" } else { "KasaneSetup" }
 $distDir = Join-Path $setupDir "dist"
 $stagingDir = Join-Path $distDir "_staging"
-$zipPath = Join-Path $distDir $(if ($isPro) { "kasane-pro.zip" } else { "kasane-subscription.zip" })
+$zipPath = Join-Path $distDir $(if ($isPro) { "kasane-pro.zip" } else { "kasane.zip" })
 
 $requiredFiles = @(
     $launcherName,

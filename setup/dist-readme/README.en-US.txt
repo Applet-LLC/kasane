@@ -1,4 +1,4 @@
-kasane Subscription - Installation Guide 1.03 2026-11-25 Applet LLC
+kasane - Installation Guide 1.03 2026-11-25 Applet LLC
 ==============================================================
 
 This package installs a key remapping tool named kasane. The installer
@@ -11,31 +11,37 @@ IME is on.
 
 kasane's device identification is forked from kbdaddid.sys and keeps its
 per-device identification mechanism as it is. A layer keymap can be applied to
-one specific keyboard even when several keyboards are connected at once.
+one specific keyboard even when several keyboards are connected at once
+(except with the Free edition).
 
-This edition's functionality is provided according to your Gumroad
-subscription.
+The features become available according to the license key you enter in
+License Manager. There are four kinds of keys, and all of them work with kasane
+installed by this installer.
+- Subscription: all features. The license is checked at startup and about once
+  every 24 hours.
+- Pro (one-time purchase): all features. Checked only at activation; no expiry.
+- Free: all keyboards use the same settings (you can't use different settings
+  for each keyboard). Checked the same way as Subscription.
+- Trial: all features for 6 days.
 
 
 Requirements
 ------------
 - Windows 11 25H2 (x64 or ARM64)
 - Administrator privileges for installation
-- An internet connection. The license management service connects to the license server
-  (operated by Applet LLC) about once every 24 hours to re-check whether your
-  subscription is active. Your license key and a computer identifier are sent;
-  the server neither stores nor logs them.
-  It uses the last successful check, so the feature keeps working for up to 7
-  days even without a network connection.
+- An internet connection. At activation, and for Subscription and Free about
+  once every 24 hours, the license management service connects to the license
+  server (operated by Applet LLC) to check whether your license is valid. Your
+  license key and a computer identifier are sent; the server neither stores nor
+  logs them. It uses the last successful check, so the feature keeps working
+  for up to 7 days even without a network connection. Pro does not connect
+  after activation.
   It connects to https://kasane-license.applet-llc.workers.dev (HTTPS, port 443).
   If a corporate network or security software blocks it, activation fails.
 
 
 Installation
 ------------
-
-This edition and the Pro edition cannot be installed on the same PC at the same
-time.
 
 1. Run "Install-kasane.exe".
 
@@ -57,7 +63,9 @@ time.
 5. A system restart is required to complete the installation.
 
 6. After the restart, "kasane License Manager" starts automatically. Enter the
-   license key you purchased on Gumroad to activate it.
+   license key you purchased (or obtained) on Gumroad to activate it.
+   To switch to another key later (for example, from Free to Subscription or
+   Pro), press "Use another key" in License Manager.
 
 7. Restart once more, or reconnect your keyboard, and the feature becomes
    usable.
@@ -86,8 +94,9 @@ taskbar (inside the "^" flyout when hidden).
   move settings to another keyboard or another PC. A nodoka settings file can
   also be converted and imported.
 
-If your subscription license becomes inactive, the layer remapping feature
-stops working. Basic keyboard input keeps working as it is.
+Without a valid license (for example, after the subscription ends or the trial
+expires), the layer remapping feature stops working. Basic keyboard input keeps
+working as it is.
 
 
 Help
@@ -132,7 +141,7 @@ and the third-party folder are also placed directly in the installation folder
 Uninstallation
 --------------
 1. First open kasane and press "OFF". The keyboard remapping is disabled.
-2. Remove "kasane Subscription" from "Installed apps" in Windows Settings
+2. Remove "kasane" from "Installed apps" in Windows Settings
    (administrator rights are required).
 3. Restart your PC. The driver is in use by your keyboard, so its removal
    completes at the restart. Until then the driver may keep running (if you
