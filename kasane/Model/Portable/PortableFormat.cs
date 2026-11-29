@@ -54,6 +54,8 @@ public sealed class PortableRecovery
     /// <summary>緊急解除の組み合わせ（スキャンコード。ドライバ全体で1つ）。</summary>
     public List<ushort>? EmergencyRelease { get; set; }
     public PortableI8042? I8042 { get; set; }
+    /// <summary>優先キーボード（ドライバ全体で1つ。2026-11-29）。無い（以前のエクスポート）なら変えない。</summary>
+    public PortablePriority? Priority { get; set; }
     /// <summary>キーボードごとの共有範囲（0 = 同じ型番で共有、1 = この1台だけ、2 = すべてのキーボードで共有）。</summary>
     public List<PortableDeviceScope>? DeviceScopes { get; set; }
     /// <summary>利用者が「KLEから追加」で保存したレイアウト（同梱のものは含めない）。</summary>
@@ -89,6 +91,24 @@ public sealed class PortableI8042Profile
     public string? Identifier { get; set; }
     public string? LayerJpn { get; set; }
     public string? LayerKor { get; set; }
+}
+
+/// <summary>
+/// 優先キーボードの設定（<see cref="Kasane.Interop.PriorityPolicy"/>）。ID はその PC のデバイスのものなので、同じ PC への復元向け。
+/// Mode は <see cref="Kasane.Interop.PriorityMode"/> の名前、Match は <see cref="Kasane.Interop.PriorityMatch"/> の名前。
+/// </summary>
+public sealed class PortablePriority
+{
+    public bool Enabled { get; set; }
+    public string? Mode { get; set; }
+    public bool AllowInternal { get; set; }
+    public List<PortablePriorityEntry> Entries { get; set; } = new();
+}
+
+public sealed class PortablePriorityEntry
+{
+    public string? Match { get; set; }
+    public string? Id { get; set; }
 }
 
 public sealed class PortableDeviceScope

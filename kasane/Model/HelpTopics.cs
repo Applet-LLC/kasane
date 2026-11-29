@@ -50,6 +50,7 @@ public static class HelpTopics
     public const string SettingsScope = "settings-scope";
     public const string SettingsDataDir = "settings-data-dir";
     public const string SettingsI8042 = "settings-i8042";
+    public const string SettingsPriority = "settings-priority";
     public const string SettingsDesktop = "settings-desktop";
     public const string SettingsAbout = "settings-about";
     public const string Export = "export";
@@ -99,6 +100,7 @@ public static class HelpTopics
         [SettingsScope] = new("13-settings.html", "scope"),
         [SettingsDataDir] = new("13-settings.html", "data-dir"),
         [SettingsI8042] = new("13-settings.html", "i8042"),
+        [SettingsPriority] = new("13-settings.html", "priority"),
         [SettingsDesktop] = new("13-settings.html", "desktop"),
         [SettingsAbout] = new("13-settings.html", "about"),
         [Export] = new("14-import-export.html", "export"),

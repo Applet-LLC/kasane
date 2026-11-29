@@ -15,7 +15,7 @@ public enum HelperEditMode
 }
 
 /// <summary>
-/// ヘルパー動作1つの編集（2026-10-08、P4）。動作の種類（Launch / Open / Sequence / AppLayer / PauseToggle）で入力欄が変わる。
+/// ヘルパー動作1つの編集（2026-10-08、P4）。動作の種類（Launch / Open / Sequence / AppLayer / PauseToggle / PriorityKeyboard など）で入力欄が変わる。
 /// OKで検証が通ったときだけ結果（<see cref="ResultBody"/> など）に入る。
 /// </summary>
 public sealed class HelperActionEditorWindow : Window
@@ -29,6 +29,13 @@ public sealed class HelperActionEditorWindow : Window
         (HelperActionBody.PauseToggle, Loc.T("一時停止・再開", "Pause / resume (PauseToggle)")),
         (HelperActionBody.TextInput, Loc.T("文字列を入力する", "Type text (Text)")), // 末尾に足す（UI Automation 試験が種類を番号で選ぶため）
         (HelperActionBody.KillLine, Loc.T("行末まで切り取る", "Cut to end of line (KillLine)")),
+        (HelperActionBody.PriorityKeyboard, Loc.T("優先キーボードの有効・無効", "Priority keyboard on/off (PriorityKeyboard)")),
+    };
+
+    private static readonly string[] PriorityOpValues = { "Toggle", "On", "Off" };
+    private static string[] PriorityOpLabels => new[]
+    {
+        Loc.T("押すたびに切り替える", "Toggle: switch each time you press"), Loc.T("有効にする", "On: turn on"), Loc.T("無効にする", "Off: turn off"),
     };
 
     private static readonly string[] LayerOps = { "On", "Off", "Toggle", "Hold" };
@@ -83,6 +90,8 @@ public sealed class HelperActionEditorWindow : Window
     private readonly StackPanel _sequencePanel = new();
     private readonly StackPanel _layerPanel = new();
     private readonly StackPanel _pausePanel = new();
+    private readonly StackPanel _priorityPanel = new();
+    private readonly ComboBox _priorityOp = new() { Name = "ActionPriorityOp", Width = 300 };
     private readonly TextBlock _pathLabel = new() { Text = "Path", Width = 100, VerticalAlignment = VerticalAlignment.Center };
     private readonly StackPanel _argsRow;
     private readonly StackPanel _workDirRow;
@@ -190,6 +199,11 @@ public sealed class HelperActionEditorWindow : Window
         panel.Children.Add(_textPanel);
         panel.Children.Add(_layerPanel);
         panel.Children.Add(_pausePanel);
+        foreach (var label in PriorityOpLabels) _priorityOp.Items.Add(label);
+        _priorityPanel.Children.Add(Row(Loc.T("操作", "Operation"), _priorityOp));
+        _priorityPanel.Children.Add(Help(Loc.T("方式と登録したキーボードは、設定の「優先キーボード」で決めます。許可リストは、ここでは切り替えられません。止めているキーボードのキーでは動きません",
+                                               "The method and registered keyboards are set in the Priority keyboard settings. An allowlist can't be switched here. Keys on a keyboard that is stopped do not work")));
+        panel.Children.Add(_priorityPanel);
         panel.Children.Add(_repeat);
         panel.Children.Add(_keepMods);
         panel.Children.Add(_status);
@@ -218,6 +232,7 @@ public sealed class HelperActionEditorWindow : Window
         foreach (var t in new[] { _id, _name, _key, _path, _args, _workDir, _steps, _releaseSteps, _text }) t.TextChanged += (_, _) => Revalidate();
         foreach (var c in new[] { _ctrl, _shift, _alt, _win }) c.Click += (_, _) => Revalidate();
         _layerOp.SelectionChanged += (_, _) => Revalidate();
+        _priorityOp.SelectionChanged += (_, _) => Revalidate();
         _imeOff.Click += (_, _) => { _imeOptions.IsEnabled = _imeOff.IsChecked == true; Revalidate(); };
         _imeMethod.SelectionChanged += (_, _) => Revalidate();
         _imeAbort.Click += (_, _) => Revalidate();
@@ -259,6 +274,8 @@ public sealed class HelperActionEditorWindow : Window
             if (l >= 0 && l < _layers.Length) _layers[l].IsChecked = true;
         int op = Array.FindIndex(LayerOps, o => string.Equals(o, body.LayerOp, StringComparison.OrdinalIgnoreCase));
         _layerOp.SelectedIndex = op < 0 ? 0 : op;
+        int pop = Array.FindIndex(PriorityOpValues, o => string.Equals(o, body.PriorityOp, StringComparison.OrdinalIgnoreCase));
+        _priorityOp.SelectedIndex = pop < 0 ? 0 : pop;
         _repeat.IsChecked = body.Repeat;
         _keepMods.IsChecked = body.KeepMods;
         _imeOff.IsChecked = body.ImeOffDuring;
@@ -284,7 +301,8 @@ public sealed class HelperActionEditorWindow : Window
         _textPanel.Visibility = type == HelperActionBody.TextInput ? Visibility.Visible : Visibility.Collapsed;
         _layerPanel.Visibility = type == HelperActionBody.AppLayer ? Visibility.Visible : Visibility.Collapsed;
         _pausePanel.Visibility = type == HelperActionBody.PauseToggle ? Visibility.Visible : Visibility.Collapsed;
-        _repeat.Visibility = type == HelperActionBody.PauseToggle ? Visibility.Collapsed : Visibility.Visible;
+        _priorityPanel.Visibility = type == HelperActionBody.PriorityKeyboard ? Visibility.Visible : Visibility.Collapsed;
+        _repeat.Visibility = type is HelperActionBody.PauseToggle or HelperActionBody.PriorityKeyboard ? Visibility.Collapsed : Visibility.Visible;
         // 修飾キーを隠すのは、トリガー（キー＋修飾キー）で動かす操作（Sequence・Text）だけ。
         _keepMods.Visibility = _mode == HelperEditMode.Trigger && type is HelperActionBody.Sequence or HelperActionBody.TextInput ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -315,7 +333,7 @@ public sealed class HelperActionEditorWindow : Window
         var body = new HelperActionBody
         {
             Type = SelectedType,
-            Repeat = _repeat.IsChecked == true && SelectedType != HelperActionBody.PauseToggle,
+            Repeat = _repeat.IsChecked == true && SelectedType is not (HelperActionBody.PauseToggle or HelperActionBody.PriorityKeyboard),
             KeepMods = _mode == HelperEditMode.Trigger && SelectedType is HelperActionBody.Sequence or HelperActionBody.TextInput && _keepMods.IsChecked == true,
         };
         switch (body.Type)
@@ -350,6 +368,9 @@ public sealed class HelperActionEditorWindow : Window
             case HelperActionBody.AppLayer:
                 body.Layers = Enumerable.Range(0, _layers.Length).Where(i => _layers[i].IsChecked == true).ToList();
                 body.LayerOp = LayerOps[Math.Max(0, _layerOp.SelectedIndex)];
+                break;
+            case HelperActionBody.PriorityKeyboard:
+                body.PriorityOp = PriorityOpValues[Math.Max(0, _priorityOp.SelectedIndex)];
                 break;
         }
         return body;

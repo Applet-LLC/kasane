@@ -520,6 +520,31 @@ public static class HelperEventTiming
 
 public enum LayerOp { On, Off, Toggle, Hold }
 
+/// <summary>優先キーボードの操作（<see cref="HelperActionBody.PriorityOp"/>）。</summary>
+public enum PriorityOp { Toggle, On, Off }
+
+public static class PriorityOps
+{
+    /// <summary>省略・分からない値は Toggle（検証は <see cref="HelperSettingsModel"/>）。</summary>
+    public static PriorityOp Parse(string? text) => (text ?? "").Trim().ToLowerInvariant() switch
+    {
+        "on" => PriorityOp.On,
+        "off" => PriorityOp.Off,
+        _ => PriorityOp.Toggle,
+    };
+
+    public static bool IsValid(string? text) =>
+        string.IsNullOrWhiteSpace(text) || new[] { "on", "off", "toggle" }.Contains(text.Trim().ToLowerInvariant());
+
+    /// <summary>今の状態と操作から、有効にするか。</summary>
+    public static bool Target(PriorityOp op, bool currentlyEnabled) => op switch
+    {
+        PriorityOp.On => true,
+        PriorityOp.Off => false,
+        _ => !currentlyEnabled,
+    };
+}
+
 public static class LayerOps
 {
     public static LayerOp Parse(string? text) => (text ?? "").Trim().ToLowerInvariant() switch
@@ -553,6 +578,8 @@ public interface IActionEnvironment
     bool Sleep(int milliseconds);
     void Shell(string path, string? args, string? workDir);
     void TogglePause();
+    /// <summary>優先キーボードを有効・無効にする（失敗は環境の側で記録・通知する）。既定の実装は記録だけ。</summary>
+    void SetPriorityKeyboard(PriorityOp op) => Log(Loc.T("PriorityKeyboard: この環境では使えません", "PriorityKeyboard: not available here"));
     void Layer(LayerRequest request);
     void Log(string message);
     /// <summary>
@@ -745,6 +772,10 @@ public sealed class ActionExecutor
 
             case HelperActionBody.PauseToggle:
                 if (!r.IsBreak) _env.TogglePause();
+                break;
+
+            case HelperActionBody.PriorityKeyboard:
+                if (!r.IsBreak) _env.SetPriorityKeyboard(PriorityOps.Parse(body.PriorityOp));
                 break;
 
             case HelperActionBody.KillLine:

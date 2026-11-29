@@ -34,6 +34,9 @@ public class RecoveryTests : IDisposable
         public void SetI8042Config(I8042Config config) => I8042 = config;
         public DeviceScope GetDeviceScope(uint uniqId) => new(uniqId, 0, Scopes.GetValueOrDefault(uniqId));
         public DeviceScope SetDeviceScope(uint uniqId, uint binding) { Scopes[uniqId] = binding; return GetDeviceScope(uniqId); }
+        public PriorityPolicy Priority { get; set; } = new(true, PriorityMode.Internal, false, Array.Empty<PriorityEntry>());
+        public PriorityPolicy GetPriorityPolicy() => Priority;
+        public void SetPriorityPolicy(PriorityPolicy policy) => Priority = policy;
     }
 
     private void WriteTray(Action<TrayConfig> edit)

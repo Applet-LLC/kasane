@@ -66,6 +66,11 @@ public sealed class TrayContext : ApplicationContext
             try { _ui.BeginInvoke(new Action(TogglePause)); }
             catch (InvalidOperationException) { /* 終了中 */ }
         });
+        _helper.Notify = (text, warning) =>
+        {
+            try { _ui.BeginInvoke(new Action(() => _notifyIcon?.ShowBalloonTip(3000, AppInfo.DisplayName, text, warning ? ToolTipIcon.Warning : ToolTipIcon.Info))); }
+            catch (InvalidOperationException) { /* 終了中 */ }
+        };
 
         _layerWatch = new LayerWatchService(new KbdLayerWatchSource(), () => _showLayer && _imeLink.SessionActive, OnLayersChanged, TrayLog.Write);
 

@@ -11,7 +11,7 @@ namespace Kasane.Views;
 /// <summary>
 /// 設定ダイアログ（タブ形式）。
 ///  - 機能・タイミング・NICOLA: このキーボードのプロジェクトの設定。OKでプロジェクトに入り、「キーボードに適用」で反映する。
-///  - 緊急解除・共有範囲・i8042prt: ドライバ全体の設定、またはドライバが設定を保存する場所なので、タブの中のボタンで
+///  - 緊急解除・優先キーボード・共有範囲・i8042prt: ドライバ全体の設定、またはドライバが設定を保存する場所なので、タブの中のボタンで
 ///    すぐに反映する（OK・キャンセルとは関係しない）。
 /// コントロールには UI Automation 用の Name を付ける（TabFeatures 等のタブ、各入力欄）。
 /// </summary>
@@ -69,6 +69,7 @@ public sealed class SettingsDialog : Window
 
     private readonly HelperActionsTab _helperTab;
     private readonly TextTypingTab _typingTab;
+    private readonly PriorityKeyboardTab _priorityTab;
 
     /// <summary>OK で、キーマップ（HLP(n) の割り当て）を書き換えたか（ヘルパー動作の削除で「割り当ても外す」を選んだとき）。</summary>
     public bool KeymapChanged { get; private set; }
@@ -103,6 +104,8 @@ public sealed class SettingsDialog : Window
         _typingTab = new TextTypingTab(_helper, this, project);
         AddTab("TabTextTyping", Loc.T("文字入力の速さ", "Typing speed"), _typingTab.Root);
         AddTab("TabEmergency", Loc.T("緊急解除", "Emergency release"), BuildEmergencyTab());
+        _priorityTab = new PriorityKeyboardTab(client, this);
+        AddTab("TabPriority", Loc.T("優先キーボード", "Priority keyboard"), _priorityTab.Root);
         AddTab("TabScope", Loc.T("共有範囲", "Sharing scope"), BuildScopeTab());
         AddTab("TabDataDir", Loc.T("保存先", "Data folder"), BuildDataDirTab());
         AddTab("TabI8042", "i8042prt", BuildI8042Tab());
@@ -310,6 +313,7 @@ public sealed class SettingsDialog : Window
         "TabAppRules" => HelpTopics.AppRules,
         "TabTextTyping" => HelpTopics.TextTyping,
         "TabEmergency" => HelpTopics.Emergency,
+        "TabPriority" => HelpTopics.SettingsPriority,
         "TabScope" => HelpTopics.SettingsScope,
         "TabDataDir" => HelpTopics.SettingsDataDir,
         "TabI8042" => HelpTopics.SettingsI8042,
@@ -1194,6 +1198,13 @@ public sealed class SettingsDialog : Window
         if (_emergencyCommit?.Invoke() is { } emergencyError)
         {
             Fail("TabEmergency", emergencyError);
+            return false;
+        }
+
+        // 優先キーボードも、タブの「保存する」を押していない変更があれば、ここで保存する。保存できなければ優先キーボードのタブで止める。
+        if (_priorityTab.CommitIfChanged() is { } priorityError)
+        {
+            Fail("TabPriority", priorityError);
             return false;
         }
 

@@ -21,6 +21,9 @@ public sealed class HelperHost : IDisposable
     private bool _disposed;
 
     /// <param name="togglePause">一時停止・再開の切り替え（どのスレッドから呼ばれてもよい。UI スレッドへ渡すのは呼び出し側）。</param>
+    /// <summary>動作の結果を利用者に知らせる（文面, 警告か）。どのスレッドから呼ばれてもよい。</summary>
+    public Action<string, bool>? Notify { set => _runner.Notify = value; }
+
     public HelperHost(ImeLinkHost ime, Action togglePause)
     {
         _ime = ime;

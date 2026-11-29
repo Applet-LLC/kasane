@@ -943,15 +943,15 @@ public sealed class ImportExportWindow : Window
         ShowReport(_imReport, res.Report, Loc.T("読み込みました。「閉じる」で編集画面に戻ります。保存と「キーボードに適用」はこのあと行ってください。", "Imported. Click \"Close\" to return to the editor, then save and use \"Apply to keyboard\"."));
     }
 
-    // 復旧用の設定のうち、ドライバに入れるもの（緊急解除、i8042prt、共有範囲）。管理者権限でドライバを開いているときだけ。
+    // 復旧用の設定のうち、ドライバに入れるもの（緊急解除、i8042prt、優先キーボード、共有範囲）。管理者権限でドライバを開いているときだけ。
     private void ApplyRecoveryToDriver(PortableRecovery recovery, PortableReport report)
     {
-        bool hasDriverItems = recovery.EmergencyRelease != null || recovery.I8042 != null || recovery.DeviceScopes is { Count: > 0 };
+        bool hasDriverItems = recovery.EmergencyRelease != null || recovery.I8042 != null || recovery.Priority != null || recovery.DeviceScopes is { Count: > 0 };
         if (!hasDriverItems) return;
         if (!_clientWritable || _client == null)
         {
-            report.Warn(Loc.T("緊急解除・i8042prt・共有範囲は、管理者権限でドライバを開いていないため、読み込めませんでした。「管理者として再起動」してから、もう一度読み込んでください。",
-                              "Emergency release, i8042prt and sharing scopes were not imported because the driver is not open with administrator rights. Restart as administrator and import again."));
+            report.Warn(Loc.T("緊急解除・i8042prt・優先キーボード・共有範囲は、管理者権限でドライバを開いていないため、読み込めませんでした。「管理者として再起動」してから、もう一度読み込んでください。",
+                              "Emergency release, i8042prt, the priority keyboard and sharing scopes were not imported because the driver is not open with administrator rights. Restart as administrator and import again."));
             return;
         }
         RecoveryImporter.ApplyDriver(recovery, new ClientRecoveryDriver(_client), _devices.Select(d => d.UniqId).ToList(), report);

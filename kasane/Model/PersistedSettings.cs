@@ -290,6 +290,19 @@ public sealed class PersistedSettings
         key.SetValue("I8042Override", bytes, RegistryValueKind.Binary);
     }
 
+    /// <summary>
+    /// 優先キーボードの設定（Parameters\PriorityPolicy。バイト列は <see cref="KbdLayerClient.SerializePriorityPolicy"/>）。
+    /// ドライバは起動時に読み、形が合わなければ無効として扱う。
+    /// </summary>
+    public void WritePriorityPolicy(PriorityPolicy policy)
+    {
+        if (PriorityKeyboards.Validate(policy) is { } error) throw new InvalidOperationException(error);
+        byte[] bytes = KbdLayerClient.SerializePriorityPolicy(policy); // 先に作って検証する
+        using var key = _hive.CreateSubKey(ParametersPath, writable: true)
+                        ?? throw new IOException(Loc.T("レジストリキー Parameters を作れません", "Cannot create registry key Parameters"));
+        key.SetValue("PriorityPolicy", bytes, RegistryValueKind.Binary);
+    }
+
     /// <summary>キーボード（InstanceKey = UniqId）ごとの共有範囲（Parameters\DeviceBinding の値。値名は InstanceKey の8桁の16進数）。</summary>
     public void WriteDeviceBinding(uint instanceKey, uint binding)
     {

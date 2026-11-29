@@ -5,7 +5,7 @@ using Kasane.Layout;
 
 namespace Kasane.Model.Portable;
 
-/// <summary>復旧用の設定のうち、ドライバに入っているもの（緊急解除・i8042prt・共有範囲）の読み書き。テストで差し替えられるように、窓口を分ける。</summary>
+/// <summary>復旧用の設定のうち、ドライバに入っているもの（緊急解除・i8042prt・優先キーボード・共有範囲）の読み書き。テストで差し替えられるように、窓口を分ける。</summary>
 public interface IRecoveryDriver
 {
     List<ushort> GetEmergencyRelease();
@@ -14,6 +14,8 @@ public interface IRecoveryDriver
     void SetI8042Config(I8042Config config);
     DeviceScope GetDeviceScope(uint uniqId);
     DeviceScope SetDeviceScope(uint uniqId, uint binding);
+    PriorityPolicy GetPriorityPolicy();
+    void SetPriorityPolicy(PriorityPolicy policy);
 }
 
 /// <summary><see cref="KbdLayerClient"/> を <see cref="IRecoveryDriver"/> として使う。</summary>
@@ -28,6 +30,36 @@ public sealed class ClientRecoveryDriver : IRecoveryDriver
     public void SetI8042Config(I8042Config config) => _client.SetI8042Config(config);
     public DeviceScope GetDeviceScope(uint uniqId) => _client.GetDeviceScope(uniqId);
     public DeviceScope SetDeviceScope(uint uniqId, uint binding) => _client.SetDeviceScope(uniqId, binding);
+    public PriorityPolicy GetPriorityPolicy() => _client.GetPriorityPolicy();
+    public void SetPriorityPolicy(PriorityPolicy policy) => _client.SetPriorityPolicy(policy);
+}
+
+/// <summary>優先キーボードの設定と、エクスポートのファイルの形の変換。</summary>
+public static class PortablePriorityConvert
+{
+    public static PortablePriority From(PriorityPolicy policy) => new()
+    {
+        Enabled = policy.Enabled,
+        Mode = policy.Mode.ToString(),
+        AllowInternal = policy.AllowInternal,
+        Entries = policy.Entries.Select(e => new PortablePriorityEntry { Match = e.Match.ToString(), Id = e.Id }).ToList(),
+    };
+
+    /// <summary>ファイルの内容から作る。名前が分からない・ID が空・個数が多すぎるなど、形が合わなければ null（ファイルの内容は信用しない）。</summary>
+    public static PriorityPolicy? To(PortablePriority p)
+    {
+        if (!Enum.TryParse<PriorityMode>(p.Mode, ignoreCase: false, out var mode) || !Enum.IsDefined(mode)) return null;
+        if (p.Entries.Count > KbdLayerClient.PriorityMaxEntries) return null;
+        var entries = new List<PriorityEntry>();
+        foreach (var e in p.Entries)
+        {
+            if (!Enum.TryParse<PriorityMatch>(e.Match, ignoreCase: false, out var match) || !Enum.IsDefined(match)) return null;
+            if (string.IsNullOrEmpty(e.Id) || e.Id.Length >= KbdLayerClient.PriorityIdChars) return null;
+            entries.Add(new PriorityEntry(match, e.Id));
+        }
+        var policy = new PriorityPolicy(p.Enabled && mode != PriorityMode.None, mode, p.AllowInternal, entries);
+        return PriorityKeyboards.Validate(policy) == null ? policy : null;
+    }
 }
 
 /// <summary>全体一括のエクスポートに、復旧用の設定を集める。</summary>
@@ -60,7 +92,7 @@ public static class RecoveryExporter
 
         if (driver == null)
         {
-            report.Warn(Loc.T("ドライバに接続していないため、緊急解除・i8042prt・共有範囲は含めません", "Emergency release, i8042prt and sharing scopes are not included because the driver is not connected"));
+            report.Warn(Loc.T("ドライバに接続していないため、緊急解除・i8042prt・優先キーボード・共有範囲は含めません", "Emergency release, i8042prt, the priority keyboard and sharing scopes are not included because the driver is not connected"));
             return recovery;
         }
 
@@ -87,6 +119,12 @@ public static class RecoveryExporter
             report.Warn(Loc.T($"i8042prt の設定を読めないため、含めません({ex.Message})", $"The i8042prt settings are not included because they could not be read ({ex.Message})"));
         }
 
+        try { recovery.Priority = PortablePriorityConvert.From(driver.GetPriorityPolicy()); }
+        catch (Exception ex) when (ex is KbdLayerException or InvalidOperationException)
+        {
+            report.Warn(Loc.T($"優先キーボードの設定を読めないため、含めません({ex.Message})", $"The priority keyboard settings are not included because they could not be read ({ex.Message})"));
+        }
+
         var scopes = new List<PortableDeviceScope>();
         foreach (uint id in connectedUniqIds.Where(i => i != 0).Distinct())
         {
@@ -98,8 +136,8 @@ public static class RecoveryExporter
         }
         if (scopes.Count > 0) recovery.DeviceScopes = scopes;
 
-        report.Info(Loc.T("復旧用の設定(トレイの設定、緊急解除、i8042prt、共有範囲、利用者のレイアウト)を含めました",
-                          "Included the recovery settings (tray settings, emergency release, i8042prt, sharing scopes, user layouts)"));
+        report.Info(Loc.T("復旧用の設定(トレイの設定、緊急解除、i8042prt、優先キーボード、共有範囲、利用者のレイアウト)を含めました",
+                          "Included the recovery settings (tray settings, emergency release, i8042prt, priority keyboard, sharing scopes, user layouts)"));
         return recovery;
     }
 
@@ -227,7 +265,8 @@ public static class RecoveryImporter
         && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0 && !name.Contains("..") && name != ".";
 
     /// <summary>
-    /// ドライバに入れるもの（緊急解除、i8042prt、共有範囲）を戻す。管理者権限のクライアントが要る。
+    /// ドライバに入れるもの（緊急解除、i8042prt、優先キーボード、共有範囲）を戻す。管理者権限のクライアントが要る。
+    /// 優先キーボードの許可リストで、今つながっているキーボードが1台も入力できなくなるものは、ドライバが拒否する（エラーとして報告する）。
     /// 共有範囲は、いま接続しているキーボード（<paramref name="connectedUniqIds"/>）で、UniqId が同じものだけ。
     /// </summary>
     public static void ApplyDriver(PortableRecovery recovery, IRecoveryDriver driver, IReadOnlyCollection<uint> connectedUniqIds, PortableReport report)
@@ -256,6 +295,26 @@ public static class RecoveryImporter
             catch (Exception ex) when (ex is KbdLayerException or ArgumentException or InvalidOperationException)
             {
                 report.Error(Loc.T($"i8042prt の設定を書けませんでした({ex.Message})", $"Could not write the i8042prt settings ({ex.Message})"));
+            }
+        }
+
+        if (recovery.Priority is { } pr)
+        {
+            if (PortablePriorityConvert.To(pr) is not { } policy)
+            {
+                report.Error(Loc.T("優先キーボードの設定の形が正しくないため、読み込みませんでした", "The priority keyboard settings were not imported because their format is invalid"));
+            }
+            else
+            {
+                try
+                {
+                    driver.SetPriorityPolicy(policy);
+                    report.Info(Loc.T("優先キーボードの設定を読み込みました", "Imported the priority keyboard settings"));
+                }
+                catch (Exception ex) when (ex is KbdLayerException or ArgumentException or InvalidOperationException)
+                {
+                    report.Error(Loc.T($"優先キーボードの設定を書けませんでした({ex.Message})", $"Could not write the priority keyboard settings ({ex.Message})"));
+                }
             }
         }
 

@@ -291,6 +291,8 @@ public sealed class HelperTrigger
 ///  - AppLayer: <see cref="Layers"/> のアプリ管理レイヤーを、<see cref="LayerOp"/>（On / Off / Toggle / Hold）で操作する
 ///    （Hold は、キーを押している間だけ立てる）。対象は、そのキーを押したキーボード。
 ///  - PauseToggle: トレイの一時停止・再開を切り替える（一時停止中でも効く）。
+///  - PriorityKeyboard: 優先キーボードを <see cref="PriorityOp"/>（On / Off / Toggle。省略は Toggle）で有効・無効にする（2026-11-29）。
+///    設定画面で決めた方式と登録したキーボードは、そのまま。許可リストのときは、ドライバが拒否する。
 ///  - KillLine: Emacs の C-k（行末までの切り取り）。Shift+End、Ctrl+X で行末まで切り取り、続けて実行した分をクリップボードに連結する
 ///    （のどかの &amp;EmacsEditKillLine と同じ）。行末なら改行を連結して Delete を送る。設定は要らない。
 /// <see cref="Repeat"/> が true のときだけ、キーのオートリピートで繰り返し実行する。
@@ -302,6 +304,8 @@ public sealed class HelperActionBody
     public const string Sequence = "Sequence";
     public const string AppLayer = "AppLayer";
     public const string PauseToggle = "PauseToggle";
+    /// <summary>優先キーボード（ドライバ全体の設定）を、<see cref="PriorityOp"/>（On / Off / Toggle）で有効・無効にする。許可リストは切り替えられない。</summary>
+    public const string PriorityKeyboard = "PriorityKeyboard";
     /// <summary>Emacs の C-k（行末までを切り取り、連続した分をクリップボードに連結する）。</summary>
     public const string KillLine = "KillLine";
     /// <summary>文字列（<see cref="Text"/>）を、そのまま入力する（"Apple 漢字" など。エディタの現在位置に追記される）。種類名は "Text"。</summary>
@@ -318,6 +322,9 @@ public sealed class HelperActionBody
     public string? Text { get; set; }
     public List<int>? Layers { get; set; }
     public string? LayerOp { get; set; }
+    /// <summary>PriorityKeyboard の操作（"On" / "Off" / "Toggle"。省略は Toggle）。</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? PriorityOp { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool Repeat { get; set; }
     /// <summary>

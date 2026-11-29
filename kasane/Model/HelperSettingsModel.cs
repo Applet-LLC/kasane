@@ -208,8 +208,13 @@ public sealed class HelperSettingsModel
             case HelperActionBody.KillLine:
                 break;
 
+            case HelperActionBody.PriorityKeyboard:
+                if (!PriorityOps.IsValid(body.PriorityOp))
+                    errors.Add(Loc.T($"{owner}: PriorityOp '{body.PriorityOp}' は On / Off / Toggle のどれかです", $"{owner}: PriorityOp '{body.PriorityOp}' must be On, Off or Toggle"));
+                break;
+
             default:
-                errors.Add(Loc.T($"{owner}: 種類 '{body.Type}' は未対応です(Launch / Open / Sequence / Text / AppLayer / PauseToggle / KillLine)", $"{owner}: type '{body.Type}' is not supported (Launch / Open / Sequence / Text / AppLayer / PauseToggle / KillLine)"));
+                errors.Add(Loc.T($"{owner}: 種類 '{body.Type}' は未対応です(Launch / Open / Sequence / Text / AppLayer / PauseToggle / PriorityKeyboard / KillLine)", $"{owner}: type '{body.Type}' is not supported (Launch / Open / Sequence / Text / AppLayer / PauseToggle / PriorityKeyboard / KillLine)"));
                 break;
         }
     }
@@ -244,6 +249,12 @@ public static class HelperSummary
         HelperActionBody.TextInput => Loc.T("文字列: ", "Text: ") + (full ? Flat(b.Text) : ShortText(b.Text)),
         HelperActionBody.AppLayer => Loc.T($"レイヤー {string.Join(",", b.Layers ?? new List<int>())} を {(string.IsNullOrWhiteSpace(b.LayerOp) ? "On" : b.LayerOp)}", $"Layer {string.Join(",", b.Layers ?? new List<int>())}: {(string.IsNullOrWhiteSpace(b.LayerOp) ? "On" : b.LayerOp)}"),
         HelperActionBody.PauseToggle => Loc.T("一時停止・再開", "Pause / resume"),
+        HelperActionBody.PriorityKeyboard => PriorityOps.Parse(b.PriorityOp) switch
+        {
+            PriorityOp.On => Loc.T("優先キーボードを有効にする", "Turn the priority keyboard on"),
+            PriorityOp.Off => Loc.T("優先キーボードを無効にする", "Turn the priority keyboard off"),
+            _ => Loc.T("優先キーボードの有効・無効を切り替える", "Turn the priority keyboard on or off"),
+        },
         HelperActionBody.KillLine => Loc.T("行末まで切り取り (C-k)", "Kill to end of line (C-k)"),
         _ => Loc.T($"(不明な種類 '{b.Type}')", $"(unknown type '{b.Type}')"),
     } + (b.Repeat ? Loc.T("(繰り返す)", " (repeat)") : "");

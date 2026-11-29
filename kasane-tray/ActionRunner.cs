@@ -37,6 +37,9 @@ public sealed class ActionRunner : IDisposable
     /// <summary>ドライバ経由でキーを送る直前に呼ぶ（キーフックが、そのキーをトリガーとして拾わないように）。フックを作ったあとに設定する。</summary>
     public Action<ushort>? SelfSentKey { get; set; }
 
+    /// <summary>動作の結果を利用者に知らせる（文面, 警告か）。どのスレッドから呼ばれてもよい（UI スレッドへ渡すのは設定する側）。</summary>
+    public Action<string, bool>? Notify { set => _env.Notify = value; }
+
     /// <param name="createImeSource">IME の状態の取得元を作る（設定の取得方法に従うもの。引数は、このスレッド用の IMM32 の取得元）。</param>
     /// <param name="imeSwitch">ヘルパー動作の IME の切り替え方（設定。どのスレッドから呼んでもよい）。</param>
     /// <param name="config">いまのヘルパー設定（文字の入力の速さを決めるのに使う。どのスレッドから呼んでもよい）。</param>
@@ -332,6 +335,29 @@ internal sealed class Win32ActionEnvironment : IActionEnvironment, IDisposable
     }
 
     public void TogglePause() => _togglePause();
+
+    /// <summary>動作の結果を利用者に知らせる（文面, 警告か）。</summary>
+    public Action<string, bool>? Notify { get; set; }
+
+    // 優先キーボードの有効・無効（昇格は要らない。許可リストはドライバが拒否する）。結果はバルーンで知らせる
+    // （止めるキーボードが変わるので、押した側からは効いたかどうかが分かりにくい）。
+    public void SetPriorityKeyboard(PriorityOp op)
+    {
+        try
+        {
+            using var client = OpenDriver();
+            bool target = PriorityOps.Target(op, client.GetPriorityPolicy().Enabled);
+            client.SetPriorityEnabled(target);
+            string text = target ? Loc.T("優先キーボードを有効にしました", "Turned the priority keyboard on") : Loc.T("優先キーボードを無効にしました", "Turned the priority keyboard off");
+            TrayLog.Write("PriorityKeyboard: " + text);
+            Notify?.Invoke(text, false);
+        }
+        catch (Exception ex) when (ex is KbdLayerException or InvalidOperationException)
+        {
+            TrayLog.Write("PriorityKeyboard: " + ex.Message);
+            Notify?.Invoke(ex.Message, true);
+        }
+    }
 
     public void Layer(LayerRequest request) => _layer(request);
 

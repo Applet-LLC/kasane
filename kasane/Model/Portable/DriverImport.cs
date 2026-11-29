@@ -116,6 +116,26 @@ public static class DriverImport
             var profiles = i.Profiles.Select(p => new Kasane.Interop.I8042Profile(p.ModelKey, p.Type, p.Subtype, p.Identifier, p.LayerJpn, p.LayerKor)).ToList();
             Try(Loc.T("i8042prt の設定", "the i8042prt settings"), () => store.WriteI8042Config(new Kasane.Interop.I8042Config(i.Enabled, profiles)));
         }
+        if (recovery.Priority is { } pr)
+        {
+            if (PortablePriorityConvert.To(pr) is not { } policy)
+            {
+                report.Error(Loc.T("優先キーボードの設定の形が正しくないため、書きませんでした", "The priority keyboard settings were not written because their format is invalid"));
+                failed++;
+            }
+            else
+            {
+                // ここではドライバの確認（今つながっているキーボードが1台も入力できなくならないか）を通らないので、
+                // 許可リストは無効にして書く。キーボードのつながり方を見てから、設定画面で有効にしてもらう。
+                if (policy.Enabled && policy.Mode == Kasane.Interop.PriorityMode.Allowlist)
+                {
+                    policy = policy with { Enabled = false };
+                    report.Warn(Loc.T("優先キーボードの許可リストは、無効にして書きました。入力できるキーボードを確かめてから、設定画面で有効にしてください",
+                                      "The priority keyboard allowlist was written turned off. Check which keyboards can type, then turn it on in the settings"));
+                }
+                Try(Loc.T("優先キーボードの設定", "the priority keyboard settings"), () => store.WritePriorityPolicy(policy));
+            }
+        }
         foreach (var s in recovery.DeviceScopes ?? new())
         {
             if (PortableKeyboard.ParseUniqId(s.UniqId) is not uint id) continue;
