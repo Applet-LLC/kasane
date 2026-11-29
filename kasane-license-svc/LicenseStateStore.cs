@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace KasaneLicenseSvc;
 
 /// <summary>
-/// サービス自身の内部状態（SavedLicenseKey / SavedUserEmail / LastRejectionReason / IsTrial）を
+/// サービス自身の内部状態（SavedLicenseKey / SavedUserEmail / LastRejectionReason / Edition）を
 /// %ProgramData%\kbdlayer-license\license-svc\licensestate.dat に永続化する。
 /// 中身は JSON を DPAPI(LocalMachine)で暗号化したもので、フォルダは SYSTEM と Administrators だけが
 /// アクセスできる(ProtectedFolder.cs)。ライセンスキーを、同じパソコンの一般ユーザーから読めなくするため。
@@ -35,7 +35,9 @@ public sealed class LicenseStateStore
         public string? LicenseKey { get; set; }
         public string? UserEmail { get; set; }
         public string? LastRejectionReason { get; set; }
+        // 2026-11-30 より前は IsTrial だけを保存していた。Edition が無ければ IsTrial から決める。
         public bool IsTrial { get; set; }
+        public string? Edition { get; set; }
     }
 
     public string ReadLicenseKey() => Load().LicenseKey ?? string.Empty;
@@ -90,20 +92,25 @@ public sealed class LicenseStateStore
         }
     }
 
-    /// <summary>直近のアクティベートがトライアル専用商品によるものかを保存する。
-    /// 本番キーでアクティベートすればここが false に上書きされ、通常の Gumroad 定期
-    /// 再検証（RefreshAsync）が再開される。</summary>
-    public void WriteIsTrial(bool isTrial)
+    /// <summary>直近のアクティベートの版（LicenseEditions.*）を保存する。評価版と Pro の間は、
+    /// RefreshAsync がライセンスサーバーに問い合わせない。別の版のキーでアクティベートすれば上書きされる。</summary>
+    public void WriteEdition(string edition)
     {
         lock (s_lock)
         {
             var state = Load();
-            state.IsTrial = isTrial;
+            state.Edition = edition;
+            state.IsTrial = edition == LicenseEditions.Trial;
             Save(state);
         }
     }
 
-    public bool ReadIsTrial() => Load().IsTrial;
+    public string ReadEdition()
+    {
+        var state = Load();
+        if (!string.IsNullOrEmpty(state.Edition)) return LicenseEditions.Normalize(state.Edition);
+        return state.IsTrial ? LicenseEditions.Trial : LicenseEditions.Subscription;
+    }
 
     // ---------------------------------------------------------------
 

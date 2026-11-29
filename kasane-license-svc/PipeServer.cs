@@ -212,7 +212,8 @@ public sealed class PipeServer : BackgroundService
                 success  = true,
                 expiry   = result.Expiry.ToString("yyyy-MM-dd"),
                 user     = result.UserEmail ?? string.Empty,
-                is_trial = result.IsTrial
+                is_trial = result.IsTrial,
+                edition  = result.Edition
             });
         }
         else
@@ -239,7 +240,8 @@ public sealed class PipeServer : BackgroundService
             // Active のときは意味がないので出さない。未アクティベート時のみ、直近の無効化理由を表示する。
             last_rejection_reason = status.Active ? null : status.LastRejectionReason,
             has_saved_key = status.HasSavedKey,
-            is_trial = status.IsTrial
+            is_trial = status.IsTrial,
+            edition = status.Edition
         });
     }
 
@@ -266,7 +268,8 @@ public sealed class PipeServer : BackgroundService
             refresh_outcome = outcome.ToString(),
             last_rejection_reason = status.Active ? null : status.LastRejectionReason,
             has_saved_key = status.HasSavedKey,
-            is_trial = status.IsTrial
+            is_trial = status.IsTrial,
+            edition = status.Edition
         });
     }
 

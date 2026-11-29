@@ -22,10 +22,9 @@ public sealed class LicenseService
     // 直近で Gumroad が明示的にキーを拒否した理由（未アクティベート表示の説明用）。
     // サービス起動時にレジストリから復元するので、再起動後も GUI に表示され続ける。
     private string? _lastRejectionReason;
-    // 直近のアクティベートがトライアル専用商品によるものか。true の間は RefreshAsync が
-    // Gumroad に一切問い合わせない（トライアルキーに対応する Gumroad 側の有料アカウントは
-    // 存在しないため）。
-    private bool _isTrial;
+    // 直近のアクティベートの版（LicenseEditions.*）。評価版と Pro の間は、RefreshAsync が
+    // ライセンスサーバーに一切問い合わせない（評価版は期限で終わり、Pro は有効にした後は止めないため）。
+    private string _edition = LicenseEditions.Subscription;
 
     public LicenseService(
         ILogger<LicenseService> logger,
@@ -63,7 +62,8 @@ public sealed class LicenseService
                 || !string.IsNullOrEmpty(_licenseKey)
                 || !string.IsNullOrEmpty(_state.ReadLicenseKey());
 
-            return new LicenseStatus(_isActive, _userEmail, _tokenExpiry, days, maskedKey, _lastRejectionReason, hasSavedKey, _isTrial);
+            return new LicenseStatus(_isActive, _userEmail, _tokenExpiry, days, maskedKey, _lastRejectionReason, hasSavedKey,
+                _edition == LicenseEditions.Trial, _edition);
         }
     }
 
@@ -90,7 +90,7 @@ public sealed class LicenseService
             return new ActivateResult(false, errorCode, result.GumroadMessage, null, default);
         }
 
-        DebugTrace.Log($"ActivateAsync: validation OK email={result.Email} userId={result.UserId} isTrial={result.IsTrial}");
+        DebugTrace.Log($"ActivateAsync: validation OK email={result.Email} userId={result.UserId} edition={result.Edition}");
         return ApplyLicense(licenseKey, result);
     }
 
@@ -118,26 +118,26 @@ public sealed class LicenseService
     {
         bool inMemoryKeyPresent;
         string savedKey;
-        bool isTrial;
+        string edition;
         DateTimeOffset tokenExpiry;
         lock (_lock)
         {
             inMemoryKeyPresent = !string.IsNullOrEmpty(_licenseKey);
             savedKey = _licenseKey ?? string.Empty;
-            isTrial = _isTrial;
+            edition = _edition;
             tokenExpiry = _tokenExpiry;
         }
 
         if (string.IsNullOrEmpty(savedKey))
         {
             savedKey = _state.ReadLicenseKey();
-            isTrial = _state.ReadIsTrial();
-            // トライアルは Gumroad に再確認できないため、サービス再起動直後で in-memory 状態が
+            edition = _state.ReadEdition();
+            // 評価版と Pro はライセンスサーバーに再確認しないため、サービス再起動直後で in-memory 状態が
             // 無い場合、ドライバ用に保存済みの署名トークン自体から exp を読み取って復元する。
             tokenExpiry = TryDecodeTokenExpiry(_registry.ReadLicenseToken()) ?? default;
             _logger.LogInformation(
-                "RefreshAsync: no in-memory key, read from registry SavedLicenseKey. found={Found} key={Key} isTrial={IsTrial}",
-                !string.IsNullOrEmpty(savedKey), string.IsNullOrEmpty(savedKey) ? "(empty)" : MaskKey(savedKey), isTrial);
+                "RefreshAsync: no in-memory key, read from registry SavedLicenseKey. found={Found} key={Key} edition={Edition}",
+                !string.IsNullOrEmpty(savedKey), string.IsNullOrEmpty(savedKey) ? "(empty)" : MaskKey(savedKey), edition);
             if (string.IsNullOrEmpty(savedKey))
             {
                 _logger.LogWarning("RefreshAsync: no saved license key anywhere (in-memory or registry); skipping refresh, staying inactive");
@@ -150,15 +150,15 @@ public sealed class LicenseService
             _logger.LogInformation("RefreshAsync: using in-memory key (from earlier Activate in this process run)");
         }
 
-        if (isTrial)
+        if (LicenseEditions.IsOffline(edition))
         {
-            // トライアルキーには対応する Gumroad の有料アカウントが存在しないため、定期リフレッシュで
-            // Gumroad に問い合わせることは絶対にしない（問い合わせれば「商品が存在しない」等で
-            // 誤ってライセンスが剥奪されてしまう）。ドライバは署名済みトークンの exp を完全オフラインで
-            // 検証しているので、ここではサービス側の内部状態をそれに合わせて整合させるだけでよい。
+            // 評価版と Pro は、定期リフレッシュでライセンスサーバーに問い合わせない。評価版はトークンの期限で
+            // 終わり、Pro は有効にした後は止めない（返金されても止めない。トークンの期限は 2100-01-01）。
+            // ドライバは署名済みトークンの exp を完全オフラインで検証しているので、ここではサービス側の
+            // 内部状態をそれに合わせて整合させるだけでよい。
             bool active = tokenExpiry > DateTimeOffset.UtcNow;
-            DebugTrace.Log($"RefreshAsync: trial license, skipping Gumroad entirely. expiry={tokenExpiry:O} active={active}");
-            _logger.LogInformation("RefreshAsync: trial license, expiry={Expiry} active={Active}", tokenExpiry, active);
+            DebugTrace.Log($"RefreshAsync: {edition} license, skipping the license server. expiry={tokenExpiry:O} active={active}");
+            _logger.LogInformation("RefreshAsync: {Edition} license, expiry={Expiry} active={Active}", edition, tokenExpiry, active);
 
             if (!active)
             {
@@ -172,7 +172,7 @@ public sealed class LicenseService
                 _isActive = active;
                 _licenseKey = savedKey;
                 _tokenExpiry = tokenExpiry;
-                _isTrial = true;
+                _edition = edition;
             }
 
             return active ? RefreshOutcome.Active : RefreshOutcome.TrialExpired;
@@ -223,7 +223,7 @@ public sealed class LicenseService
     private ActivateResult ApplyLicense(string licenseKey, VerifyResult verified)
     {
         string? email = verified.Email;
-        bool isTrial = verified.IsTrial;
+        string edition = verified.Edition;
         // 署名と有効期限は、ライセンスサーバーが決めたもの。
         var expiry = DateTimeOffset.FromUnixTimeSeconds(verified.ExpiresAt);
 
@@ -231,8 +231,8 @@ public sealed class LicenseService
         _state.WriteLicenseKey(licenseKey);
         if (!string.IsNullOrEmpty(email))
             _state.WriteUserEmail(email);
-        // 本番キーでアクティベートすれば false で上書きされ、通常の Gumroad 定期再検証が再開される。
-        _state.WriteIsTrial(isTrial);
+        // 別の版のキーでアクティベートすれば上書きされる（サブスク・フリーなら、定期再検証が再開される）。
+        _state.WriteEdition(edition);
         // 再アクティベートに成功したので、古い無効化理由は表示され続けないよう消す。
         _state.ClearLastRejectionReason();
 
@@ -243,11 +243,11 @@ public sealed class LicenseService
             _userEmail = email;
             _tokenExpiry = expiry;
             _lastRejectionReason = null;
-            _isTrial = isTrial;
+            _edition = edition;
         }
 
-        _logger.LogInformation("License applied. expiry={Expiry} email={Email} isTrial={IsTrial}", expiry, email, isTrial);
-        return new ActivateResult(true, null, null, email, expiry, isTrial);
+        _logger.LogInformation("License applied. expiry={Expiry} email={Email} edition={Edition}", expiry, email, edition);
+        return new ActivateResult(true, null, null, email, expiry, edition == LicenseEditions.Trial, edition);
     }
 
     /// <summary>
@@ -323,7 +323,8 @@ public sealed record ActivateResult(
     string? GumroadMessage,
     string? UserEmail,
     DateTimeOffset Expiry,
-    bool IsTrial = false);
+    bool IsTrial = false,
+    string Edition = LicenseEditions.Subscription);
 
 public sealed record LicenseStatus(
     bool Active,
@@ -333,7 +334,8 @@ public sealed record LicenseStatus(
     string? MaskedLicenseKey,
     string? LastRejectionReason = null,
     bool HasSavedKey = false,
-    bool IsTrial = false);
+    bool IsTrial = false,
+    string Edition = LicenseEditions.Subscription);
 
 /// <summary>
 /// RefreshAsync の結果種別。Worker はこの値でリトライすべきかを判断する。
@@ -349,6 +351,6 @@ public enum RefreshOutcome
     TransientFailure,
     /// <summary>Gumroad がキーを明確に拒否した（返金・失効等）。リトライ不要。</summary>
     Rejected,
-    /// <summary>トライアルライセンスの有効期限（ローカルのトークン exp）が過ぎた。リトライ不要。</summary>
+    /// <summary>評価版（または Pro）の有効期限（ローカルのトークン exp）が過ぎた。リトライ不要。</summary>
     TrialExpired,
 }
