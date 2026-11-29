@@ -2,7 +2,7 @@
 
 These are the steps to remove kasane from your PC. The driver is in use by the keyboard, so it is removed completely only after you restart.
 
-If you only want to install a newer version, you do not need to uninstall (see "Overwrite installation" in [1. Installation](01-install.html)). You do need to uninstall when you move from the Subscription edition to the Pro edition (see "Moving from Subscription to Pro" in [1. Installation](01-install.html)).
+If you only want to install a newer version, you do not need to uninstall (see "Overwrite installation" in [1. Installation](01-install.html)). You also do not need to uninstall when you switch to another kind of license key, such as from Free to Subscription or Pro (see "Switching to another key" in [3. License Activation](03-license.html)).
 
 ## Steps
 
@@ -16,7 +16,7 @@ If you skip this step, the driver may keep running until you restart. If you tur
 
 ### 2. Remove it from Apps
 
-In Windows Settings, under "Installed apps" (also called "Apps & features"), find "kasane Subscription" ("kasane Pro" for the Pro edition). Typing "kasane" in the search box narrows the list. Press **…** at the right end to see **Modify** and **Uninstall**. Choose **Uninstall**. Administrator rights are required.
+In Windows Settings, under "Installed apps" (also called "Apps & features"), find "kasane". Typing "kasane" in the search box narrows the list. Press **…** at the right end to see **Modify** and **Uninstall**. Choose **Uninstall**. Administrator rights are required.
 
 ![Finding kasane in Windows Settings](../img/ja/uninstall-apps.png)
 
@@ -44,7 +44,7 @@ Restart your PC. Removal of the driver is completed when you restart.
 | Item | Contents |
 |---|---|
 | Program | The contents of `C:\Program Files\applet\kasane`, and the Start menu items |
-| License management service | `kasaneLicenseSvc` (Subscription edition only) |
+| License management service | `kasaneLicenseSvc` |
 | Driver | `kbdlayer`, and the settings stored in the driver (keymaps, macros, combos, timing, NICOLA, the emergency-release key combination, and so on) |
 | Environment variable | `KASANE` (if you set it in the installer) |
 | Autostart | The tray's autostart entry (Run key). If you use administrator protection, also the Task Scheduler task `kasane-tray-<user name>` |
@@ -57,7 +57,7 @@ So that they carry over when you install again, the following are kept.
 
 | Location | Contents |
 |---|---|
-| `%ProgramData%\kbdlayer-license` | The license key and the logs (Subscription edition only). When you install again, the key is checked again automatically, so you do not need to activate again. It is not created for the Pro edition |
+| `%ProgramData%\kbdlayer-license` | The license key and the logs. When you install again, the key is checked again automatically, so you do not need to activate again |
 | `%LOCALAPPDATA%\applet\kasane` | The settings for each keyboard (`project.json`), the tray settings, and the logs. If you specified the environment variable `KASANE`, that folder |
 
 ## Removing everything

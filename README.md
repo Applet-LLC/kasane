@@ -12,20 +12,22 @@ kasane は、Windows のキーボードの割り当てを変えるツールで�
 
 ビルド済みの kasane 1.03 は、Gumroad で配布しています。
 
-- Subscription 版（サブスクリプション）: https://applet.gumroad.com/l/crijiq
-- Pro 版（買い切り）: https://applet.gumroad.com/l/icbqj
-- 評価版（Subscription 版の評価用ライセンスキーと zip ファイル）: https://applet.gumroad.com/l/nbmmf
+インストーラーは 1 種類です。入れたライセンスキーの種類で、使える範囲が決まります。
 
-評価版は 6 日間だけ使えます。あとで Subscription 版のライセンスキーを購入して設定すると、Subscription 版になります。
+- サブスク: https://applet.gumroad.com/l/crijiq
+- Pro（買い切り）: https://applet.gumroad.com/l/icbqj
+- 評価版（評価用ライセンスキーと zip ファイル）: https://applet.gumroad.com/l/nbmmf
+- フリー版: すべてのキーボードで同じ設定を使う版です
+
+評価版は 6 日間だけ使えます。あとでサブスクや Pro のライセンスキーを入れると、その版になります（License Manager の「別のキーを入れる」）。
 
 動作環境は次のとおりです。
 
 - Windows 11 25H2（x64 または ARM64）
 - インストールのための管理者権限
 - インターネット接続（ライセンスキーの確認に使います。詳しくはヘルプの「ライセンスの認証」を参照）
-  - Subscription 版の接続先: `https://kasane-license.applet-llc.workers.dev`
-  - Pro 版の接続先（インストール時の 1 回だけ）: `https://api.gumroad.com/v2/licenses/verify`
-  - どちらも HTTPS（443 番）です。社内のネットワークなどで止められていると、確認できません。
+  - 接続先: `https://kasane-license.applet-llc.workers.dev`（HTTPS、443 番）。アクティベートのときと、サブスクとフリー版では約 24 時間ごとに接続します。Pro は、アクティベートのあとは接続しません
+  - 社内のネットワークなどで止められていると、確認できません。
 
 インストールから全機能の使い方までは、ヘルプにまとめています。ヘルプは日本語版と英語版があります。
 
@@ -40,9 +42,9 @@ kasane は、Windows のキーボードの割り当てを変えるツールで�
 | `driver/kbdlayer` | キーボードフィルタドライバ（x64、ARM64） |
 | `kasane` | 設定エディタ（WPF） |
 | `kasane-tray`、`kasane-tray-uia` | タスクトレイに常駐するツール |
-| `kasane-license`、`kasane-license-svc` | ライセンス管理（Subscription 版） |
-| `kasane-pro-activator` | インストール時のライセンス確認（Pro 版） |
-| `kasane-launcher` | Pro 版のインストーラーを起動するランチャー |
+| `kasane-license`、`kasane-license-svc` | ライセンス管理（4 種類のライセンスキーに共通） |
+| `kasane-pro-activator` | 以前の Pro 版（ライセンスの絡まない素のドライバの版）のインストール時のライセンス確認 |
+| `kasane-launcher` | インストーラーを起動するランチャー |
 | `setup`、`setup-pro` | WiX によるインストーラー |
 | `kasane.Tests` | 単体テストと UI Automation の試験 |
 | `docs` | ヘルプとドキュメント |

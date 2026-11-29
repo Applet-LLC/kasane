@@ -39,12 +39,12 @@
 <div class="pagehead">かさね1.03 2026-11-25&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../en/01-install.html">English</a></div>
 <h1 id="section">1. インストール</h1>
 <p>kasane のインストーラーは、キーボードドライバ（kbdlayer）、ライセンス管理サービス、エディタ（kasane）、トレイ（常駐アプリ）をまとめて入れます。インストール先は <code>C:\Program Files\applet\kasane</code> に固定されていて、変更できません。</p>
-<p>この章は Subscription 版の手順で書いています。買い切り版（Pro）の違いは「Pro 版のインストール」に、Subscription 版からの移行は「Subscription 版から Pro 版へ移る」にまとめました。</p>
+<p>インストーラーは 1 種類で、サブスク、Pro（買い切り）、フリー版、評価版のどのライセンスキーでも同じです。キーは、インストールのあとで License Manager から入力します（<a href="03-license.html">3. ライセンスの認証</a>）。</p>
 <h2 id="section-1">準備するもの</h2>
 <ul>
 <li>Windows 11 25H2（x64 または ARM64）</li>
 <li>管理者権限のあるアカウント</li>
-<li>ダウンロードした <code>kasane-subscription_1.03.zip</code>（Pro 版は <code>kasane-pro_1.03.zip</code>）。Gumroad のライブラリから、いつでも再ダウンロードできます</li>
+<li>ダウンロードした <code>kasane.zip</code>。Gumroad のライブラリから、いつでも再ダウンロードできます</li>
 </ul>
 <p>zip を展開すると、次のファイルが入っています。</p>
 <table>
@@ -148,7 +148,7 @@
 <tbody>
 <tr>
 <td>スタートメニュー</td>
-<td><code>applet</code> フォルダの中の <code>かさね Subscription</code> フォルダに、「かさね」（エディタ）、「かさね Tray」、「kasane License Manager」の 3 つ（英語版のインストーラーでは、「kasane」など英語の名前）</td>
+<td><code>applet</code> フォルダの中の <code>かさね</code> フォルダに、「かさね」（エディタ）、「かさね Tray」、「kasane License Manager」の 3 つ（英語版のインストーラーでは、「kasane」など英語の名前）</td>
 </tr>
 <tr>
 <td>自動起動</td>
@@ -167,57 +167,6 @@
 <h2 id="section-10">上書きインストール</h2>
 <p>新しい版は、そのまま上書きインストールできます。アンインストールは要りません。ドライバの設定もライセンスも、引き継がれます。</p>
 <p>上書き、アンインストール、修復の前には、インストーラーがトレイを自動で止めます。</p>
-<h2 id="pro">Pro 版のインストール</h2>
-<p>Pro 版は、<code>kasane-pro_1.03.zip</code> を展開して入れます。手順は Subscription 版とほぼ同じで、次の点が違います。</p>
-<table>
-<thead>
-<tr>
-<th>項目</th>
-<th>Pro 版</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>起動画面</td>
-<td><code>Install-kasane-pro.exe</code>。画面にライセンスキーの入力欄があります</td>
-</tr>
-<tr>
-<td>インストーラー本体</td>
-<td><code>KasaneProSetup-ja-JP.msi</code>、<code>KasaneProSetup-en-US.msi</code>。<code>.msi</code> を単独で起動してもインストールできます。上書きインストールでは、ライセンスキーを入れずにインストールできます。ただし、ライセンスキーの情報が残っていないときは、<code>.msi</code> を単独で起動した場合でも、ライセンスキーの入力が必要です</td>
-</tr>
-<tr>
-<td>ライセンスキー</td>
-<td>入力欄に貼り付けて <strong>インストール</strong> を押すと、インストーラーが Gumroad に 1 回だけ確認します（<a href="03-license.html">3. ライセンスの認証</a>）</td>
-</tr>
-<tr>
-<td>機能の選択</td>
-<td>License Manager とライセンスサービスは入りません</td>
-</tr>
-<tr>
-<td>再起動後</td>
-<td>License Manager は開きません。再起動すれば、そのまま使えます</td>
-</tr>
-<tr>
-<td>スタートメニュー</td>
-<td><code>applet</code> フォルダの中の <code>かさね Pro</code> フォルダ</td>
-</tr>
-<tr>
-<td>サービス</td>
-<td>ライセンス管理サービスは入りません</td>
-</tr>
-</tbody>
-</table>
-<p>Subscription 版と Pro 版は、同じパソコンに両方入れられません。Subscription 版が入っているパソコンで Pro 版のインストールを始めると、案内が出て、先に進めません。</p>
-<h2 id="subscription-pro">Subscription 版から Pro 版へ移る</h2>
-<p>上書きインストールはできません。次の順で、いったんアンインストールしてから入れ直します。</p>
-<ol>
-<li>設定を残したいときは、kasane の設定をエクスポートします（<a href="14-import-export.html">14. インポート／エクスポート</a>）。</li>
-<li>Subscription 版をアンインストールして、再起動します（<a href="02-uninstall.html">2. アンインストール</a>）。</li>
-<li><code>Install-kasane-pro.exe</code> を実行し、Pro 版のライセンスキーを入力してインストールします。</li>
-<li>再起動します。</li>
-</ol>
-<p>アンインストールのあとに再起動しないまま Pro 版を入れると、ドライバの削除が終わっておらず、エラー（1722）で取りやめになることがあります。そのときは、再起動してからもう一度実行してください。再起動しても同じエラーになるときは、ライセンスキーを確認できていない可能性があります（<a href="#troubleshooting">うまくいかないとき</a>）。</p>
-<p>キーボードごとの設定（<code>project.json</code>）や、トレイの設定は、そのまま引き継がれます。Subscription 版のライセンスの記録（<code>%ProgramData%\kbdlayer-license</code>）は、Pro 版のインストール時に削除されます。Pro 版では使わないからです。</p>
 <h2 id="section-11">サイレントインストール</h2>
 <p><code>msiexec</code> で、画面を出さずにインストールできます。設定フォルダと設定ファイルの取り込みは、次のプロパティで渡します。</p>
 <table>
@@ -249,9 +198,6 @@
 <pre><code>msiexec /i KasaneSetup-ja-JP.msi /qn KASANE_DIR=D:\kasane IMPORT_SETTINGS=1 IMPORT_SETTINGS_FILE=C:\work\settings.kasane.json
 </code></pre>
 <p>管理者保護が有効なときは、サイレントインストールでも、ログオンしているユーザーごとに、自動起動のタスクが作られます。誰もログオンしていないとき（たとえば、配布ツールがログオン前に実行したとき）は、タスクを作れないので、自動起動は Run キーのままになります。この場合、ログオンのたびに UAC の確認が出ます。使うユーザーがログオンした状態で、もう一度インストーラーを実行（修復）してください。</p>
-<p>Pro 版では、<code>LICENSEKEY</code> にライセンスキーを渡します。サイレントインストールのログ（<code>/l*v</code>）には、キーの値は書かれません。</p>
-<pre><code>msiexec /i KasaneProSetup-ja-JP.msi /qn LICENSEKEY=XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX
-</code></pre>
 <p><a id="troubleshooting"></a></p>
 <h2 id="section-12">うまくいかないとき</h2>
 <table>
@@ -268,7 +214,7 @@
 </tr>
 <tr>
 <td>「再起動してから、もう一度」という趣旨のエラー（1722）で、巻き戻される</td>
-<td>原因は 2 つあります。下の「エラー 1722 の原因」で切り分けてください</td>
+<td>直前にアンインストールして、再起動していないと起きます。下の「エラー 1722 の原因」を見てください</td>
 </tr>
 <tr>
 <td>失敗したときのログを見たい</td>
@@ -277,37 +223,7 @@
 </tbody>
 </table>
 <h3 id="section-13">エラー 1722 の原因</h3>
-<p>エラー 1722 は、インストーラーが途中で呼んだプログラムが失敗したことを表します。kasane では、次の 2 つが原因になります。どちらでも、インストールは取りやめになり、パソコンは変更されません。</p>
-<table>
-<thead>
-<tr>
-<th>原因</th>
-<th>当てはまる場面</th>
-<th>対処</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>ドライバの削除が再起動待ちになっている</td>
-<td>直前にアンインストールして、再起動していない</td>
-<td>コンピューターを再起動してから、もう一度インストールします</td>
-</tr>
-<tr>
-<td>Pro 版のライセンスキーを確認できなかった</td>
-<td>Pro 版のインストール中。インターネットに接続していない、キーが違う、使用回数の上限を超えた、など</td>
-<td>下の手順で理由を調べます</td>
-</tr>
-</tbody>
-</table>
-<p>再起動したのに同じエラーが出るときは、2 つ目を疑ってください。Pro 版は、インストールの途中で Gumroad に 1 回だけキーを照会します。インターネットに接続できないと、この確認が失敗して、1722 になります。</p>
-<p>理由は、次の順に確かめます。</p>
-<ol>
-<li><code>Install-kasane-pro.exe</code> から始めたときは、失敗の理由が画面に出ます。画面の文言は <a href="03-license.html">3. ライセンスの認証</a>の「確認できなかったとき」の表で引けます。</li>
-<li><code>.msi</code> を直接実行したときは、理由が画面に出ず、1722 だけが表示されます。この場合は、<code>C:\Windows\Temp\kasane-pro-activator.log</code> を開いてください。照会の経過と失敗の理由が残っています。</li>
-<li>ネットワークが原因だったときは、接続を確かめてから、<code>Install-kasane-pro.exe</code> をもう一度実行します。社内のネットワークなどで、Gumroad（<code>https://api.gumroad.com</code>）への通信が止められていないかも確認してください。宛先の一覧は、<a href="03-license.html">3. ライセンスの認証</a>の「ライセンスサーバーに接続できないとき」にあります。</li>
-</ol>
-<p>インターネットに接続できず、Gumroad に通信が届かなかったときは、キーの使用回数は増えません。接続を直したあとで、同じキーをそのまま入力できます。</p>
-<p><img src="../img/ja/install-launcher-failed.png" alt="インストールに失敗したときの画面" /></p>
+<p>エラー 1722 は、インストーラーが途中で呼んだプログラムが失敗したことを表します。kasane では、直前にアンインストールして、ドライバの削除が再起動待ちになっているときに起きます。インストールは取りやめになり、パソコンは変更されません。コンピューターを再起動してから、もう一度インストールしてください。</p>
 
 <div class="pager"><a href="index.html">← はじめに</a><a href="02-uninstall.html">2. アンインストール →</a></div>
 </main>

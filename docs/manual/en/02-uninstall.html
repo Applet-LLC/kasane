@@ -39,14 +39,14 @@
 <div class="pagehead">kasane 1.03 2026-11-25&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/02-uninstall.html">日本語</a></div>
 <h1 id="uninstallation">2. Uninstallation</h1>
 <p>These are the steps to remove kasane from your PC. The driver is in use by the keyboard, so it is removed completely only after you restart.</p>
-<p>If you only want to install a newer version, you do not need to uninstall (see &quot;Overwrite installation&quot; in <a href="01-install.html">1. Installation</a>). You do need to uninstall when you move from the Subscription edition to the Pro edition (see &quot;Moving from Subscription to Pro&quot; in <a href="01-install.html">1. Installation</a>).</p>
+<p>If you only want to install a newer version, you do not need to uninstall (see &quot;Overwrite installation&quot; in <a href="01-install.html">1. Installation</a>). You also do not need to uninstall when you switch to another kind of license key, such as from Free to Subscription or Pro (see &quot;Switching to another key&quot; in <a href="03-license.html">3. License Activation</a>).</p>
 <h2 id="steps">Steps</h2>
 <h3 id="turn-remapping-off">1. Turn remapping OFF</h3>
 <p>Open kasane (the editor) and press <strong>OFF</strong>. Keyboard remapping stops and the keys return to their original layout.</p>
 <p><img src="../img/en/uninstall-off.png" alt="The state after pressing OFF" /></p>
 <p>If you skip this step, the driver may keep running until you restart. If you turn remapping OFF in step 1, your assignments have no effect.</p>
 <h3 id="remove-it-from-apps">2. Remove it from Apps</h3>
-<p>In Windows Settings, under &quot;Installed apps&quot; (also called &quot;Apps &amp; features&quot;), find &quot;kasane Subscription&quot; (&quot;kasane Pro&quot; for the Pro edition). Typing &quot;kasane&quot; in the search box narrows the list. Press <strong>…</strong> at the right end to see <strong>Modify</strong> and <strong>Uninstall</strong>. Choose <strong>Uninstall</strong>. Administrator rights are required.</p>
+<p>In Windows Settings, under &quot;Installed apps&quot; (also called &quot;Apps &amp; features&quot;), find &quot;kasane&quot;. Typing &quot;kasane&quot; in the search box narrows the list. Press <strong>…</strong> at the right end to see <strong>Modify</strong> and <strong>Uninstall</strong>. Choose <strong>Uninstall</strong>. Administrator rights are required.</p>
 <p><img src="../img/ja/uninstall-apps.png" alt="Finding kasane in Windows Settings" /></p>
 <p><img src="../img/ja/uninstall-apps-menu.png" alt="The … menu" /></p>
 <p>When a confirmation screen appears, press <strong>Yes</strong>.</p>
@@ -75,7 +75,7 @@
 </tr>
 <tr>
 <td>License management service</td>
-<td><code>kasaneLicenseSvc</code> (Subscription edition only)</td>
+<td><code>kasaneLicenseSvc</code></td>
 </tr>
 <tr>
 <td>Driver</td>
@@ -104,7 +104,7 @@
 <tbody>
 <tr>
 <td><code>%ProgramData%\kbdlayer-license</code></td>
-<td>The license key and the logs (Subscription edition only). When you install again, the key is checked again automatically, so you do not need to activate again. It is not created for the Pro edition</td>
+<td>The license key and the logs. When you install again, the key is checked again automatically, so you do not need to activate again</td>
 </tr>
 <tr>
 <td><code>%LOCALAPPDATA%\applet\kasane</code></td>

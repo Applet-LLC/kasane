@@ -12,7 +12,7 @@ This explains where kasane's settings are stored, and how to back them up and mo
 
 What actually swaps the keys is the setting in the driver's registry. `project.json` in the settings folder is the source data for editing in the editor, and is written to the driver each time you apply. The editor has no Save button. It saves automatically when you close it, when you switch to another keyboard, and when you apply.
 
-The license is not something to back up or take with you. You can check the license key in your Gumroad library. With the Subscription edition, after reinstalling, the service checks again with the saved key. With the Pro edition, you enter the key again when you reinstall.
+The license is not something to back up or take with you. You can check the license key in your Gumroad library. When you reinstall on the same PC, the service checks again with the saved key. On another PC, or after reinstalling Windows, activate the key again in License Manager.
 
 ## The settings folder
 

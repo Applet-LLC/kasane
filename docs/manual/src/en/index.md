@@ -13,12 +13,12 @@ This help walks through every feature, from installation to uninstallation, with
 
 - Windows 11 25H2 (x64 or ARM64)
 - Administrator rights for installation
-- An internet connection. With the Subscription edition, the license management service connects to the license server (run by Applet LLC) about every 24 hours to check that the subscription is active. It uses the result of the latest check, so you can keep using kasane offline for up to 7 days. With the Pro edition, a connection is needed only once, when the license key is checked during installation.
+- An internet connection. At activation, and for Subscription and Free about every 24 hours, the license management service connects to the license server (run by Applet LLC) to check that the license is valid. It uses the result of the latest check, so you can keep using kasane offline for up to 7 days. Pro does not connect after activation.
 
 ## New to kasane
 
 1. [Install](01-install.html) kasane and restart.
-2. [Activate the license](03-license.html) (with the Pro edition this is already done during installation).
+2. [Activate the license](03-license.html).
 3. In the [editor](05-editor-basics.html), choose a keyboard, swap some keys, and apply the changes to the keyboard.
 4. In case something goes wrong, it helps to read about [emergency release](07-emergency.html) and [uninstallation](02-uninstall.html) first.
 
@@ -30,8 +30,8 @@ This help walks through every feature, from installation to uninstallation, with
 | Editor | kasane | `kasane.exe` (`keymap-gui` folder) |
 | Tray (resident) | kasane-tray | `kasane-tray.exe` (`tray` folder; starts automatically at sign-in). The edition without UI access is `kasane-tray-nua.exe` (start it manually) |
 | Device driver | kbdlayer | `kbdlayer.sys` (the internal and service name is `kbdlayer`; `kbdlayer` folder) |
-| License manager (License Manager, Subscription edition only) | kasane-license | `kasane-license.exe` (`license-gui` folder) |
-| License service (Subscription edition only) | kasaneLicenseSvc (display name: kasane License Service) | `kasane-license-svc.exe` (`license-svc` folder). License records are in `%ProgramData%\kbdlayer-license` |
+| License manager (License Manager) | kasane-license | `kasane-license.exe` (`license-gui` folder) |
+| License service | kasaneLicenseSvc (display name: kasane License Service) | `kasane-license-svc.exe` (`license-svc` folder). License records are in `%ProgramData%\kbdlayer-license` |
 | Driver management tool | DriverManager | `DriverManager.exe` (directly under the installation folder) |
 | Command-line configuration tool | KeymapTool | `KeymapTool.exe` (directly under the installation folder). See [17. KeymapTool and Samples](17-keymaptool.html) |
 | Installer | Install-kasane | `Install-kasane.exe`, `KasaneSetup-ja-JP.msi`, `KasaneSetup-en-US.msi` |
@@ -45,7 +45,7 @@ This help walks through every feature, from installation to uninstallation, with
 | Install kasane and choose the settings folder | [1. Installation](01-install.html) |
 | Bring in earlier settings during installation | [1. Installation](01-install.html), [14. Import and Export](14-import-export.html) |
 | Uninstall kasane | [2. Uninstallation](02-uninstall.html) |
-| Activate the license, use the trial, or confirm a Pro license key | [3. License Activation](03-license.html) |
+| Activate the license, use the trial or the Free edition, or switch to another key | [3. License Activation](03-license.html) |
 | Stop key remapping for a while | [4. Tray](04-tray.html) (Pause), [5. Editor Basics](05-editor-basics.html) (OFF) |
 | Swap keys | [5. Editor Basics](05-editor-basics.html), [12. Setup Examples](12-recipes.html) |
 | Use another keyboard (add a layout) | [5. Editor Basics](05-editor-basics.html) (Add from KLE) |
@@ -74,7 +74,7 @@ This help walks through every feature, from installation to uninstallation, with
 |---|---|
 | [1. Installation](01-install.html) | The installer screens, choosing the settings folder, importing a settings file |
 | [2. Uninstallation](02-uninstall.html) | Steps, what is removed, what remains |
-| [3. License Activation](03-license.html) | License Manager, the trial, confirming a Pro key |
+| [3. License Activation](03-license.html) | License Manager and the four kinds of license keys (Subscription, Pro, Free, Trial) |
 | [4. Tray](04-tray.html) | The resident icon, Pause, switching layers by hand |
 | [5. Editor Basics](05-editor-basics.html) | The parts of the screen, status marks, reading the keyboard diagram, swapping keys, applying and OFF, the assignment list |
 | [6. Calibration](06-calibration.html) | Measuring keys, input check |

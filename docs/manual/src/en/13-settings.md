@@ -150,6 +150,8 @@ When you are not an administrator, you are in read-only mode and **Change** cann
 
 Choose one and press **Change** to apply it. At the bottom of the screen, the current scope and the keyboard's identifiers (InstanceKey, ModelKey) are shown. In read-only mode, you cannot change it.
 
+With a Free license, only "Share across all keyboards" can be chosen. The other two cannot be selected, and the screen shows why. When you press **Apply to keyboard** in the editor, that keyboard is switched to "Share across all keyboards" automatically (see "Free edition" in [3. License Activation](03-license.html)).
+
 The two identifiers shown on the screen are 8-digit hexadecimal numbers, made from the keyboard's information as follows.
 
 | Identifier | What it is calculated from | Properties |

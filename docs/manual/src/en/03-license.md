@@ -1,33 +1,24 @@
 # 3. License Activation
 
-kasane comes as a Gumroad subscription edition (Subscription) and a one-time purchase edition (Pro). They handle the license key differently, so this chapter covers both.
+kasane lets you use remapping once you enter a license key. There are four kinds of keys, and you enter any of them in License Manager, in kasane installed by the same installer. The kind of key decides what you can use and how the license is checked.
 
-You can tell which edition is installed from the name shown in Windows "Installed apps" ("kasane Subscription" or "kasane Pro"). Or, if the menu you get by right-clicking the tray icon has no **License** item, it is the Pro edition.
+| | Subscription | Pro (one-time purchase) | Free | Trial |
+|---|---|---|---|---|
+| Features | All | All | All, but all keyboards use the same settings | All |
+| License check | At startup and about every 24 hours | Only at activation | At startup and about every 24 hours | Only at activation |
+| Expiry | While the subscription continues | None | While the checks keep succeeding | 6 days |
+| Without a network connection | Usable for up to 7 days after the last check | Always usable | Usable for up to 7 days after the last check | Usable until it expires |
 
-| | Subscription edition | Pro edition |
-|---|---|---|
-| When you enter the license key | After installation, in License Manager | During installation |
-| Checking the key | The license service asks the license server about every 24 hours | Asked just once, at installation |
-| Cancellation and expiry | When the subscription becomes invalid, remapping stops | Does not expire |
-| License Manager and the license service | Installed | Not installed |
-| "License" in the tray | Present | Absent |
-
-The Pro edition does not need an internet connection once installation is done.
-
-## Subscription edition
-
-kasane provides its features according to your Gumroad subscription. After installation, you enter the license key in License Manager and activate it.
-
-### Opening License Manager
+## Opening License Manager
 
 - It opens automatically, just once, when you sign in after the restart that follows installation.
 - To open it later, choose **kasane License Manager** in the `applet` folder of the Start menu, or right-click the tray icon and choose **License**.
 
 In the list at the top right, you can choose the display language, Japanese or English.
 
-### Entering the license key
+## Entering the license key
 
-You can find the license key in the email from your Gumroad purchase, or in your Gumroad library.
+You can find the license key in the email from your Gumroad purchase (or download), or in your Gumroad library.
 
 ![Entering the license key](../img/ja/license-input.png)
 
@@ -41,34 +32,54 @@ If you have not purchased a license, you can open the purchase page from the **B
 
 After activation, restart once more, or reconnect the keyboard, and remapping becomes available.
 
-### Reading the screen
+### Switching to another key
+
+To move from Free or Trial to Subscription or Pro, press **Use another key**, enter the new key, and press **Activate**. If the new key cannot be confirmed, your current license stays as it is.
+
+## Reading the screen
 
 | Item | Contents |
 |---|---|
-| Status | "Active (token valid for 6 more day(s))", "Trial (valid for 5 more day(s))", "Not activated", "Activating...", and so on |
-| Next automatic renewal, Trial expires | For a subscription, the date of the next automatic check. For the trial, the date it expires |
+| Status | "Active (token valid for 6 more day(s))", "Active (Pro, no expiry)", "Active (Free, token valid for 6 more day(s))", "Trial (valid for 5 more day(s))", "Not activated", and so on |
+| The line below the status | For Subscription, the date of the next automatic check. For Pro and Free, a note about that edition. For the trial, the date it expires |
 | User | The email address registered at purchase |
 | **Re-check license** | Asks the license server and gets the status again |
 | License key (registered) | The registered key. The middle is hidden and only the last 4 characters are shown |
+| **Use another key** | Press it to switch to another key |
 | Connection diagnostics | "Service connection: OK", "License server: OK (license valid)", and so on. Shown after activation or a re-check |
 
 ![Connection diagnostics](../img/ja/license-diagnostics.png)
 
-About every 24 hours, the license service connects to the license server (run by Applet LLC) and checks that the subscription is active. The license server returns the result it confirmed with Gumroad. Only the license key and a PC identifier are sent, and the license server neither stores nor logs them. It uses the result of the latest check, so you can keep using kasane offline for up to 7 days even if you cannot connect to the network.
+For Subscription and Free, the license service connects to the license server (run by Applet LLC) at startup and about every 24 hours, and checks that the key is valid. The license server returns the result it confirmed with Gumroad. Only the license key and a PC identifier are sent, and the license server neither stores nor logs them. It uses the result of the latest check, so you can keep using kasane offline for up to 7 days even if you cannot connect to the network.
 
-### The trial
+## Free edition
 
-When you enter a trial license key, you can use kasane as a trial for 6 days. The screen shows "Trial (valid for 5 more day(s))" and the trial expiry date, and displays "Your 6-day trial has been activated." When the trial ends, remapping can no longer be used.
+With a Free key, all keyboards use the same settings. Remapping works only on keyboards whose sharing scope is "Share across all keyboards" (see "Sharing scope" in [13. Settings](13-settings.html)).
 
-The trial is established by matching against Gumroad's free trial product.
+- When you press **Apply to keyboard** in the editor, kasane switches that keyboard to "Share across all keyboards" and then applies.
+- In the **Sharing scope** tab of the settings, you cannot choose "Share across the same model" or "This keyboard only".
+- A keyboard that has not been switched to "Share across all keyboards" keeps its standard Windows behavior, as when there is no license.
+- When you change the shared settings, other connected keyboards pick them up only after you reconnect them or restart.
+
+To use different settings for each keyboard, enter a Subscription or Pro key with **Use another key**.
+
+## Pro
+
+A Pro key is checked with the license server just once, at activation. After that it is not checked, so you can keep using kasane without an internet connection.
+
+The license is tied to the PC. When you reinstall Windows or use another PC, activate the key again. Each activation adds 1 to the usage count of the key, and one key can be activated up to 100 times. If you go over the limit, contact Gumroad support.
+
+## Trial
+
+When you enter a trial key, you can use kasane as a trial for 6 days. The screen shows "Trial (valid for 5 more day(s))" and the trial expiry date, and displays "Your 6-day trial has been activated." When the trial ends, remapping can no longer be used.
 
 ![The trial display](../img/ja/license-trial.png)
 
-### When the Subscription edition's license has expired
+## When there is no license
 
-Without license activation or a trial license, the key remapping features do not work. The keyboard stays in its standard Windows behavior, and you can still edit, save, and export settings and read the help.
+Without a license, the key remapping features do not work. The keyboard stays in its standard Windows behavior, and you can still edit, save, and export settings and read the help.
 
-"Expired" here includes a subscription that has become invalid, a trial license whose period has ended, and a copy that has never been activated.
+"No license" here includes a subscription that has become invalid, a trial whose period has ended, and a copy that has never been activated. With a Free key, a keyboard that has not been switched to "Share across all keyboards" is in the same state.
 
 **What works normally**
 
@@ -92,56 +103,24 @@ Without license activation or a trial license, the key remapping features do not
 
 When the license is valid again, your settings are still in the driver, so restart or reconnect the keyboard and remapping works again.
 
-### When an error appears
+## When an error appears
 
 The red message on the screen tells you the cause.
 
 | Kind of message | Cause and fix |
 |---|---|
 | "The license key is invalid. Please confirm your purchase on Gumroad." | You mistyped the key, or it is a key for another product. Check the license key in your Gumroad library. The screen also shows the details Gumroad returned (for example, `That license does not exist for the provided product.`). The status box may then keep showing "Activating..." |
+| The usage limit has been exceeded | The key has been activated more times than allowed. Contact Gumroad support |
 | Network, timeout | You cannot connect to the internet. Check your connection and press **Re-check license** |
 | Server error, parse error | There may be a temporary problem on the license server or at Gumroad. Try again after a while |
 | Service not running | The license service (`kasaneLicenseSvc`) is not running. Restart, or start it in the Windows Services screen |
 
 ![An error message](../img/ja/license-error.png)
 
-### When you cannot connect to the license server
+## When you cannot connect to the license server
 
-Check that your company network or security software is not blocking communication (HTTPS, port 443) to these destinations.
+Check that your company network or security software is not blocking communication to `https://kasane-license.applet-llc.workers.dev` (HTTPS, port 443). kasane connects to it at activation, and for Subscription and Free in the check about every 24 hours.
 
-| Edition | Destination | When it communicates |
-|---|---|---|
-| Subscription | `https://kasane-license.applet-llc.workers.dev` | At activation, and in the check about every 24 hours |
-| Pro | `https://api.gumroad.com/v2/licenses/verify` | At installation (just once) |
-
-With the Subscription edition, even if communication stops after activation, you can keep using kasane for up to 7 days.
+For Subscription and Free, even if communication stops after activation, you can keep using kasane for up to 7 days. Pro does not communicate after activation.
 
 The logs are `debug.log` and `gui-debug.log` in `%ProgramData%\kbdlayer-license`.
-
-## Pro edition
-
-You can find the Pro license key in your Gumroad purchase email or in your Gumroad library. When you enter it during installation, the installer asks Gumroad, and only a valid key lets you go on. If the key is invalid, nothing is installed.
-
-### Entering the key
-
-When you run `Install-kasane-pro.exe`, the first screen has a box for the key. Paste the key and press **Install**. You can also paste into this box with right-click.
-
-If you run the `.msi` directly, the key entry page appears after the settings file import page. Right-click does not work on this page, so paste with `Ctrl+V` on the keyboard.
-
-In a silent installation, pass it with `LICENSEKEY` (see "Silent installation" in [1. Installation](01-install.html)).
-
-### When the key could not be confirmed
-
-If you started from `Install-kasane-pro.exe`, the reason is shown on the screen. When the check fails, installation is cancelled and the PC is not changed.
-
-| What the screen says | Cause and fix |
-|---|---|
-| The license key is invalid | You mistyped the key, or it is a key for another product. Check the license key in your Gumroad library. A key that was refunded or charged back also shows this |
-| The key could not be confirmed because the internet is unavailable | Check your connection and run it again. If you ran the `.msi` directly, this reason is not shown and only error 1722 appears (see "Causes of error 1722" in [1. Installation](01-install.html)) |
-| The usage limit has been exceeded | A single key can be confirmed up to 100 times. If you exceed the limit, contact Gumroad support |
-
-The detailed progress is recorded in `C:\Windows\Temp\kasane-pro-activator.log`.
-
-### When you install again
-
-When you reinstall the Pro edition, you enter the key again. Each check adds one to the usage count of that key. An overwrite installation of a newer version does not need the key.

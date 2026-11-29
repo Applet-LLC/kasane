@@ -43,7 +43,7 @@ When starting takes time, such as the first time, a small notice saying "Startin
 | Settings/Editor | Opens kasane (the editor) |
 | Pause | Stops remapping on all keyboards. Press it again to resume. While it is checked, remapping is paused |
 | Layers | Turns layers 1 to 15 on and off by hand |
-| License | Opens License Manager (Subscription edition only; it does not appear in the Pro edition) |
+| License | Opens License Manager |
 | Fix data folder access… | Shown only when the settings folder cannot be written to. When you choose it, a single authentication prompt appears, and then the folder can be written to ([When you use administrator protection](#admin-protection)) |
 | Help | Opens the help. The browser is the Windows default browser |
 | About | The version, the build date and time, and the website |

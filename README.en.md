@@ -12,20 +12,22 @@ Key input is handled by a keyboard filter driver (`kbdlayer.sys`).
 
 Prebuilt kasane 1.03 is sold on Gumroad.
 
-- Subscription edition: https://applet.gumroad.com/l/crijiq
-- Pro edition (one-time purchase): https://applet.gumroad.com/l/icbqj
-- Trial version (a Subscription evaluation license key and zip file): https://applet.gumroad.com/l/nbmmf
+There is one installer. The kind of license key you enter decides what you can use.
 
-The trial works for 6 days. If you later buy a Subscription license key and enter it, it becomes the Subscription edition.
+- Subscription: https://applet.gumroad.com/l/crijiq
+- Pro (one-time purchase): https://applet.gumroad.com/l/icbqj
+- Trial (an evaluation license key and zip file): https://applet.gumroad.com/l/nbmmf
+- Free: an edition in which all keyboards use the same settings
+
+The trial works for 6 days. If you later enter a Subscription or Pro license key, it becomes that edition ("Use another key" in License Manager).
 
 System requirements:
 
 - Windows 11 25H2 (x64 or ARM64)
 - Administrator rights for installation
 - An internet connection, used to check the license key (see "License activation" in the help for details)
-  - Subscription edition connects to `https://kasane-license.applet-llc.workers.dev`
-  - Pro edition connects to `https://api.gumroad.com/v2/licenses/verify` (once, during installation)
-  - Both use HTTPS (port 443). If your network, such as a company network, blocks them, the license cannot be checked.
+  - It connects to `https://kasane-license.applet-llc.workers.dev` (HTTPS, port 443): at activation, and for Subscription and Free about every 24 hours. Pro does not connect after activation
+  - If your network, such as a company network, blocks it, the license cannot be checked.
 
 The help covers everything from installation to every feature.
 
@@ -38,9 +40,9 @@ The help covers everything from installation to every feature.
 | `driver/kbdlayer` | Keyboard filter driver (x64, ARM64) |
 | `kasane` | Settings editor (WPF) |
 | `kasane-tray`, `kasane-tray-uia` | Tools that stay in the system tray |
-| `kasane-license`, `kasane-license-svc` | License management (Subscription edition) |
-| `kasane-pro-activator` | License check during installation (Pro edition) |
-| `kasane-launcher` | Launcher that starts the Pro edition installer |
+| `kasane-license`, `kasane-license-svc` | License management (shared by the four kinds of license keys) |
+| `kasane-pro-activator` | License check during installation of the former Pro edition (the build with a bare driver and no license checks) |
+| `kasane-launcher` | Launcher that starts the installer |
 | `setup`, `setup-pro` | Installers built with WiX |
 | `kasane.Tests` | Unit tests and UI Automation tests |
 | `docs` | Help and documentation |
