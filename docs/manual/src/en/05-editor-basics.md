@@ -72,6 +72,7 @@ From the **Keyboard** list, choose the keyboard you want to configure. Each row 
 - **Press to identify...**: use this when you cannot tell which keyboard is the one you want, for example when an external keyboard is connected to a laptop. A small window opens, so press any one key on the keyboard you want. The keyboard you pressed is selected. The key you pressed is not sent to Windows. Administrator rights are required.
 - **Rename...**: gives the selected keyboard an easy-to-recognize name (for example, "Work"). If you leave it empty, the name is removed. The name is used only in the display and in exported files, and has nothing to do with how keys behave.
 - **Refresh list**: gets the keyboard list again.
+- One keyboard may appear on two or more rows of the list (rows whose hardware IDs differ only at the end). kasane treats each row as a separate keyboard, so set up your remaps on each row ("Known limitations" in [16. Troubleshooting and Known Limitations](16-reference.html)).
 - If the list shows only "(Driver not connected: edit and export only)", the driver is not running or the license is not active. See [16. Troubleshooting and Known Limitations](16-reference.html).
 
 ## Checking the layout

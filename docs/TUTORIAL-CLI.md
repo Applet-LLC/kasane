@@ -429,6 +429,30 @@ KeymapTool --set-scope <ID> global     # すべてのキーボードで1つの�
 - `model` や `global` のとき、ほかのキーボードへの反映は、そのキーボードを接続し直す（またはPCを再起動する）まで
   行われません。
 
+**優先キーボード**（ドライバ全体で1つの設定）
+
+特定のキーボードを使っている間、ほかのキーボードの入力を止めます。方式の説明と注意は、マニュアルの
+13 章「優先キーボード」にあります。ライセンスの状態に関わらず働きます。
+
+```powershell
+KeymapTool --priority-status                     # 設定と、接続中の全キーボードの状態・ID
+KeymapTool --priority-set internal               # 外付けを使っている間は、内蔵を止める
+KeymapTool --priority-set priority "instance:<ID>" "model:<ID>"   # 並べた順が優先順位
+KeymapTool --priority-set allowlist allow-internal "instance:<ID>" # 登録したものと内蔵だけ通す
+KeymapTool --priority-off                        # 今の設定のまま無効にする（--priority-on で戻す）
+KeymapTool --priority-clear                      # 設定を消す
+```
+
+- `<ID>` は `--priority-status` に出る `instance:` か `model:` の行をそのまま使います。`instance:` はその差し込み口の
+  その1台、`model:` は同じ型番のすべてです。`&` を含むので、引用符で囲みます。
+- `--priority-status` の `container:` が同じ行は、同じ機器の別のデバイス（1台のキーボードが複数に見えるもの）です。
+  どれか1つを登録すれば、その機器全体が登録されたものとして扱います。
+- 「使用中」（`in-use`）は、接続してからキーを1回でも押したキーボードです。`priority` と `internal` は、使用中のキーボードだけを数えます。
+- `--priority-set` と `--priority-clear` は管理者権限が要ります。`--priority-on` と `--priority-off` は要りませんが、
+  許可リストのときは使えません。
+- 許可リストで、今つながっているキーボードが1台も入力できなくなる設定は、ドライバが拒否します。
+- 緊急解除を発動すると、優先キーボードも無効になります（許可リストでは、許可したキーボードからだけ発動できます）。
+
 ---
 
 ## テンキー単体の場合

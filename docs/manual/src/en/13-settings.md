@@ -14,6 +14,7 @@ Press **Settings...** at the bottom of the editor window to open the settings di
 | Per-app layers | Switching layers to match the foreground app | [11. Helper Actions and Per-App Layers](11-helper-apprules.html) |
 | Typing speed | The gap, jitter, and wait before IME operations when helper actions type text | [11. Helper Actions and Per-App Layers](11-helper-apprules.html#helper-text-speed) |
 | Emergency release | The emergency-release key combination | [7. Emergency Release](07-emergency.html) |
+| Priority keyboard | While a certain keyboard is in use, stop the other keyboards | This chapter |
 | Sharing scope | The unit in which the driver stores settings | This chapter |
 | Data folder | The settings folder, restoring pre-import settings | This chapter |
 | i8042prt | The layout of PS/2 keyboards | This chapter |
@@ -28,6 +29,7 @@ Close the dialog with **OK** and **Cancel** at the bottom. The moment when a set
 | Features, Timing, the NICOLA layout in IME link | When you press **Apply to keyboard (ON)** in the editor after **OK** |
 | Helper actions, Per-app layers, Typing speed | Saved with **OK**. The tray reads it again within a few seconds |
 | Emergency release | When you move to another tab, or press **OK** (only when started as administrator) |
+| Priority keyboard | When you press **Save** in the tab, or when you press **OK** (only when started as administrator) |
 | Sharing scope | When you press the button in the tab (unrelated to **OK** and **Cancel**) |
 | i8042prt | When you press **Save** in the tab (unrelated to **OK** and **Cancel**) |
 
@@ -88,6 +90,44 @@ You change the detection times for hold, simultaneous press, and consecutive tap
 | TT count | The number of taps needed to lock `TT(n)` (0 is the default of 5) |
 
 The unit is milliseconds, and you enter an integer from 0 to 10000. With 0, the default value is used. The current values of the keyboard are also shown at the top of the screen. If Mod-Tap is unintentionally treated as a hold when you type fast, try the second or third mode.
+
+<a id="priority"></a>
+## Priority keyboard
+
+While a certain keyboard is in use, input from the other keyboards is stopped. When you put an external keyboard on top of a laptop's built-in keyboard, this keeps keys of the built-in keyboard from being pressed and typing characters. You can also make sure that a keyboard you have not registered can't type even when it is plugged in (allowlist).
+
+This is one setting for the whole driver. It works regardless of whether remapping is on or off, the license state, and whether the tray is running. Input from a stopped keyboard does not reach any app. The on-screen keyboard is never stopped.
+
+| Method | What it does |
+|---|---|
+| Priority order | Of the registered keyboards, only the highest one in use can type. Other keyboards (including ones that are not registered) are stopped. If none of the registered keyboards is in use, every keyboard can type |
+| Allowlist | Only registered keyboards can type, always. A keyboard that is not registered can't type even when plugged in. If you check **Always allow the built-in keyboard**, the built-in keyboard can type too |
+| Stop the built-in keyboard while an external one is in use | While at least one external keyboard is in use, the built-in keyboard is stopped. No registration is needed |
+| Don't use | No keyboard is stopped. The registered keyboards are kept |
+
+"In use" means a keyboard on which at least one key has been pressed since it was connected. A keyboard that is only connected, or a mouse or receiver that also has keyboard functions, does not stop the other keyboards. After you reconnect an external keyboard, the built-in keyboard can type until you press a key on the external keyboard once.
+
+### How to set it up
+
+1. Choose a **Method**.
+2. For priority order and allowlist, choose a keyboard in **Connected keyboards** and press **Register this keyboard** or **Register this model**. **Register this keyboard** means only that keyboard on that port. If you change the port, it is treated as another keyboard. **Register this model** means every keyboard of the same model.
+3. For priority order, set the order of **Registered keyboards** with **Up** and **Down**. Higher comes first.
+4. Check **Turn on** and press **Save**. It takes effect immediately.
+
+Each row of **Connected keyboards** shows the current state (can type, stopped), and whether it is built-in, in use, and which number it is registered as. When one keyboard appears as several devices, they are shown on one row. If any one of those devices is registered, the whole keyboard is treated as registered. **Refresh list** gets the current state again.
+
+When you are not an administrator, changes aren't possible because of read-only mode. Only turning it on and off can be done without being an administrator, with the helper action "Priority keyboard on/off" (except for an allowlist; see [11. Helper Actions and Per-App Layers](11-helper-apprules.html)).
+
+### Notes on the allowlist
+
+- A setting that would leave none of the keyboards connected now able to type is not saved.
+- If you unplug the allowed keyboards, no keyboard may be able to type. In that case, use the on-screen keyboard, or connect an allowed keyboard again. The emergency release ([7. Emergency Release](07-emergency.html)) works only from an allowed keyboard.
+- Keyboard IDs (VID, PID, device instance ID) can be imitated by a malicious device. This does not fully protect against BadUSB. It also does not stop input from anything other than keyboards (the on-screen keyboard or other apps).
+- An allowlist can be turned on and off only in the settings started as administrator.
+
+### Relation to the emergency release
+
+When you press the emergency release combination, the priority keyboard is turned off together with remapping. The registered keyboards and the method are kept, so you can go back by checking **Turn on** in this tab and saving. With priority order and "Stop the built-in keyboard while an external one is in use", you can use the emergency release even from a keyboard that is stopped.
 
 <a id="scope"></a>
 ## Sharing scope

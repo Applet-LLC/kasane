@@ -54,3 +54,5 @@ If you use a keyboard that cannot press four keys, change to a combination with 
 ## When the release actually works
 
 Every connected keyboard goes OFF. Open the editor and check that the status mark in the status bar is OFF. The settings remain in the driver.
+
+If you use the priority keyboard ([13. Settings Dialog](13-settings.html#priority)), it is turned off too, and the keyboards that were stopped can type again. With an allowlist, however, pressing the combination on a keyboard that is not allowed does not trigger the emergency release.

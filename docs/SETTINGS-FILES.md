@@ -52,6 +52,7 @@ kasane の設定が、どこに・何として保存されているか、バッ�
 | `LayerMaps\M_<ModelKey>.bak` | インストール時の取り込みで置き換える前の設定（1世代だけ。ドライバは読まない。設定ダイアログの「保存先」タブから戻せる） |
 | `DeviceBinding`（値名 = InstanceKey） | そのキーボードの保存先の選択（Model / Instance / Global） |
 | `EmergencyRelease` | 緊急解除の組み合わせ（ドライバ全体で1つ） |
+| `PriorityPolicy`（REG_BINARY） | 優先キーボードの設定（ドライバ全体で1つ。2026-11-29）。`KBDLAYER_PRIORITY_POLICY` そのままの 3252 バイト（有効・方式・内蔵の許可・登録したキーボードの ID を最大8件）。ドライバは起動時に読み、形が合わなければ無効として扱う。緊急解除が発動すると、有効を0にして書き直す |
 | i8042prt の設定 | PS/2（内蔵）キーボードのレイアウトの上書き。`Services\i8042prt\Parameters` と、ドライバ側のプロファイル |
 
 - どの保存先を使うかは「設定の共有範囲」（設定ダイアログの「共有範囲」タブ、`Binding`）で決まる。共有範囲を変えても、すでに接続中の別のキーボードには、そのキーボードを接続し直すまで反映されない。
@@ -90,11 +91,12 @@ kasane の設定が、どこに・何として保存されているか、バッ�
   - `TraySettings`: トレイの設定のうち、`ImeLink` と共通のヘルパー設定以外（`ImeSource`・`ImeSwitch`・`ImeKeyPath`・`ColorMode`・`UiLanguage`・`ShowLayerOnIcon`・`RemapOnlyWhileTrayRuns`・`DesktopViewMode`）。
   - `EmergencyRelease`: 緊急解除の組み合わせ（スキャンコード。ドライバ全体）。
   - `I8042`: i8042prt の設定（`Enabled` とプロファイル）。
+  - `Priority`: 優先キーボードの設定（`Enabled`・`Mode`（`None` / `Priority` / `Allowlist` / `Internal`）・`AllowInternal`・`Entries`（`Match` が `Instance` か `Model`、`Id` がデバイスインスタンスID か HardwareId））。ID はその PC のデバイスのもの。
   - `DeviceScopes`: キーボードごとの共有範囲（0 = 同じ型番で共有、1 = この1台だけ、2 = すべてのキーボードで共有）。
   - `Layouts`: 利用者のレイアウト（`Layouts\kle-<名前>.json` の中身。同梱のレイアウトと名前が重なるものは入れない）。
   - 既定のファイル名は `kasane-recovery.kasane.json`（設定フォルダ。エクスポートの保存の画面が、復旧用を含めるとき、これを既定にする）。インストーラーは、新規インストールのとき、設定フォルダ（`KASANE_DIR`）にこのファイルがあれば、取り込むファイルに選ぶ（画面ではチェック済みで表示。画面を出さないインストールでは自動で取り込む。`IMPORT_SETTINGS=0` で止める。`setup/Product.wxs` の `CA_FindRecoveryFile`）。
-  - インストール時の取り込み（`kasane.exe --install-import`）は、緊急解除（`Parameters\EmergencyRelease`）、i8042prt（`Parameters\I8042Override`。IOCTL と同じ形のバイト列）、共有範囲（`Parameters\DeviceBinding` の値。値名は UniqId の8桁の16進数）を、ドライバを介さずレジストリへ書く（`PersistedSettings.WriteEmergencyRelease` など）。トレイの設定とレイアウトは、トレイの起動時の取り込み（`kasane-import.json`）が、まだ無いものだけ戻す（tray.json が無いときだけ、レイアウトはその名前のファイルが無いものだけ）。
-  - 読み込み（エクスポート画面から）では、トレイの設定とレイアウトは管理者権限なしで戻る（トレイの設定は、ファイルにある項目だけ。レイアウトは、同じ名前のファイルがあれば上書きしない）。緊急解除・i8042prt・共有範囲は、管理者権限でドライバを開いているときだけ戻る（共有範囲は、接続中のキーボードのうち UniqId が同じものだけ）。
+  - インストール時の取り込み（`kasane.exe --install-import`）は、緊急解除（`Parameters\EmergencyRelease`）、i8042prt（`Parameters\I8042Override`。IOCTL と同じ形のバイト列）、共有範囲（`Parameters\DeviceBinding` の値。値名は UniqId の8桁の16進数）、優先キーボード（`Parameters\PriorityPolicy`）を、ドライバを介さずレジストリへ書く（`PersistedSettings.WriteEmergencyRelease` など）。優先キーボードの許可リストは、このとき無効にして書く（ドライバの確認を通らず、どのキーボードも入力できなくなるおそれがあるため。報告に警告を出す）。トレイの設定とレイアウトは、トレイの起動時の取り込み（`kasane-import.json`）が、まだ無いものだけ戻す（tray.json が無いときだけ、レイアウトはその名前のファイルが無いものだけ）。
+  - 読み込み（エクスポート画面から）では、トレイの設定とレイアウトは管理者権限なしで戻る（トレイの設定は、ファイルにある項目だけ。レイアウトは、同じ名前のファイルがあれば上書きしない）。緊急解除・i8042prt・優先キーボード・共有範囲は、管理者権限でドライバを開いているときだけ戻る（共有範囲は、接続中のキーボードのうち UniqId が同じものだけ。優先キーボードの許可リストで、今つながっているキーボードが1台も入力できなくなるものは、ドライバが拒否する）。
 
 入らないもの: `tray-state.json`・`tray-mapoff.json`・`tray-autooff.json`・`tray.log`、ライセンス。上の復旧用の設定は、選んだときだけ入る。
 
