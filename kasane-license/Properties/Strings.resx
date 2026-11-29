@@ -219,4 +219,22 @@ Details: {1}</value>
   <data name="Msg_TrialActivated" xml:space="preserve">
     <value>Your 6-day trial has been activated.</value>
   </data>
+  <data name="Status_ProActive" xml:space="preserve">
+    <value>Active (Pro, no expiry)</value>
+  </data>
+  <data name="Status_ProNote" xml:space="preserve">
+    <value>This is a perpetual license. It is not checked for renewal after activation.</value>
+  </data>
+  <data name="Msg_ProActivated" xml:space="preserve">
+    <value>kasane Pro has been activated.</value>
+  </data>
+  <data name="Status_FreeActive" xml:space="preserve">
+    <value>Active (Free, token valid for {0} more day(s))</value>
+  </data>
+  <data name="Status_FreeNote" xml:space="preserve">
+    <value>The Free edition uses the same settings for all keyboards. To use different settings for each keyboard, you need a Subscription or Pro license.</value>
+  </data>
+  <data name="Msg_FreeActivated" xml:space="preserve">
+    <value>The Free edition has been activated. All keyboards use the same settings.</value>
+  </data>
 </root>

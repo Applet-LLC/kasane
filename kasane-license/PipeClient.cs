@@ -124,6 +124,10 @@ public static class PipeClient
         // トライアル専用商品での照合によって成立したアクティベートかどうか。
         [JsonPropertyName("is_trial")]
         public bool IsTrial { get; set; }
+
+        // 版（subscription / free / pro / trial）。古いサービスは返さない（null はサブスクとして扱う）。
+        [JsonPropertyName("edition")]
+        public string? Edition { get; set; }
     }
 
     public sealed class StatusResponse
@@ -160,5 +164,9 @@ public static class PipeClient
         // true のままなら「未アクティベート」ではなく「トライアル期限切れ」の状態。
         [JsonPropertyName("is_trial")]
         public bool IsTrial { get; set; }
+
+        // 版（subscription / free / pro / trial）。古いサービスは返さない（null はサブスクとして扱う）。
+        [JsonPropertyName("edition")]
+        public string? Edition { get; set; }
     }
 }

@@ -94,7 +94,12 @@ public partial class MainWindow : Window
             if (result.Success)
             {
                 SetDiag(TxtDiagGumroad, Strings.Get("Diag_GumroadLabel"), Strings.Get("Diag_OK_LicenseValid"), OkBrush);
-                ShowMessage(result.IsTrial ? Strings.Get("Msg_TrialActivated") : string.Empty, isError: false);
+                ShowMessage(result.Edition switch
+                {
+                    "free" => Strings.Get("Msg_FreeActivated"),
+                    "pro" => Strings.Get("Msg_ProActivated"),
+                    _ => result.IsTrial ? Strings.Get("Msg_TrialActivated") : string.Empty,
+                }, isError: false);
                 await RefreshStatusAsync();
             }
             else
@@ -243,6 +248,18 @@ public partial class MainWindow : Window
                 TxtStatus.Text = Strings.Format("Status_TrialActive", status.DaysRemaining);
                 TxtStatus.Foreground = Brushes.DarkOrange;
                 TxtExpiry.Text = Strings.Format("Status_TrialExpiry", status.Expiry);
+            }
+            else if (status.Edition == "pro")
+            {
+                TxtStatus.Text = Strings.Get("Status_ProActive");
+                TxtStatus.Foreground = Kasane.Views.AppTheme.Palette.OkText;
+                TxtExpiry.Text = Strings.Get("Status_ProNote");
+            }
+            else if (status.Edition == "free")
+            {
+                TxtStatus.Text = Strings.Format("Status_FreeActive", status.DaysRemaining);
+                TxtStatus.Foreground = Kasane.Views.AppTheme.Palette.OkText;
+                TxtExpiry.Text = Strings.Get("Status_FreeNote");
             }
             else
             {

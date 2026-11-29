@@ -843,6 +843,15 @@ public sealed class SettingsDialog : Window
                 ShowStatus(status, ex.Message, true);
                 apply.IsEnabled = false;
             }
+            // フリー版は、すべてのキーボードで共有する設定だけで動く（ほかへの切り替えはドライバが拒否する）。
+            if (_client!.IsGlobalOnlyLicense())
+            {
+                model.IsEnabled = instance.IsEnabled = false;
+                var free = Help(Loc.T("フリー版では、「すべてのキーボードで共有」だけを使えます。キーボードごとに設定を分けるには、サブスクか Pro のライセンスが必要です。",
+                                      "The Free edition can only use \"Share across all keyboards\". To use different settings for each keyboard, you need a Subscription or Pro license."));
+                free.Name = "ScopeFreeEditionNote";
+                panel.Children.Add(free);
+            }
             if (!_canWrite) panel.Children.Add(Help(Loc.T("閲覧専用モードのため、変更できません。", "Read-only mode, so changes aren't possible.")));
         }
         else

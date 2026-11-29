@@ -1063,13 +1063,24 @@ public partial class MainWindow : Window
         if (!CanWrite || _project == null || _layout == null) return;
         try
         {
+            // フリー版では、保存先が「すべてのキーボードで共有」のキーボードだけ機能が効く（ドライバが制限する）。
+            // 適用の前に、このキーボードを共有に切り替える。共有の設定がまだ無ければ、今の設定がそこへ写る。
+            bool movedToGlobal = false;
+            if (_client!.IsGlobalOnlyLicense() &&
+                _client.GetDeviceScope(_project.UniqId).Binding != KbdLayerClient.BindingGlobal)
+            {
+                _client.SetDeviceScope(_project.UniqId, KbdLayerClient.BindingGlobal);
+                movedToGlobal = true;
+            }
             var warnings = ProjectService.Apply(_client!, _project, _layout);
             SaveProject();
             _unapplied.Remove(_project.UniqId);
             RefreshDeviceStatusOnly();
             SetStatus(Loc.T("適用しました(ON)。設定はドライバに保存され、再起動後も有効です。" +
+                      (movedToGlobal ? " フリー版のため、このキーボードを「すべてのキーボードで共有」に切り替えました。ほかのキーボードには、接続し直すと反映されます。" : "") +
                       (warnings.Count > 0 ? " 注意: " + string.Join(" / ", warnings) : ""),
                       "Applied (ON). The settings are stored in the driver and stay in effect after a restart." +
+                      (movedToGlobal ? " Because this is the Free edition, this keyboard was switched to \"Share across all keyboards\". Other keyboards pick up the settings when reconnected." : "") +
                       (warnings.Count > 0 ? " Note: " + string.Join(" / ", warnings) : "")),
                       warnings.Count > 0 ? StatusKind.Warn : StatusKind.Info);
         }

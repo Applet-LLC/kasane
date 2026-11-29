@@ -219,4 +219,22 @@
   <data name="Msg_TrialActivated" xml:space="preserve">
     <value>6日間の試用版が有効になりました。</value>
   </data>
+  <data name="Status_ProActive" xml:space="preserve">
+    <value>有効(Pro。期限なし)</value>
+  </data>
+  <data name="Status_ProNote" xml:space="preserve">
+    <value>買い切りのライセンスです。有効にした後は、更新の確認をしません。</value>
+  </data>
+  <data name="Msg_ProActivated" xml:space="preserve">
+    <value>Pro が有効になりました。</value>
+  </data>
+  <data name="Status_FreeActive" xml:space="preserve">
+    <value>有効(フリー版。トークンの有効期限まで {0} 日)</value>
+  </data>
+  <data name="Status_FreeNote" xml:space="preserve">
+    <value>フリー版では、すべてのキーボードで同じ設定を使います。キーボードごとに設定を分けるには、サブスクか Pro のライセンスが必要です。</value>
+  </data>
+  <data name="Msg_FreeActivated" xml:space="preserve">
+    <value>フリー版が有効になりました。すべてのキーボードで同じ設定を使います。</value>
+  </data>
 </root>
