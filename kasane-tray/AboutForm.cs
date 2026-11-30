@@ -61,6 +61,22 @@ internal sealed class AboutForm : Form
         content.Controls.Add(link);
         content.Controls.Add(new Label { Name = "AboutCopyright", Text = AppInfo.Copyright, ForeColor = SystemColors.GrayText, AutoSize = true, Margin = new Padding(2, 0, 0, 0) });
 
+        // 今のライセンスの版（ライセンス管理サービスに聞く。待つ間は「確認中」）と、License Manager を開くボタン。
+        var license = new Label { Name = "AboutLicense", Text = Loc.T("ライセンス: 確認中...", "License: checking..."), AutoSize = true, Margin = new Padding(2, 12, 0, 4) };
+        content.Controls.Add(license);
+        LicenseEditionInfo.DescribeAsync().ContinueWith(t => { if (!license.IsDisposed) license.Text = t.Result; },
+            CancellationToken.None, TaskContinuationOptions.OnlyOnRanToCompletion, TaskScheduler.FromCurrentSynchronizationContext());
+        if (AppLauncher.FindLicense() is { } licenseManager)
+        {
+            var open = new Button { Name = "AboutOpenLicenseManager", Text = Loc.T("License Manager を開く", "Open License Manager"), AutoSize = true, Margin = new Padding(2, 0, 0, 0) };
+            open.Click += (_, _) =>
+            {
+                if (AppLauncher.OpenOrActivate(licenseManager, "License Manager") is { } error)
+                    MessageBox.Show(this, error, Loc.T("License Manager を開けません", "Cannot open License Manager"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            };
+            content.Controls.Add(open);
+        }
+
         // OK ボタンは、右下に置く（下端は、最後の行 Copyright の下端と同じ。行の高さが、その行を決める）。文字の下が切れないよう、少し高くする。
         var ok = new Button { Name = "AboutOk", Text = "OK", Size = new Size(80, 32), Anchor = AnchorStyles.Bottom | AnchorStyles.Right, Margin = new Padding(16, 0, 0, 0) };
         ok.Click += (_, _) => Close(); // Show() で開く（非モーダル）ので、DialogResult では閉じない

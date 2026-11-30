@@ -2,7 +2,7 @@
 
 The kasane installer installs the keyboard driver (kbdlayer), the license management service, the editor (kasane), and the tray (the resident app) together. The installation folder is fixed at `C:\Program Files\applet\kasane` and cannot be changed.
 
-There is one installer, the same for every kind of license key: Subscription, Pro (one-time purchase), Free, and Trial. You enter the key in License Manager after installation ([3. License Activation](03-license.html)).
+There is one installer, the same for every kind of license key: Free, Trial, Subscription, and Pro (one-time purchase). You enter the key in License Manager after installation ([3. License Activation](03-license.html)).
 
 ## What you need
 

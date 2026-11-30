@@ -74,7 +74,7 @@ This help walks through every feature, from installation to uninstallation, with
 |---|---|
 | [1. Installation](01-install.html) | The installer screens, choosing the settings folder, importing a settings file |
 | [2. Uninstallation](02-uninstall.html) | Steps, what is removed, what remains |
-| [3. License Activation](03-license.html) | License Manager and the four kinds of license keys (Subscription, Pro, Free, Trial) |
+| [3. License Activation](03-license.html) | License Manager and the four kinds of license keys (Free, Trial, Subscription, Pro) |
 | [4. Tray](04-tray.html) | The resident icon, Pause, switching layers by hand |
 | [5. Editor Basics](05-editor-basics.html) | The parts of the screen, status marks, reading the keyboard diagram, swapping keys, applying and OFF, the assignment list |
 | [6. Calibration](06-calibration.html) | Measuring keys, input check |

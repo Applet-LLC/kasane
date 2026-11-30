@@ -55,8 +55,8 @@ internal static class Strings
     public static string WindowTitle => IsJapanese ? "かさね セットアップ" : "kasane Setup";
 
     public static string Description => IsJapanese
-        ? "かさねをインストールします。\nライセンスキー（サブスク、Pro、フリー版、評価版）の入力は、インストール完了後に表示される「License Manager」から行います。"
-        : "This installs kasane.\nYou'll enter your license key (Subscription, Pro, Free, or Trial) afterward, from the License Manager it installs.";
+        ? "かさねをインストールします。\nライセンスキー（フリー版、評価版、サブスク、Pro）の入力は、インストール完了後に表示される「License Manager」から行います。"
+        : "This installs kasane.\nYou'll enter your license key (Free, Trial, Subscription, or Pro) afterward, from the License Manager it installs.";
 #endif
 
     /// <summary>二重起動したときに、先のウィンドウを探すための、両言語のタイトル。</summary>

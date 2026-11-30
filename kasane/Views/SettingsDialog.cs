@@ -256,6 +256,23 @@ public sealed class SettingsDialog : Window
         panel.Children.Add(new TextBlock(link) { Name = "AboutWebsite", Margin = new Thickness(0, 14, 0, 0) });
         panel.Children.Add(new TextBlock { Name = "AboutCopyright", Text = AppInfo.Copyright, Foreground = AppTheme.Palette.SubText, Margin = new Thickness(0, 4, 0, 0) });
 
+        // 今のライセンスの版（ライセンス管理サービスに聞く。待つ間は「確認中」）と、License Manager を開くボタン。
+        var license = new TextBlock { Name = "AboutLicense", Text = Loc.T("ライセンス: 確認中...", "License: checking..."), Margin = new Thickness(0, 14, 0, 0) };
+        panel.Children.Add(license);
+        LicenseEditionInfo.DescribeAsync().ContinueWith(t => license.Text = t.Result,
+            CancellationToken.None, TaskContinuationOptions.OnlyOnRanToCompletion, TaskScheduler.FromCurrentSynchronizationContext());
+        if (LicenseEditionInfo.FindLicenseManager() is { } licenseManager)
+        {
+            var open = new Button { Name = "AboutOpenLicenseManager", Content = Loc.T("License Manager を開く", "Open License Manager"),
+                                    HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0), Padding = new Thickness(8, 2, 8, 2) };
+            open.Click += (_, _) =>
+            {
+                if (LicenseEditionInfo.OpenLicenseManager(licenseManager) is { } error)
+                    MessageBox.Show(this, error, Loc.T("License Manager を開けません", "Cannot open License Manager"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            };
+            panel.Children.Add(open);
+        }
+
         var logo = new Image
         {
             Name = "AboutLogo", Source = new System.Windows.Media.Imaging.BitmapImage(new Uri("pack://application:,,,/Resources/about.png")),

@@ -208,16 +208,16 @@
     <value>English</value>
   </data>
   <data name="Status_TrialActive" xml:space="preserve">
-    <value>試用版(残り {0} 日)</value>
+    <value>評価版(残り {0} 日)</value>
   </data>
   <data name="Status_TrialExpiry" xml:space="preserve">
-    <value>試用期限: {0}</value>
+    <value>評価版の期限: {0}</value>
   </data>
   <data name="Status_TrialExpired" xml:space="preserve">
-    <value>試用期間が終了しました。続けてご利用いただくにはライセンスを購入してください。</value>
+    <value>評価版の期間が終わりました。続けて使うには、ライセンスを購入してください。</value>
   </data>
   <data name="Msg_TrialActivated" xml:space="preserve">
-    <value>6日間の試用版が有効になりました。</value>
+    <value>6日間の評価版が有効になりました。</value>
   </data>
   <data name="Status_ProActive" xml:space="preserve">
     <value>有効(Pro。期限なし)</value>
