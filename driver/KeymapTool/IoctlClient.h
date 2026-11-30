@@ -143,6 +143,10 @@ public:
     bool GetPriorityState(KBDLAYER_PRIORITY_STATE_OUTPUT* outHeader,
                           std::vector<KBDLAYER_PRIORITY_DEVICE_STATE>* outDevices);
 
+    // ライセンスの状態（KBDLAYER_LICENSE_STATE_*）と制限（KBDLAYER_LICENSE_FLAG_*）。再検証はしない。
+    // 昇格していなくても使える（FILE_READ_ACCESS）。この IOCTL を知らないドライバは Error 1。
+    bool GetLicenseState(KBDLAYER_REVALIDATE_LICENSE_OUTPUT* out);
+
     ~IoctlClient() { Close(); }
 
 private:

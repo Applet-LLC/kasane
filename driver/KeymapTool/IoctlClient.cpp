@@ -690,6 +690,20 @@ bool IoctlClient::GetDeviceScope(ULONG uniqId, KBDLAYER_DEVICE_SCOPE* out) {
     return true;
 }
 
+bool IoctlClient::GetLicenseState(KBDLAYER_REVALIDATE_LICENSE_OUTPUT* out) {
+    DWORD bytesReturned = 0;
+    BOOL ok = DeviceIoControl(handle_, IOCTL_KBDLAYER_GET_LICENSE_STATE,
+                              NULL, 0,
+                              out, sizeof(*out),
+                              &bytesReturned, NULL);
+    if (!ok || bytesReturned < sizeof(*out)) {
+        fprintf(stderr, "IOCTL_KBDLAYER_GET_LICENSE_STATE failed. Error: %lu "
+                "(1 = this driver has no license state query)\n", ok ? 0UL : GetLastError());
+        return false;
+    }
+    return true;
+}
+
 bool IoctlClient::GetEmergencyRelease(KBDLAYER_EMERGENCY_RELEASE_CONFIG* out) {
     DWORD bytesReturned = 0;
     BOOL ok = DeviceIoControl(handle_, IOCTL_KBDLAYER_GET_EMERGENCY_RELEASE,

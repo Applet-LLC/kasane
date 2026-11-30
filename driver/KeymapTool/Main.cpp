@@ -774,6 +774,48 @@ int CmdSetEmergencyRelease(IoctlClient* client, int argc, char** argv) {
     return 0;
 }
 
+// --- ライセンスの状態（ドライバ全体） ---
+
+// --license-status: ライセンスの状態と、版の制限を表示する。フリー版（GLOBAL_ONLY）のときは、
+// 接続中のキーボードごとに、機能が効くか（保存先が global か）も出す。
+int CmdLicenseStatus(IoctlClient* client) {
+    KBDLAYER_REVALIDATE_LICENSE_OUTPUT st = {};
+    if (!client->GetLicenseState(&st)) return 1;
+
+    const char* stateName =
+        st.State == KBDLAYER_LICENSE_STATE_VALID       ? "valid" :
+        st.State == KBDLAYER_LICENSE_STATE_PROVISIONAL ? "provisional (valid last time; not verified yet since startup)" :
+                                                         "invalid";
+    bool globalOnly = (st.Flags & KBDLAYER_LICENSE_FLAG_GLOBAL_ONLY) != 0;
+    printf("License: %s\n", stateName);
+    printf("Flags: 0x%08lX%s\n", st.Flags,
+           globalOnly ? " global-only (Free edition: only keyboards whose scope is global are remapped)" : "");
+    if (st.State == KBDLAYER_LICENSE_STATE_INVALID) {
+        return 0;
+    }
+    if (!globalOnly) {
+        printf("Edition: Subscription, Pro, or Trial (no restriction; the driver does not tell them apart)\n");
+        return 0;
+    }
+
+    printf("Edition: Free\n");
+    std::vector<DeviceListEntry> devices;
+    if (!client->ListDevices(&devices)) return 1;
+    printf("Keyboards: %zu\n", devices.size());
+    for (const DeviceListEntry& d : devices) {
+        KBDLAYER_DEVICE_SCOPE scope = {};
+        if (!client->GetDeviceScope(d.UniqId, &scope)) {
+            printf("  UniqId=%08lX scope=? (could not read)\n", d.UniqId);
+            continue;
+        }
+        printf("  UniqId=%08lX scope=%s %s\n", d.UniqId, BindingName(scope.Binding),
+               scope.Binding == KBDLAYER_BINDING_GLOBAL
+                   ? "remapped"
+                   : "pass-through (--set-scope <UniqId> global to remap it)");
+    }
+    return 0;
+}
+
 // --- 優先キーボード（ドライバ全体） ---
 
 const char* PriorityModeName(ULONG mode) {
@@ -1479,6 +1521,10 @@ void PrintUsage() {
         "      works no matter how broken the current layer map is, since it is checked\n"
         "      on the raw physical scancodes before any layer/macro/combo resolution.\n"
         "      Default if never set: KC_LCTL KC_RCTL KC_LSFT KC_RSFT.\n"
+        "  KeymapTool.exe --license-status\n"
+        "      Show the driver's license state and restriction. With a Free license (global-only),\n"
+        "      also show, for each connected keyboard, whether it is remapped (scope global) or\n"
+        "      passed through. Does not re-check the license. Works without elevation.\n"
         "  KeymapTool.exe --priority-status\n"
         "      Show the priority keyboard policy and every connected keyboard (whether it is\n"
         "      suppressed, built-in, virtual, in use, and its instance:/model: IDs).\n"
@@ -1718,6 +1764,10 @@ int main(int rawArgc, char** rawArgv) {
 
     if (strcmp(cmd, "--set-emergency-release") == 0) {
         return CmdSetEmergencyRelease(&client, argc - 2, argv + 2);
+    }
+
+    if (strcmp(cmd, "--license-status") == 0) {
+        return CmdLicenseStatus(&client);
     }
 
     if (strcmp(cmd, "--priority-status") == 0) {
