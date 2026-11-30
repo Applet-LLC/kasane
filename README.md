@@ -14,10 +14,10 @@ kasane は、Windows のキーボードの割り当てを変えるツールで�
 
 インストーラーは 1 種類です。入れたライセンスキーの種類で、使える範囲が決まります。
 
+- フリー版: 機能はほかの版と同じで、すべてのキーボードで同じ設定を使う版です（キーボードごとに分けられません）
+- 評価版（評価用ライセンスキーと zip ファイル）: https://applet.gumroad.com/l/nbmmf
 - サブスク: https://applet.gumroad.com/l/crijiq
 - Pro（買い切り）: https://applet.gumroad.com/l/icbqj
-- 評価版（評価用ライセンスキーと zip ファイル）: https://applet.gumroad.com/l/nbmmf
-- フリー版: 機能はほかの版と同じで、すべてのキーボードで同じ設定を使う版です（キーボードごとに分けられません）
 
 評価版は 6 日間だけ使えます。あとでサブスクや Pro のライセンスキーを入れると、その版になります（License Manager の「別のキーを入れる」）。
 

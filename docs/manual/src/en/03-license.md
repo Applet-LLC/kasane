@@ -2,12 +2,12 @@
 
 kasane lets you use remapping once you enter a license key. There are four kinds of keys, and you enter any of them in License Manager, in kasane installed by the same installer. The kind of key decides what you can use and how the license is checked.
 
-| | Subscription | Pro (one-time purchase) | Free | Trial |
+| | Free | Trial | Subscription | Pro (one-time purchase) |
 |---|---|---|---|---|
-| Features | All | All | All, but all keyboards use the same settings | All |
+| Features | All, but all keyboards use the same settings | All | All | All |
 | License check | At startup and about every 24 hours | Only at activation | At startup and about every 24 hours | Only at activation |
-| Expiry | While the subscription continues | None | While the checks keep succeeding | 6 days |
-| Without a network connection | Usable for up to 7 days after the last check | Always usable | Usable for up to 7 days after the last check | Usable until it expires |
+| Expiry | While the checks keep succeeding | 6 days | While the subscription continues | None |
+| Without a network connection | Usable for up to 7 days after the last check | Usable until it expires | Usable for up to 7 days after the last check | Always usable |
 
 ## Opening License Manager
 

@@ -17,13 +17,13 @@ one specific keyboard even when several keyboards are connected at once
 The features become available according to the license key you enter in
 License Manager. There are four kinds of keys, and all of them work with kasane
 installed by this installer.
+- Free: the same features as the other editions, but all keyboards use the same
+  settings (you can't use different settings for each keyboard). The license is
+  checked at startup and about once every 24 hours.
+- Trial: all features for 6 days.
 - Subscription: all features. The license is checked at startup and about once
   every 24 hours.
 - Pro (one-time purchase): all features. Checked only at activation; no expiry.
-- Free: the same features as the other editions, but all keyboards use the same
-  settings (you can't use different settings for each keyboard). Checked the
-  same way as Subscription.
-- Trial: all features for 6 days.
 
 
 Requirements
