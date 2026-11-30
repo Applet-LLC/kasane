@@ -126,6 +126,17 @@ LicenseRevalidate(
     _Out_ PULONG Flags
     );
 
+// AddDeviceから呼ぶ。フリー版なら TRUE: 接続したキーボードを、保存先の設定に関わらず「すべての
+// キーボードで共有」（Global）として扱う（保存はしない。サブスクや Pro のキーに替えれば、次に接続した
+// ときから、そのキーボードの元の保存先に戻る）。今 VALID ならトークンの制限で、そうでなければ前回 VALID
+// だったときの制限（LicenseLastFlags）で決める。値が分からない（以前のドライバから更新した直後など）
+// ときは FALSE（保存先は変えず、制限はゲートの側で掛ける）。
+_IRQL_requires_max_(PASSIVE_LEVEL)
+BOOLEAN
+LicenseForcesGlobalBinding(
+    VOID
+    );
+
 // 今の制限（KBDLAYER_LICENSE_FLAG_*）。ライセンスが実効でなければ0。
 _IRQL_requires_max_(DISPATCH_LEVEL)
 ULONG

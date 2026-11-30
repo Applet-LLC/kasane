@@ -379,6 +379,12 @@ NTSTATUS AddDevice(IN PDRIVER_OBJECT DriverObject, IN PDEVICE_OBJECT PhysicalDev
         if (bindingValue != KBDLAYER_BINDING_INSTANCE && bindingValue != KBDLAYER_BINDING_GLOBAL) {
             bindingValue = KBDLAYER_BINDING_MODEL;
         }
+        // フリー版は、保存先が Global のキーボードだけで機能が効く（LicenseIsEffectiveForDevice）。
+        // 後から接続したキーボードや、1台の機器が持つ別の口（HID のコレクション）が、既定の Model の
+        // ままで素通しにならないよう、ここで Global として扱う。DeviceBinding には書かない。
+        if (bindingValue != KBDLAYER_BINDING_GLOBAL && LicenseForcesGlobalBinding()) {
+            bindingValue = KBDLAYER_BINDING_GLOBAL;
+        }
         devExt->PersistBinding = bindingValue;
 
         MigrateLegacyPersistedSettingsIfNeeded(devExt);

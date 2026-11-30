@@ -1065,22 +1065,29 @@ public partial class MainWindow : Window
         {
             // フリー版では、保存先が「すべてのキーボードで共有」のキーボードだけ機能が効く（ドライバが制限する）。
             // 適用の前に、このキーボードを共有に切り替える。共有の設定がまだ無ければ、今の設定がそこへ写る。
-            bool movedToGlobal = false;
-            if (_client!.IsGlobalOnlyLicense() &&
-                _client.GetDeviceScope(_project.UniqId).Binding != KbdLayerClient.BindingGlobal)
+            bool freeEdition = _client!.IsGlobalOnlyLicense();
+            if (freeEdition && _client.GetDeviceScope(_project.UniqId).Binding != KbdLayerClient.BindingGlobal)
             {
                 _client.SetDeviceScope(_project.UniqId, KbdLayerClient.BindingGlobal);
-                movedToGlobal = true;
             }
             var warnings = ProjectService.Apply(_client!, _project, _layout);
+            // フリー版は、接続中のほかのキーボード（1台の機器が持つ別の口も含む）にも同じ設定を入れる。
+            // ドライバは、Global の設定を接続したときにしか読み込まないので、ここで送らないと、
+            // 接続し直すまで古い設定のまま（または素通し）になる。
+            int othersFailed = freeEdition ? ApplyToOtherKeyboardsForFreeEdition() : 0;
+            if (othersFailed > 0)
+            {
+                warnings.Add(Loc.T($"ほかのキーボード {othersFailed} 台には反映できませんでした。接続し直すと反映されます",
+                                   $"Could not apply to {othersFailed} other keyboard(s). They pick up the settings when reconnected"));
+            }
             SaveProject();
             _unapplied.Remove(_project.UniqId);
             RefreshDeviceStatusOnly();
             SetStatus(Loc.T("適用しました(ON)。設定はドライバに保存され、再起動後も有効です。" +
-                      (movedToGlobal ? " フリー版のため、このキーボードを「すべてのキーボードで共有」に切り替えました。ほかのキーボードには、接続し直すと反映されます。" : "") +
+                      (freeEdition ? " フリー版のため、接続中のすべてのキーボードに同じ設定を入れました。" : "") +
                       (warnings.Count > 0 ? " 注意: " + string.Join(" / ", warnings) : ""),
                       "Applied (ON). The settings are stored in the driver and stay in effect after a restart." +
-                      (movedToGlobal ? " Because this is the Free edition, this keyboard was switched to \"Share across all keyboards\". Other keyboards pick up the settings when reconnected." : "") +
+                      (freeEdition ? " Because this is the Free edition, the same settings were applied to all connected keyboards." : "") +
                       (warnings.Count > 0 ? " Note: " + string.Join(" / ", warnings) : "")),
                       warnings.Count > 0 ? StatusKind.Warn : StatusKind.Info);
         }
@@ -1093,6 +1100,32 @@ public partial class MainWindow : Window
             MessageBox.Show(this, ex.Message + Loc.T("\n\n途中まで反映された可能性があります。もう一度適用してください。", "\n\nThe settings may have been applied only partway. Apply again."),
                 Loc.T("適用に失敗しました", "Apply failed"), MessageBoxButton.OK, MessageBoxImage.Error);
         }
+    }
+
+    /// <summary>
+    /// フリー版の適用で、選んでいるキーボード以外の接続中のキーボードを「すべてのキーボードで共有」にして、
+    /// 同じ設定を入れる。プロジェクトファイルは書かない（共有の設定はドライバに1つだけある）。戻りは失敗した台数。
+    /// </summary>
+    private int ApplyToOtherKeyboardsForFreeEdition()
+    {
+        int failed = 0;
+        foreach (var d in _client!.ListDevices())
+        {
+            if (d.UniqId == _project!.UniqId) continue;
+            try
+            {
+                if (_client.GetDeviceScope(d.UniqId).Binding != KbdLayerClient.BindingGlobal)
+                    _client.SetDeviceScope(d.UniqId, KbdLayerClient.BindingGlobal);
+                var copy = ProjectService.Clone(_project);
+                copy.UniqId = d.UniqId;
+                ProjectService.Apply(_client, copy, _layout!);
+            }
+            catch (Exception ex) when (ex is KbdLayerException or InvalidOperationException)
+            {
+                failed++;
+            }
+        }
+        return failed;
     }
 
     private void BtnOff_Click(object sender, RoutedEventArgs e)

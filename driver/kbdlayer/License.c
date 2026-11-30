@@ -413,6 +413,23 @@ LicenseGetFlags(
     return LicenseIsEffective() ? (ULONG)g_LicenseFlags : 0;
 }
 
+_IRQL_requires_max_(PASSIVE_LEVEL)
+BOOLEAN
+LicenseForcesGlobalBinding(
+    VOID
+    )
+{
+    ULONG lastFlags;
+
+    if (g_LicenseState == (LONG)KBDLAYER_LICENSE_STATE_VALID) {
+        return (((ULONG)g_LicenseFlags & KBDLAYER_LICENSE_FLAG_GLOBAL_ONLY) != 0) ? TRUE : FALSE;
+    }
+    // 書くのは g_LicenseMutex の中だけ。ここでは1回読むだけなので、ロックは取らない（ULONGの読み取り）。
+    lastFlags = *(volatile ULONG*)&g_LicensePersistedLastFlags;
+    return (lastFlags != KBDLAYER_LICENSE_FLAGS_UNKNOWN &&
+            (lastFlags & KBDLAYER_LICENSE_FLAG_GLOBAL_ONLY) != 0) ? TRUE : FALSE;
+}
+
 #else // KBDLAYER_PRO
 
 // 買い切り版: キーの確認はインストール時に済んでいる（インストーラーがGumroadに照会する）ので、
@@ -466,6 +483,15 @@ LicenseGetFlags(
     )
 {
     return 0;
+}
+
+_IRQL_requires_max_(PASSIVE_LEVEL)
+BOOLEAN
+LicenseForcesGlobalBinding(
+    VOID
+    )
+{
+    return FALSE;
 }
 
 #endif // KBDLAYER_PRO
