@@ -101,6 +101,8 @@ export async function handle(request, env, gumroadFetch = fetch, nowMs = Date.no
     email: result.email ?? null,
     userId: result.userId ?? null,
     edition: edition.name,
+    // 1.03 までのクライアントは edition を知らず、isTrial だけを見て評価版の再確認を止める。消さないこと。
+    isTrial: edition.name === "trial",
     expiresAt,
   });
 }

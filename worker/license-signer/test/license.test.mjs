@@ -57,6 +57,7 @@ test("有効なキーに、検証できる署名つきのトークンを返す",
   const j = await res.json();
   assert.equal(j.success, true);
   assert.equal(j.edition, "subscription");
+  assert.equal(j.isTrial, false);
   assert.equal(j.expiresAt, NOW / 1000 + 7 * 86400);
   assert.equal(await verifies(j.token), true);
   const payload = payloadOf(j.token);
@@ -85,6 +86,7 @@ test("本番商品に無いキーは、activate のときだけトライアル�
   const j = await (await handle(req(good), env, g, NOW)).json();
   assert.equal(j.success, true);
   assert.equal(j.edition, "trial");
+  assert.equal(j.isTrial, true); // 1.03 までのクライアント向け
   assert.equal(j.expiresAt, NOW / 1000 + 6 * 86400);
   assert.equal(payloadOf(j.token).ed, "t");
   assert.equal(await verifies(j.token), true);
