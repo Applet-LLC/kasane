@@ -54,12 +54,17 @@ For Subscription and Free, the license service connects to the license server (r
 
 ## Free edition
 
-With a Free key, all keyboards use the same settings. Remapping works only on keyboards whose sharing scope is "Share across all keyboards" (see "Sharing scope" in [13. Settings](13-settings.html)).
+With a Free key, all keyboards work with the same settings.
 
-- When you press **Apply to keyboard** in the editor, kasane switches that keyboard to "Share across all keyboards" and then applies.
-- In the **Sharing scope** tab of the settings, you cannot choose "Share across the same model" or "This keyboard only".
-- A keyboard that has not been switched to "Share across all keyboards" keeps its standard Windows behavior, as when there is no license.
-- When you change the shared settings, other connected keyboards pick them up only after you reconnect them or restart.
+| | Details |
+|---|---|
+| What you can do | The same features as the other editions: key assignments, layers, macros, combos, tap dances, key overrides, IME linking, NICOLA, helper actions, per-app layers, i8042prt, priority keyboard, and so on |
+| What you cannot do | Use different settings for each keyboard ("Share across the same model" and "This keyboard only" cannot be chosen under "Sharing scope" in [13. Settings Dialog](13-settings.html)) |
+
+- When you press **Apply to keyboard** in the editor, the same settings go to all connected keyboards.
+- A keyboard you plug in later works with the same settings as soon as it is plugged in.
+- After switching from another edition (such as Subscription) to a Free key, some connected keyboards may keep their standard Windows behavior until you press **Apply to keyboard** again in the editor.
+- To use different settings for each keyboard, enter a Subscription or Pro key with **Use another key**.
 
 To use different settings for each keyboard, enter a Subscription or Pro key with **Use another key**.
 

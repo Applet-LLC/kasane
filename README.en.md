@@ -17,7 +17,7 @@ There is one installer. The kind of license key you enter decides what you can u
 - Subscription: https://applet.gumroad.com/l/crijiq
 - Pro (one-time purchase): https://applet.gumroad.com/l/icbqj
 - Trial (an evaluation license key and zip file): https://applet.gumroad.com/l/nbmmf
-- Free: an edition in which all keyboards use the same settings
+- Free: the same features as the other editions, but all keyboards use the same settings (you can't use different settings for each keyboard)
 
 The trial works for 6 days. If you later enter a Subscription or Pro license key, it becomes that edition ("Use another key" in License Manager).
 

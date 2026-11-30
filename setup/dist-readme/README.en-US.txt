@@ -20,8 +20,9 @@ installed by this installer.
 - Subscription: all features. The license is checked at startup and about once
   every 24 hours.
 - Pro (one-time purchase): all features. Checked only at activation; no expiry.
-- Free: all keyboards use the same settings (you can't use different settings
-  for each keyboard). Checked the same way as Subscription.
+- Free: the same features as the other editions, but all keyboards use the same
+  settings (you can't use different settings for each keyboard). Checked the
+  same way as Subscription.
 - Trial: all features for 6 days.
 
 
