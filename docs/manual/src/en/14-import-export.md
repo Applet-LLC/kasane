@@ -70,11 +70,25 @@ Layers are imported as follows.
 - The layers in the file are imported by number (from layer 0 in order). Layer 0 of the file goes into the current layer 0, and layer 1 into the current layer 1. If you choose a **First layer to import into**, they go in order from that number ([Choosing the first layer to import into](#import-offset)).
 - Replace: rebuilds the current layer from the contents of the layer in the file. Add: adds the keys of the file on top of the current layer. Missing layers are added.
 - If you clear the **Layers** check, no layer of the file is imported. You cannot choose the layers in the file and import them one by one.
-- For a file in which only one layer was exported, you can choose which layer to import into.
+- For a file in which only one layer was exported, you can choose which layer to import into ([Importing a one-layer file](#import-layer)).
 
 > Before importing, export your current settings and keep them. Except for importing everything, no automatic backup is made.
 
 Before importing everything, the current settings are backed up automatically to `backup` in the settings folder.
+
+<a id="import-layer"></a>
+### Importing a one-layer file
+
+For a file exported with the scope **One layer**, you choose in **Destination** which layer it goes into.
+
+| Destination | How it is imported |
+|---|---|
+| Add as a new layer (default) | It is added after your current layers as a new layer. If you already have 16 layers, it cannot be added, so choose a layer to overwrite |
+| Overwrite (layer name) | The chosen layer is cleared, and then the keys in the file are put into it. If the file has a layer name, the name is replaced too |
+
+- You cannot choose the import mode (replace or append) or the items to import. What is imported is the keys of that layer, and the macros, tap dances, and helper actions the layer uses. If the numbers of macros and so on overlap with your current settings, they are renumbered.
+- **First layer to import into** is not shown. Use Destination instead.
+- Layer-switching keys (such as `MO(1)`) keep their original numbers. If a key in the file is `MO(3)`, it stays `MO(3)` whichever layer you import into. After importing, check that the numbers fit your current settings. The result screen also shows a note about this.
 
 <a id="import-offset"></a>
 ### Choosing the first layer to import into
