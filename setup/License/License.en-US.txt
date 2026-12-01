@@ -1,4 +1,4 @@
-﻿kasane Software License Agreement 1.03 2026-11-25 Applet LLC
+﻿kasane Software License Agreement 1.03 2026-12-03 Applet LLC
 
 This agreement applies to the installation and use of kasane ("the Software"), consisting of the kbdlayer.sys kernel-mode device driver and its accompanying license management service, license management application, and installer. This is a legal agreement between you (either an individual or a single entity) and Applet LLC ("Licensor"). By clicking "I Agree," or by installing or using the Software, you agree to be bound by the terms of this Agreement. If you do not agree to these terms, do not install or use the Software.
 

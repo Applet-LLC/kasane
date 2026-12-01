@@ -60,33 +60,41 @@
 <p>The installation steps are also in <a href="01-install.html">1. Installation</a> of this help, with screenshots.</p>
 <p><a id="history"></a></p>
 <h2 id="version-history">Version history</h2>
-<h3 id="section">2026-11-25 1.03</h3>
-<p>New features</p>
+<h3 id="section">2026-12-03 1.03</h3>
+<p>New features and changes</p>
+<h4 id="license-and-installation">License and installation</h4>
 <ul>
-<li>There is now one installer. The license key you enter (Free, Trial, Subscription, or Pro) decides what you can use. The Free edition uses the same settings for all keyboards</li>
-<li>License Manager: shows which edition is running (Free, Trial, Subscription, or Pro). While a license is active, &quot;Use another key&quot; switches to a key of another edition</li>
-<li>About (editor and tray): shows the edition of the running license, and has an &quot;Open License Manager&quot; button</li>
-<li>Priority keyboard: while you use a particular keyboard, input from the other keyboards is stopped (priority order, allow list, or stop the built-in keyboard while an external one is in use). Added the &quot;Priority keyboard&quot; tab in Settings and a helper action to switch it</li>
-<li>Text input: added date and time placeholders (<code>{date}</code> <code>{time}</code> <code>{now:format}</code> <code>{ampm}</code>)</li>
-<li>Added the &quot;Typing speed&quot; tab in Settings (interval per character, jitter, wait before switching the IME, and overrides per layer)</li>
-<li>The way IME keys are sent can now be chosen (Automatic, Through the driver, or SendInput)</li>
-<li>Text input: added &quot;Leave the IME off after typing&quot;</li>
-<li>KeymapTool: added <code>--license-status</code> (license state and edition) and the priority keyboard commands (<code>--priority-status</code>, <code>--priority-set</code>, and others)</li>
-<li>Key overrides now have &quot;Active layers&quot;. An override works only while a layer you chose is on (supported by the driver, the editor, <code>layers=</code> in KeymapTool, and exchange files)</li>
-<li>Exchange files: a per-keyboard file can now be imported with a chosen first layer (all layer numbers shift, so it can be laid over your current layers)</li>
-<li>Nodoka import: assignments with a modifier held, inside window and <code>&amp;Prefix</code> keymaps, are now converted to key overrides with active layers</li>
-<li>Emacs-style setup example: added a version for switching Excel sheets (emacs-excel.kasane.json). The Ctrl+L and Ctrl+; key overrides are limited to a layer that is on only while Excel is in front</li>
+<li>Added the Free edition. Keyboards cannot be told apart, but every other feature works, so it can be used as an ordinary key remapping tool. The i8042prt settings are supported too.</li>
+<li>The Subscription and Pro editions now use the same binaries. In License Manager, you can switch the license by entering another license key (Free, Trial, Subscription, or Pro).</li>
+<li>License Manager and About show the edition of the current license. License Manager can be started from About.</li>
+<li>KeymapTool: added <code>--license-status</code> (license state and edition).</li>
 </ul>
-<p>Changes</p>
+<h4 id="priority-keyboard">Priority keyboard</h4>
 <ul>
-<li>The product name is now &quot;kasane&quot; (&quot;Subscription&quot; was removed). The distribution zip is kasane.zip</li>
-<li>Text input: the default interval per character is now 30 ms. Before turning the IME back, kasane waits once for &quot;Wait before IME operations&quot; (20 ms by default)</li>
+<li>Added the priority keyboard settings. Input can be stopped from keyboards other than the priority keyboard in use, and from keyboards that are not registered. The built-in keyboard can also be stopped only while an external keyboard is in use. It can be turned on and off with a helper action, and set from KeymapTool (<code>--priority-status</code>, <code>--priority-set</code>, and others).</li>
+</ul>
+<h4 id="text-input-and-ime-operations">Text input and IME operations</h4>
+<ul>
+<li>Text input can now output the date and time (<code>{date}</code> <code>{time}</code> <code>{now:format}</code> <code>{ampm}</code>).</li>
+<li>Added the &quot;Typing speed&quot; tab. You can set the interval per character, jitter, the wait before switching the IME, and overrides per layer.</li>
+<li>The default interval per character for text input is now 30 ms. After typing, kasane waits once for &quot;Wait before IME operations&quot; (20 ms by default) before turning the IME back.</li>
+<li>The way keys are sent to the IME can be chosen (Automatic, Through the driver, or SendInput). The IME can also be left off after text input.</li>
+</ul>
+<h4 id="key-override-extensions">Key override extensions</h4>
+<ul>
+<li>Key overrides now have &quot;Active layers&quot;. An override can work only while a layer you chose is on (the editor, <code>layers=</code> in KeymapTool, and exchange files).</li>
+<li>Nodoka import: assignments with a modifier held, inside window and <code>&amp;Prefix</code> keymaps, are now converted to key overrides with active layers.</li>
+<li>Emacs-style setup example: added a version for switching Excel sheets (<code>emacs-excel.kasane.json</code>).</li>
+</ul>
+<h4 id="choosing-the-first-layer-on-import">Choosing the first layer on import</h4>
+<ul>
+<li>When you import a per-keyboard settings file, you can choose the first layer to import into. Settings can be added while your existing layers are kept.</li>
 </ul>
 <p>Bug fixes</p>
 <ul>
-<li>When an exchange file was imported with &quot;Append&quot;, the MACRO and HLP numbers in the replacement of a key override were not renumbered</li>
-<li>In English, the Ro key (KC_RO) showed &quot;Ro&quot; instead of &quot;_&quot; (Issue #3)</li>
-<li>Editor: some keys with a key override that has active layers did not get the R mark</li>
+<li>When an exchange file was imported with &quot;Append&quot;, the MACRO and HLP numbers in the replacement of a key override were not renumbered.</li>
+<li>In English, the Ro key (<code>KC_RO</code>) showed &quot;Ro&quot; instead of &quot;_&quot; (Issue #3).</li>
+<li>Editor: some keys with a key override that has active layers did not get the &quot;R&quot; mark.</li>
 </ul>
 <h3 id="section-1">2026-11-17 1.02</h3>
 <p>New features</p>
