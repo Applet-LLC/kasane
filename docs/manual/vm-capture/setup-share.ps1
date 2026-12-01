@@ -7,13 +7,14 @@
     - フォルダ <Root>（既定 C:\kasanevm）の下に、out\{lib,jobs,jobs2,img,keys,results}、dist
     - 専用のローカルユーザー（既定 kasanevm。パスワードは乱数。最後に 1 回だけ表示する。どこにも保存しない）
     - 共有 kasanevm（<Root>）。アクセスできるのは、専用ユーザーと Administrators だけ。ドライブ全体は公開しない。
-    - out\lib に vmlib.ps1・UiaLib.ps1・Capture-Manual.ps1、out に agent.ps1・agent2.ps1、out\jobs-1.02 に撮影ジョブを置く
+    - out\lib に vmlib.ps1・UiaLib.ps1・Capture-Manual.ps1、out に agent.ps1・agent2.ps1、out\<Jobs> に撮影ジョブを置く
       （ジョブと agent の中の、ホストのアドレスは、-HostAddress に置き換えて写す。リポジトリのファイルは変えない）。
   撮影が終わったら、teardown-share.ps1 で消す。
 .PARAMETER HostAddress  VM から見た、ホストのアドレス。省略すると、100.64.* のアドレスを探す（無ければ、一覧を出して止まる）。
 .PARAMETER Root         共有するフォルダ。既定は C:\kasanevm。
 .PARAMETER UserName     専用ユーザーの名前。既定は kasanevm。
-.PARAMETER DistFolder   1.02 の配布物（Install-kasane.exe と KasaneSetup-*.msi）のフォルダ。指定すると、<Root>\dist に写す。
+.PARAMETER Jobs         撮影ジョブのフォルダの名前（このフォルダの下）。既定は jobs-1.03。
+.PARAMETER DistFolder   撮影する版の配布物（Install-kasane.exe と KasaneSetup-*.msi）のフォルダ。指定すると、<Root>\dist に写す。
 .EXAMPLE
   .\setup-share.ps1 -DistFolder C:\Users\applet\Documents\GitHub\kasane\setup\dist\kasane-subscription
 #>
@@ -21,7 +22,8 @@ param(
     [string]$HostAddress,
     [string]$Root = 'C:\kasanevm',
     [string]$UserName = 'kasanevm',
-    [string]$DistFolder
+    [string]$DistFolder,
+    [string]$Jobs = 'jobs-1.03'
 )
 $ErrorActionPreference = 'Stop'
 $shareName = 'kasanevm'
@@ -70,8 +72,8 @@ function Copy-WithAddress([string]$src, [string]$dst) {
 foreach ($f in 'agent.ps1', 'agent2.ps1') { Copy-WithAddress (Join-Path $here $f) (Join-Path $Root "out\$f") }
 Copy-WithAddress (Join-Path $here 'vmlib.ps1') (Join-Path $Root 'out\lib\vmlib.ps1')
 foreach ($f in 'UiaLib.ps1', 'Capture-Manual.ps1') { Copy-Item (Join-Path $repo "kasane.Tests\UiAutomation\$f") (Join-Path $Root "out\lib\$f") -Force }
-New-Item -ItemType Directory -Force (Join-Path $Root 'out\jobs-1.02') | Out-Null
-Get-ChildItem (Join-Path $here 'jobs-1.02') -Filter *.ps1 | ForEach-Object { Copy-WithAddress $_.FullName (Join-Path $Root "out\jobs-1.02\$($_.Name)") }
+New-Item -ItemType Directory -Force (Join-Path $Root "out\$Jobs") | Out-Null
+Get-ChildItem (Join-Path $here $Jobs) -Filter *.ps1 | ForEach-Object { Copy-WithAddress $_.FullName (Join-Path $Root "out\$Jobs\$($_.Name)") }
 if ($DistFolder) { robocopy $DistFolder (Join-Path $Root 'dist') /E /NFL /NDL /NJH /NP | Select-Object -Last 3 }
 Set-Content (Join-Path $Root 'out\lang.txt') 'ja' -Encoding ASCII
 
@@ -79,7 +81,7 @@ Set-Content (Join-Path $Root 'out\lang.txt') 'ja' -Encoding ASCII
 Write-Host ''
 Write-Host '共有を作りました。' -ForegroundColor Green
 Write-Host "  フォルダ: $Root    共有: \\$HostAddress\$shareName    ユーザー: $env:COMPUTERNAME\$UserName"
-Write-Host '  撮影ジョブは、out\jobs-1.02\ にあります。README の順に、out\jobs2\（昇格）と out\jobs\ へ 1 つずつ移して実行します。'
+Write-Host "  撮影ジョブは、out\$Jobs\ にあります。README の順に、out\jobs2\（昇格）と out\jobs\ へ 1 つずつ移して実行します。"
 Write-Host '  撮影用のキーは、out\keys\ に invalid.txt、trial.txt、subscription.txt を置きます（1 行に、キーだけ）。'
 Write-Host '  配布物は、dist\ に置きます（-DistFolder で写せます）。'
 Write-Host ''
