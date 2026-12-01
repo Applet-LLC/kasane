@@ -159,6 +159,10 @@
 <td>A key override (Ctrl, X → Home)</td>
 </tr>
 <tr>
+<td><code>key C-X = Home</code> inside a window or <code>&amp;Prefix</code> keymap</td>
+<td>The same key override, with the layer of that keymap set as its <strong>Active layers</strong>. It works only while that layer is on (<a href="09-advanced.html">9. Macros, Combos, Tap Dances and Key Overrides</a>)</td>
+</tr>
+<tr>
 <td>The right side has several keys</td>
 <td>A macro (types them in order when pressed; up to 64 steps). Long ones, and ones with waits or strings, become helper sequences</td>
 </tr>
@@ -221,6 +225,7 @@
 <li>Anything that uses a mouse or gamepad pseudo key (<code>LButton</code>, <code>GP_*</code>, and so on) on the left or right side</li>
 <li>Combos of 3 or more keys, combos other than Global, taphold, tapdance, <code>event</code></li>
 <li>&quot;A sequence of several keys&quot; and &quot;layer operations&quot; while holding modifiers</li>
+<li>Helper actions called while holding modifiers inside a window or <code>&amp;Prefix</code> keymap (key hook triggers cannot be switched per layer)</li>
 </ul>
 <h3 id="what-behaves-a-little-differently-from-nodoka">What behaves a little differently from nodoka</h3>
 <ul>

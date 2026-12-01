@@ -117,6 +117,7 @@ A nodoka setting is a table of "key × modifier state × keymap", while kasane h
 |---|---|
 | `key *X = *Y` (Global) | Layer 0: X → Y |
 | `key C-X = Home` | A key override (Ctrl, X → Home) |
+| `key C-X = Home` inside a window or `&Prefix` keymap | The same key override, with the layer of that keymap set as its **Active layers**. It works only while that layer is on ([9. Macros, Combos, Tap Dances and Key Overrides](09-advanced.html)) |
 | The right side has several keys | A macro (types them in order when pressed; up to 64 steps). Long ones, and ones with waits or strings, become helper sequences |
 | `mod M0 = !Up` and `key M0-Left = …` | `MO(layer)` on Up, and an assignment for Left on that layer |
 | `mod M0 = !!Space` | `LT(layer, Space)` |
@@ -142,6 +143,7 @@ The following are not converted and are reported with `file name:line`. Only tha
 - Anything that uses a mouse or gamepad pseudo key (`LButton`, `GP_*`, and so on) on the left or right side
 - Combos of 3 or more keys, combos other than Global, taphold, tapdance, `event`
 - "A sequence of several keys" and "layer operations" while holding modifiers
+- Helper actions called while holding modifiers inside a window or `&Prefix` keymap (key hook triggers cannot be switched per layer)
 
 ### What behaves a little differently from nodoka
 
