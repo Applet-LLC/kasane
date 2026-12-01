@@ -1,4 +1,4 @@
-kasane Pro - Installation Guide 1.03 2026-11-25 Applet LLC
+kasane Pro - Installation Guide 1.03 2026-12-03 Applet LLC
 ==============================================================
 
 This package installs a key remapping tool named kasane. The installer
@@ -178,22 +178,58 @@ third-party folder.
 
 Release History
 ---------------
-2026-11-25 1.03
-New features
-  - Key overrides now have "Active layers". An override works only while a layer
-    you chose is on (supported by the driver, the editor, layers= in KeymapTool,
-    and exchange files)
-  - Exchange files: a per-keyboard file can now be imported with a chosen first
-    layer (all layer numbers shift, so it can be laid over your current layers)
+2026-12-03 1.03
+New features and changes
+ License and installation
+  - Added the Free edition. Keyboards cannot be told apart, but every other
+    feature works, so it can be used as an ordinary key remapping tool. The
+    i8042prt settings are supported too.
+  - The Subscription and Pro editions now use the same binaries. In License
+    Manager, you can switch the license by entering another license key (Free,
+    Trial, Subscription, or Pro).
+  - License Manager and About show the edition of the current license. License
+    Manager can be started from About.
+  - KeymapTool: added --license-status (license state and edition).
+
+ Priority keyboard
+  - Added the priority keyboard settings. Input can be stopped from keyboards
+    other than the priority keyboard in use, and from keyboards that are not
+    registered. The built-in keyboard can also be stopped only while an
+    external keyboard is in use. It can be turned on and off with a helper
+    action, and set from KeymapTool (--priority-status, --priority-set, and
+    others).
+
+ Text input and IME operations
+  - Text input can now output the date and time ({date} {time} {now:format}
+    {ampm}).
+  - Added the "Typing speed" tab. You can set the interval per character,
+    jitter, the wait before switching the IME, and overrides per layer.
+  - The default interval per character for text input is now 30 ms. After
+    typing, kasane waits once for "Wait before IME operations" (20 ms by
+    default) before turning the IME back.
+  - The way keys are sent to the IME can be chosen (Automatic, Through the
+    driver, or SendInput). The IME can also be left off after text input.
+
+ Key override extensions
+  - Key overrides now have "Active layers". An override can work only while a
+    layer you chose is on (the editor, layers= in KeymapTool, and exchange
+    files).
   - Nodoka import: assignments with a modifier held, inside window and &Prefix
-    keymaps, are now converted to key overrides with active layers
+    keymaps, are now converted to key overrides with active layers.
   - Emacs-style setup example: added a version for switching Excel sheets
-    (emacs-excel.kasane.json). The Ctrl+L and Ctrl+; key overrides are limited to
-    a layer that is on only while Excel is in front
+    (emacs-excel.kasane.json).
+
+ Choosing the first layer on import
+  - When you import a per-keyboard settings file, you can choose the first
+    layer to import into. Settings can be added while your existing layers are
+    kept.
 
 Bug fixes
   - When an exchange file was imported with "Append", the MACRO and HLP numbers
-    in the replacement of a key override were not renumbered
+    in the replacement of a key override were not renumbered.
+  - In English, the Ro key (KC_RO) showed "Ro" instead of "_" (Issue #3).
+  - Editor: some keys with a key override that has active layers did not get
+    the "R" mark.
 
 2026-11-17 1.02
 New features
