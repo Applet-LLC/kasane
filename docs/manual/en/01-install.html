@@ -49,7 +49,37 @@
 </ul></nav>
 
 <p>The kasane installer installs the keyboard driver (kbdlayer), the license management service, the editor (kasane), and the tray (the resident app) together. The installation folder is fixed at <code>C:\Program Files\applet\kasane</code> and cannot be changed.</p>
-<p>There is one installer, the same for every kind of license key: Free, Trial, Subscription, and Pro (one-time purchase). You enter the key in License Manager after installation (<a href="03-license.html">3. License Activation</a>).</p>
+<p>There is one installer. You enter any license key, Free, Trial, Subscription, or Pro (one-time purchase), in License Manager after the installation finishes and the PC restarts (<a href="03-license.html">3. License Activation</a>).</p>
+<p>You can get a license key from these pages.</p>
+<table>
+<thead>
+<tr>
+<th>Edition</th>
+<th>Where to get it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Free</td>
+<td><a href="https://applet.gumroad.com/l/izijw">https://applet.gumroad.com/l/izijw</a></td>
+</tr>
+<tr>
+<td>Trial</td>
+<td><a href="https://applet.gumroad.com/l/nbmmf">https://applet.gumroad.com/l/nbmmf</a></td>
+</tr>
+<tr>
+<td>Subscription</td>
+<td><a href="https://applet.gumroad.com/l/crijiq">https://applet.gumroad.com/l/crijiq</a></td>
+</tr>
+<tr>
+<td>Pro</td>
+<td><a href="https://applet.gumroad.com/l/icbqj">https://applet.gumroad.com/l/icbqj</a></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Upgrading from Pro 1.02 or earlier (installing over it) is stopped by a check in the installer and fails. Export your settings, uninstall, and then install this version. You can restore the settings with Import afterwards (<a href="14-import-export.html">14. Import and Export</a>, <a href="15-backup-migrate.html">15. Backup and Migration</a>).</p>
+</blockquote>
 <h2 id="what-you-need">What you need</h2>
 <ul>
 <li>Windows 11 25H2 (x64 or ARM64)</li>
@@ -176,7 +206,7 @@
 </tbody>
 </table>
 <h2 id="overwrite-installation">Overwrite installation</h2>
-<p>You can install a newer version directly over the old one. You do not need to uninstall. The driver settings and the license carry over.</p>
+<p>You can install a newer version directly over the old one. You do not need to uninstall. The driver settings and the license carry over. However, you cannot install over Pro 1.02 or earlier (see the note at the top of this chapter).</p>
 <p>Before an overwrite, an uninstall, or a repair, the installer stops the tray automatically.</p>
 <h2 id="silent-installation">Silent installation</h2>
 <p>You can install without showing any screens by using <code>msiexec</code>. Pass the settings folder and the settings file import with these properties.</p>

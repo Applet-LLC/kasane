@@ -49,7 +49,37 @@
 </ul></nav>
 
 <p>kasane のインストーラーは、キーボードドライバ（kbdlayer）、ライセンス管理サービス、エディタ（kasane）、トレイ（常駐アプリ）をまとめて入れます。インストール先は <code>C:\Program Files\applet\kasane</code> に固定されていて、変更できません。</p>
-<p>インストーラーは 1 種類で、フリー版、評価版、サブスク、Pro（買い切り）のどのライセンスキーでも同じです。キーは、インストールのあとで License Manager から入力します（<a href="03-license.html">3. ライセンスの認証</a>）。</p>
+<p>インストーラーは 1 種類です。フリー版、評価版、サブスク、Pro（買い切り）の各ライセンスキーは、インストールが終わり再起動後、License Manager から入力します（<a href="03-license.html">3. ライセンスの認証</a>）。</p>
+<p>ライセンスキーは、次のページから入手できます。</p>
+<table>
+<thead>
+<tr>
+<th>版</th>
+<th>入手先</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>フリー版</td>
+<td><a href="https://applet.gumroad.com/l/izijw">https://applet.gumroad.com/l/izijw</a></td>
+</tr>
+<tr>
+<td>評価版</td>
+<td><a href="https://applet.gumroad.com/l/nbmmf">https://applet.gumroad.com/l/nbmmf</a></td>
+</tr>
+<tr>
+<td>サブスク</td>
+<td><a href="https://applet.gumroad.com/l/crijiq">https://applet.gumroad.com/l/crijiq</a></td>
+</tr>
+<tr>
+<td>Pro</td>
+<td><a href="https://applet.gumroad.com/l/icbqj">https://applet.gumroad.com/l/icbqj</a></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Pro 1.02 以前からのバージョンアップ（上書きインストール）は、インストーラーの確認で止まり、失敗します。設定をエクスポートしてからアンインストールし、この版を入れてください。設定は、入れたあとにインポートで戻せます（<a href="14-import-export.html">14. インポート／エクスポート</a>、<a href="15-backup-migrate.html">15. バックアップと移行</a>）。</p>
+</blockquote>
 <h2 id="section-1">準備するもの</h2>
 <ul>
 <li>Windows 11 25H2（x64 または ARM64）</li>
@@ -175,7 +205,7 @@
 </tbody>
 </table>
 <h2 id="section-10">上書きインストール</h2>
-<p>新しい版は、そのまま上書きインストールできます。アンインストールは要りません。ドライバの設定もライセンスも、引き継がれます。</p>
+<p>新しい版は、そのまま上書きインストールできます。アンインストールは要りません。ドライバの設定もライセンスも、引き継がれます。ただし、Pro 1.02 以前からは上書きインストールできません（この章の最初の注意を参照）。</p>
 <p>上書き、アンインストール、修復の前には、インストーラーがトレイを自動で止めます。</p>
 <h2 id="section-11">サイレントインストール</h2>
 <p><code>msiexec</code> で、画面を出さずにインストールできます。設定フォルダと設定ファイルの取り込みは、次のプロパティで渡します。</p>

@@ -25,6 +25,12 @@ installed by this installer.
   every 24 hours.
 - Pro (one-time purchase): all features. Checked only at activation; no expiry.
 
+You can get a license key from these pages.
+- Free:          https://applet.gumroad.com/l/izijw
+- Trial:         https://applet.gumroad.com/l/nbmmf
+- Subscription:  https://applet.gumroad.com/l/crijiq
+- Pro:           https://applet.gumroad.com/l/icbqj
+
 
 Requirements
 ------------
@@ -43,6 +49,10 @@ Requirements
 
 Installation
 ------------
+
+Note: Upgrading from Pro 1.02 or earlier (installing over it) is stopped by a
+check in the installer and fails. Export your settings, uninstall, and then
+install this version. You can restore the settings with Import afterwards.
 
 1. Run "Install-kasane.exe".
 
@@ -168,6 +178,8 @@ restarting.
 
 Installing a newer version over an existing one (without uninstalling) keeps
 the driver settings and the license. You do not need to uninstall first.
+However, you cannot install over Pro 1.02 or earlier (see the note in
+"Installation").
 
 
 Support / Purchase

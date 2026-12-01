@@ -14,7 +14,7 @@ Prebuilt kasane 1.03 is sold on Gumroad.
 
 There is one installer. The kind of license key you enter decides what you can use.
 
-- Free: the same features as the other editions, but all keyboards use the same settings (you can't use different settings for each keyboard)
+- Free: the same features as the other editions, but all keyboards use the same settings (you can't use different settings for each keyboard): https://applet.gumroad.com/l/izijw
 - Trial (an evaluation license key and zip file): https://applet.gumroad.com/l/nbmmf
 - Subscription: https://applet.gumroad.com/l/crijiq
 - Pro (one-time purchase): https://applet.gumroad.com/l/icbqj

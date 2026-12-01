@@ -2,7 +2,18 @@
 
 The kasane installer installs the keyboard driver (kbdlayer), the license management service, the editor (kasane), and the tray (the resident app) together. The installation folder is fixed at `C:\Program Files\applet\kasane` and cannot be changed.
 
-There is one installer, the same for every kind of license key: Free, Trial, Subscription, and Pro (one-time purchase). You enter the key in License Manager after installation ([3. License Activation](03-license.html)).
+There is one installer. You enter any license key, Free, Trial, Subscription, or Pro (one-time purchase), in License Manager after the installation finishes and the PC restarts ([3. License Activation](03-license.html)).
+
+You can get a license key from these pages.
+
+| Edition | Where to get it |
+|---|---|
+| Free | <https://applet.gumroad.com/l/izijw> |
+| Trial | <https://applet.gumroad.com/l/nbmmf> |
+| Subscription | <https://applet.gumroad.com/l/crijiq> |
+| Pro | <https://applet.gumroad.com/l/icbqj> |
+
+> Upgrading from Pro 1.02 or earlier (installing over it) is stopped by a check in the installer and fails. Export your settings, uninstall, and then install this version. You can restore the settings with Import afterwards ([14. Import and Export](14-import-export.html), [15. Backup and Migration](15-backup-migrate.html)).
 
 ## What you need
 
@@ -121,7 +132,7 @@ Enter the license key in License Manager and activate it ([3. License Activation
 
 ## Overwrite installation
 
-You can install a newer version directly over the old one. You do not need to uninstall. The driver settings and the license carry over.
+You can install a newer version directly over the old one. You do not need to uninstall. The driver settings and the license carry over. However, you cannot install over Pro 1.02 or earlier (see the note at the top of this chapter).
 
 Before an overwrite, an uninstall, or a repair, the installer stops the tray automatically.
 
