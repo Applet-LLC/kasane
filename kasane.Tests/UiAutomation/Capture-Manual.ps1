@@ -248,7 +248,16 @@ try {
         Set-ForegroundWindowFor $m; Start-Sleep -Milliseconds 300
         Add-Type -AssemblyName System.Windows.Forms
         [System.Windows.Forms.SendKeys]::SendWait('n')
-        Start-Sleep -Milliseconds 500; Close-Top $w
+        Start-Sleep -Milliseconds 500
+        # VM では、キーが届かずに確認の画面が残ることがある。残っていると、後ろの画面がすべて操作できなくなるので、「いいえ」のボタンを押して閉じる（2026-12-02）。
+        $mh = $m.Current.NativeWindowHandle.ToString()
+        if ((Get-AllTopWindowHandles $script:proc.Id) -contains $mh) {
+            $no = $m.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition) |
+                Where-Object { $_.Current.ControlType -eq [System.Windows.Automation.ControlType]::Button -and $_.Current.Name -match '^(いいえ|&?No)' } | Select-Object -First 1
+            if ($no) { try { $no.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() } catch { } } else { Close-Top $m }
+            Start-Sleep -Milliseconds 500
+        }
+        Close-Top $w
     }
     Run-Shot 'helper-assign' {
         $w = Open-Child $main 'Key_0'
@@ -374,10 +383,31 @@ try {
             Invoke-Element (Find-ChildByAutomationId $w 'ImportPickButton')
             $fd = Find-NewTopWindow $script:proc.Id $before -timeoutMs 8000
             Set-ForegroundWindowFor $fd; Start-Sleep -Milliseconds 600
-            Add-Type -AssemblyName System.Windows.Forms
-            [System.Windows.Forms.SendKeys]::SendWait('%n'); Start-Sleep -Milliseconds 300   # ファイル名の欄へ（Alt+N）
-            [System.Windows.Forms.SendKeys]::SendWait($file); Start-Sleep -Milliseconds 300
-            [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep -Milliseconds 1500
+            # ファイル名の欄（コントロール ID 1148 の ComboBoxEx32 の中の Edit）に、WM_SETTEXT でパスを書き、WM_COMMAND(IDOK) で「開く」を押す。
+            # キーを送る方法も、UI Automation で欄を探す方法も、VM では届かなかった（2026-12-02）。
+            if (-not ('GuiUia.FileDlg' -as [type])) {
+                Add-Type -Namespace GuiUia -Name FileDlg -MemberDefinition @"
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern System.IntPtr GetDlgItem(System.IntPtr h, int id);
+[System.Runtime.InteropServices.DllImport("user32.dll", CharSet=System.Runtime.InteropServices.CharSet.Unicode)] public static extern System.IntPtr FindWindowEx(System.IntPtr p, System.IntPtr a, string cls, string name);
+[System.Runtime.InteropServices.DllImport("user32.dll", CharSet=System.Runtime.InteropServices.CharSet.Unicode)] public static extern System.IntPtr SendMessage(System.IntPtr h, int msg, System.IntPtr w, string l);
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern System.IntPtr SendMessage(System.IntPtr h, int msg, System.IntPtr w, System.IntPtr l);
+"@
+            }
+            $dh = [System.IntPtr]$fd.Current.NativeWindowHandle
+            $edit = [System.IntPtr]::Zero; $sw = [System.Diagnostics.Stopwatch]::StartNew()
+            while ($edit -eq [System.IntPtr]::Zero -and $sw.ElapsedMilliseconds -lt 6000) {
+                $cbx = [GuiUia.FileDlg]::GetDlgItem($dh, 1148)
+                if ($cbx -ne [System.IntPtr]::Zero) {
+                    $cb = [GuiUia.FileDlg]::FindWindowEx($cbx, [System.IntPtr]::Zero, 'ComboBox', $null)
+                    $edit = if ($cb -ne [System.IntPtr]::Zero) { [GuiUia.FileDlg]::FindWindowEx($cb, [System.IntPtr]::Zero, 'Edit', $null) } else { [GuiUia.FileDlg]::FindWindowEx($cbx, [System.IntPtr]::Zero, 'Edit', $null) }
+                }
+                if ($edit -eq [System.IntPtr]::Zero) { Start-Sleep -Milliseconds 300 }
+            }
+            if ($edit -eq [System.IntPtr]::Zero) { throw "ファイル名の欄が見つかりません（$($fd.Current.Name)）" }
+            [void][GuiUia.FileDlg]::SendMessage($edit, 0x000C, [System.IntPtr]::Zero, $file)   # WM_SETTEXT
+            Start-Sleep -Milliseconds 400
+            [void][GuiUia.FileDlg]::SendMessage($dh, 0x0111, [System.IntPtr]1, [System.IntPtr]::Zero)   # WM_COMMAND, IDOK
+            Start-Sleep -Milliseconds 1500
             Save-Shot $w 'impexp-import-layer'
         }
         Close-Top $w
