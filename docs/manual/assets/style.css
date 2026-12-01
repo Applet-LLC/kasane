@@ -90,3 +90,18 @@ nav.pagetoc li.pagetoc-nohead { list-style: none; }
 nav.pagetoc a { text-decoration: none; }
 nav.pagetoc a:hover { text-decoration: underline; }
 @media (max-width: 800px) { nav.pagetoc > ul { columns: 1; } }
+/* 印刷（画面の表示には効かない）。章の一覧・ページ送り・右上の表示を出さず、本文を用紙の幅いっぱいに使う。
+   ダークモードの画面から印刷しても、白地に黒の文字にする。図・表・見出しの直後で、なるべくページを分けない。 */
+@media print {
+  @page { size: A4; margin: 15mm 14mm; }
+  :root { --bg: #ffffff; --fg: #000000; --sub: #444c56; --line: #b8c0c8; --panel: #f3f5f7; --accent: #0b4f94; --note-bg: #fff8e1; --note-line: #c9a200; --warn-bg: #fdecea; --warn-line: #c0392b; --code-bg: #eff1f3; }
+  body { background: #ffffff; color: #000000; font-size: 10.5pt; }
+  nav.toc, .pager, .pagehead, .banner { display: none; }
+  .layout { display: block; max-width: none; }
+  main { padding: 0; }
+  a { color: var(--accent); text-decoration: none; }
+  h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
+  img, figure, tr, blockquote, pre, nav.pagetoc { break-inside: avoid; page-break-inside: avoid; }
+  table { display: table; overflow: visible; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
