@@ -16,14 +16,30 @@ The installation steps are also in [1. Installation](01-install.html) of this he
 
 New features
 
+- There is now one installer. The license key you enter (Free, Trial, Subscription, or Pro) decides what you can use. The Free edition uses the same settings for all keyboards
+- License Manager: shows which edition is running (Free, Trial, Subscription, or Pro). While a license is active, "Use another key" switches to a key of another edition
+- About (editor and tray): shows the edition of the running license, and has an "Open License Manager" button
+- Priority keyboard: while you use a particular keyboard, input from the other keyboards is stopped (priority order, allow list, or stop the built-in keyboard while an external one is in use). Added the "Priority keyboard" tab in Settings and a helper action to switch it
+- Text input: added date and time placeholders (`{date}` `{time}` `{now:format}` `{ampm}`)
+- Added the "Typing speed" tab in Settings (interval per character, jitter, wait before switching the IME, and overrides per layer)
+- The way IME keys are sent can now be chosen (Automatic, Through the driver, or SendInput)
+- Text input: added "Leave the IME off after typing"
+- KeymapTool: added `--license-status` (license state and edition) and the priority keyboard commands (`--priority-status`, `--priority-set`, and others)
 - Key overrides now have "Active layers". An override works only while a layer you chose is on (supported by the driver, the editor, `layers=` in KeymapTool, and exchange files)
 - Exchange files: a per-keyboard file can now be imported with a chosen first layer (all layer numbers shift, so it can be laid over your current layers)
 - Nodoka import: assignments with a modifier held, inside window and `&Prefix` keymaps, are now converted to key overrides with active layers
 - Emacs-style setup example: added a version for switching Excel sheets (emacs-excel.kasane.json). The Ctrl+L and Ctrl+; key overrides are limited to a layer that is on only while Excel is in front
 
+Changes
+
+- The product name is now "kasane" ("Subscription" was removed). The distribution zip is kasane.zip
+- Text input: the default interval per character is now 30 ms. Before turning the IME back, kasane waits once for "Wait before IME operations" (20 ms by default)
+
 Bug fixes
 
 - When an exchange file was imported with "Append", the MACRO and HLP numbers in the replacement of a key override were not renumbered
+- In English, the Ro key (KC_RO) showed "Ro" instead of "_" (Issue #3)
+- Editor: some keys with a key override that has active layers did not get the R mark
 
 ### 2026-11-17 1.02
 

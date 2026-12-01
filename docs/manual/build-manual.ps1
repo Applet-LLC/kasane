@@ -39,7 +39,7 @@ $chapters = @(
     @{ Name = '09-advanced';          Title = '9. マクロ・コンボ・タップダンス・キー置換';  En = '9. Macros, Combos, Tap Dances and Key Overrides' }
     @{ Name = '10-ime-nicola';        Title = '10. IME連動とNICOLA';                        En = '10. IME Linking and NICOLA' }
     @{ Name = '11-helper-apprules';   Title = '11. ヘルパー動作とアプリ別レイヤー';        En = '11. Helper Actions and Per-App Layers' }
-    @{ Name = '12-recipes';           Title = '12. 設定の例';                               En = '12. Setup Examples' }
+    @{ Name = '12-recipes';           Title = '12. キーリマップ設定の例';                     En = '12. Key Remapping Examples' }
     @{ Name = '13-settings';          Title = '13. 設定ダイアログ';                         En = '13. Settings Dialog' }
     @{ Name = '14-import-export';     Title = '14. インポート／エクスポート';               En = '14. Import and Export' }
     @{ Name = '15-backup-migrate';    Title = '15. バックアップと移行';                     En = '15. Backup and Migration' }

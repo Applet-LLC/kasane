@@ -4,7 +4,7 @@ using Kasane.Model;
 namespace Kasane.Tests;
 
 /// <summary>
-/// マニュアルの「設定の例」(docs/manual/src/ja/12-recipes.md)に書いたキーコードが、実装で解釈できること。
+/// マニュアルの「キーリマップ設定の例」(docs/manual/src/ja/12-recipes.md)に書いたキーコードが、実装で解釈できること。
 /// マニュアルの例と、実装がずれないようにするための試験。例を変えたら、ここも変える。
 /// </summary>
 public class ManualRecipeTokensTests

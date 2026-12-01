@@ -8,7 +8,7 @@ The installation folder holds a tutorial and sample keymaps for use with KeymapT
 
 | File | Contents |
 |---|---|
-| [TUTORIAL-CLI.md](../../docs/TUTORIAL-CLI.md) | Steps, done with commands, from installation through calibration, writing a key swap, and checking that it works. It covers both JIS and US keyboards. It also covers a numpad alone, thumb-shift (NICOLA), and IME linking. (The tutorial is in Japanese) |
+| [TUTORIAL-CLI.md](../../docs/TUTORIAL-CLI.md) | Steps, done with commands, from installation through calibration, writing a key swap, and checking that it works. It covers both JIS and US keyboards. It also covers a numpad alone, thumb-shift (NICOLA), IME linking, limiting a key override to the layers it works on (`layers=`), checking the license state (`--license-status`), and setting the priority keyboard (`--priority-status`, `--priority-set`, and so on). (The tutorial is in Japanese) |
 
 The tutorial is kept in the `docs` folder of the installation folder.
 

@@ -19,7 +19,7 @@ Press **Settings...** at the bottom of the editor window to open the settings di
 | Data folder | The settings folder, restoring pre-import settings | This chapter |
 | i8042prt | The layout of PS/2 keyboards | This chapter |
 | Desktop | How desktop icons are shown | This chapter |
-| About | The version and build date and time | This chapter |
+| About | The version, the build date and time, and the license edition | This chapter |
 
 Close the dialog with **OK** and **Cancel** at the bottom. The moment when a setting takes effect differs by tab.
 
@@ -129,6 +129,20 @@ When you are not an administrator, changes aren't possible because of read-only 
 
 When you press the emergency release combination, the priority keyboard is turned off together with remapping. The registered keyboards and the method are kept, so you can go back by checking **Turn on** in this tab and saving. With priority order and "Stop the built-in keyboard while an external one is in use", you can use the emergency release even from a keyboard that is stopped.
 
+<a id="priority-export"></a>
+### Export and import
+
+The priority keyboard settings are included in the file when you export with the scope **Everything** and choose **Include recovery settings** ([14. Import and Export](14-import-export.html#export)). The IDs of the registered keyboards belong to that PC, so use the file to restore to the same PC.
+
+When you import it, the method, the registered keyboards, and whether it is turned on are restored as they were. However, a setting with the allowlist turned on could leave no keyboard able to type the moment it is restored, so it is handled as follows.
+
+| How it is imported | A setting with the allowlist turned on |
+|---|---|
+| Import in the editor | If no keyboard connected now would be allowed, it is not imported and an error is shown. The other items are imported |
+| Import during installation ([1. Installation](01-install.html)) | It is written with the allowlist turned off. After installation, check which keyboards can type, then check **Turn on** in this tab and save |
+
+In the editor, it is imported only when the editor is opened as administrator. If you import it on another PC, the keyboards registered for priority order do not match the keyboards of that PC, so no keyboard is stopped.
+
 <a id="scope"></a>
 ## Sharing scope
 
@@ -216,6 +230,10 @@ If you leave it at **Don't change (default)**, nothing is done. The view you cho
 <a id="about"></a>
 ## About
 
-The product name, the version, the build date and time, the location of the running file, and the website are shown. You can also open it from the version display in the title bar of the main window, and from **About** in the tray.
+The product name, the version, the build date and time, the location of the running file, and the website are shown, together with the license edition that is running now (Free, Trial, Subscription, or Pro). For Trial, the days left are shown too. If the license service cannot be reached, "could not check" is shown.
+
+Press **Open License Manager** to open License Manager. There you can see the license state or enter another key ([3. License Activation](03-license.html)).
+
+You can also open it from the version display in the title bar of the main window, and from **About** in the tray.
 
 ![About](../img/ja/settings-about.png)

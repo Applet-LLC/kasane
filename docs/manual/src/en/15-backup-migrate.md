@@ -33,7 +33,7 @@ If the environment variable `KASANE` has an absolute path, it is that folder. If
 
 In **Export** of [14. Import and Export](14-import-export.html), choose **Everything** as the scope. The settings of all keyboards and the tray settings go into a single `*.kasane.json`.
 
-If you choose **Include recovery settings** in the export, these settings for restoring to the same PC are also included: the tray settings (colors, language, how desktop icons are shown, and so on), the emergency-release key combination, the i8042prt settings, the sharing scope of each keyboard, and layouts you added yourself.
+If you choose **Include recovery settings** in the export, these settings for restoring to the same PC are also included: the tray settings (colors, language, how desktop icons are shown, and so on), the emergency-release key combination, the i8042prt settings, the priority keyboard settings, the sharing scope of each keyboard, and layouts you added yourself. A priority keyboard allowlist is handled differently when imported ([13. Settings Dialog](13-settings.html#priority-export)).
 
 The license is not included in the export. Recovery settings are included only when you choose them.
 

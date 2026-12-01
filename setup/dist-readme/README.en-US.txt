@@ -232,8 +232,9 @@ New features
 Changes
   - The product name is now "kasane" ("Subscription" was removed). The
     distribution zip is kasane.zip
-  - Text input: the default interval per character is now 30 ms, and kasane waits
-    according to the number of characters before turning the IME back
+  - Text input: the default interval per character is now 30 ms. Before turning
+    the IME back, kasane waits once for "Wait before IME operations" (20 ms by
+    default)
 
 Bug fixes
   - When an exchange file was imported with "Append", the MACRO and HLP numbers

@@ -1,4 +1,4 @@
-# 12. Setup Examples
+# 12. Key Remapping Examples
 
 These are common setups, with steps. How to use the key assignment window and each editor is explained in [8. Assigning Keys](08-key-assign.html) and [9. Macros, Combos, Tap Dances and Key Overrides](09-advanced.html).
 

@@ -23,7 +23,7 @@
 <li><a href="09-advanced.html">9. Macros, Combos, Tap Dances and Key Overrides</a></li>
 <li><a href="10-ime-nicola.html">10. IME Linking and NICOLA</a></li>
 <li><a href="11-helper-apprules.html">11. Helper Actions and Per-App Layers</a></li>
-<li><a href="12-recipes.html">12. Setup Examples</a></li>
+<li><a href="12-recipes.html">12. Key Remapping Examples</a></li>
 <li class="current"><a href="13-settings.html">13. Settings Dialog</a></li>
 <li><a href="14-import-export.html">14. Import and Export</a></li>
 <li><a href="15-backup-migrate.html">15. Backup and Migration</a></li>
@@ -116,7 +116,7 @@
 </tr>
 <tr>
 <td>About</td>
-<td>The version and build date and time</td>
+<td>The version, the build date and time, and the license edition</td>
 <td>This chapter</td>
 </tr>
 </tbody>
@@ -278,6 +278,29 @@
 </ul>
 <h3 id="relation-to-the-emergency-release">Relation to the emergency release</h3>
 <p>When you press the emergency release combination, the priority keyboard is turned off together with remapping. The registered keyboards and the method are kept, so you can go back by checking <strong>Turn on</strong> in this tab and saving. With priority order and &quot;Stop the built-in keyboard while an external one is in use&quot;, you can use the emergency release even from a keyboard that is stopped.</p>
+<p><a id="priority-export"></a></p>
+<h3 id="export-and-import">Export and import</h3>
+<p>The priority keyboard settings are included in the file when you export with the scope <strong>Everything</strong> and choose <strong>Include recovery settings</strong> (<a href="14-import-export.html#export">14. Import and Export</a>). The IDs of the registered keyboards belong to that PC, so use the file to restore to the same PC.</p>
+<p>When you import it, the method, the registered keyboards, and whether it is turned on are restored as they were. However, a setting with the allowlist turned on could leave no keyboard able to type the moment it is restored, so it is handled as follows.</p>
+<table>
+<thead>
+<tr>
+<th>How it is imported</th>
+<th>A setting with the allowlist turned on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Import in the editor</td>
+<td>If no keyboard connected now would be allowed, it is not imported and an error is shown. The other items are imported</td>
+</tr>
+<tr>
+<td>Import during installation (<a href="01-install.html">1. Installation</a>)</td>
+<td>It is written with the allowlist turned off. After installation, check which keyboards can type, then check <strong>Turn on</strong> in this tab and save</td>
+</tr>
+</tbody>
+</table>
+<p>In the editor, it is imported only when the editor is opened as administrator. If you import it on another PC, the keyboards registered for priority order do not match the keyboards of that PC, so no keyboard is stopped.</p>
 <p><a id="scope"></a></p>
 <h2 id="sharing-scope">Sharing scope</h2>
 <p>A keyboard is treated as a different keyboard for each place it is connected (such as the USB port). The settings you made in the editor (<code>project.json</code>) and the tray settings are not carried over when you change ports (you can move them with export and import).</p>
@@ -370,10 +393,12 @@
 <p>If you leave it at <strong>Don't change (default)</strong>, nothing is done. The view you choose is applied when you save with <strong>OK</strong> and when the tray starts. Depending on the OS and the state of the desktop, the view you chose may not be applied.</p>
 <p><a id="about"></a></p>
 <h2 id="about">About</h2>
-<p>The product name, the version, the build date and time, the location of the running file, and the website are shown. You can also open it from the version display in the title bar of the main window, and from <strong>About</strong> in the tray.</p>
+<p>The product name, the version, the build date and time, the location of the running file, and the website are shown, together with the license edition that is running now (Free, Trial, Subscription, or Pro). For Trial, the days left are shown too. If the license service cannot be reached, &quot;could not check&quot; is shown.</p>
+<p>Press <strong>Open License Manager</strong> to open License Manager. There you can see the license state or enter another key (<a href="03-license.html">3. License Activation</a>).</p>
+<p>You can also open it from the version display in the title bar of the main window, and from <strong>About</strong> in the tray.</p>
 <p><img src="../img/en/settings-about.png" alt="About" /></p>
 
-<div class="pager"><a href="12-recipes.html">← 12. Setup Examples</a><a href="14-import-export.html">14. Import and Export →</a></div>
+<div class="pager"><a href="12-recipes.html">← 12. Key Remapping Examples</a><a href="14-import-export.html">14. Import and Export →</a></div>
 </main>
 </div>
 </body>

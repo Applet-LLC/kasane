@@ -23,7 +23,7 @@
 <li><a href="09-advanced.html">9. Macros, Combos, Tap Dances and Key Overrides</a></li>
 <li><a href="10-ime-nicola.html">10. IME Linking and NICOLA</a></li>
 <li><a href="11-helper-apprules.html">11. Helper Actions and Per-App Layers</a></li>
-<li><a href="12-recipes.html">12. Setup Examples</a></li>
+<li><a href="12-recipes.html">12. Key Remapping Examples</a></li>
 <li><a href="13-settings.html">13. Settings Dialog</a></li>
 <li class="current"><a href="14-import-export.html">14. Import and Export</a></li>
 <li><a href="15-backup-migrate.html">15. Backup and Migration</a></li>
@@ -75,6 +75,7 @@
 <li>Tray settings: the display (how the layer number is overlaid on the icon), colors, language, how the IME state is read, the setting to remap only while the tray is running, and how desktop icons are shown</li>
 <li>The emergency-release key combination</li>
 <li>The i8042prt settings</li>
+<li>The priority keyboard settings (for how an allowlist is imported, see <a href="13-settings.html#priority-export">13. Settings Dialog</a>)</li>
 <li>The sharing scope of each keyboard</li>
 <li>Layouts you added yourself (those in the <code>Layouts</code> folder)</li>
 </ul>
@@ -90,7 +91,7 @@
 <p><img src="../img/en/impexp-import.png" alt="Import" /></p>
 <ol>
 <li>In the <strong>Import</strong> tab, choose a file with <strong>Choose File...</strong>.</li>
-<li>Choose the <strong>Items to import</strong> (layers, macros, combos, and so on). The items and the import mode cannot be chosen until the file has been loaded, because the items you can choose depend on the contents of the file. Measured scan codes can be imported only when the layout is the same. When the file contains recovery settings, you can also choose <strong>Recovery settings</strong>. The emergency release, i8042prt, and the sharing scope are imported only when it is opened as administrator. The sharing scope is imported only for connected keyboards with the same UniqId. Layouts are not overwritten if a file with the same name exists.</li>
+<li>Choose the <strong>Items to import</strong> (layers, macros, combos, and so on). The items and the import mode cannot be chosen until the file has been loaded, because the items you can choose depend on the contents of the file. Measured scan codes can be imported only when the layout is the same. When the file contains recovery settings, you can also choose <strong>Recovery settings</strong>. The emergency release, i8042prt, the priority keyboard, and the sharing scope are imported only when it is opened as administrator. The sharing scope is imported only for connected keyboards with the same UniqId. Layouts are not overwritten if a file with the same name exists.</li>
 <li>Match the keyboards in the file to the connected keyboards. They are matched automatically. If they do not match, choose on the screen (<a href="15-backup-migrate.html">15. Backup and Migration</a>).</li>
 <li>Choose the import mode, <strong>Replace</strong> or <strong>Add</strong>.
 <ul>

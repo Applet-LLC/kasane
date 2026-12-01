@@ -30,6 +30,7 @@ When the scope is **Everything**, you can also choose **Include recovery setting
 - Tray settings: the display (how the layer number is overlaid on the icon), colors, language, how the IME state is read, the setting to remap only while the tray is running, and how desktop icons are shown
 - The emergency-release key combination
 - The i8042prt settings
+- The priority keyboard settings (for how an allowlist is imported, see [13. Settings Dialog](13-settings.html#priority-export))
 - The sharing scope of each keyboard
 - Layouts you added yourself (those in the `Layouts` folder)
 
@@ -53,7 +54,7 @@ This reads in a file you exported.
 ![Import](../img/ja/impexp-import.png)
 
 1. In the **Import** tab, choose a file with **Choose File...**.
-2. Choose the **Items to import** (layers, macros, combos, and so on). The items and the import mode cannot be chosen until the file has been loaded, because the items you can choose depend on the contents of the file. Measured scan codes can be imported only when the layout is the same. When the file contains recovery settings, you can also choose **Recovery settings**. The emergency release, i8042prt, and the sharing scope are imported only when it is opened as administrator. The sharing scope is imported only for connected keyboards with the same UniqId. Layouts are not overwritten if a file with the same name exists.
+2. Choose the **Items to import** (layers, macros, combos, and so on). The items and the import mode cannot be chosen until the file has been loaded, because the items you can choose depend on the contents of the file. Measured scan codes can be imported only when the layout is the same. When the file contains recovery settings, you can also choose **Recovery settings**. The emergency release, i8042prt, the priority keyboard, and the sharing scope are imported only when it is opened as administrator. The sharing scope is imported only for connected keyboards with the same UniqId. Layouts are not overwritten if a file with the same name exists.
 3. Match the keyboards in the file to the connected keyboards. They are matched automatically. If they do not match, choose on the screen ([15. Backup and Migration](15-backup-migrate.html)).
 4. Choose the import mode, **Replace** or **Add**.
    - Replace: replaces the chosen items with the contents of the file.

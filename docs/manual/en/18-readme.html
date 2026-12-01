@@ -23,7 +23,7 @@
 <li><a href="09-advanced.html">9. Macros, Combos, Tap Dances and Key Overrides</a></li>
 <li><a href="10-ime-nicola.html">10. IME Linking and NICOLA</a></li>
 <li><a href="11-helper-apprules.html">11. Helper Actions and Per-App Layers</a></li>
-<li><a href="12-recipes.html">12. Setup Examples</a></li>
+<li><a href="12-recipes.html">12. Key Remapping Examples</a></li>
 <li><a href="13-settings.html">13. Settings Dialog</a></li>
 <li><a href="14-import-export.html">14. Import and Export</a></li>
 <li><a href="15-backup-migrate.html">15. Backup and Migration</a></li>
@@ -63,14 +63,30 @@
 <h3 id="section">2026-11-25 1.03</h3>
 <p>New features</p>
 <ul>
+<li>There is now one installer. The license key you enter (Free, Trial, Subscription, or Pro) decides what you can use. The Free edition uses the same settings for all keyboards</li>
+<li>License Manager: shows which edition is running (Free, Trial, Subscription, or Pro). While a license is active, &quot;Use another key&quot; switches to a key of another edition</li>
+<li>About (editor and tray): shows the edition of the running license, and has an &quot;Open License Manager&quot; button</li>
+<li>Priority keyboard: while you use a particular keyboard, input from the other keyboards is stopped (priority order, allow list, or stop the built-in keyboard while an external one is in use). Added the &quot;Priority keyboard&quot; tab in Settings and a helper action to switch it</li>
+<li>Text input: added date and time placeholders (<code>{date}</code> <code>{time}</code> <code>{now:format}</code> <code>{ampm}</code>)</li>
+<li>Added the &quot;Typing speed&quot; tab in Settings (interval per character, jitter, wait before switching the IME, and overrides per layer)</li>
+<li>The way IME keys are sent can now be chosen (Automatic, Through the driver, or SendInput)</li>
+<li>Text input: added &quot;Leave the IME off after typing&quot;</li>
+<li>KeymapTool: added <code>--license-status</code> (license state and edition) and the priority keyboard commands (<code>--priority-status</code>, <code>--priority-set</code>, and others)</li>
 <li>Key overrides now have &quot;Active layers&quot;. An override works only while a layer you chose is on (supported by the driver, the editor, <code>layers=</code> in KeymapTool, and exchange files)</li>
 <li>Exchange files: a per-keyboard file can now be imported with a chosen first layer (all layer numbers shift, so it can be laid over your current layers)</li>
 <li>Nodoka import: assignments with a modifier held, inside window and <code>&amp;Prefix</code> keymaps, are now converted to key overrides with active layers</li>
 <li>Emacs-style setup example: added a version for switching Excel sheets (emacs-excel.kasane.json). The Ctrl+L and Ctrl+; key overrides are limited to a layer that is on only while Excel is in front</li>
 </ul>
+<p>Changes</p>
+<ul>
+<li>The product name is now &quot;kasane&quot; (&quot;Subscription&quot; was removed). The distribution zip is kasane.zip</li>
+<li>Text input: the default interval per character is now 30 ms. Before turning the IME back, kasane waits once for &quot;Wait before IME operations&quot; (20 ms by default)</li>
+</ul>
 <p>Bug fixes</p>
 <ul>
 <li>When an exchange file was imported with &quot;Append&quot;, the MACRO and HLP numbers in the replacement of a key override were not renumbered</li>
+<li>In English, the Ro key (KC_RO) showed &quot;Ro&quot; instead of &quot;_&quot; (Issue #3)</li>
+<li>Editor: some keys with a key override that has active layers did not get the R mark</li>
 </ul>
 <h3 id="section-1">2026-11-17 1.02</h3>
 <p>New features</p>

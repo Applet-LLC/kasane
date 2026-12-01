@@ -23,7 +23,7 @@
 <li><a href="09-advanced.html">9. Macros, Combos, Tap Dances and Key Overrides</a></li>
 <li><a href="10-ime-nicola.html">10. IME Linking and NICOLA</a></li>
 <li><a href="11-helper-apprules.html">11. Helper Actions and Per-App Layers</a></li>
-<li><a href="12-recipes.html">12. Setup Examples</a></li>
+<li><a href="12-recipes.html">12. Key Remapping Examples</a></li>
 <li><a href="13-settings.html">13. Settings Dialog</a></li>
 <li><a href="14-import-export.html">14. Import and Export</a></li>
 <li class="current"><a href="15-backup-migrate.html">15. Backup and Migration</a></li>
@@ -114,7 +114,7 @@
 <p><code>&lt;UniqId&gt;</code> is an 8-digit hexadecimal number for each keyboard. Even for the same keyboard, it changes if you plug it into a different USB port. If you put the port back, the original settings can be used as they are.</p>
 <h2 id="making-a-backup">Making a backup</h2>
 <p>In <strong>Export</strong> of <a href="14-import-export.html">14. Import and Export</a>, choose <strong>Everything</strong> as the scope. The settings of all keyboards and the tray settings go into a single <code>*.kasane.json</code>.</p>
-<p>If you choose <strong>Include recovery settings</strong> in the export, these settings for restoring to the same PC are also included: the tray settings (colors, language, how desktop icons are shown, and so on), the emergency-release key combination, the i8042prt settings, the sharing scope of each keyboard, and layouts you added yourself.</p>
+<p>If you choose <strong>Include recovery settings</strong> in the export, these settings for restoring to the same PC are also included: the tray settings (colors, language, how desktop icons are shown, and so on), the emergency-release key combination, the i8042prt settings, the priority keyboard settings, the sharing scope of each keyboard, and layouts you added yourself. A priority keyboard allowlist is handled differently when imported (<a href="13-settings.html#priority-export">13. Settings Dialog</a>).</p>
 <p>The license is not included in the export. Recovery settings are included only when you choose them.</p>
 <p>If you only want to restore to the same keyboard on the same PC, you can also copy the <code>&lt;UniqId&gt;</code> folder, <code>tray.json</code>, and <code>Layouts\</code> in the settings folder.</p>
 <h2 id="moving-to-another-pc-or-another-keyboard">Moving to another PC or another keyboard</h2>

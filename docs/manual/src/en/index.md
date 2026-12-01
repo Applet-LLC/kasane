@@ -47,16 +47,16 @@ This help walks through every feature, from installation to uninstallation, with
 | Uninstall kasane | [2. Uninstallation](02-uninstall.html) |
 | Activate the license, use the trial or the Free edition, or switch to another key | [3. License Activation](03-license.html) |
 | Stop key remapping for a while | [4. Tray](04-tray.html) (Pause), [5. Editor Basics](05-editor-basics.html) (OFF) |
-| Swap keys | [5. Editor Basics](05-editor-basics.html), [12. Setup Examples](12-recipes.html) |
+| Swap keys | [5. Editor Basics](05-editor-basics.html), [12. Key Remapping Examples](12-recipes.html) |
 | Use another keyboard (add a layout) | [5. Editor Basics](05-editor-basics.html) (Add from KLE) |
 | Learn what the marks on the screen (ON, Not applied, Read-only, H, T, and so on) mean, or read the explanation for each screen | [5. Editor Basics](05-editor-basics.html) (status marks, reading the keyboard diagram, opening help) |
 | A different key is swapped from the one you set | [6. Calibration](06-calibration.html) |
 | A wrong setting left you unable to type on the keyboard | [7. Emergency Release](07-emergency.html) |
-| Do one thing on a short press and another on a long press | [8. Assigning Keys](08-key-assign.html), [12. Setup Examples](12-recipes.html) |
-| Switch to another key layout only while a key is held | [8. Assigning Keys](08-key-assign.html) (layers), [12. Setup Examples](12-recipes.html) |
+| Do one thing on a short press and another on a long press | [8. Assigning Keys](08-key-assign.html), [12. Key Remapping Examples](12-recipes.html) |
+| Switch to another key layout only while a key is held | [8. Assigning Keys](08-key-assign.html) (layers), [12. Key Remapping Examples](12-recipes.html) |
 | Send a fixed sequence of keys with one key | [9. Macros, Combos, Tap Dances and Key Overrides](09-advanced.html) (macros) |
 | Send another key when two keys are pressed together | [9. Macros, Combos, Tap Dances and Key Overrides](09-advanced.html) (combos) |
-| Turn a combination such as Ctrl+X into another action | [9. Macros, Combos, Tap Dances and Key Overrides](09-advanced.html) (key overrides), [12. Setup Examples](12-recipes.html) |
+| Turn a combination such as Ctrl+X into another action | [9. Macros, Combos, Tap Dances and Key Overrides](09-advanced.html) (key overrides), [12. Key Remapping Examples](12-recipes.html) |
 | Switch key layouts to match the Japanese input method (IME), or use thumb-shift | [10. IME Linking and NICOLA](10-ime-nicola.html) |
 | Launch a program or type a string with a key | [11. Helper Actions and Per-App Layers](11-helper-apprules.html) |
 | Use a different key layout for each app, or pause kasane only while a game runs | [11. Helper Actions and Per-App Layers](11-helper-apprules.html) |
@@ -83,7 +83,7 @@ This help walks through every feature, from installation to uninstallation, with
 | [9. Macros, Combos, Tap Dances and Key Overrides](09-advanced.html) | How to use each editor |
 | [10. IME Linking and NICOLA](10-ime-nicola.html) | Switching layers to match the IME, thumb-shift |
 | [11. Helper Actions and Per-App Layers](11-helper-apprules.html) | Launching programs, typing strings, switching by the foreground app |
-| [12. Setup Examples](12-recipes.html) | Common setups, with steps |
+| [12. Key Remapping Examples](12-recipes.html) | Common setups, with steps |
 | [13. Settings Dialog](13-settings.html) | The tabs: General, Features, Timing, and more |
 | [14. Import and Export](14-import-export.html) | Exporting and importing settings, importing nodoka settings |
 | [15. Backup and Migration](15-backup-migrate.html) | Where settings are kept, moving to another PC |
