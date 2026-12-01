@@ -38,6 +38,19 @@
 <main>
 <div class="pagehead">kasane 1.03 2026-12-03&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/11-helper-apprules.html">日本語</a></div>
 <h1 id="helper-actions-and-per-app-layers">11. Helper Actions and Per-App Layers</h1>
+<nav class="pagetoc"><p class="pagetoc-title">On this page</p>
+<ul>
+<li><a href="#two-ways-to-use-helper-actions">Two ways to use helper actions</a></li>
+<li><a href="#example-launching-notepad-with-a-key">Example: launching Notepad with a key</a></li>
+<li><a href="#helper-tab">The &quot;Helper actions&quot; tab</a><ul><li><a href="#helper-kinds">Kinds of actions</a></li><li><a href="#helper-datetime">Typing the date or time</a></li><li><a href="#helper-text-speed">How fast text is typed</a></li><li><a href="#helper-sequence">How to write a sequence</a></li><li><a href="#helper-ime">IME on/off</a></li></ul></li>
+<li><a href="#example-sending-a-string-from-ctrlf1-with-a-trigger">Example: sending a string from Ctrl+F1 with a trigger</a><ul><li><a href="#trigger-notes">Triggers and key assignments</a></li><li><a href="#notes-on-triggers">Notes on triggers</a></li></ul></li>
+<li><a href="#pausing-and-resuming-with-a-key">Pausing and resuming with a key</a></li>
+<li><a href="#cut-to-end-of-line-emacs-c-k">Cut to end of line (Emacs C-k)</a></li>
+<li><a href="#app-rules">Per-app layers</a><ul><li><a href="#example-changing-layers-only-in-a-specific-app">Example: changing layers only in a specific app</a></li></ul></li>
+<li><a href="#when-it-works-and-its-limits">When it works, and its limits</a></li>
+<li><a href="#when-it-does-not-work">When it does not work</a></li>
+</ul></nav>
+
 <p>kasane's tray runs actions outside the keyboard, triggered by keys.</p>
 <ul>
 <li>Helper actions: launching programs, opening URLs and files, typing strings (Japanese too), sequences of key input, mouse operations, layer operations, and toggling pause</li>

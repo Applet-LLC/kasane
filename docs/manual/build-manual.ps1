@@ -99,6 +99,41 @@ for ($i = 0; $i -lt $chapters.Count; $i++) {
         }
     }
 
+    # この章の内容（ページの先頭に置く、小見出しへのリンクの一覧）。h2 と、その下の h3 を拾う。
+    # リンク先は、見出しの直前に原稿で書いたアンカー（<a id="..."></a>。アプリの「?」ボタンが使う）があればそれ、
+    # 無ければ見出しに自動で付く id。見出しが 1 つ以下の章と、章の一覧を持つ index には付けない（2026-12-01）。
+    if ($ch.Name -ne 'index') {
+        $heads = [regex]::Matches($body, '(?:<p><a id="(?<anchor>[^"]+)"></a></p>\s*)?<h(?<level>[23]) id="(?<id>[^"]+)">(?<text>.*?)</h\k<level>>')
+        if ($heads.Count -ge 2) {
+            $pt = New-Object System.Text.StringBuilder
+            $pageTocTitle = if ($isEnglish) { 'On this page' } else { 'この章の内容' }
+            [void]$pt.AppendLine("<nav class=`"pagetoc`"><p class=`"pagetoc-title`">$pageTocTitle</p>")
+            [void]$pt.Append('<ul>')
+            $openSub = $false
+            $hasItem = $false
+            foreach ($h in $heads) {
+                $target = if ($h.Groups['anchor'].Success) { $h.Groups['anchor'].Value } else { $h.Groups['id'].Value }
+                $text = [regex]::Replace($h.Groups['text'].Value, '</?a\b[^>]*>', '')
+                $item = "<li><a href=`"#$target`">$text</a>"
+                if ($h.Groups['level'].Value -eq '2') {
+                    if ($openSub) { [void]$pt.Append('</ul>'); $openSub = $false }
+                    if ($hasItem) { [void]$pt.Append('</li>') }
+                    [void]$pt.Append("`n" + $item)
+                    $hasItem = $true
+                } else {
+                    if (-not $hasItem) { [void]$pt.Append("`n<li class=`"pagetoc-nohead`">"); $hasItem = $true }
+                    if (-not $openSub) { [void]$pt.Append('<ul>'); $openSub = $true }
+                    [void]$pt.Append("$item</li>")
+                }
+            }
+            if ($openSub) { [void]$pt.Append('</ul>') }
+            if ($hasItem) { [void]$pt.Append('</li>') }
+            [void]$pt.AppendLine("`n</ul></nav>")
+            $h1End = $body.IndexOf('</h1>')
+            if ($h1End -ge 0) { $body = $body.Insert($h1End + 5, "`n" + $pt.ToString()) }
+        }
+    }
+
     # 目次
     $toc = New-Object System.Text.StringBuilder
     [void]$toc.AppendLine('<ol>')

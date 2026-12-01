@@ -79,3 +79,14 @@ blockquote p { margin: 4px 0; }
 .title-row img { width: 96px; height: 96px; border: 0; border-radius: 0; flex: 0 0 auto; }
 .banner { margin: 0 0 24px; }
 .banner img { display: block; width: 100%; }
+/* この章の内容（ページ先頭の、小見出しへのリンクの一覧） */
+nav.pagetoc { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 16px; margin: 0 0 24px; font-size: 14px; line-height: 1.6; }
+nav.pagetoc .pagetoc-title { margin: 0 0 4px; font-weight: 700; color: var(--sub); }
+nav.pagetoc ul { margin: 0; padding-left: 18px; }
+nav.pagetoc > ul { columns: 2; column-gap: 32px; padding-left: 18px; }
+nav.pagetoc > ul > li { break-inside: avoid; }
+nav.pagetoc ul ul { list-style: circle; }
+nav.pagetoc li.pagetoc-nohead { list-style: none; }
+nav.pagetoc a { text-decoration: none; }
+nav.pagetoc a:hover { text-decoration: underline; }
+@media (max-width: 800px) { nav.pagetoc > ul { columns: 1; } }
