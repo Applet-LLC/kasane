@@ -4,7 +4,8 @@
 function Names($w) { try { $w.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.Current.Name } } catch { @() } }
 Get-Process kasane -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 1
 $p = Start-Process 'C:\Program Files\applet\kasane\keymap-gui\kasane.exe' -PassThru; $kp = $p.Id
-$h = Find-WinByTitle (T 'かさね*' 'kasane 1*') 30000; $w = El $h; Start-Sleep 12
+# タイトルではなく、起動したプロセスのウィンドウを探す（トレイの「準備しています」も同じタイトルで、すぐ消えるため。2026-12-02）。
+$w = Find-TopWindowByProcess $kp $null 30000; $h = [System.IntPtr]$w.Current.NativeWindowHandle; Start-Sleep 12
 $before = Get-AllTopWindowHandles $kp
 Invoke-Element (Find-ChildByAutomationId $w 'Key_61'); $d = Find-NewTopWindow $kp $before -timeoutMs 30000
 Select-ListItemByIndex (Find-ChildByAutomationId $d 'LstCategories') 1; Start-Sleep -Milliseconds 600

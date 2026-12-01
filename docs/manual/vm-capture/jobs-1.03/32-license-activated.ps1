@@ -12,6 +12,7 @@ $h = Reopen; $w = El $h
 Set-ElementValue (Find-ChildByAutomationId $w 'TxtLicenseKey') (Get-Key 'subscription')
 Invoke-Element (Find-ChildByAutomationId $w 'BtnActivate'); Start-Sleep 12
 "status: $((Find-ChildByAutomationId $w 'TxtStatus').Current.Name)"
-$masks = @((Find-ChildByAutomationId $w 'TxtUser' 3000), (Find-ChildByAutomationId $w 'TxtActivatedKey' 3000))
+function TryFind([string]$id) { try { Find-ChildByAutomationId $w $id 1500 } catch { $null } }   # 状態によって隠れている欄は、飛ばす
+$masks = @((TryFind 'TxtUser'), (TryFind 'TxtActivatedKey'), (TryFind 'TxtLicenseKey'))   # 入力欄も（失敗したとき用）
 SnapMasked $h 'license-activated' $masks
 'done'

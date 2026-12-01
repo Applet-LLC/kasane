@@ -5,6 +5,24 @@ Get-Process kasane -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sl
 $p = Start-Process 'C:\Program Files\applet\kasane\keymap-gui\kasane.exe' -PassThru; $kp = $p.Id
 $h = Find-WinByTitle (T 'かさね*' 'kasane 1*') 30000; $w = El $h; Start-Sleep 5
 "title: $((El $h).Current.Name)"
+# レイアウトを、言語に合わせて選ぶ（日本語は JP109、英語は US104）。キーの番号（Key_59 など）は、このレイアウトの並びで決めてある。
+# 以前の撮影で保存した設定が残っていると、そのレイアウトで開くため（2026-12-02）。変えると確認が出るので、OK を押す。
+$wantLayout = T 'JP109' 'US104'
+$lc = Find-ChildByAutomationId $w 'CmbLayout'
+$cur = try { $lc.GetCurrentPattern([System.Windows.Automation.SelectionPattern]::Pattern).Current.GetSelection() | ForEach-Object { $_.Current.Name } } catch { '' }
+"layout: [$cur] -> $wantLayout"
+if ($cur -ne $wantLayout) {
+    # UIA の Select では、選び直しが効かなかった。欄にフォーカスを移し、名前の先頭の文字（J か U）を打って選ぶ（2026-12-02）。
+    $before = Get-AllTopWindowHandles $kp
+    [void][VmLib.Native]::SetForegroundWindow($h); Start-Sleep -Milliseconds 400
+    $lc.SetFocus(); Start-Sleep -Milliseconds 400
+    [System.Windows.Forms.SendKeys]::SendWait($wantLayout.Substring(0, 1)); Start-Sleep -Milliseconds 1000
+    $cf = Find-NewTopWindow $kp $before -timeoutMs 6000
+    $ok = Find-ByName $cf 'OK' 3000
+    if ($ok) { Click-Center $ok; Start-Sleep 2 } else { 'layout confirm: OK not found' }
+    $cur = try { $lc.GetCurrentPattern([System.Windows.Automation.SelectionPattern]::Pattern).Current.GetSelection() | ForEach-Object { $_.Current.Name } } catch { '' }
+    "layout now: [$cur]"
+}
 function Assign($keyId, $catIndex, $btnId) {
     $before = Get-AllTopWindowHandles $kp
     Invoke-Element (Find-ChildByAutomationId $w $keyId)

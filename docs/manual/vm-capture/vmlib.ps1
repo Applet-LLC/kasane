@@ -23,9 +23,19 @@ public static extern int DwmGetWindowAttribute(System.IntPtr hwnd, int attr, out
 '@
     [void][VmLib.Native]::SetProcessDPIAware()
 }
+# マウスのカーソルを、画面の右下の隅（タスクバーの端）へよける。カーソルの下のボタンのツールチップが、画像に写り込まないようにする（2026-12-02）。
+# kasane のウィンドウの上に置くと、ツールチップ（kasane のトップレベルウィンドウ）が出て、Find-NewTopWindow がダイアログと取り違えるので、kasane の外に置く。
+function Move-CursorAway {
+    $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+    [void][VmLib.Mouse]::SetCursorPos([int]($b.Right - 1), [int]($b.Bottom - 1)); Start-Sleep -Milliseconds 700
+}
 # 指定したウィンドウ(AutomationElement または HWND)を、PNG で保存する。
-function Snap($win, [string]$id) {
+# -NoCursorMove: カーソルをよけずに、すぐ撮る（一瞬しか出ない表示用。tray-starting）。
+function Snap($win, [string]$id, [switch]$NoCursorMove) {
+    if (-not $NoCursorMove) { Move-CursorAway }
     $hwnd = if ($win -is [System.IntPtr]) { $win } else { [System.IntPtr]$win.Current.NativeWindowHandle }
+    # 画面の外にはみ出した部分は写らないので、左上へ動かす（VM の画面が狭いとき。Capture-Manual.ps1 の Save-Shot と同じ）。
+    if (-not $NoCursorMove) { try { (El $hwnd).GetCurrentPattern([System.Windows.Automation.TransformPattern]::Pattern).Move(10, 10) } catch { } }
     [void][VmLib.Native]::ShowWindow($hwnd, 9); [void][VmLib.Native]::SetForegroundWindow($hwnd); Start-Sleep -Milliseconds 500
     $r = New-Object VmLib.Native+RECT
     [void][VmLib.Native]::DwmGetWindowAttribute($hwnd, 9, [ref]$r, [System.Runtime.InteropServices.Marshal]::SizeOf($r))
@@ -54,6 +64,22 @@ function Find-WinByTitle([string]$like, [int]$timeoutMs = 15000) {
     return $null
 }
 function El([System.IntPtr]$hwnd) { [System.Windows.Automation.AutomationElement]::FromHandle($hwnd) }
+# UiaLib.ps1 の Find-NewTopWindow を置き換える。ツールチップや、名前の無いポップアップ（WPF の Popup）は、新しいウィンドウとして扱わない。
+# カーソルの下にツールチップが出ていると、それをダイアログと取り違えて、あとの操作が止まるため（2026-12-02）。
+function Find-NewTopWindow([int]$processId, [string[]]$excludeHandles, [int]$timeoutMs = 6000) {
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    while ($sw.ElapsedMilliseconds -lt $timeoutMs) {
+        foreach ($h in (Get-AllTopWindowHandles $processId)) {
+            if ($excludeHandles -contains $h) { continue }
+            # 一瞬で消えるウィンドウは、読み取るとエラーになるので、飛ばす。
+            try { $el = [System.Windows.Automation.AutomationElement]::FromHandle([IntPtr][long]$h); $cls = $el.Current.ClassName; $nm = $el.Current.Name } catch { continue }
+            if (-not $nm -or $cls -match 'ToolTip|Popup') { continue }
+            return $el
+        }
+        Start-Sleep -Milliseconds 150
+    }
+    throw "no new top-level window appeared for process $processId within ${timeoutMs}ms"
+}
 function Click-ByName($win, [string]$name, [int]$timeoutMs = 8000) {
     $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $name)
     $sw = [System.Diagnostics.Stopwatch]::StartNew()
@@ -71,6 +97,7 @@ function Click-Center($el) {
     $r = $el.Current.BoundingRectangle
     [void][VmLib.Mouse]::SetCursorPos([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2)); Start-Sleep -Milliseconds 300
     [VmLib.Mouse]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [VmLib.Mouse]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
+    Start-Sleep -Milliseconds 200; Move-CursorAway   # 押したあとのカーソルの下に、ツールチップが出ないように
 }
 function Find-ByName($win, [string]$name, [int]$timeoutMs = 8000) {
     $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $name)
@@ -80,6 +107,7 @@ function Find-ByName($win, [string]$name, [int]$timeoutMs = 8000) {
 }
 # 指定した要素(AutomationElement の配列)を黒く塗りつぶして、ウィンドウを保存する。個人情報やキーを写さないため。
 function SnapMasked($win, [string]$id, $maskElements) {
+    Move-CursorAway
     $hwnd = if ($win -is [System.IntPtr]) { $win } else { [System.IntPtr]$win.Current.NativeWindowHandle }
     [void][VmLib.Native]::ShowWindow($hwnd, 9); [void][VmLib.Native]::SetForegroundWindow($hwnd); Start-Sleep -Milliseconds 500
     $r = New-Object VmLib.Native+RECT

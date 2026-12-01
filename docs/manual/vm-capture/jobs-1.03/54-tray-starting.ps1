@@ -10,7 +10,7 @@ for ($i = 0; $i -lt 100 -and -not $got; $i++) {
     foreach ($hh in (Get-AllTopWindowHandles $tp)) {
         $e = El ([System.IntPtr][int64]$hh)
         $txt = ($e.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $_.Current.Name }) -join ' / '
-        if ($txt -match $pat) { Snap ([System.IntPtr][int64]$hh) 'tray-starting'; $got = $true; break }
+        if ($txt -match $pat) { Snap ([System.IntPtr][int64]$hh) 'tray-starting' -NoCursorMove; $got = $true; break }
     }
     if (-not $got) { Start-Sleep -Milliseconds 150 }
 }
