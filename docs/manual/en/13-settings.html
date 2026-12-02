@@ -391,6 +391,7 @@
 <h2 id="i8042prt">i8042prt</h2>
 <p>The layout of a PS/2 (ACPI) keyboard can be specified only with values in the registry <code>HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\i8042prt\Parameters</code>. For HID keyboards, if these values remain, per-keyboard specification stops working.</p>
 <p>Use this setting when the built-in keyboard of a laptop is a PS/2 (ACPI) keyboard and you also use an external keyboard. It is for when you want to use different keyboard layouts for the built-in and the external keyboards. When enabled, the specified layout is applied at PC startup, when the PS/2 (ACPI) keyboard is recognized. Try it when the layout of the PS/2 (ACPI) keyboard does not become JIS even if you set the keyboard layout to &quot;Connected keyboard&quot; in the Windows &quot;Language &amp; region&quot; options.</p>
+<p>If it is an external keyboard, not the built-in one, whose layout does not match the keycaps, check the layout setting of each keyboard with the keyboard layout setting tool &quot;Mana&quot; (<a href="06-calibration.html">6. Calibration</a>).</p>
 <p><img src="../img/en/settings-i8042-admin.png" alt="i8042prt (opened as administrator)" /></p>
 <p>When you are not an administrator, the input boxes and <strong>Save</strong> cannot be pressed.</p>
 <p><img src="../img/en/settings-i8042.png" alt="i8042prt (read-only mode)" /></p>

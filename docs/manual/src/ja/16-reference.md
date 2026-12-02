@@ -1,5 +1,19 @@
 # 16. トラブル対応、既知の制限など
 
+## 分からないとき、不具合を見つけたとき
+
+ヘルプを読んでも分からず、AI エージェントを使える環境があれば、kasane-MCP サーバーも試してみてください。MCP サーバーがヘルプを読み、希望するキーリマップの設定を作る手伝いをします。Claude Desktop の無料版と、Muse（muse.ai）に組み込んで使えることを確認しています。
+
+- [kasane-mcp - npm](https://www.npmjs.com/package/kasane-mcp)
+
+kasane-MCP サーバーに聞いても分からないとき、不具合に遭遇したとき、機能を追加してほしいときは、GitHub の Issues に書き込んでください。同じ不具合がすでに書き込まれていれば、当面の対処法が載っていることがあります。日本語でも英語でも構いません。
+
+- [Issues · Applet-LLC/kasane](https://github.com/Applet-LLC/kasane/issues)
+
+Gumroad にログインできない、登録したメールアドレスを変えたい、サブスクを解約したい、といった Gumroad のアカウントや購入に関することは、Gumroad にお問い合わせください。
+
+上記以外では、メール（[appletllc@gmail.com](mailto:appletllc@gmail.com)）でご連絡いただいても、サポートします。
+
 ## トラブル対応
 
 | 症状 | 原因と対処 |

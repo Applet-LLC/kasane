@@ -207,6 +207,8 @@ The layout of a PS/2 (ACPI) keyboard can be specified only with values in the re
 
 Use this setting when the built-in keyboard of a laptop is a PS/2 (ACPI) keyboard and you also use an external keyboard. It is for when you want to use different keyboard layouts for the built-in and the external keyboards. When enabled, the specified layout is applied at PC startup, when the PS/2 (ACPI) keyboard is recognized. Try it when the layout of the PS/2 (ACPI) keyboard does not become JIS even if you set the keyboard layout to "Connected keyboard" in the Windows "Language & region" options.
 
+If it is an external keyboard, not the built-in one, whose layout does not match the keycaps, check the layout setting of each keyboard with the keyboard layout setting tool "Mana" ([6. Calibration](06-calibration.html)).
+
 ![i8042prt (opened as administrator)](../img/ja/settings-i8042-admin.png)
 
 When you are not an administrator, the input boxes and **Save** cannot be pressed.

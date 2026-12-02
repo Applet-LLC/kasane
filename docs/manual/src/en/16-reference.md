@@ -1,5 +1,19 @@
 # 16. Troubleshooting and Known Limitations
 
+## If you are stuck or find a bug
+
+If the help does not answer your question and you can use an AI agent, try the kasane-MCP server. The MCP server reads the help and helps you create the key remap settings you want. It has been confirmed to work in the free version of Claude Desktop and in Muse (muse.ai).
+
+- [kasane-mcp - npm](https://www.npmjs.com/package/kasane-mcp)
+
+If the kasane-MCP server cannot help, or you find a bug or want a new feature, post it in GitHub Issues. If the same bug has already been reported, a workaround may be posted there. You can write in Japanese or English.
+
+- [Issues · Applet-LLC/kasane](https://github.com/Applet-LLC/kasane/issues)
+
+For questions about your Gumroad account or purchase, such as being unable to log in to Gumroad, changing your registered email address, or canceling a subscription, contact Gumroad.
+
+For anything else, you can also contact us by email ([appletllc@gmail.com](mailto:appletllc@gmail.com)) for support.
+
 ## Troubleshooting
 
 | Symptom | Cause and fix |

@@ -74,7 +74,7 @@ To use different settings for each keyboard, enter a Subscription or Pro key wit
 
 A Pro key is checked with the license server just once, at activation. After that it is not checked, so you can keep using kasane without an internet connection.
 
-The license is tied to the PC. When you reinstall Windows or use another PC, activate the key again. Each activation adds 1 to the usage count of the key, and one key can be activated up to 100 times. If you go over the limit, contact Gumroad support.
+The license is tied to the PC. When you reinstall Windows or use another PC, activate the key again. Each activation adds 1 to the usage count of the key, and one key can be activated up to 100 times. If you go over the limit, get a new license key.
 
 ## Trial
 
@@ -117,7 +117,7 @@ The red message on the screen tells you the cause.
 | Kind of message | Cause and fix |
 |---|---|
 | "The license key is invalid. Please confirm your purchase on Gumroad." | You mistyped the key, or it is a key for another product. Check the license key in your Gumroad library. The screen also shows the details Gumroad returned (for example, `That license does not exist for the provided product.`). The status box may then keep showing "Activating..." |
-| The usage limit has been exceeded | The key has been activated more times than allowed. Contact Gumroad support |
+| The usage limit has been exceeded | The key has been activated more times than allowed. Get a new license key |
 | Network, timeout | You cannot connect to the internet. Check your connection and press **Re-check license** |
 | Server error, parse error | There may be a temporary problem on the license server or at Gumroad. Try again after a while |
 | Service not running | The license service (`kasaneLicenseSvc`) is not running. Restart, or start it in the Windows Services screen |

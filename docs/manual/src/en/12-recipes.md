@@ -145,6 +145,8 @@ Conversely, if right Alt unintentionally becomes AltGr (a simultaneous press of 
 <a id="recipe8"></a>
 ## Example 8: Make Shift+2 produce `"`
 
+> This example is for when the keyboard layout is set as intended and you want a character that differs from the keycap. If the keyboard layout setting is wrong and keys do not produce what the keycaps show, do not replace the keys one by one. Set the keyboard layout correctly to US or JIS, whichever matches the keycaps, instead. We recommend the keyboard layout setting tool "Mana" for this ([6. Calibration](06-calibration.html)).
+
 This is an example of using a US keyboard on Windows with a US layout, and changing Shift+2 from `@` to `"`. It uses a key override.
 
 1. Set the keyboard layout to `US104`.
