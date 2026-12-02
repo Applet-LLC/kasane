@@ -69,6 +69,20 @@ public static class KeyboardNameRules
     /// 画面に出すキーボードの表示名: UniqId、利用者がつけた名前、FriendlyName、ShellFriendlyName、HardwareId の順（無いものは飛ばす）。
     /// UniqId を先頭に保つ（ImportExportWindow が前提にしている）。同じ文字列が続くときは1つにする。
     /// </summary>
+    /// <summary>
+    /// 短い名前（UniqId と、名前を1つ）。帯やステータス欄のように、1行に収めたいところで使う（2026-12-02。一覧の名前はハードウェアIDまで
+    /// 並ぶので長い）。名前は、付けた名前 → Windows の表示名（設定アプリの名前）→ デバイスマネージャーの名前の順で、汎用の名前は使わない。
+    /// どれも無ければ UniqId だけ。
+    /// </summary>
+    public static string ShortName(uint uniqId, string? userName, KeyboardNameInfo? names)
+    {
+        string? name = !string.IsNullOrWhiteSpace(userName) ? userName.Trim()
+            : IsUseful(names?.ShellFriendlyName, null) ? names!.ShellFriendlyName!.Trim()
+            : IsUseful(names?.FriendlyName, null) ? names!.FriendlyName.Trim()
+            : null;
+        return name == null ? $"{uniqId:X8}" : $"{uniqId:X8} {name}";
+    }
+
     public static string DisplayName(uint uniqId, string? userName, KeyboardNameInfo? names, string? hardwareId)
     {
         var parts = new List<string> { $"{uniqId:X8}" };

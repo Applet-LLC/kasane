@@ -24,6 +24,8 @@ After it reopens, the bar is gone, and **Calibrate...**, **Press to identify...*
 
 If you select a keyboard other than the main one among keyboards whose sharing scope is "Share across all keyboards" or "Share across the same model", a bar saying "These settings are shared with "(name of the main keyboard)"." appears at the top of the window. The keyboard view shows the main keyboard's settings, and you cannot change the settings on this keyboard. Press **Open "(name of the main keyboard)"** on the bar to switch to the main keyboard, or press **Make this the main keyboard** (see "Shared settings and the main keyboard" in [13. Settings Dialog](13-settings.html#scope-main)).
 
+![The shared settings bar](../img/ja/editor-shared-banner.png)
+
 ![The main window opened as administrator](../img/ja/editor-main-admin.png)
 
 <a id="editor-parts"></a>

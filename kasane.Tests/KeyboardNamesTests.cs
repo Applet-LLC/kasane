@@ -101,4 +101,15 @@ public class KeyboardNamesTests
         var names = new KeyboardNameInfo("K380", "k380");
         Assert.Equal("CDEC0000  K380  HID\\X", KeyboardNameRules.DisplayName(0xCDEC0000, "K380", names, "HID\\X"));
     }
+
+    [Fact]
+    public void ShortName_PrefersUserName_ThenShellName_ThenFriendlyName_SkipsGeneric()
+    {
+        var hhkb = new KeyboardNameInfo("HID キーボード デバイス", "HHKB-Studio");
+        Assert.Equal("CCF10000 仕事用", KeyboardNameRules.ShortName(0xCCF10000, "仕事用", hhkb));
+        Assert.Equal("CCF10000 HHKB-Studio", KeyboardNameRules.ShortName(0xCCF10000, null, hhkb));
+        Assert.Equal("55F70000", KeyboardNameRules.ShortName(0x55F70000, null, new KeyboardNameInfo("標準 PS/2 キーボード", null)));
+        Assert.Equal("CDEC0000 K380", KeyboardNameRules.ShortName(0xCDEC0000, "  ", new KeyboardNameInfo("K380", null)));
+        Assert.Equal("CDEC0000", KeyboardNameRules.ShortName(0xCDEC0000, null, null));
+    }
 }

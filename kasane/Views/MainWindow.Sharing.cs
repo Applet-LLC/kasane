@@ -33,12 +33,9 @@ public partial class MainWindow
         catch (KbdLayerException) { return null; }
     }
 
-    private string DeviceName(uint uniqId)
-    {
-        var d = CmbDevice.Items.OfType<DeviceInfo>().FirstOrDefault(x => x.UniqId == uniqId);
-        if (d != null && d.UniqId != 0) return d.DisplayName;
-        return KeyboardNameRules.DisplayName(uniqId, UserNameFor(uniqId), null, null);
-    }
+    /// <summary>帯やステータス欄に出す、短いキーボード名（一覧の名前はハードウェアIDまで並んで長いため）。</summary>
+    private string DeviceName(uint uniqId) =>
+        KeyboardNameRules.ShortName(uniqId, UserNameFor(uniqId), _windowsNames.TryGetValue(uniqId, out var n) ? n : null);
 
     private void SaveState() => _state.TrySave();
 
@@ -81,8 +78,8 @@ public partial class MainWindow
         SetProject(project, layout, dirty: false);
         _autoSaveBlocked = false;
         UpdateSharedBanner();
-        SetStatus(Loc.T($"{device.DisplayName}: 「{_sharedView.MainName}」と共有している設定を表示しています(このキーボードでは変えられません)。",
-                        $"{device.DisplayName}: Showing the settings shared with \"{_sharedView.MainName}\" (they can't be changed on this keyboard)."));
+        SetStatus(Loc.T($"{DeviceName(device.UniqId)}: 「{_sharedView.MainName}」と共有している設定を表示しています(このキーボードでは変えられません)。",
+                        $"{DeviceName(device.UniqId)}: Showing the settings shared with \"{_sharedView.MainName}\" (they can't be changed on this keyboard)."));
         return true;
     }
 
@@ -207,10 +204,9 @@ public partial class MainWindow
         int others = OtherKeyboardsSharing(uniqId, key).Count;
         if (others == 0) return true;
         return MessageBox.Show(this,
-            Loc.T($"このキーボードの設定で、共有している {others} 台のキーボードの設定を置き換えます。\n" +
-                  "このキーボードが、共有の設定を入れるキーボード(メイン)になります。続けますか？",
-                  $"The settings of {others} keyboard(s) sharing these settings will be replaced with this keyboard's settings.\n" +
-                  "This keyboard becomes the one where the shared settings are made (the main keyboard). Continue?"),
+            // メッセージボックスは幅が狭く、長い行は語の途中で折り返すので、行を短く分ける。
+            Loc.T($"共有している {others} 台のキーボードの設定を、\nこのキーボードの設定で置き換えます。\nこのキーボードがメインになります。続けますか？",
+                  $"The settings of {others} keyboard(s) sharing these settings\nwill be replaced with this keyboard's settings.\nThis keyboard becomes the main keyboard. Continue?"),
             DialogCaption, MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK;
     }
 
@@ -281,10 +277,10 @@ public partial class MainWindow
         var r = MessageBox.Show(this,
             Loc.T("共有範囲を変えました。このキーボードの設定を、共有の設定にしますか？\n" +
                   (others > 0 ? $"共有している {others} 台のキーボードにも、同じ設定を入れます。\n" : "") +
-                  "\nはい: このキーボードの設定にする(このキーボードがメインになります)　／　いいえ: 今は変えない",
-                  "Changed the sharing scope. Use this keyboard's settings as the shared settings?\n" +
-                  (others > 0 ? $"The same settings will also be applied to {others} keyboard(s) sharing them.\n" : "") +
-                  "\nYes: use this keyboard's settings (this keyboard becomes the main one) / No: don't change them now"),
+                  "\nはい: このキーボードの設定にする(このキーボードがメインになります)\nいいえ: 今は変えない",
+                  "Changed the sharing scope.\nUse this keyboard's settings as the shared settings?\n" +
+                  (others > 0 ? $"The same settings will also be applied to\n{others} keyboard(s) sharing them.\n" : "") +
+                  "\nYes: use this keyboard's settings\n       (this keyboard becomes the main one)\nNo: don't change them now"),
             DialogCaption, MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (r == MessageBoxResult.Yes) ApplyCurrent(confirm: false);
         else RefreshDeviceStatusOnly();

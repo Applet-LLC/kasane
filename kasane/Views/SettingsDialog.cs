@@ -314,6 +314,7 @@ public sealed class SettingsDialog : Window
             var wrap = new DockPanel();
             var help = Help(note);
             help.Name = tab.Name + "SharedNote";
+            help.Margin = new Thickness(6, 6, 6, 2);
             DockPanel.SetDock(help, Dock.Top);
             tab.Content = null;
             wrap.Children.Add(help);

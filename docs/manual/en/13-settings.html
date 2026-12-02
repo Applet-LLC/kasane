@@ -372,21 +372,26 @@
 <p>Both are made from a 16-bit calculation result, so they occasionally match those of another keyboard.</p>
 <ul>
 <li>&quot;Share across all keyboards&quot; gives unintended assignments if you mix keyboards with different layouts (such as JIS and a numeric keypad). If a keyboard of a different model is connected, a confirmation appears.</li>
-<li>If the new scope has a main keyboard (see the next section), that keyboard's settings are applied to this keyboard right away. If it has none, you are asked whether to make this keyboard's settings the shared settings. If you press <strong>Yes</strong>, this keyboard becomes the main keyboard, and the same settings are also applied to the connected keyboards in the same scope.</li>
+<li>If the new scope has a main keyboard (see the next section), that keyboard's settings are applied to this keyboard right away. If it has none, you are asked whether to make this keyboard's settings the shared settings (the screen below). If you press <strong>Yes</strong>, this keyboard becomes the main keyboard, and the same settings are also applied to the connected keyboards in the same scope.</li>
 <li>For a keyboard whose model (ModelKey) cannot be read (such as some Bluetooth keyboards), &quot;Share across the same model&quot; works as settings for this keyboard only.</li>
 </ul>
+<p><img src="../img/en/scope-change-confirm.png" alt="Confirmation after changing the sharing scope" /></p>
 <p><a id="scope-main"></a></p>
 <h3 id="shared-settings-and-the-main-keyboard">Shared settings and the main keyboard</h3>
 <p>With &quot;Share across all keyboards&quot; and &quot;Share across the same model&quot;, the keyboards in the same scope use one setting in the driver. Settings made on different keyboards are not merged. Whatever was applied last becomes the settings of every keyboard in that scope.</p>
 <p>So you make shared settings on one keyboard. This keyboard is called the main keyboard. The main keyboard is the one where <strong>Apply to keyboard</strong> was last pressed for those shared settings.</p>
+<p>When you select a keyboard other than the main one in the editor, a banner saying &quot;These settings are shared with &quot;(name of the main keyboard)&quot;.&quot; appears at the top of the window, and the keyboard view shows the main keyboard's settings. On this keyboard, you cannot edit key assignments, layers, macros and so on, calibrate, import, apply, or turn it OFF.</p>
+<p><img src="../img/en/editor-shared-banner.png" alt="The window when a keyboard other than the main one is selected" /></p>
 <ul>
-<li>When you select a keyboard other than the main one in the editor, a banner saying &quot;These settings are shared with &quot;(name of the main keyboard)&quot;.&quot; appears at the top of the window, and the keyboard view shows the main keyboard's settings. On this keyboard, you cannot edit key assignments, layers, macros and so on, calibrate, import, apply, or turn it OFF. In the Settings dialog, the <strong>Features</strong> and <strong>Timing</strong> tabs and the NICOLA settings cannot be changed either.</li>
 <li>Press <strong>Open &quot;(name of the main keyboard)&quot;</strong> in the banner to switch to the main keyboard. It cannot be pressed when the main keyboard is not connected.</li>
 <li>Press <strong>Make this the main keyboard</strong> in the banner to copy the main keyboard's settings to this keyboard so you can change them here. Use it when you want to change the settings while the main keyboard is disconnected.</li>
-<li>When you press <strong>Apply to keyboard</strong> on the main keyboard, the same settings are applied to all connected keyboards in the same scope. A keyboard that was not connected gets them the next time it is connected.</li>
-<li><strong>OFF</strong> also applies to all connected keyboards in the same scope, because the driver keeps ON and OFF as one value in the shared settings. To turn them back on, press <strong>Apply to keyboard (ON)</strong> on the main keyboard.</li>
-<li>If you apply in a scope that has no main keyboard yet, you are asked whether to replace the settings of the other keyboards.</li>
+<li>In the Settings dialog, the <strong>Features</strong> and <strong>Timing</strong> tabs and the NICOLA settings cannot be changed either. The reason is shown above the tab. Per-keyboard settings such as the sharing scope and helper actions can still be changed.</li>
 </ul>
+<p><img src="../img/en/settings-features-shared.png" alt="The Settings dialog opened on a keyboard other than the main one" /></p>
+<p>When you press <strong>Apply to keyboard</strong> on the main keyboard, the same settings are applied to all connected keyboards in the same scope. A keyboard that was not connected gets them the next time it is connected.</p>
+<p><strong>OFF</strong> also applies to all connected keyboards in the same scope, because the driver keeps ON and OFF as one value in the shared settings. To turn them back on, press <strong>Apply to keyboard (ON)</strong> on the main keyboard.</p>
+<p>If you apply in a scope that has no main keyboard yet, you are asked whether to replace the settings of the other keyboards. If you press <strong>OK</strong>, this keyboard becomes the main keyboard.</p>
+<p><img src="../img/en/apply-replace-shared-confirm.png" alt="Confirmation when applying" /></p>
 <p><a id="data-dir"></a></p>
 <h2 id="data-folder">Data folder</h2>
 <p>This shows the folder where the settings files (the settings for each keyboard, the tray settings, and the logs) are stored, and the value of the environment variable <code>KASANE</code>.</p>

@@ -180,8 +180,10 @@ The two identifiers shown on the screen are 8-digit hexadecimal numbers, made fr
 Both are made from a 16-bit calculation result, so they occasionally match those of another keyboard.
 
 - "Share across all keyboards" gives unintended assignments if you mix keyboards with different layouts (such as JIS and a numeric keypad). If a keyboard of a different model is connected, a confirmation appears.
-- If the new scope has a main keyboard (see the next section), that keyboard's settings are applied to this keyboard right away. If it has none, you are asked whether to make this keyboard's settings the shared settings. If you press **Yes**, this keyboard becomes the main keyboard, and the same settings are also applied to the connected keyboards in the same scope.
+- If the new scope has a main keyboard (see the next section), that keyboard's settings are applied to this keyboard right away. If it has none, you are asked whether to make this keyboard's settings the shared settings (the screen below). If you press **Yes**, this keyboard becomes the main keyboard, and the same settings are also applied to the connected keyboards in the same scope.
 - For a keyboard whose model (ModelKey) cannot be read (such as some Bluetooth keyboards), "Share across the same model" works as settings for this keyboard only.
+
+![Confirmation after changing the sharing scope](../img/ja/scope-change-confirm.png)
 
 <a id="scope-main"></a>
 ### Shared settings and the main keyboard
@@ -190,12 +192,23 @@ With "Share across all keyboards" and "Share across the same model", the keyboar
 
 So you make shared settings on one keyboard. This keyboard is called the main keyboard. The main keyboard is the one where **Apply to keyboard** was last pressed for those shared settings.
 
-- When you select a keyboard other than the main one in the editor, a banner saying "These settings are shared with "(name of the main keyboard)"." appears at the top of the window, and the keyboard view shows the main keyboard's settings. On this keyboard, you cannot edit key assignments, layers, macros and so on, calibrate, import, apply, or turn it OFF. In the Settings dialog, the **Features** and **Timing** tabs and the NICOLA settings cannot be changed either.
+When you select a keyboard other than the main one in the editor, a banner saying "These settings are shared with "(name of the main keyboard)"." appears at the top of the window, and the keyboard view shows the main keyboard's settings. On this keyboard, you cannot edit key assignments, layers, macros and so on, calibrate, import, apply, or turn it OFF.
+
+![The window when a keyboard other than the main one is selected](../img/ja/editor-shared-banner.png)
+
 - Press **Open "(name of the main keyboard)"** in the banner to switch to the main keyboard. It cannot be pressed when the main keyboard is not connected.
 - Press **Make this the main keyboard** in the banner to copy the main keyboard's settings to this keyboard so you can change them here. Use it when you want to change the settings while the main keyboard is disconnected.
-- When you press **Apply to keyboard** on the main keyboard, the same settings are applied to all connected keyboards in the same scope. A keyboard that was not connected gets them the next time it is connected.
-- **OFF** also applies to all connected keyboards in the same scope, because the driver keeps ON and OFF as one value in the shared settings. To turn them back on, press **Apply to keyboard (ON)** on the main keyboard.
-- If you apply in a scope that has no main keyboard yet, you are asked whether to replace the settings of the other keyboards.
+- In the Settings dialog, the **Features** and **Timing** tabs and the NICOLA settings cannot be changed either. The reason is shown above the tab. Per-keyboard settings such as the sharing scope and helper actions can still be changed.
+
+![The Settings dialog opened on a keyboard other than the main one](../img/ja/settings-features-shared.png)
+
+When you press **Apply to keyboard** on the main keyboard, the same settings are applied to all connected keyboards in the same scope. A keyboard that was not connected gets them the next time it is connected.
+
+**OFF** also applies to all connected keyboards in the same scope, because the driver keeps ON and OFF as one value in the shared settings. To turn them back on, press **Apply to keyboard (ON)** on the main keyboard.
+
+If you apply in a scope that has no main keyboard yet, you are asked whether to replace the settings of the other keyboards. If you press **OK**, this keyboard becomes the main keyboard.
+
+![Confirmation when applying](../img/ja/apply-replace-shared-confirm.png)
 
 <a id="data-dir"></a>
 ## Data folder
