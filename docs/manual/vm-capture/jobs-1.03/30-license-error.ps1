@@ -23,4 +23,5 @@ Set-ElementValue (Find-ChildByAutomationId $w 'TxtLicenseKey') 'AAAAAAAA-AAAAAAA
 Invoke-Element (Find-ChildByAutomationId $w 'BtnActivate'); Start-Sleep 10
 "status: $((Find-ChildByAutomationId $w 'TxtStatus').Current.Name)"
 Snap $h 'license-error'
+Get-Process kasane-license -ErrorAction SilentlyContinue | Stop-Process -Force   # 開いたままだと、あとの撮影（90）に写り込む（2026-12-02）
 'done'

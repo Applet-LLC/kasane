@@ -11,6 +11,8 @@ $only = if (Test-Path "$script:ShareOut\only.txt") { @((Get-Content "$script:Sha
         else { @() }
 "lang: $script:Lang  only: [$($only -join ',')]  scale: $([int]((Get-ItemProperty 'HKCU:\Control Panel\Desktop\WindowMetrics' -Name AppliedDPI -ErrorAction SilentlyContinue).AppliedDPI))dpi"
 Get-Process kasane -ErrorAction SilentlyContinue | Stop-Process -Force
+# License Manager が開いていると、画面に写り込む（メールアドレスが写った。2026-12-02）。昇格したウィンドウは、ここからは閉じられないので、止める。
+if (Get-Process kasane-license -ErrorAction SilentlyContinue) { try { Get-Process kasane-license | Stop-Process -Force -ErrorAction Stop } catch { throw 'License Manager is open. Close it first (it would appear in the screenshots).' } }
 Start-Sleep 1
 $exe = 'C:\Program Files\applet\kasane\keymap-gui\kasane.exe'
 # Capture-Manual.ps1 は、環境変数 KASANE を一時フォルダ(C:\kasane-data)にして、終わると、そのフォルダを消す。エージェントのプロセスに KASANE が残ると、

@@ -15,4 +15,5 @@ Invoke-Element (Find-ChildByAutomationId $w 'BtnActivate'); Start-Sleep 12
 function TryFind([string]$id) { try { Find-ChildByAutomationId $w $id 1500 } catch { $null } }   # 状態によって隠れている欄は、飛ばす
 $masks = @((TryFind 'TxtUser'), (TryFind 'TxtActivatedKey'), (TryFind 'TxtLicenseKey'))   # 入力欄も（失敗したとき用）
 SnapMasked $h 'license-activated' $masks
+Get-Process kasane-license -ErrorAction SilentlyContinue | Stop-Process -Force   # 開いたままだと、あとの撮影（90）に写り込む（2026-12-02）
 'done'
