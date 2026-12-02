@@ -10,28 +10,27 @@ Key input is handled by a keyboard filter driver (`kbdlayer.sys`).
 
 ## Getting kasane and system requirements
 
-Prebuilt kasane 1.03 is sold on Gumroad.
+Prebuilt kasane 1.02 is sold on Gumroad.
 
-There is one installer. The kind of license key you enter decides what you can use.
-
-- Free: the same features as the other editions, but all keyboards use the same settings (you can't use different settings for each keyboard): https://applet.gumroad.com/l/izijw
-- Trial (an evaluation license key and zip file): https://applet.gumroad.com/l/nbmmf
 - Subscription: https://applet.gumroad.com/l/crijiq
 - Pro (one-time purchase): https://applet.gumroad.com/l/icbqj
+- Trial (a Subscription evaluation license key and zip file): https://applet.gumroad.com/l/nbmmf
 
-The trial works for 6 days. If you later enter a Subscription or Pro license key, it becomes that edition ("Use another key" in License Manager).
+The trial works for 6 days. If you later buy a Subscription license key and enter it, it becomes the Subscription edition.
 
 System requirements:
 
 - Windows 11 25H2 (x64 or ARM64)
 - Administrator rights for installation
 - An internet connection, used to check the license key (see "License activation" in the help for details)
-  - It connects to `https://kasane-license.applet-llc.workers.dev` (HTTPS, port 443): at activation, and for Subscription and Free about every 24 hours. Pro does not connect after activation
-  - If your network, such as a company network, blocks it, the license cannot be checked.
+  - Subscription connects to: `https://kasane-license.applet-llc.workers.dev`
+  - Pro connects to (only once, during installation): `https://api.gumroad.com/v2/licenses/verify`
+  - Both use HTTPS (port 443). If your network, such as a company network, blocks them, the license cannot be checked.
 
-The help covers everything from installation to every feature.
+The help covers everything from installation to every feature. The help is in Japanese.
 
-- [Help contents](docs/manual/src/en/index.md)
+- [Help contents](docs/manual/src/ja/index.md)
+- [Tutorial (GUI)](docs/TUTORIAL-GUI.md)
 
 ## Repository layout
 
@@ -40,9 +39,9 @@ The help covers everything from installation to every feature.
 | `driver/kbdlayer` | Keyboard filter driver (x64, ARM64) |
 | `kasane` | Settings editor (WPF) |
 | `kasane-tray`, `kasane-tray-uia` | Tools that stay in the system tray |
-| `kasane-license`, `kasane-license-svc` | License management (shared by the four kinds of license keys) |
-| `kasane-pro-activator` | License check during installation of the former Pro edition (the build with a bare driver and no license checks) |
-| `kasane-launcher` | Launcher that starts the installer |
+| `kasane-license`, `kasane-license-svc` | License management (Subscription) |
+| `kasane-pro-activator` | License check during installation (Pro) |
+| `kasane-launcher` | Launcher that starts the Pro installer |
 | `setup`, `setup-pro` | Installers built with WiX |
 | `kasane.Tests` | Unit tests and UI Automation tests |
 | `docs` | Help and documentation |
