@@ -126,6 +126,7 @@
 <p><a id="import-layer"></a></p>
 <h3 id="importing-a-one-layer-file">Importing a one-layer file</h3>
 <p>For a file exported with the scope <strong>One layer</strong>, you choose in <strong>Destination</strong> which layer it goes into.</p>
+<p><img src="../img/en/impexp-import-layer.png" alt="A one-layer file selected" /></p>
 <table>
 <thead>
 <tr>
@@ -152,6 +153,7 @@
 <p><a id="import-offset"></a></p>
 <h3 id="choosing-the-first-layer-to-import-into">Choosing the first layer to import into</h3>
 <p>For a per-keyboard file, you can choose the <strong>First layer to import into</strong>. The default is 0, and the layers are imported with the layer numbers in the file. If you choose 3, for example, layers 0, 1, and 2 of the file go into layers 3, 4, and 5. Use this when you want to lay an Emacs-style setup or the like over your current settings, without touching your current layers 0 to 2.</p>
+<p><img src="../img/en/impexp-import-offset.png" alt="The Emacs example selected (first layer to import into)" /></p>
 <ul>
 <li>With Replace, only the range the file's layers go into (layers 3 to 5 in this example) is replaced. The layers below and above it stay as they are. If you do not have enough layers, empty layers are added in between. With Add, the keys of the file are added to the layers with the shifted numbers.</li>
 <li>The layer numbers inside the imported content shift by the same amount. This covers keys such as <code>MO(1)</code>, <code>OSL(1)</code>, <code>LT(1, …)</code>, and <code>LM(1, …)</code>, the outputs of combos and tap dances, the replacement and active layers of key overrides, and, in the helper settings, the per-app layer rules, AppLayer actions, and IME link layers. The NICOLA layer also shifts with Replace. Anything that would go over 15 after shifting is not imported and is shown in the result.</li>

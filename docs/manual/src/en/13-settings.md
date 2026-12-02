@@ -107,6 +107,10 @@ This is one setting for the whole driver. It works regardless of whether remappi
 
 "In use" means a keyboard on which at least one key has been pressed since it was connected. A keyboard that is only connected, or a mouse or receiver that also has keyboard functions, does not stop the other keyboards. After you reconnect an external keyboard, the built-in keyboard can type until you press a key on the external keyboard once.
 
+![Priority keyboard (opened as administrator)](../img/ja/settings-priority-admin.png)
+
+![Priority keyboard (read-only mode)](../img/ja/settings-priority.png)
+
 ### How to set it up
 
 1. Choose a **Method**.

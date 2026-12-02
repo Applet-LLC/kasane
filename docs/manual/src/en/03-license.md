@@ -56,6 +56,8 @@ For Subscription and Free, the license service connects to the license server (r
 
 With a Free key, all keyboards work with the same settings.
 
+![The Free edition](../img/ja/license-free.png)
+
 | | Details |
 |---|---|
 | What you can do | The same features as the other editions: key assignments, layers, macros, combos, tap dances, key overrides, IME linking, NICOLA, helper actions, per-app layers, i8042prt, priority keyboard, and so on |

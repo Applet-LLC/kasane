@@ -63,6 +63,8 @@ When you **Delete** an action, the key assignments and key overrides that use th
 | Priority keyboard on/off (PriorityKeyboard) | Turns the priority keyboard ([13. Settings Dialog](13-settings.html#priority)) on, off, or switches it each time you press. The method and the registered keyboards stay as set in the **Priority keyboard** tab of the settings. The result is shown as a tray notification. It works without being an administrator, but an allowlist can't be switched. Keys on a stopped keyboard do not work, so assign it to a key on a keyboard that can type |
 | Cut to end of line (KillLine) | Emacs C-k. Cuts to the end of the line, and chains what you press in succession onto the clipboard |
 
+![Type text](../img/ja/helper-text.png)
+
 <a id="helper-datetime"></a>
 ### Typing the date or time
 
@@ -91,6 +93,8 @@ The **Insert date/time** button in the edit window also inserts a placeholder fr
 The Type text action and the `Text` step of a sequence type one character at a time, with a gap between characters. Without the gap, some apps, such as the new Notepad, dropped characters or turned them into other characters. The `key` and `vk` steps of a sequence do not get this gap.
 
 You can change the gap and related values on the **Typing speed** tab of the settings dialog.
+
+![Typing speed](../img/ja/settings-typing.png)
 
 | Item | Default | Description |
 |---|---|---|

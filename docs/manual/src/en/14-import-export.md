@@ -81,6 +81,8 @@ Before importing everything, the current settings are backed up automatically to
 
 For a file exported with the scope **One layer**, you choose in **Destination** which layer it goes into.
 
+![A one-layer file selected](../img/ja/impexp-import-layer.png)
+
 | Destination | How it is imported |
 |---|---|
 | Add as a new layer (default) | It is added after your current layers as a new layer. If you already have 16 layers, it cannot be added, so choose a layer to overwrite |
@@ -94,6 +96,8 @@ For a file exported with the scope **One layer**, you choose in **Destination** 
 ### Choosing the first layer to import into
 
 For a per-keyboard file, you can choose the **First layer to import into**. The default is 0, and the layers are imported with the layer numbers in the file. If you choose 3, for example, layers 0, 1, and 2 of the file go into layers 3, 4, and 5. Use this when you want to lay an Emacs-style setup or the like over your current settings, without touching your current layers 0 to 2.
+
+![The Emacs example selected (first layer to import into)](../img/ja/impexp-import-offset.png)
 
 - With Replace, only the range the file's layers go into (layers 3 to 5 in this example) is replaced. The layers below and above it stay as they are. If you do not have enough layers, empty layers are added in between. With Add, the keys of the file are added to the layers with the shifted numbers.
 - The layer numbers inside the imported content shift by the same amount. This covers keys such as `MO(1)`, `OSL(1)`, `LT(1, …)`, and `LM(1, …)`, the outputs of combos and tap dances, the replacement and active layers of key overrides, and, in the helper settings, the per-app layer rules, AppLayer actions, and IME link layers. The NICOLA layer also shifts with Replace. Anything that would go over 15 after shifting is not imported and is shown in the result.
