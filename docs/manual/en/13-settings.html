@@ -44,7 +44,7 @@
 <li><a href="#features">Features</a></li>
 <li><a href="#timing">Timing</a></li>
 <li><a href="#priority">Priority keyboard</a><ul><li><a href="#how-to-set-it-up">How to set it up</a></li><li><a href="#notes-on-the-allowlist">Notes on the allowlist</a></li><li><a href="#relation-to-the-emergency-release">Relation to the emergency release</a></li><li><a href="#priority-export">Export and import</a></li></ul></li>
-<li><a href="#scope">Sharing scope</a></li>
+<li><a href="#scope">Sharing scope</a><ul><li><a href="#scope-main">Shared settings and the main keyboard</a></li></ul></li>
 <li><a href="#data-dir">Data folder</a><ul><li><a href="#restore-pre-import-settings">Restore pre-import settings</a></li></ul></li>
 <li><a href="#i8042">i8042prt</a></li>
 <li><a href="#desktop">Desktop</a></li>
@@ -346,7 +346,7 @@
 </tbody>
 </table>
 <p>Choose one and press <strong>Change</strong> to apply it. At the bottom of the screen, the current scope and the keyboard's identifiers (InstanceKey, ModelKey) are shown. In read-only mode, you cannot change it.</p>
-<p>With a Free license, only &quot;Share across all keyboards&quot; can be chosen. The other two cannot be selected, and the screen shows why. When you press <strong>Apply to keyboard</strong> in the editor, all connected keyboards are set to &quot;Share across all keyboards&quot; and get the same settings. A keyboard you plug in later is also put in this scope automatically (see &quot;Free edition&quot; in <a href="03-license.html">3. License Activation</a>).</p>
+<p>With a Free license, only &quot;Share across all keyboards&quot; can be chosen. The other two cannot be selected, and the screen shows why. When you press <strong>Apply to keyboard</strong> in the editor, all connected keyboards are set to &quot;Share across all keyboards&quot; and get the same settings. A keyboard you plug in later is also put in this scope automatically (see &quot;Free edition&quot; in <a href="03-license.html">3. License Activation</a>). For a keyboard with no recorded sharing scope, the editor records &quot;Share across all keyboards&quot;. That keyboard keeps working with the same settings after you switch to a Subscription or Pro key.</p>
 <p>The two identifiers shown on the screen are 8-digit hexadecimal numbers, made from the keyboard's information as follows.</p>
 <table>
 <thead>
@@ -372,8 +372,20 @@
 <p>Both are made from a 16-bit calculation result, so they occasionally match those of another keyboard.</p>
 <ul>
 <li>&quot;Share across all keyboards&quot; gives unintended assignments if you mix keyboards with different layouts (such as JIS and a numeric keypad). If a keyboard of a different model is connected, a confirmation appears.</li>
-<li>When you switch, the current settings are copied to the new scope, and the existing settings in the new scope are overwritten. For example, going back to &quot;same model&quot; from &quot;all&quot; or &quot;this keyboard&quot; replaces the settings shared across the same model.</li>
-<li>The change is not applied to another keyboard of the same model until you reconnect that keyboard (or restart the PC).</li>
+<li>If the new scope has a main keyboard (see the next section), that keyboard's settings are applied to this keyboard right away. If it has none, you are asked whether to make this keyboard's settings the shared settings. If you press <strong>Yes</strong>, this keyboard becomes the main keyboard, and the same settings are also applied to the connected keyboards in the same scope.</li>
+<li>For a keyboard whose model (ModelKey) cannot be read (such as some Bluetooth keyboards), &quot;Share across the same model&quot; works as settings for this keyboard only.</li>
+</ul>
+<p><a id="scope-main"></a></p>
+<h3 id="shared-settings-and-the-main-keyboard">Shared settings and the main keyboard</h3>
+<p>With &quot;Share across all keyboards&quot; and &quot;Share across the same model&quot;, the keyboards in the same scope use one setting in the driver. Settings made on different keyboards are not merged. Whatever was applied last becomes the settings of every keyboard in that scope.</p>
+<p>So you make shared settings on one keyboard. This keyboard is called the main keyboard. The main keyboard is the one where <strong>Apply to keyboard</strong> was last pressed for those shared settings.</p>
+<ul>
+<li>When you select a keyboard other than the main one in the editor, a banner saying &quot;These settings are shared with &quot;(name of the main keyboard)&quot;.&quot; appears at the top of the window, and the keyboard view shows the main keyboard's settings. On this keyboard, you cannot edit key assignments, layers, macros and so on, calibrate, import, apply, or turn it OFF. In the Settings dialog, the <strong>Features</strong> and <strong>Timing</strong> tabs and the NICOLA settings cannot be changed either.</li>
+<li>Press <strong>Open &quot;(name of the main keyboard)&quot;</strong> in the banner to switch to the main keyboard. It cannot be pressed when the main keyboard is not connected.</li>
+<li>Press <strong>Make this the main keyboard</strong> in the banner to copy the main keyboard's settings to this keyboard so you can change them here. Use it when you want to change the settings while the main keyboard is disconnected.</li>
+<li>When you press <strong>Apply to keyboard</strong> on the main keyboard, the same settings are applied to all connected keyboards in the same scope. A keyboard that was not connected gets them the next time it is connected.</li>
+<li><strong>OFF</strong> also applies to all connected keyboards in the same scope, because the driver keeps ON and OFF as one value in the shared settings. To turn them back on, press <strong>Apply to keyboard (ON)</strong> on the main keyboard.</li>
+<li>If you apply in a scope that has no main keyboard yet, you are asked whether to replace the settings of the other keyboards.</li>
 </ul>
 <p><a id="data-dir"></a></p>
 <h2 id="data-folder">Data folder</h2>

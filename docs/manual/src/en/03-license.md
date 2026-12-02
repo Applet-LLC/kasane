@@ -63,12 +63,10 @@ With a Free key, all keyboards work with the same settings.
 | What you can do | The same features as the other editions: key assignments, layers, macros, combos, tap dances, key overrides, IME linking, NICOLA, helper actions, per-app layers, i8042prt, priority keyboard, and so on |
 | What you cannot do | Use different settings for each keyboard ("Share across the same model" and "This keyboard only" cannot be chosen under "Sharing scope" in [13. Settings Dialog](13-settings.html)) |
 
-- When you press **Apply to keyboard** in the editor, the same settings go to all connected keyboards.
+- When you press **Apply to keyboard** in the editor, the same settings go to all connected keyboards. You make the settings on one keyboard (the main keyboard). When you select another keyboard, the main keyboard's settings are shown read-only (see "Shared settings and the main keyboard" in [13. Settings Dialog](13-settings.html#scope-main)).
 - A keyboard you plug in later works with the same settings as soon as it is plugged in.
 - After switching from another edition (such as Subscription) to a Free key, some connected keyboards may keep their standard Windows behavior until you press **Apply to keyboard** again in the editor.
-- To use different settings for each keyboard, enter a Subscription or Pro key with **Use another key**.
-
-To use different settings for each keyboard, enter a Subscription or Pro key with **Use another key**.
+- To use different settings for each keyboard, enter a Subscription or Pro key with **Use another key**. After you change the key, the keyboards stay in "Share across all keyboards" and keep working with the same settings. To separate them, change the sharing scope for each keyboard.
 
 ## Pro
 

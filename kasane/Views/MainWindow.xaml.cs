@@ -104,7 +104,11 @@ public partial class MainWindow : Window
             // キャリブレーションの画面は、入力確認モード（管理者権限が要らない）があるので、閲覧専用でも開ける。
             // 個別・全体のキャリブレーションは、画面の中で無効になる。
         }
-        RefreshDevices(null);
+        // フリー版で、接続中のキーボードの共有範囲を記録する（有料版に移っても、共有のまま動くように。MainWindow.Sharing.cs）。
+        if (_client != null && !IsReadOnly && _client.IsGlobalOnlyLicense()) RecordGlobalBindingsForFreeEdition();
+        // 前回選んでいたキーボードを開く（接続していなければ、一覧の先頭）。
+        _state = EditorState.Load();
+        RefreshDevices(_state.LastSelectedId);
     }
 
     private void BtnRestartAsAdmin_Click(object sender, RoutedEventArgs e)
@@ -186,6 +190,12 @@ public partial class MainWindow : Window
             return;
         }
         LoadProjectForSelectedDevice();
+        // 選んだキーボードを覚える（次に開いたとき・管理者として再起動したときに、このキーボードを開く）。
+        if (SelectedDevice is { UniqId: not 0 } selected)
+        {
+            _state.SetLastSelected(selected.UniqId);
+            SaveState();
+        }
     }
 
     private void BtnIdentify_Click(object sender, RoutedEventArgs e)
@@ -212,6 +222,11 @@ public partial class MainWindow : Window
     {
         var device = SelectedDevice;
         if (device == null) return;
+
+        // メイン以外の共有のキーボードなら、メインの設定を読み取り専用で出す（MainWindow.Sharing.cs）。
+        _sharedView = null;
+        if (device.UniqId != 0 && TryOpenSharedView(device)) return;
+        UpdateSharedBanner();
 
         var warnings = new List<string>();
         KeymapProject? project = null;
@@ -500,7 +515,7 @@ public partial class MainWindow : Window
 
     private void Keyboard_KeyClicked(KeySlot slot)
     {
-        if (_project == null) return;
+        if (_project == null || BlockedBySharedView()) return;
         if (_keyAssign != null)
         {
             _keyAssign.Activate();
@@ -573,7 +588,7 @@ public partial class MainWindow : Window
 
     private void Keyboard_KeyRightClicked(KeySlot slot)
     {
-        if (_project == null) return;
+        if (_project == null || BlockedBySharedView()) return;
         var menu = new ContextMenu();
 
         var clearMeasured = new MenuItem
@@ -675,7 +690,7 @@ public partial class MainWindow : Window
     // キャリブレーションの画面。最初は入力確認モードで開く（個別キー・全体のキャリブレーションは、画面の中でモードを選ぶ）。
     private void OpenCalibration()
     {
-        if (_project == null || _layout == null) return;
+        if (_project == null || _layout == null || BlockedBySharedView()) return;
         var dlg = new CalibrationWindow(_layout, _project, SelectedDevice?.UniqId ?? 0, canCalibrate: CanWrite) { Owner = this };
         if (dlg.ShowDialog() != true || dlg.Results.Count == 0) return;
         foreach (var (slotIndex, sc) in dlg.Results)
@@ -750,15 +765,20 @@ public partial class MainWindow : Window
     private void UpdateEditorLock()
     {
         bool free = _editors.Count == 0 && _keyAssign == null;
+        // メイン以外の共有のキーボードでは、メインの設定を読み取り専用で出しているので、設定を変える操作はできない（MainWindow.Sharing.cs）。
+        bool editable = free && !ViewingShared;
         CmbDevice.IsEnabled = free;
-        CmbLayout.IsEnabled = free;
-        BtnRenameKeyboard.IsEnabled = free;
+        CmbLayout.IsEnabled = editable;
+        BtnRenameKeyboard.IsEnabled = editable;
         BtnIdentify.IsEnabled = free && !IsReadOnly;
         BtnRefreshDevices.IsEnabled = free;
-        BtnAddKle.IsEnabled = free;
-        BtnAddLayer.IsEnabled = free;
-        BtnRemoveLayer.IsEnabled = free;
-        BtnImportExport.IsEnabled = free;
+        BtnAddKle.IsEnabled = editable;
+        BtnAddLayer.IsEnabled = editable;
+        BtnRemoveLayer.IsEnabled = editable;
+        BtnImportExport.IsEnabled = editable;
+        BtnCalibrateAll.IsEnabled = !ViewingShared;
+        BtnMacros.IsEnabled = BtnCombos.IsEnabled = BtnTapDances.IsEnabled = BtnKeyOverrides.IsEnabled = !ViewingShared;
+        if (_sharedView != null) UpdateSharedBanner(); // 編集画面を開いている間は、帯のボタンも押せなくする
         // 編集画面を開いている間は、状態の印「編集中」に出す（ステータス欄のメッセージは、閉じる直前の結果を消してしまうので使わない。2026-11-09）。
         UpdateIndicators();
     }
@@ -867,7 +887,22 @@ public partial class MainWindow : Window
     private void OpenSettings(string? tab)
     {
         if (_project == null) return;
-        var dlg = new SettingsDialog(_project, IsOnline ? _client : null, IsOnline ? SelectedDevice!.UniqId : 0, CanWrite, _layout) { Owner = this };
+        uint selectedId = IsOnline ? SelectedDevice!.UniqId : 0;
+        if (_sharedView is { } shared)
+        {
+            // メインの設定を読み取り専用で出しているとき: キーの設定に入るタブは変えられない。キーボードごとの設定（共有範囲・ヘルパー動作など）は、
+            // このキーボードのものを開く（写しの UniqId を、このキーボードにする）。写しは捨てる。
+            var copy = ProjectService.Clone(_project);
+            copy.UniqId = selectedId;
+            var sharedDlg = new SettingsDialog(copy, IsOnline ? _client : null, selectedId, CanWrite, _layout, shared.MainName) { Owner = this };
+            if (tab != null) sharedDlg.SelectTab(tab);
+            sharedDlg.ShowDialog();
+            if (sharedDlg.ScopeChanged) AfterScopeChanged(selectedId);
+            else RenderKeyboard();
+            if (sharedDlg.LanguageChanged) OfferRestartForLanguage();
+            return;
+        }
+        var dlg = new SettingsDialog(_project, IsOnline ? _client : null, selectedId, CanWrite, _layout) { Owner = this };
         if (tab != null) dlg.SelectTab(tab);
         if (dlg.ShowDialog() == true)
         {
@@ -881,6 +916,8 @@ public partial class MainWindow : Window
             }
         }
         RenderKeyboard(); // ヘルパー動作・トリガーを足した・消した・直したとき、H・T の印が変わる
+        // 共有範囲は、OK・キャンセルに関係なく、すぐ変わっている。変えた内容を先に保存してから、メインの記録と表示を直す（MainWindow.Sharing.cs）。
+        if (dlg.ScopeChanged && PersistBeforeLeave()) AfterScopeChanged(selectedId);
         if (dlg.LanguageChanged) OfferRestartForLanguage();
     }
 
@@ -970,7 +1007,7 @@ public partial class MainWindow : Window
     // 選んでいるレイヤーに名前を付ける（番号は変わらない。画面の表示とエクスポートのファイルだけに使う）。
     private void RenameLayer()
     {
-        if (_project == null) return;
+        if (_project == null || BlockedBySharedView()) return;
         int layer = _layer;
         var dlg = new TextPromptWindow(Loc.T($"レイヤー{layer}の名前", $"Layer {layer} name"), Loc.T($"レイヤー{layer}の名前(空にすると、名前を消します):", $"Name for layer {layer} (leave empty to remove the name):"),
             ProjectService.LayerName(_project, layer) ?? "", "LayerNameBox") { Owner = this };
@@ -1019,7 +1056,7 @@ public partial class MainWindow : Window
 
     private void OpenImportExport(ImportExportWindow.StartTab tab, Kasane.Model.Portable.PortableScope scope)
     {
-        if (_project == null || _layout == null) return;
+        if (_project == null || _layout == null || BlockedBySharedView()) return;
         var devices = CmbDevice.Items.OfType<DeviceInfo>().Where(d => d.UniqId != 0)
             .Select(d => new Kasane.Model.Portable.PortableService.TargetDevice(d.UniqId, d.HardwareId, d.DisplayName)).ToList();
         uint uniq = _project.UniqId;
@@ -1058,36 +1095,32 @@ public partial class MainWindow : Window
         }
     }
 
-    private void BtnApply_Click(object sender, RoutedEventArgs e)
+    private void BtnApply_Click(object sender, RoutedEventArgs e) => ApplyCurrent(confirm: true);
+
+    /// <summary>
+    /// 選んでいるキーボードに適用し、同じ保存先の接続中のキーボードにも同じ設定を入れる（MainWindow.Sharing.cs の ApplyAndShare）。
+    /// <paramref name="confirm"/> が true なら、ほかのキーボードの共有の設定を置き換えるときに確かめる。
+    /// </summary>
+    private void ApplyCurrent(bool confirm)
     {
-        if (!CanWrite || _project == null || _layout == null) return;
+        if (!CanWrite || ViewingShared || _project == null || _layout == null) return;
+        if (confirm && !ConfirmReplaceShared(_project.UniqId)) return;
         try
         {
-            // フリー版では、保存先が「すべてのキーボードで共有」のキーボードだけ機能が効く（ドライバが制限する）。
-            // 適用の前に、このキーボードを共有に切り替える。共有の設定がまだ無ければ、今の設定がそこへ写る。
-            bool freeEdition = _client!.IsGlobalOnlyLicense();
-            if (freeEdition && _client.GetDeviceScope(_project.UniqId).Binding != KbdLayerClient.BindingGlobal)
+            var warnings = ApplyAndShare(_project, _layout, out int shared, out int failed);
+            if (failed > 0)
             {
-                _client.SetDeviceScope(_project.UniqId, KbdLayerClient.BindingGlobal);
-            }
-            var warnings = ProjectService.Apply(_client!, _project, _layout);
-            // フリー版は、接続中のほかのキーボード（1台の機器が持つ別の口も含む）にも同じ設定を入れる。
-            // ドライバは、Global の設定を接続したときにしか読み込まないので、ここで送らないと、
-            // 接続し直すまで古い設定のまま（または素通し）になる。
-            int othersFailed = freeEdition ? ApplyToOtherKeyboardsForFreeEdition() : 0;
-            if (othersFailed > 0)
-            {
-                warnings.Add(Loc.T($"ほかのキーボード {othersFailed} 台には反映できませんでした。接続し直すと反映されます",
-                                   $"Could not apply to {othersFailed} other keyboard(s). They pick up the settings when reconnected"));
+                warnings.Add(Loc.T($"ほかのキーボード {failed} 台には反映できませんでした。接続し直すと反映されます",
+                                   $"Could not apply to {failed} other keyboard(s). They pick up the settings when reconnected"));
             }
             SaveProject();
             _unapplied.Remove(_project.UniqId);
             RefreshDeviceStatusOnly();
             SetStatus(Loc.T("適用しました(ON)。設定はドライバに保存され、再起動後も有効です。" +
-                      (freeEdition ? " フリー版のため、接続中のすべてのキーボードに同じ設定を入れました。" : "") +
+                      (shared > 0 ? $" 共有しているほかのキーボード {shared} 台にも、同じ設定を入れました。" : "") +
                       (warnings.Count > 0 ? " 注意: " + string.Join(" / ", warnings) : ""),
                       "Applied (ON). The settings are stored in the driver and stay in effect after a restart." +
-                      (freeEdition ? " Because this is the Free edition, the same settings were applied to all connected keyboards." : "") +
+                      (shared > 0 ? $" The same settings were also applied to {shared} other keyboard(s) sharing them." : "") +
                       (warnings.Count > 0 ? " Note: " + string.Join(" / ", warnings) : "")),
                       warnings.Count > 0 ? StatusKind.Warn : StatusKind.Info);
         }
@@ -1102,40 +1135,18 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>
-    /// フリー版の適用で、選んでいるキーボード以外の接続中のキーボードを「すべてのキーボードで共有」にして、
-    /// 同じ設定を入れる。プロジェクトファイルは書かない（共有の設定はドライバに1つだけある）。戻りは失敗した台数。
-    /// </summary>
-    private int ApplyToOtherKeyboardsForFreeEdition()
-    {
-        int failed = 0;
-        foreach (var d in _client!.ListDevices())
-        {
-            if (d.UniqId == _project!.UniqId) continue;
-            try
-            {
-                if (_client.GetDeviceScope(d.UniqId).Binding != KbdLayerClient.BindingGlobal)
-                    _client.SetDeviceScope(d.UniqId, KbdLayerClient.BindingGlobal);
-                var copy = ProjectService.Clone(_project);
-                copy.UniqId = d.UniqId;
-                ProjectService.Apply(_client, copy, _layout!);
-            }
-            catch (Exception ex) when (ex is KbdLayerException or InvalidOperationException)
-            {
-                failed++;
-            }
-        }
-        return failed;
-    }
-
     private void BtnOff_Click(object sender, RoutedEventArgs e)
     {
-        if (!IsOnline) return;
+        if (!IsOnline || ViewingShared) return;
         try
         {
-            _client!.SetEnabled(SelectedDevice!.UniqId, false);
+            // 共有の設定では、同じ保存先の接続中のキーボード全部を OFF にする（ドライバは ON/OFF も保存先に 1 つしか持たない）。
+            int count = TurnOffSharing(SelectedDevice!.UniqId);
             RefreshDeviceStatusOnly();
-            SetStatus(Loc.T("OFFにしました(キーボードは本来の動作に戻りました。設定はドライバに残っています)。", "Turned OFF (the keyboard is back to its normal behavior; the settings remain in the driver)."));
+            SetStatus(count > 1
+                ? Loc.T($"OFFにしました(設定を共有しているキーボード {count} 台とも、本来の動作に戻りました。設定はドライバに残っています)。",
+                        $"Turned OFF (all {count} keyboards sharing the settings are back to their normal behavior; the settings remain in the driver).")
+                : Loc.T("OFFにしました(キーボードは本来の動作に戻りました。設定はドライバに残っています)。", "Turned OFF (the keyboard is back to its normal behavior; the settings remain in the driver)."));
         }
         catch (KbdLayerException ex) { SetStatus(ex.Message, StatusKind.Error); }
     }
@@ -1187,9 +1198,10 @@ public partial class MainWindow : Window
 
     private void UpdateButtons()
     {
-        BtnApply.IsEnabled = CanWrite;
+        BtnApply.IsEnabled = CanWrite && !ViewingShared;
         // OFF（SET_LAYERMAP_ENABLED）は読み取り側のIOCTLなので、閲覧専用モードでも使える。
-        BtnOff.IsEnabled = IsOnline && SelectedDevice!.Enabled;
+        BtnOff.IsEnabled = IsOnline && SelectedDevice!.Enabled && !ViewingShared;
+        UpdateEditorLock();
         UpdateDefinitionButtons();
         UpdateTitle();
     }
@@ -1314,7 +1326,7 @@ public partial class MainWindow : Window
             var layout = file != null ? KeyboardLayout.Load(file) : null;
             if (layout == null) return Loc.T($"レイアウト「{project.LayoutName}」が見つかりません", $"Layout \"{project.LayoutName}\" was not found");
             ProjectService.NormalizeShape(project, layout);
-            ProjectService.Apply(_client!, project, layout);
+            ApplyAndShare(project, layout, out _, out _); // 同じ保存先の接続中のキーボードにも入れる（MainWindow.Sharing.cs）
             return null;
         }
         catch (Exception ex) when (ex is InvalidOperationException or KbdLayerException or IOException)

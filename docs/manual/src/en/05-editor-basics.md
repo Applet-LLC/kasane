@@ -6,6 +6,8 @@ kasane (the editor) is the app where you edit what each key on your keyboard doe
 
 Left-click **kasane** in the `applet` folder of the Start menu. If you want to start with administrator rights from the beginning, right-click it and start with **Run as administrator**. You can also open it by left-clicking the tray icon.
 
+If the keyboard you selected last time is connected, the editor opens with that keyboard. If it is not connected, the editor opens with the first keyboard in the list.
+
 Applying to the keyboard, calibration (single keys and all keys), and identifying a keyboard need administrator rights. The driver restricts them so that an app with ordinary user rights cannot spy on your key input or slip key input in without your knowledge.
 
 ### Read-only mode
@@ -17,6 +19,10 @@ If you start normally, without administrator rights, a yellow bar appears at the
 Press **Restart as administrator** on the bar to reopen with administrator rights. If a confirmation screen (UAC) appears, allow it. If there are unsaved settings, a confirmation dialog may appear. Go on with **OK** or **Cancel** as needed.
 
 After it reopens, the bar is gone, and **Calibrate...**, **Press to identify...**, and **Apply to keyboard (ON)** can be pressed.
+
+### The shared settings bar
+
+If you select a keyboard other than the main one among keyboards whose sharing scope is "Share across all keyboards" or "Share across the same model", a bar saying "These settings are shared with "(name of the main keyboard)"." appears at the top of the window. The keyboard view shows the main keyboard's settings, and you cannot change the settings on this keyboard. Press **Open "(name of the main keyboard)"** on the bar to switch to the main keyboard, or press **Make this the main keyboard** (see "Shared settings and the main keyboard" in [13. Settings Dialog](13-settings.html#scope-main)).
 
 ![The main window opened as administrator](../img/ja/editor-main-admin.png)
 

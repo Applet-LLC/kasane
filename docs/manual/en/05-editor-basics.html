@@ -40,7 +40,7 @@
 <h1 id="editor-basics">5. Editor Basics</h1>
 <nav class="pagetoc"><p class="pagetoc-title">On this page</p>
 <ul>
-<li><a href="#starting-the-editor">Starting the editor</a><ul><li><a href="#read-only-mode">Read-only mode</a></li></ul></li>
+<li><a href="#starting-the-editor">Starting the editor</a><ul><li><a href="#read-only-mode">Read-only mode</a></li><li><a href="#the-shared-settings-bar">The shared settings bar</a></li></ul></li>
 <li><a href="#editor-parts">The parts of the window</a><ul><li><a href="#title-bar">Title bar</a></li><li><a href="#status-indicators">The status marks in the status bar</a></li></ul></li>
 <li><a href="#select-keyboard">Choosing the keyboard to configure</a></li>
 <li><a href="#checking-the-layout">Checking the layout</a><ul><li><a href="#kle-import">Adding a layout from KLE</a></li></ul></li>
@@ -57,12 +57,15 @@
 <p>kasane (the editor) is the app where you edit what each key on your keyboard does, and apply it to the keyboard. This chapter explains the parts of the main window, and the basic flow from swapping keys to checking that they work. The key assignment screen, and editing macros and the like, are explained in later chapters.</p>
 <h2 id="starting-the-editor">Starting the editor</h2>
 <p>Left-click <strong>kasane</strong> in the <code>applet</code> folder of the Start menu. If you want to start with administrator rights from the beginning, right-click it and start with <strong>Run as administrator</strong>. You can also open it by left-clicking the tray icon.</p>
+<p>If the keyboard you selected last time is connected, the editor opens with that keyboard. If it is not connected, the editor opens with the first keyboard in the list.</p>
 <p>Applying to the keyboard, calibration (single keys and all keys), and identifying a keyboard need administrator rights. The driver restricts them so that an app with ordinary user rights cannot spy on your key input or slip key input in without your knowledge.</p>
 <h3 id="read-only-mode">Read-only mode</h3>
 <p>If you start normally, without administrator rights, a yellow bar appears at the top of the window and shows &quot;Read-only mode&quot;. In this mode, the buttons for applying to the keyboard, calibration, and identifying a keyboard cannot be used (hold the mouse over the bar to see this explanation). You can still edit, export, and use OFF in read-only mode.</p>
 <p><img src="../img/en/editor-readonly.png" alt="The read-only mode bar" /></p>
 <p>Press <strong>Restart as administrator</strong> on the bar to reopen with administrator rights. If a confirmation screen (UAC) appears, allow it. If there are unsaved settings, a confirmation dialog may appear. Go on with <strong>OK</strong> or <strong>Cancel</strong> as needed.</p>
 <p>After it reopens, the bar is gone, and <strong>Calibrate...</strong>, <strong>Press to identify...</strong>, and <strong>Apply to keyboard (ON)</strong> can be pressed.</p>
+<h3 id="the-shared-settings-bar">The shared settings bar</h3>
+<p>If you select a keyboard other than the main one among keyboards whose sharing scope is &quot;Share across all keyboards&quot; or &quot;Share across the same model&quot;, a bar saying &quot;These settings are shared with &quot;(name of the main keyboard)&quot;.&quot; appears at the top of the window. The keyboard view shows the main keyboard's settings, and you cannot change the settings on this keyboard. Press <strong>Open &quot;(name of the main keyboard)&quot;</strong> on the bar to switch to the main keyboard, or press <strong>Make this the main keyboard</strong> (see &quot;Shared settings and the main keyboard&quot; in <a href="13-settings.html#scope-main">13. Settings Dialog</a>).</p>
 <p><img src="../img/en/editor-main-admin.png" alt="The main window opened as administrator" /></p>
 <p><a id="editor-parts"></a></p>
 <h2 id="the-parts-of-the-window">The parts of the window</h2>

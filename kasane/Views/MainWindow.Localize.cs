@@ -14,6 +14,12 @@ public partial class MainWindow
         ReadOnlyBanner.ToolTip = Loc.T("管理者として実行していないので、キーボードへの適用・キャリブレーション・キーボードの特定はできません。編集・保存・エクスポート・OFF はできます",
                                        "Not running as administrator, so you cannot apply to the keyboard, calibrate, or identify keyboards. Editing, saving, exporting, and OFF still work.");
 
+        BtnMakeMain.Content = Loc.T("このキーボードをメインにする", "Make this the main keyboard");
+        BtnMakeMain.ToolTip = Loc.T("共有している設定をこのキーボードに写し、このキーボードで変えられるようにします",
+                                    "Copies the shared settings to this keyboard so you can change them here");
+        SharedMainBanner.ToolTip = Loc.T("共有している設定は、メインのキーボードで変えます。ほかのキーボードでは、メインの設定を表示します",
+                                         "Shared settings are changed on the main keyboard. Other keyboards show the main keyboard's settings.");
+
         TxtKeyboardLabel.Text = Loc.T("キーボード:", "Keyboard:");
         CmbDevice.ToolTip = Loc.T("UniqId・付けた名前・Windows 上の名前・ハードウェア ID の順です", "UniqId, your name, Windows name, then hardware ID");
         BtnRenameKeyboard.Content = Loc.T("名前を付ける...", "Rename...");

@@ -17,6 +17,16 @@
             </DockPanel>
         </Border>
 
+        <!-- メイン以外の共有のキーボードを選んだときの案内（MainWindow.Sharing.cs）。メインの設定を読み取り専用で出している。 -->
+        <Border x:Name="SharedMainBanner" DockPanel.Dock="Top" Visibility="Collapsed"
+                Background="{DynamicResource Theme.BannerBackground}" BorderBrush="{DynamicResource Theme.BannerBorder}" BorderThickness="0,0,0,1" Padding="8,6">
+            <DockPanel>
+                <Button x:Name="BtnMakeMain" DockPanel.Dock="Right" Content="このキーボードをメインにする" Click="BtnMakeMain_Click" Margin="6,0,0,0" />
+                <Button x:Name="BtnOpenMain" DockPanel.Dock="Right" Content="メインを開く" Click="BtnOpenMain_Click" />
+                <TextBlock x:Name="TxtSharedMainMessage" VerticalAlignment="Center" TextWrapping="Wrap" />
+            </DockPanel>
+        </Border>
+
         <!-- キーボード（デバイス）とレイアウトの選択 -->
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,8,8,4">
             <TextBlock x:Name="TxtKeyboardLabel" Text="キーボード:" VerticalAlignment="Center" Margin="0,0,4,0" />

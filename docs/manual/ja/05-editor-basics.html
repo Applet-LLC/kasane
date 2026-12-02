@@ -40,32 +40,35 @@
 <h1 id="section">5. エディタの基本画面</h1>
 <nav class="pagetoc"><p class="pagetoc-title">この章の内容</p>
 <ul>
-<li><a href="#section-1">起動する</a><ul><li><a href="#section-2">閲覧専用モード</a></li></ul></li>
-<li><a href="#editor-parts">画面の各部</a><ul><li><a href="#section-4">タイトルバー</a></li><li><a href="#status-indicators">ステータス欄の状態の印</a></li></ul></li>
+<li><a href="#section-1">起動する</a><ul><li><a href="#section-2">閲覧専用モード</a></li><li><a href="#section-3">共有の設定の帯</a></li></ul></li>
+<li><a href="#editor-parts">画面の各部</a><ul><li><a href="#section-5">タイトルバー</a></li><li><a href="#status-indicators">ステータス欄の状態の印</a></li></ul></li>
 <li><a href="#select-keyboard">設定するキーボードを選ぶ</a></li>
-<li><a href="#section-7">レイアウトを確認する</a><ul><li><a href="#kle-import">KLE から配列を追加する</a></li></ul></li>
-<li><a href="#section-8">キーを入れ替える</a><ul><li><a href="#keyboard-view">キーボード図の見方</a></li><li><a href="#remap-text">割り当ての一覧（文字）</a></li></ul></li>
-<li><a href="#section-11">レイヤー</a></li>
-<li><a href="#section-12">適用する</a></li>
-<li><a href="#section-13">動作を確かめる</a></li>
-<li><a href="#section-14">元に戻す</a></li>
-<li><a href="#section-15">ヘルプを開く</a></li>
-<li><a href="#section-16">保存と閉じるときの確認</a></li>
-<li><a href="#section-17">編集画面を開いている間の制限</a></li>
+<li><a href="#section-8">レイアウトを確認する</a><ul><li><a href="#kle-import">KLE から配列を追加する</a></li></ul></li>
+<li><a href="#section-9">キーを入れ替える</a><ul><li><a href="#keyboard-view">キーボード図の見方</a></li><li><a href="#remap-text">割り当ての一覧（文字）</a></li></ul></li>
+<li><a href="#section-12">レイヤー</a></li>
+<li><a href="#section-13">適用する</a></li>
+<li><a href="#section-14">動作を確かめる</a></li>
+<li><a href="#section-15">元に戻す</a></li>
+<li><a href="#section-16">ヘルプを開く</a></li>
+<li><a href="#section-17">保存と閉じるときの確認</a></li>
+<li><a href="#section-18">編集画面を開いている間の制限</a></li>
 </ul></nav>
 
 <p>kasane（エディタ）は、キーボードのキーに割り当てる動作を編集して、キーボードに適用するアプリです。この章では、メイン画面の各部と、キーを入れ替えて動作を確かめるまでの基本の流れを説明します。キーの割り当ての画面や、マクロなどの編集は、後の章で説明します。</p>
 <h2 id="section-1">起動する</h2>
 <p>スタートメニューの <code>applet</code> フォルダにある <strong>かさね</strong> を左クリックして起動します。最初から管理者権限で起動したいときは、右クリックして、<strong>管理者として実行</strong> で起動します。トレイのアイコンを左クリックしても開けます。</p>
+<p>前回選んでいたキーボードが接続されていれば、そのキーボードで開きます。接続されていなければ、一覧の先頭のキーボードで開きます。</p>
 <p>キーボードへの適用、キャリブレーション（個別キーと全体）、キーボードの特定には、管理者権限が必要です。一般ユーザー権限のアプリに、キー入力を盗み見られたり、勝手にキー入力を仕込まれたりしないよう、ドライバが制限しているためです。</p>
 <h3 id="section-2">閲覧専用モード</h3>
 <p>管理者でなく普通に起動すると、画面の上部に黄色い帯が出て、「閲覧専用モード」と表示されます。このとき、キーボードへの適用、キャリブレーション、キーボードの特定のボタンは使えません（帯にマウスを載せると、この説明が出ます）。編集、エクスポート、OFF は、閲覧専用モードでもできます。</p>
 <p><img src="../img/ja/editor-readonly.png" alt="閲覧専用モードの帯" /></p>
 <p>帯の <strong>管理者として再起動</strong> を押すと、管理者権限で開き直します。確認の画面（UAC）が出たら、許可してください。未保存の設定がある場合は、確認のダイアログが表示されることがあります。必要に応じて、<strong>OK</strong> または <strong>キャンセル</strong> で進めてください。</p>
 <p>開き直すと、帯が消えて、<strong>キャリブレーション...</strong> や <strong>押して特定...</strong>、<strong>キーボードに適用(ON)</strong> が押せるようになります。</p>
+<h3 id="section-3">共有の設定の帯</h3>
+<p>共有範囲が「すべてのキーボードで共有」か「同じ型番で共有」のキーボードで、メイン以外のキーボードを選ぶと、画面の上部に「この設定は「（メインの名前）」と共有しています。」という帯が出ます。キーボード図には、メインの設定が出ます。このキーボードでは設定を変えられません。帯の <strong>「（メインの名前）」を開く</strong> でメインに切り替えるか、<strong>このキーボードをメインにする</strong> を押してください（<a href="13-settings.html#scope-main">13. 設定ダイアログ</a>の「共有の設定とメインのキーボード」）。</p>
 <p><img src="../img/ja/editor-main-admin.png" alt="管理者として開いたメイン画面" /></p>
 <p><a id="editor-parts"></a></p>
-<h2 id="section-3">画面の各部</h2>
+<h2 id="section-4">画面の各部</h2>
 <p><img src="../img/ja/editor-main-labeled.png" alt="メイン画面の各部" /></p>
 <table>
 <thead>
@@ -108,10 +111,10 @@
 </tr>
 </tbody>
 </table>
-<h3 id="section-4">タイトルバー</h3>
+<h3 id="section-5">タイトルバー</h3>
 <p>製品名とバージョンが出ます（例: <code>かさね 1.03</code>）。未保存の変更があるときは <code>*</code> が付きます。</p>
 <p><a id="status-indicators"></a></p>
-<h3 id="section-5">ステータス欄の状態の印</h3>
+<h3 id="section-6">ステータス欄の状態の印</h3>
 <p>画面の一番下の、ステータス欄の左に、色の付いた丸と短い語の印が並びます。マウスを載せると、詳しい説明が出ます。「OFF なのに入れ替わる」「設定したのに効かない」ときは、最初にここを見てください。</p>
 <p><img src="../img/ja/editor-statusbar.png" alt="ステータス欄の状態の印" /></p>
 <table>
@@ -168,7 +171,7 @@
 <p>印の右には、操作の結果が出ます。先頭の印は、種類を表します。ℹ は情報（数秒で薄くなります）、⚠ は注意、✖ はエラーで、注意とエラーは、次のメッセージが出るまで、そのまま残ります。</p>
 <p>入力に誤りがあるときは、文の頭に ✖ が付き、キーコードの欄の枠が赤くなります。マクロなどの編集画面では、誤りのある番号の行に ⚠ が付きます。</p>
 <p><a id="select-keyboard"></a></p>
-<h2 id="section-6">設定するキーボードを選ぶ</h2>
+<h2 id="section-7">設定するキーボードを選ぶ</h2>
 <p><strong>キーボード</strong> の一覧から、設定したいキーボードを選びます。各行は、次の順に表示されます（ないものは省かれます）。</p>
 <p><code>UniqId</code>（8 桁）、つけた名前、Windows 上の名前（デバイスマネージャーの名前や製品名）、ハードウェア ID</p>
 <p><img src="../img/ja/editor-keyboard-list.png" alt="キーボードの一覧" /></p>
@@ -179,7 +182,7 @@
 <li>1 台のキーボードが、一覧に 2 行以上出ることがあります（ハードウェア ID の末尾だけが違う行）。kasane は、それぞれを別のキーボードとして扱うので、キーリマップは行ごとに設定してください（<a href="16-reference.html">16. トラブル対応、既知の制限など</a>の「既知の制限」）。</li>
 <li>一覧に「(ドライバ未接続: 編集とエクスポートのみ)」しかないときは、ドライバが動いていないか、ライセンスが有効になっていません。<a href="16-reference.html">16. トラブル対応、既知の制限など</a>を見てください。</li>
 </ul>
-<h2 id="section-7">レイアウトを確認する</h2>
+<h2 id="section-8">レイアウトを確認する</h2>
 <p><strong>レイアウト</strong> が、お使いのキーボードと合っているかを確かめます。</p>
 <table>
 <thead>
@@ -219,7 +222,7 @@
 </ol>
 <p><img src="../img/ja/editor-kle.png" alt="KLE の取り込み" /></p>
 <p>同梱のレイアウトと同じ名前は使えません。同じ名前で保存し直すと、上書きされます。</p>
-<h2 id="section-8">キーを入れ替える</h2>
+<h2 id="section-9">キーを入れ替える</h2>
 <p>例として、次の入れ替えを設定します。</p>
 <table>
 <thead>
@@ -251,7 +254,7 @@
 <p><img src="../img/ja/editor-swapped.png" alt="入れ替えたキー" /></p>
 <p>間違えたときは、そのキーを右クリックして、<strong>このレイヤーの割り当てを戻す</strong> を選びます。</p>
 <p><a id="keyboard-view"></a></p>
-<h3 id="section-9">キーボード図の見方</h3>
+<h3 id="section-10">キーボード図の見方</h3>
 <p>キーの左上の小さな文字がキーの刻印、中央の大きな文字が、そのキーに今割り当てられている動作です。何も変更していないキーは、刻印と同じです。</p>
 <table>
 <thead>
@@ -312,7 +315,7 @@
 <p><img src="../img/ja/editor-legend.png" alt="凡例のポップアップ" /></p>
 <p>画面下の <strong>マクロ...</strong>、<strong>コンボ...</strong>、<strong>タップダンス...</strong>、<strong>キー置換...</strong> には、定義の数が出ます（例: <code>マクロ(2)...</code>）。設定ダイアログで機能を OFF にしていると、<code>(2・OFF)</code> のように出ます。定義はあっても、動きません。</p>
 <p><a id="remap-text"></a></p>
-<h3 id="section-10">割り当ての一覧（文字）</h3>
+<h3 id="section-11">割り当ての一覧（文字）</h3>
 <p>画面下の <strong>割り当ての一覧...</strong> を押すと、変えた割り当てを 1 行ずつ文字で見られます。キーボード図では見落としやすい、上のレイヤーのキーや、コンボ・キー置換・マクロの中身も、まとめて確かめられます。</p>
 <pre><code>## レイヤー0
 key Caps -&gt; Alt+半/全 : LALT(KC_ZKHK)
@@ -331,7 +334,7 @@ override 1「Ctrl-1」: Ctrl+1  -&gt; マクロ0          : MOD_LCTL + KC_1 -&gt
 <li><strong>コピー</strong> でクリップボードへ、<strong>保存...</strong> でテキストファイル（UTF-8）へ書き出せます。この画面では、書き換えはできません。</li>
 </ul>
 <p>保存済みの設定から、コマンドで書き出すこともできます（<code>kasane.exe --dump-text &lt;UniqId&gt; &lt;出力先&gt;</code>。<a href="16-reference.html">16. トラブル対応、既知の制限など</a>）。</p>
-<h2 id="section-11">レイヤー</h2>
+<h2 id="section-12">レイヤー</h2>
 <p><strong>＋ 追加</strong> でレイヤーを増やします。レイヤー 0 のどれかのキーに <code>MO(1)</code> などを割り当てると、そのキーを押している間だけ、レイヤー 1 の割り当てになります。レイヤーの一覧を右クリックすると、次のメニューが出ます。</p>
 <table>
 <thead>
@@ -355,12 +358,12 @@ override 1「Ctrl-1」: Ctrl+1  -&gt; マクロ0          : MOD_LCTL + KC_1 -&gt
 </tr>
 </tbody>
 </table>
-<h2 id="section-12">適用する</h2>
+<h2 id="section-13">適用する</h2>
 <p>画面下の <strong>キーボードに適用(ON)</strong> を押します。ステータス欄に「適用しました(ON)。…」と出れば完了です。この瞬間から、入れ替えが効きます。</p>
 <p>設定はドライバに保存されるので、ヘルパーによる機能実現しているもの以外の基本的なキーリマップは、パソコンを再起動しても有効なままです。kasane を起動しておく必要もありません。</p>
 <p><img src="../img/ja/editor-applied.png" alt="適用の完了" /></p>
 <p>「適用できません」と出たときは、表示された理由を直してから、もう一度押します。このとき、キーボードの設定は何も変わっていません。</p>
-<h2 id="section-13">動作を確かめる</h2>
+<h2 id="section-14">動作を確かめる</h2>
 <p>メモ帳を開いて確かめます。</p>
 <p><strong>JIS（英数と左 Ctrl の入れ替え）</strong></p>
 <ul>
@@ -374,7 +377,7 @@ override 1「Ctrl-1」: Ctrl+1  -&gt; マクロ0          : MOD_LCTL + KC_1 -&gt
 <li>左 Ctrl を押すと、CapsLock が切り替わります。ランプが点灯したり消灯したりします。</li>
 </ul>
 <p>どちらも、右 Ctrl とその他のキーは、今までどおり動きます。</p>
-<h2 id="section-14">元に戻す</h2>
+<h2 id="section-15">元に戻す</h2>
 <table>
 <thead>
 <tr>
@@ -401,11 +404,11 @@ override 1「Ctrl-1」: Ctrl+1  -&gt; マクロ0          : MOD_LCTL + KC_1 -&gt
 </tr>
 </tbody>
 </table>
-<h2 id="section-15">ヘルプを開く</h2>
+<h2 id="section-16">ヘルプを開く</h2>
 <p>画面下の <strong>ヘルプ</strong> を押すか、F1 キーを押すと、このヘルプが、ブラウザーで開きます。トレイのメニューの <strong>ヘルプ</strong> からも、同じヘルプを開けます（<a href="04-tray.html">4. トレイ</a>）。</p>
 <p>多くの画面には、左下（または右下）に <strong>?</strong> ボタンがあります。押す（または F1 キーを押す）と、その画面（タブやモードがあれば、今のもの）に合う、このヘルプの節が開きます。</p>
 <p>このヘルプは、インストール先の <code>manual</code> フォルダにあります。開くブラウザーは、Windows の設定（既定のアプリ）で決まります。表示言語を英語にすると、英語版のヘルプが開きます。</p>
-<h2 id="section-16">保存と閉じるときの確認</h2>
+<h2 id="section-17">保存と閉じるときの確認</h2>
 <p>エディタに保存ボタンはありません。編集した設定は、kasane を閉じるとき、別のキーボードに切り替えるとき、<strong>キーボードに適用(ON)</strong> を押したときに、自動で保存されます（保存先は<a href="15-backup-migrate.html">15. バックアップと移行</a>）。</p>
 <p>保存したが、キーボードに反映していない設定があると、閉じるときに確認が出ます。</p>
 <ul>
@@ -417,7 +420,7 @@ override 1「Ctrl-1」: Ctrl+1  -&gt; マクロ0          : MOD_LCTL + KC_1 -&gt
 <p>管理者として起動しているときの確認です。</p>
 <p><img src="../img/ja/editor-close-confirm-admin.png" alt="閉じるときの確認（管理者のとき）" /></p>
 <p>保存済みの設定が読めないときや、そのレイアウトが見つからないときは、保存済みの設定を使わずに開きます。この状態では自動で保存せず、閉じるときなどに、「保存すると、保存済みの設定がこの内容で置き換わります。保存しますか？」と確認します。元の設定を失わないためです。</p>
-<h2 id="section-17">編集画面を開いている間の制限</h2>
+<h2 id="section-18">編集画面を開いている間の制限</h2>
 <p>マクロ、コンボ、タップダンス、キー置換、キーの割り当ての編集画面は、別のウィンドウです。いくつでも同時に開いたまま使えます。</p>
 <p>編集画面が開いている間は、画面の内容とプロジェクトがずれないよう、次の操作ができません。編集画面をすべて閉じると、使えます。</p>
 <ul>

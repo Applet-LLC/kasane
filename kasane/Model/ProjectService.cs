@@ -549,11 +549,16 @@ public static partial class ProjectService
 
         // SET_MACROは1回ごとにマクロ全体（128個分、約33KB）をレジストリへ書くので、全IDには送らない。
         // 定義のあるものと、ドライバ側で空でないもの（消す必要があるもの）だけを送る。
+        // 1つも送らなかったときも、空を1回送る（2026-12-02）。ドライバのメモリが空でも、保存先（共有の設定）に古いマクロが
+        // 残っていることがあり（別のキーボードが書いた）、送らないと、次に接続したキーボードがその古いマクロで動くため。
+        // 1回送れば、ドライバはメモリの表全体で保存先を書き直す。
+        bool macroSent = false;
         for (int m = 0; m < KbdLayerClient.MaxMacroCount; m++)
         {
-            if (macroSteps.TryGetValue(m, out var s)) client.SetMacro(id, m, s);
-            else if (client.GetMacro(id, m).Count > 0) client.SetMacro(id, m, new List<MacroStep>());
+            if (macroSteps.TryGetValue(m, out var s)) { client.SetMacro(id, m, s); macroSent = true; }
+            else if (client.GetMacro(id, m).Count > 0) { client.SetMacro(id, m, new List<MacroStep>()); macroSent = true; }
         }
+        if (!macroSent) client.SetMacro(id, 0, new List<MacroStep>());
 
         // コンボは「同じキーが複数のコンボに属さない」ことをドライバが登録時に検証するため、
         // 先に全部消してから登録する（IDを入れ替えた場合に古いコンボと衝突しないように）。
@@ -568,11 +573,14 @@ public static partial class ProjectService
         // 古いドライバ（このIOCTLが無い）では、定義が無ければ何もしない。定義があればエラーになる。
         if (keyOverrides.Count > 0 || SupportsKeyOverride(client, id))
         {
+            // マクロと同じく、1つも送らなかったときも空を1回送り、保存先に残った古いキー置換を消す（2026-12-02）。
+            bool keyOverrideSent = false;
             for (int k = 0; k < KbdLayerClient.MaxKeyOverrideCount; k++)
             {
-                if (keyOverrides.TryGetValue(k, out var ko) && ko != null) SetKeyOverrideChecked(client, id, k, ko);
-                else if (client.GetKeyOverride(id, k) != null) client.SetKeyOverride(id, k, null);
+                if (keyOverrides.TryGetValue(k, out var ko) && ko != null) { SetKeyOverrideChecked(client, id, k, ko); keyOverrideSent = true; }
+                else if (client.GetKeyOverride(id, k) != null) { client.SetKeyOverride(id, k, null); keyOverrideSent = true; }
             }
+            if (!keyOverrideSent) client.SetKeyOverride(id, 0, null);
         }
 
         // 機能別ON/OFF。キー置換より前のドライバはFeatureKeyOverrideのビットを知らないので、

@@ -303,6 +303,14 @@ public sealed class PersistedSettings
         key.SetValue("PriorityPolicy", bytes, RegistryValueKind.Binary);
     }
 
+    /// <summary>キーボードごとの共有範囲の記録（<see cref="WriteDeviceBinding"/> の値）。記録が無い・読めないときは null。</summary>
+    public uint? ReadDeviceBinding(uint instanceKey)
+    {
+        if (instanceKey == 0) return null;
+        using var key = _hive.OpenSubKey($@"{ParametersPath}\DeviceBinding");
+        return key?.GetValue(instanceKey.ToString("X8")) is int v ? (uint)v : null;
+    }
+
     /// <summary>キーボード（InstanceKey = UniqId）ごとの共有範囲（Parameters\DeviceBinding の値。値名は InstanceKey の8桁の16進数）。</summary>
     public void WriteDeviceBinding(uint instanceKey, uint binding)
     {

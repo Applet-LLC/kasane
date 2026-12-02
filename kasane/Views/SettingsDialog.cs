@@ -52,6 +52,7 @@ public sealed class SettingsDialog : Window
     // NICOLA
     private NicolaDef? _nicola;
     private ComboBox _nicolaMode = null!;
+    private Panel _nicolaButtons = null!;
     private CheckBox _imeLink = null!;
     private bool _globalNicolaLink; // 全キーボード共通の、NICOLAのIME連動（tray.json の ImeLink。OK のとき保存）
     private CheckBox _showLayerOnIcon = null!;
@@ -77,10 +78,22 @@ public sealed class SettingsDialog : Window
     /// <summary>OK で参照を外した HLP の番号（メイン画面が、開いている編集画面の作業用コピーからも外す）。</summary>
     public List<int> UnassignedHelperIds { get; } = new();
 
+    /// <summary>共有範囲を変えた（ドライバへはすぐに反映済み。OK・キャンセルとは関係しない）。メイン画面が、メインのキーボードの記録と表示を直す。</summary>
+    public bool ScopeChanged { get; private set; }
+
+    /// <summary>
+    /// 共有の設定を、メインのキーボード以外で開いている（メインの名前。2026-12-02）。キーの設定に入るタブ（機能・タイミング・NICOLA）は
+    /// 変えられない。キーボードごとの設定（共有範囲・ヘルパー動作など）と、全体の設定は変えられる。
+    /// </summary>
+    private readonly string? _sharedMainName;
+
     /// <param name="layout">ヘルパー動作の削除の確認で、キーの名前を出すため（無ければ番号）。</param>
-    public SettingsDialog(KeymapProject project, KbdLayerClient? client, uint onlineUniqId, bool canWrite, Kasane.Layout.KeyboardLayout? layout = null)
+    /// <param name="sharedMainName">共有の設定を、メインのキーボード以外で開いているときの、メインの名前（<see cref="_sharedMainName"/>）。</param>
+    public SettingsDialog(KeymapProject project, KbdLayerClient? client, uint onlineUniqId, bool canWrite, Kasane.Layout.KeyboardLayout? layout = null,
+                          string? sharedMainName = null)
     {
         _project = project;
+        _sharedMainName = sharedMainName;
         _client = client;
         _uniqId = client != null ? onlineUniqId : 0;
         _canWrite = canWrite;
@@ -111,6 +124,7 @@ public sealed class SettingsDialog : Window
         AddTab("TabI8042", "i8042prt", BuildI8042Tab());
         AddTab("TabDesktop", Loc.T("デスクトップ", "Desktop"), BuildDesktopTab());
         AddTab(AboutTab, Loc.T("バージョン情報", "About"), BuildAboutTab());
+        if (_sharedMainName != null) LockSharedKeymapTabs();
         _tabs.SelectionChanged += OnTabChanged;
 
         var ok = new Button { Name = "OkButton", Content = "OK", IsDefault = true, Width = 90 };
@@ -286,6 +300,31 @@ public sealed class SettingsDialog : Window
     }
 
     private bool IsOnline => _uniqId != 0;
+
+    // 共有の設定を、メイン以外のキーボードで開いているとき: キーの設定に入るもの（機能・タイミング・NICOLA）を変えられなくし、理由を出す。
+    // OK でも、これらは書き戻さない（Commit）。
+    private void LockSharedKeymapTabs()
+    {
+        string note = Loc.T($"この設定は「{_sharedMainName}」と共有しています。変えるときは、エディタで「{_sharedMainName}」を選んでください。",
+                            $"These settings are shared with \"{_sharedMainName}\". To change them, select \"{_sharedMainName}\" in the editor.");
+        foreach (var tab in _tabs.Items.OfType<TabItem>().Where(t => t.Name is "TabFeatures" or "TabTiming"))
+        {
+            if (tab.Content is not UIElement content) continue;
+            content.IsEnabled = false;
+            var wrap = new DockPanel();
+            var help = Help(note);
+            help.Name = tab.Name + "SharedNote";
+            DockPanel.SetDock(help, Dock.Top);
+            tab.Content = null;
+            wrap.Children.Add(help);
+            wrap.Children.Add(content);
+            tab.Content = wrap;
+        }
+        _nicolaMode.IsEnabled = false;
+        _nicolaButtons.IsEnabled = false;
+        _nicolaMode.ToolTip = note;
+        ToolTipService.SetShowOnDisabled(_nicolaMode, true);
+    }
 
     /// <summary>タブを足す。選んでいないタブの中身はUI Automationのツリーに出ないので、試験ではタブを先に選ぶ。</summary>
     private void AddTab(string name, string header, UIElement content)
@@ -596,6 +635,7 @@ public sealed class SettingsDialog : Window
             RefreshNicola();
         });
         panel.Children.Add(buttons);
+        _nicolaButtons = buttons;
 
         _nicolaMode.SelectionChanged += (_, _) =>
         {
@@ -840,14 +880,20 @@ public sealed class SettingsDialog : Window
         }
 
         var apply = new Button { Name = "ScopeApplyButton", Content = Loc.T("変更する", "Change"), IsEnabled = IsOnline && _canWrite, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0), Padding = new Thickness(8, 2, 8, 2),
-                                 ToolTip = Loc.T("すぐに反映されます。今の設定を変更先へ写し、変更先にある設定は上書きします", "Takes effect immediately. The current settings are copied to the new scope, overwriting what is there") };
+                                 ToolTip = Loc.T("すぐに反映されます。変更先にメインのキーボードがあれば、このキーボードもその設定になります。無ければ、このキーボードの設定を使うかを確かめます",
+                                                 "Takes effect immediately. If the new scope has a main keyboard, this keyboard gets its settings. If not, you are asked whether to use this keyboard's settings") };
         apply.Click += (_, _) =>
         {
             uint binding = global.IsChecked == true ? KbdLayerClient.BindingGlobal
                          : instance.IsChecked == true ? KbdLayerClient.BindingInstance
                          : KbdLayerClient.BindingModel;
             if (binding == KbdLayerClient.BindingGlobal && !ConfirmGlobalScope()) return;
-            try { Show(_client!.SetDeviceScope(_uniqId, binding)); }
+            try
+            {
+                uint before = _client!.GetDeviceScope(_uniqId).Binding;
+                Show(_client.SetDeviceScope(_uniqId, binding));
+                if (before != binding) ScopeChanged = true;
+            }
             catch (KbdLayerException ex) { ShowStatus(status, ex.Message, true); }
         };
         panel.Children.Add(apply);
@@ -1275,19 +1321,23 @@ public sealed class SettingsDialog : Window
             return false;
         }
 
-        _project.TapTermMs = t;
-        _project.ComboTermMs = c;
-        _project.TapDanceTermMs = d;
-        _project.TapHoldMode = (uint)Math.Max(0, _mode.SelectedIndex);
-        _project.QuickTapTermMs = q;
-        _project.TappingToggle = n;
+        // 共有の設定をメイン以外で開いているときは、キーの設定に入るもの（タイミング・機能・NICOLA）は書き戻さない（変えられないようにしてある）。
+        if (_sharedMainName == null)
+        {
+            _project.TapTermMs = t;
+            _project.ComboTermMs = c;
+            _project.TapDanceTermMs = d;
+            _project.TapHoldMode = (uint)Math.Max(0, _mode.SelectedIndex);
+            _project.QuickTapTermMs = q;
+            _project.TappingToggle = n;
 
-        // 一度も触っていなければ「GUIでは管理しない」のまま（CLIで変えた値を、適用で上書きしないため）。
-        uint features = SelectedFeatures();
-        if (_project.EnabledFeatures != null || features != _initialFeatures) _project.EnabledFeatures = features;
+            // 一度も触っていなければ「GUIでは管理しない」のまま（CLIで変えた値を、適用で上書きしないため）。
+            uint features = SelectedFeatures();
+            if (_project.EnabledFeatures != null || features != _initialFeatures) _project.EnabledFeatures = features;
 
-        _project.Nicola = _nicolaMode.SelectedIndex == 1 ? _nicola : null;
-        _project.ClearNicola = _nicolaMode.SelectedIndex == 2;
+            _project.Nicola = _nicolaMode.SelectedIndex == 1 ? _nicola : null;
+            _project.ClearNicola = _nicolaMode.SelectedIndex == 2;
+        }
 
         // ヘルパー動作・アプリ別レイヤーも、プロジェクトではなく利用者の設定（トレイが数秒ごとに読む）。変えた分だけ直接保存する。
         if (!_helper.TrySave(out var helperError))
