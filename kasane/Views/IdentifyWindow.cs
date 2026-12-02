@@ -45,7 +45,29 @@ public sealed class IdentifyWindow : Window
         Content = panel;
 
         Loaded += async (_, _) => await RunAsync();
-        Closed += (_, _) => _hook.Dispose();
+        Closed += (_, _) => { CancelAllWithRetries(); _hook.Dispose(); };
+    }
+
+    // 結果が出たあと・ウィンドウを閉じたあとに、ほかのキーボードで待っている要求を取り消す（2026-12-03）。
+    // 取り消さないと、各キーボードの要求が、最大 8 秒、ドライバに残る。ドライバは、要求が残っているキーボードへの新しい要求を
+    // 「ビジー」で断るので、閉じてすぐに開き直すと、そのキーボードが認識できず、押したキーも前回の要求が受け取って捨ててしまう。
+    private readonly System.Collections.Concurrent.ConcurrentBag<KbdLayerClient> _clients = new();
+    private volatile bool _stopping;
+
+    private void CancelAll()
+    {
+        _stopping = true;
+        foreach (var c in _clients) c.CancelPendingIo();
+    }
+
+    // 取り消しの直前に、要求がまだ出ていないタスクがあると、そのあとで出してしまう。少し間を置いて、取り消しを繰り返す。
+    private void CancelAllWithRetries()
+    {
+        CancelAll();
+        _ = Task.Run(async () =>
+        {
+            for (int i = 0; i < 3; i++) { await Task.Delay(150); CancelAll(); }
+        });
     }
 
     private async Task RunAsync()
@@ -54,10 +76,16 @@ public sealed class IdentifyWindow : Window
 
         var tasks = _devices.Select(d => Task.Run(() =>
         {
-            using var client = KbdLayerClient.TryOpen(out _);
+            var client = KbdLayerClient.TryOpen(out _);
             if (client == null) return (uint?)null;
-            try { return client.CaptureNextKey(d.UniqId, TimeoutMs) != null ? d.UniqId : (uint?)null; }
+            _clients.Add(client);
+            try
+            {
+                if (_stopping) return null;
+                return client.CaptureNextKey(d.UniqId, TimeoutMs) != null ? d.UniqId : (uint?)null;
+            }
             catch (KbdLayerException) { return null; }
+            finally { client.Dispose(); }
         })).ToList();
 
         while (tasks.Count > 0)
@@ -68,8 +96,9 @@ public sealed class IdentifyWindow : Window
             {
                 FoundUniqId = id;
                 _hook.Uninstall();
+                CancelAllWithRetries(); // 残りのキーボードの要求を取り消す
                 if (IsVisible) DialogResult = true;
-                return; // 残りのキャプチャは各自のタイムアウトで終わる
+                return;
             }
         }
         _hook.Uninstall();

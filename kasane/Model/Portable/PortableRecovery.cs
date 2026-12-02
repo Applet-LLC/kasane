@@ -16,6 +16,8 @@ public interface IRecoveryDriver
     DeviceScope SetDeviceScope(uint uniqId, uint binding);
     PriorityPolicy GetPriorityPolicy();
     void SetPriorityPolicy(PriorityPolicy policy);
+    /// <summary>フリー版（すべてのキーボードで共有だけを使える）か。分からないときは false。</summary>
+    bool IsGlobalOnlyLicense() => false;
 }
 
 /// <summary><see cref="KbdLayerClient"/> を <see cref="IRecoveryDriver"/> として使う。</summary>
@@ -32,6 +34,7 @@ public sealed class ClientRecoveryDriver : IRecoveryDriver
     public DeviceScope SetDeviceScope(uint uniqId, uint binding) => _client.SetDeviceScope(uniqId, binding);
     public PriorityPolicy GetPriorityPolicy() => _client.GetPriorityPolicy();
     public void SetPriorityPolicy(PriorityPolicy policy) => _client.SetPriorityPolicy(policy);
+    public bool IsGlobalOnlyLicense() => _client.IsGlobalOnlyLicense();
 }
 
 /// <summary>優先キーボードの設定と、エクスポートのファイルの形の変換。</summary>
@@ -320,11 +323,15 @@ public static class RecoveryImporter
 
         if (recovery.DeviceScopes is { Count: > 0 } scopes)
         {
-            int applied = 0;
+            int applied = 0, skippedFree = 0;
+            // フリー版は、すべてのキーボードで共有だけを使える。ドライバは、それ以外への変更を「アクセスが拒否されました」で断るので、
+            // 書こうとせず、理由を案内する（エラーにはしない。有料版のときに書き出したファイルは、そのまま読めるのがふつう。2026-12-03）。
+            bool freeEdition = driver.IsGlobalOnlyLicense();
             foreach (var s in scopes)
             {
                 if (PortableKeyboard.ParseUniqId(s.UniqId) is not uint id || !connectedUniqIds.Contains(id)) continue;
                 if (s.Binding > KbdLayerClient.BindingGlobal) continue;
+                if (freeEdition && s.Binding != KbdLayerClient.BindingGlobal) { skippedFree++; continue; }
                 try { driver.SetDeviceScope(id, s.Binding); applied++; }
                 catch (Exception ex) when (ex is KbdLayerException or InvalidOperationException)
                 {
@@ -332,6 +339,9 @@ public static class RecoveryImporter
                 }
             }
             report.Info(Loc.T($"共有範囲を{applied}台に読み込みました(接続中のキーボードのうち、UniqId が同じもの)", $"Imported the sharing scope for {applied} keyboard(s) (connected keyboards with the same UniqId)"));
+            if (skippedFree > 0)
+                report.Info(Loc.T($"共有範囲は、{skippedFree}台分を読み込みませんでした。フリー版では、「すべてのキーボードで共有」だけを使えます(サブスクか Pro のキーを入れると、読み込めます)",
+                                  $"Did not import the sharing scope for {skippedFree} keyboard(s). The Free edition can only use \"Share across all keyboards\" (enter a Subscription or Pro key to import it)"));
         }
     }
 }

@@ -181,6 +181,16 @@ public sealed partial class KbdLayerClient : IDisposable
         return new KbdLayerClient(h, readOnly);
     }
 
+    /// <summary>
+    /// このクライアントで保留中の要求（別のスレッドが待っているキーの取得など）を取り消す。取り消された要求は、待っているスレッドで
+    /// <see cref="KbdLayerException"/>（ERROR_OPERATION_ABORTED）になる。ハンドルがすでに閉じているときは何もしない。
+    /// </summary>
+    public void CancelPendingIo()
+    {
+        try { NativeMethods.CancelIoEx(_handle, IntPtr.Zero); }
+        catch (ObjectDisposedException) { }
+    }
+
     public void Dispose() => _handle.Dispose();
 
     private byte[] Ioctl(string operation, uint code, byte[]? input, int outputSize)

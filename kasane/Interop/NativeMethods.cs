@@ -25,6 +25,11 @@ internal static class NativeMethods
         byte[]? lpOutBuffer, uint nOutBufferSize,
         out uint lpBytesReturned, IntPtr lpOverlapped);
 
+    /// <summary>ハンドルで保留中の I/O を、どのスレッドが出したものも含めて取り消す（同期 I/O で別スレッドが待っているときに使う）。</summary>
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool CancelIoEx(SafeFileHandle hFile, IntPtr lpOverlapped);
+
     // --- 低レベルキーボードフック ---
     public const int WH_KEYBOARD_LL = 13;
     public const int WM_KEYDOWN = 0x0100;

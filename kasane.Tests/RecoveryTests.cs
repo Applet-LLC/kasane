@@ -23,6 +23,8 @@ public class RecoveryTests : IDisposable
         public I8042Config I8042 { get; set; } = new(true, new[] { new I8042Profile(0x1234, 7, 0, "id", "jpn.dll", null) });
         public Dictionary<uint, uint> Scopes { get; } = new() { [0x55F70000] = KbdLayerClient.BindingInstance };
         public bool FailEmergency { get; set; }
+        public bool GlobalOnly { get; set; }
+        public bool IsGlobalOnlyLicense() => GlobalOnly;
 
         public List<ushort> GetEmergencyRelease() => Emergency;
         public void SetEmergencyRelease(IReadOnlyList<ushort> scanCodes)
@@ -190,6 +192,50 @@ public class RecoveryTests : IDisposable
         Assert.Equal(new[] { 0x55F70000u }, driver.Scopes.Keys);
         Assert.Equal(KbdLayerClient.BindingGlobal, driver.Scopes[0x55F70000]);
         Assert.False(report.HasErrors);
+    }
+
+    // フリー版: すべてのキーボードで共有以外は、ドライバが断る。書こうとせず、エラーにせず、案内を出す（2026-12-03）。
+    [Fact]
+    public void ApplyDriver_FreeEdition_SkipsNonGlobalScopes_WithoutErrors()
+    {
+        var driver = new FakeDriver { GlobalOnly = true };
+        driver.Scopes.Clear();
+        var recovery = new PortableRecovery
+        {
+            DeviceScopes = new()
+            {
+                new PortableDeviceScope { UniqId = "0x55F70000", Binding = KbdLayerClient.BindingModel },
+                new PortableDeviceScope { UniqId = "0x55F70001", Binding = KbdLayerClient.BindingGlobal },
+                new PortableDeviceScope { UniqId = "0x55F70002", Binding = KbdLayerClient.BindingInstance },
+            },
+        };
+        var report = new PortableReport();
+
+        RecoveryImporter.ApplyDriver(recovery, driver, new uint[] { 0x55F70000, 0x55F70001, 0x55F70002 }, report);
+
+        Assert.Equal(new[] { 0x55F70001u }, driver.Scopes.Keys);           // 共有だけ書く
+        Assert.False(report.HasErrors);
+        Assert.Contains(report.Lines, l => l.Text.Contains("2台分を読み込みませんでした") || l.Text.Contains("2 keyboard(s)"));
+    }
+
+    [Fact]
+    public void ApplyDriver_PaidEdition_WritesEveryScope()
+    {
+        var driver = new FakeDriver { GlobalOnly = false };
+        driver.Scopes.Clear();
+        var recovery = new PortableRecovery
+        {
+            DeviceScopes = new()
+            {
+                new PortableDeviceScope { UniqId = "0x55F70000", Binding = KbdLayerClient.BindingModel },
+                new PortableDeviceScope { UniqId = "0x55F70002", Binding = KbdLayerClient.BindingInstance },
+            },
+        };
+
+        RecoveryImporter.ApplyDriver(recovery, driver, new uint[] { 0x55F70000, 0x55F70002 }, new PortableReport());
+
+        Assert.Equal(KbdLayerClient.BindingModel, driver.Scopes[0x55F70000]);
+        Assert.Equal(KbdLayerClient.BindingInstance, driver.Scopes[0x55F70002]);
     }
 
     [Fact]
