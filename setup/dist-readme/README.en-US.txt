@@ -225,14 +225,11 @@ New features and changes
     removed). The distributed zip is named kasane.zip.
   - Revised the license agreement to match the four kinds of license keys.
   - Pro no longer checks its license again every 24 hours.
-  - So that keyboards keep their sharing scope when you move from the Free
-    edition to a paid edition, the editor now records the sharing scope when it
-    starts and when you apply.
+  - Because the Free edition was added, keyboards now need to keep their
+    sharing scope when you move to a paid edition, so the editor records the
+    sharing scope when it starts and when you apply.
   - Upgrading from Pro 1.02 or earlier requires uninstalling first. Added the
     steps to chapter 1 of the help.
-  - In the Free edition, importing a settings file exported with a paid edition
-    now explains that the sharing scope is not imported (it used to show "Access
-    is denied").
 
  Priority keyboard
   - Added the priority keyboard settings. Input can be stopped from keyboards
