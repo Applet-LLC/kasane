@@ -152,7 +152,7 @@ In the editor, it is imported only when the editor is opened as administrator. I
 
 A keyboard is treated as a different keyboard for each place it is connected (such as the USB port). The settings you made in the editor (`project.json`) and the tray settings are not carried over when you change ports (you can move them with export and import).
 
-The sharing scope is the unit in which the driver stores settings.
+The sharing scope is the unit in which the driver stores settings. It is a setting for each keyboard, and the scope you choose here applies only to the one keyboard selected in the editor. "Share across all keyboards" means that this keyboard uses the setting shared across all keyboards. It does not change the sharing scope of the other keyboards.
 
 ![Sharing scope (opened as administrator)](../img/ja/settings-scope-admin.png)
 
@@ -169,6 +169,30 @@ When you are not an administrator, you are in read-only mode and **Change** cann
 Choose one and press **Change** to apply it. At the bottom of the screen, the current scope and the keyboard's identifiers (InstanceKey, ModelKey) are shown. In read-only mode, you cannot change it.
 
 With a Free license, only "Share across all keyboards" can be chosen. The other two cannot be selected, and the screen shows why. When you press **Apply to keyboard** in the editor, all connected keyboards are set to "Share across all keyboards" and get the same settings. A keyboard you plug in later is also put in this scope automatically (see "Free edition" in [3. License Activation](03-license.html)). For a keyboard with no recorded sharing scope, the editor records "Share across all keyboards". That keyboard keeps working with the same settings after you switch to a Subscription or Pro key.
+
+<a id="scope-list"></a>
+### The list of connected keyboards
+
+The list at the bottom of the screen shows the connected keyboards, divided into groups by sharing scope. Keyboards in the same group use one setting.
+
+![The list of connected keyboards on the Sharing scope tab](../img/ja/settings-scope-list.png)
+
+| Group | Keyboards in it |
+|---|---|
+| Share across all keyboards | All keyboards whose sharing scope is "Share across all keyboards" |
+| Share across the same model (model xxxxxxxx) | The keyboards of that model among those whose sharing scope is "Share across the same model". One group per model |
+| Share across the same model (the model could not be read, so each keyboard has its own settings) | Keyboards whose hardware ID could not be read and whose model is 0. They are not shared with another keyboard of the same model, and each has its own settings |
+| This keyboard only | Keyboards whose sharing scope is "This keyboard only". Each has its own settings |
+
+The square brackets on each row show these marks.
+
+- main: the keyboard where the settings of that group are made ([Shared settings and the main keyboard](#scope-main)). There is none in the "This keyboard only" group.
+- ON, OFF, no settings: the current state of that keyboard. Even among keyboards that share settings, only the keyboard you turned OFF may be OFF.
+- selected now: the keyboard selected in the editor. The radio buttons above and **Change** apply to this keyboard.
+
+When you hold the mouse over a row, the hardware ID, InstanceKey, and ModelKey are shown. The list is for viewing only. To change a sharing scope, select the keyboard in the editor and press **Change** above.
+
+The list is reloaded when you open the tab and after you press **Change**. If you plug or unplug a keyboard while the dialog is open, press **Refresh list**. In the Free edition, all keyboards are listed in the "Share across all keyboards" group.
 
 The two identifiers shown on the screen are 8-digit hexadecimal numbers, made from the keyboard's information as follows.
 

@@ -165,6 +165,15 @@ try {
     # The three choices exist (ScopeApplyButton is NOT pressed: it would change the keyboard's persisted scope).
     Chk "scope tab has the three radio buttons (model / instance / global)" (
         (Find-ChildByAutomationId $dlg "ScopeModel") -and (Find-ChildByAutomationId $dlg "ScopeInstance") -and (Find-ChildByAutomationId $dlg "ScopeGlobal"))
+    # The list of connected keyboards and their sharing scope (2026-12-03). Display only: nothing here changes a scope.
+    $scopeList = Find-ChildByAutomationId $dlg "ScopeKeyboardList"
+    Chk "scope tab has the list of connected keyboards and its refresh button" ($scopeList -and (Find-ChildByAutomationId $dlg "ScopeListRefreshButton"))
+    $scopeListTitle = (Find-ChildByAutomationId $dlg "ScopeKeyboardListTitle").Current.Name
+    "  scope list title: '$scopeListTitle'"
+    Chk "scope list title shows the number of keyboards" ($scopeListTitle -match "\d+")
+    $listItems = $scopeList.FindAll([System.Windows.Automation.TreeScope]::Children, [System.Windows.Automation.Condition]::TrueCondition)
+    "  scope list items: $($listItems.Count)"
+    Chk "scope list has at least a group heading and a keyboard row" ($listItems.Count -ge 2)
 
     # ---- Data folder tab (display only) ----
     Select-TabById $dlg "TabDataDir"

@@ -119,13 +119,18 @@ public sealed class SettingsDialog : Window
         AddTab("TabEmergency", Loc.T("緊急解除", "Emergency release"), BuildEmergencyTab());
         _priorityTab = new PriorityKeyboardTab(client, this);
         AddTab("TabPriority", Loc.T("優先キーボード", "Priority keyboard"), _priorityTab.Root);
-        AddTab("TabScope", Loc.T("共有範囲", "Sharing scope"), BuildScopeTab());
+        AddTab("TabScope", Loc.T("共有範囲", "Sharing scope"), BuildScopeTab(), scroll: false);
         AddTab("TabDataDir", Loc.T("保存先", "Data folder"), BuildDataDirTab());
         AddTab("TabI8042", "i8042prt", BuildI8042Tab());
         AddTab("TabDesktop", Loc.T("デスクトップ", "Desktop"), BuildDesktopTab());
         AddTab(AboutTab, Loc.T("バージョン情報", "About"), BuildAboutTab());
         if (_sharedMainName != null) LockSharedKeymapTabs();
         _tabs.SelectionChanged += OnTabChanged;
+        // 共有範囲タブを開いたとき、接続中のキーボードの一覧を作り直す（ダイアログを開いている間に、抜き差ししたかもしれない）。
+        _tabs.SelectionChanged += (_, e) =>
+        {
+            if (ReferenceEquals(e.OriginalSource, _tabs) && (_tabs.SelectedItem as TabItem)?.Name == "TabScope") _refreshScopeList?.Invoke();
+        };
 
         var ok = new Button { Name = "OkButton", Content = "OK", IsDefault = true, Width = 90 };
         ok.Click += (_, _) => { if (Commit()) DialogResult = true; };
@@ -328,9 +333,10 @@ public sealed class SettingsDialog : Window
     }
 
     /// <summary>タブを足す。選んでいないタブの中身はUI Automationのツリーに出ないので、試験ではタブを先に選ぶ。</summary>
-    private void AddTab(string name, string header, UIElement content)
+    /// <param name="scroll">false なら、タブ全体のスクロールをやめる。中身が、残りの高さいっぱいに広がる（共有範囲タブの一覧。2026-12-04）。</param>
+    private void AddTab(string name, string header, UIElement content, bool scroll = true)
     {
-        var tab = new TabItem { Name = name, Header = header, Content = Scroll(content) };
+        var tab = new TabItem { Name = name, Header = header, Content = scroll ? Scroll(content) : new Border { Child = content, Padding = new Thickness(10) } };
         System.Windows.Automation.AutomationProperties.SetAutomationId(tab, name);
         _tabs.Items.Add(tab);
     }
@@ -686,6 +692,7 @@ public sealed class SettingsDialog : Window
     /// 入力が空なら「変更しない」。タブを作るときに設定する。
     /// </summary>
     private Func<string?>? _emergencyCommit;
+    private Action? _refreshScopeList; // 共有範囲タブの、接続中のキーボードの一覧を作り直す
     private bool _revertingTab;
 
     // タブを離れるとき、緊急解除の入力が不正ならエラーを出して元のタブに留める。
@@ -854,9 +861,19 @@ public sealed class SettingsDialog : Window
 
     private UIElement BuildScopeTab()
     {
+        // 上は、説明・ラジオボタン・状態の行（高さは中身のまま）。下は、接続中のキーボードの一覧で、残りの高さいっぱいに広がる。
+        var root = new DockPanel();
         var panel = new StackPanel();
+        DockPanel.SetDock(panel, Dock.Top);
+        root.Children.Add(panel);
 
         panel.Children.Add(new TextBlock { Text = Loc.T("設定の共有範囲", "Settings sharing scope"), FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 4) });
+        // 共有範囲は、キーボードごとの設定。「すべてのキーボードで共有」が、全キーボードに効くスイッチに読めるので、1 行で断る（2026-12-03）。
+        var scopeNote = Help(Loc.T("この共有範囲は、下の一覧で「いま選んでいる」と出ているキーボード 1 台だけの設定です。ほかのキーボードの共有範囲は、下の一覧のとおりです。変えるときは、エディタでそのキーボードを選んでください。",
+                                   "This sharing scope applies only to the one keyboard marked \"selected now\" in the list below. The sharing scope of the other keyboards is as shown in the list. To change it, select that keyboard in the editor."));
+        scopeNote.Name = "ScopeKeyboardNote";
+        scopeNote.Margin = new Thickness(0, 0, 0, 6);
+        panel.Children.Add(scopeNote);
 
         var model = new RadioButton { Name = "ScopeModel", Content = Loc.T("同じ型番で共有", "Share across the same model"), GroupName = "Scope", Margin = new Thickness(0, 3, 0, 3) };
         var instance = new RadioButton { Name = "ScopeInstance", Content = Loc.T("この1台だけ", "This keyboard only"), GroupName = "Scope", Margin = new Thickness(0, 3, 0, 3) };
@@ -896,6 +913,7 @@ public sealed class SettingsDialog : Window
                 if (before != binding) ScopeChanged = true;
             }
             catch (KbdLayerException ex) { ShowStatus(status, ex.Message, true); }
+            _refreshScopeList?.Invoke();
         };
         panel.Children.Add(apply);
 
@@ -924,7 +942,70 @@ public sealed class SettingsDialog : Window
             ShowStatus(status, Loc.T("ドライバに接続していないため、表示・変更できません。", "Not connected to the driver, so it can't be shown or changed."), true);
         }
         panel.Children.Add(status);
-        return panel;
+        AddScopeKeyboardList(root);
+        return root;
+    }
+
+    /// <summary>
+    /// 接続中のキーボードごとの共有範囲の一覧（2026-12-03）。共有範囲が同じキーボードは、同じグループに並べる（<see cref="SharingOverview"/>）。
+    /// 見るだけ。共有範囲の変更は、エディタで選んでいるキーボードに対する、上の「変更する」だけ。
+    /// </summary>
+    private void AddScopeKeyboardList(DockPanel root)
+    {
+        var header = new DockPanel { Margin = new Thickness(0, 14, 0, 4) };
+        var title = new TextBlock { Name = "ScopeKeyboardListTitle", FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center };
+        var refresh = new Button { Name = "ScopeListRefreshButton", Content = Loc.T("一覧を更新", "Refresh list"), Padding = new Thickness(8, 2, 8, 2), HorizontalAlignment = HorizontalAlignment.Right,
+                                   ToolTip = Loc.T("接続中のキーボードの一覧を読み直します", "Reloads the list of connected keyboards") };
+        DockPanel.SetDock(refresh, Dock.Right);
+        header.Children.Add(refresh);
+        header.Children.Add(title);
+        DockPanel.SetDock(header, Dock.Top);
+        root.Children.Add(header);
+
+        // 残りの高さいっぱいに広げる（最後の子）。足りなければ、一覧の中でスクロールする。
+        var list = new ListBox { Name = "ScopeKeyboardList", MinHeight = 90, Margin = new Thickness(0, 0, 0, 4) };
+        root.Children.Add(list);
+
+        void Refresh()
+        {
+            list.Items.Clear();
+            if (!IsOnline)
+            {
+                title.Text = Loc.T("接続中のキーボード", "Connected keyboards");
+                refresh.IsEnabled = false;
+                return;
+            }
+            refresh.IsEnabled = true;
+            List<DeviceInfo> devices;
+            try { devices = _client!.ListDevices().Where(d => d.UniqId != 0).ToList(); }
+            catch (KbdLayerException ex)
+            {
+                title.Text = Loc.T("接続中のキーボード", "Connected keyboards");
+                list.Items.Add(new ListBoxItem { Content = ex.Message, Focusable = false, IsHitTestVisible = false, Foreground = AppTheme.Palette.ErrorText });
+                return;
+            }
+            var names = KeyboardNameResolver.ShortNames(devices);
+            var groups = SharingOverview.Build(devices,
+                id => { try { return _client!.GetDeviceScope(id); } catch (KbdLayerException) { return null; } },
+                id => names.TryGetValue(id, out var n) ? n : $"{id:X8}",
+                EditorState.Load(), _uniqId);
+            title.Text = Loc.T($"接続中のキーボード({SharingOverview.Count(groups)} 台)", $"Connected keyboards ({SharingOverview.Count(groups)})");
+            foreach (var g in groups)
+            {
+                // 見出しの行は、選べない行にする（クリックしても選択されない）。
+                list.Items.Add(new ListBoxItem { Content = g.Title, FontWeight = FontWeights.Bold, Focusable = false, IsHitTestVisible = false, Margin = new Thickness(0, 2, 0, 0), Padding = new Thickness(4, 1, 4, 1) });
+                foreach (var r in g.Rows)
+                    list.Items.Add(new ListBoxItem
+                    {
+                        Content = $"{r.Name}  [{string.Join(Loc.T("・", ", "), r.Marks)}]",
+                        ToolTip = r.ToolTip,
+                        Padding = new Thickness(18, 1, 4, 1),
+                    });
+            }
+        }
+        refresh.Click += (_, _) => Refresh();
+        _refreshScopeList = Refresh;
+        Refresh();
     }
 
     /// <summary>

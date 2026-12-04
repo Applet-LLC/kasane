@@ -38,6 +38,26 @@ internal static class KeyboardNameResolver
         return result;
     }
 
+    /// <summary>
+    /// 接続中のキーボードの短い名前（UniqId と名前を 1 つ。<see cref="KeyboardNameRules.ShortName"/>）を作る。名前は、利用者が付けた名前、
+    /// Windows 上の名前の順。共有範囲の一覧のように、1 行に収めたい画面で使う（2026-12-03）。
+    /// </summary>
+    public static Dictionary<uint, string> ShortNames(IReadOnlyList<DeviceInfo> devices)
+    {
+        var windows = new Dictionary<uint, KeyboardNameInfo>();
+        try { windows = Resolve(devices); }
+        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException) { }
+        var result = new Dictionary<uint, string>();
+        foreach (var d in devices.Where(d => d.UniqId != 0))
+        {
+            string? user = null;
+            try { user = ProjectService.TryLoad(d.UniqId)?.KeyboardName; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException) { }
+            result[d.UniqId] = KeyboardNameRules.ShortName(d.UniqId, user, windows.TryGetValue(d.UniqId, out var n) ? n : null);
+        }
+        return result;
+    }
+
     // ------------------------------------------------------------------
     // 列挙
     // ------------------------------------------------------------------
