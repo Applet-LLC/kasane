@@ -212,17 +212,17 @@ Release History
 2026-12-04 1.03
 New features and changes
  License and installation
-  - Added the Free edition. Keyboards cannot be told apart, but every other
-    feature works, so it can be used as an ordinary key remapping tool. The
-    i8042prt settings are supported too.
+  - Added the Free edition. In the Free edition, keyboards cannot be told
+    apart, but every other feature works, so it can be used as an ordinary key
+    remapping tool. The i8042prt settings can be changed.
   - The Subscription and Pro editions now use the same binaries. In License
     Manager, you can switch the license by entering another license key (Free,
     Trial, Subscription, or Pro).
   - License Manager and About show the edition of the current license. License
     Manager can be started from About.
   - KeymapTool: added --license-status (license state and edition).
-  - The installer's product name is now "kasane" (the word "Subscription" was
-    removed). The distributed zip is named kasane.zip.
+  - The installer's product name is now "kasane" (the words "Pro" and
+    "Subscription" were removed). The distributed zip is named kasane_1.03.zip.
   - Revised the license agreement to match the four kinds of license keys.
   - Pro no longer checks its license again every 24 hours.
   - Because the Free edition was added, keyboards now need to keep their
@@ -245,10 +245,9 @@ New features and changes
     select a keyboard other than the main one, the main keyboard's settings are
     shown read-only. You can move the main keyboard with "Make this the main
     keyboard".
-  - Apply and OFF in the editor now reach all connected keyboards in the same
-    scope (before, only apply in the Free edition did). When you change the
-    sharing scope, the main keyboard's settings of the new scope are applied
-    right away.
+  - Apply and OFF in the editor reach all connected keyboards in the same
+    scope. When you change the sharing scope, the main keyboard's settings of
+    the new scope are applied right away.
   - The Sharing scope tab of the Settings dialog now has a list of the
     connected keyboards and their sharing scope.
   - The editor now opens with the keyboard you selected last time (before, with
@@ -284,7 +283,7 @@ New features and changes
     note about the keyboard layout setting tool "Mana".
   - Added "In this chapter" (a list of links to the subheadings) at the top of
     each chapter. Added a print layout.
-  - Retook the screenshots for the 1.03 screens.
+  - Updated the screenshots for the 1.03 screens.
 
 Bug fixes
   - When an exchange file was imported with "Append", the MACRO and HLP numbers
