@@ -36,11 +36,11 @@
 
 </nav>
 <main>
-<div class="pagehead">kasane 1.03 2026-12-03&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/18-readme.html">日本語</a></div>
+<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/18-readme.html">日本語</a></div>
 <h1 id="readme-and-background">18. README and Background</h1>
 <nav class="pagetoc"><p class="pagetoc-title">On this page</p>
 <ul>
-<li><a href="#history">Version history</a><ul><li><a href="#section">2026-12-03 1.03</a></li><li><a href="#section-1">2026-11-17 1.02</a></li><li><a href="#section-2">2026-11-10 1.01</a></li><li><a href="#section-3">2026-11-01 1.00</a></li></ul></li>
+<li><a href="#history">Version history</a><ul><li><a href="#section">2026-12-04 1.03</a></li><li><a href="#section-1">2026-11-17 1.02</a></li><li><a href="#section-2">2026-11-10 1.01</a></li><li><a href="#section-3">2026-11-01 1.00</a></li></ul></li>
 </ul></nav>
 
 <p>The kasane README is directly under the installation folder. It explains how to use the installer, the system requirements, and the installation steps. When you click a link, it opens in the Windows default app (such as Notepad).</p>
@@ -65,7 +65,7 @@
 <p>The installation steps are also in <a href="01-install.html">1. Installation</a> of this help, with screenshots.</p>
 <p><a id="history"></a></p>
 <h2 id="version-history">Version history</h2>
-<h3 id="section">2026-12-03 1.03</h3>
+<h3 id="section">2026-12-04 1.03</h3>
 <p>New features and changes</p>
 <h4 id="license-and-installation">License and installation</h4>
 <ul>
@@ -73,10 +73,23 @@
 <li>The Subscription and Pro editions now use the same binaries. In License Manager, you can switch the license by entering another license key (Free, Trial, Subscription, or Pro).</li>
 <li>License Manager and About show the edition of the current license. License Manager can be started from About.</li>
 <li>KeymapTool: added <code>--license-status</code> (license state and edition).</li>
+<li>The installer's product name is now &quot;kasane&quot; (the word &quot;Subscription&quot; was removed). The distributed zip is named <code>kasane.zip</code>.</li>
+<li>Revised the license agreement to match the four kinds of license keys.</li>
+<li>Pro no longer checks its license again every 24 hours.</li>
+<li>So that keyboards keep their sharing scope when you move from the Free edition to a paid edition, the editor now records the sharing scope when it starts and when you apply.</li>
+<li>Upgrading from Pro 1.02 or earlier requires uninstalling first. Added the steps to chapter 1 of the help.</li>
+<li>In the Free edition, importing a settings file exported with a paid edition now explains that the sharing scope is not imported (it used to show &quot;Access is denied&quot;).</li>
 </ul>
 <h4 id="priority-keyboard">Priority keyboard</h4>
 <ul>
 <li>Added the priority keyboard settings. Input can be stopped from keyboards other than the priority keyboard in use, and from keyboards that are not registered. The built-in keyboard can also be stopped only while an external keyboard is in use. It can be turned on and off with a helper action, and set from KeymapTool (<code>--priority-status</code>, <code>--priority-set</code>, and others).</li>
+</ul>
+<h4 id="shared-settings-and-the-main-keyboard">Shared settings and the main keyboard</h4>
+<ul>
+<li>Settings shared with &quot;Share across all keyboards&quot; or &quot;Share across the same model&quot; are now made on one keyboard, the main keyboard (Issue #5). When you select a keyboard other than the main one, the main keyboard's settings are shown read-only. You can move the main keyboard with &quot;Make this the main keyboard&quot;.</li>
+<li>Apply and OFF in the editor now reach all connected keyboards in the same scope (before, only apply in the Free edition did). When you change the sharing scope, the main keyboard's settings of the new scope are applied right away.</li>
+<li>The Sharing scope tab of the Settings dialog now has a list of the connected keyboards and their sharing scope.</li>
+<li>The editor now opens with the keyboard you selected last time (before, with the first keyboard in the list).</li>
 </ul>
 <h4 id="text-input-and-ime-operations">Text input and IME operations</h4>
 <ul>
@@ -87,7 +100,7 @@
 </ul>
 <h4 id="key-override-extensions">Key override extensions</h4>
 <ul>
-<li>Key overrides now have &quot;Active layers&quot;. An override can work only while a layer you chose is on (the editor, <code>layers=</code> in KeymapTool, and exchange files).</li>
+<li>Key overrides now have &quot;Active layers&quot;. An override can work only while a layer you chose is on (the editor, <code>layers=</code> in KeymapTool, and exchange files) (Issue #4).</li>
 <li>Nodoka import: assignments with a modifier held, inside window and <code>&amp;Prefix</code> keymaps, are now converted to key overrides with active layers.</li>
 <li>Emacs-style setup example: added a version for switching Excel sheets (<code>emacs-excel.kasane.json</code>).</li>
 </ul>
@@ -95,11 +108,22 @@
 <ul>
 <li>When you import a per-keyboard settings file, you can choose the first layer to import into. Settings can be added while your existing layers are kept.</li>
 </ul>
+<h4 id="help">Help</h4>
+<ul>
+<li>Added where to ask (the kasane-MCP server, GitHub Issues, and email) and a note about the keyboard layout setting tool &quot;Mana&quot;.</li>
+<li>Added &quot;In this chapter&quot; (a list of links to the subheadings) at the top of each chapter. Added a print layout.</li>
+<li>Retook the screenshots for the 1.03 screens.</li>
+</ul>
 <p>Bug fixes</p>
 <ul>
 <li>When an exchange file was imported with &quot;Append&quot;, the MACRO and HLP numbers in the replacement of a key override were not renumbered.</li>
 <li>In English, the Ro key (<code>KC_RO</code>) showed &quot;Ro&quot; instead of &quot;_&quot; (Issue #3).</li>
 <li>Editor: some keys with a key override that has active layers did not get the &quot;R&quot; mark.</li>
+<li>In shared settings, selecting a keyboard other than the main one and applying replaced the shared settings with that keyboard's old contents (Issue #5).</li>
+<li>When applying, old macros and key overrides left in the saved settings were not cleared, so the screen and the actual behavior disagreed.</li>
+<li>&quot;Press to identify&quot; could not recognize a keyboard when you reopened it right after closing it.</li>
+<li>When the tray turned remapping OFF temporarily (for example for a per-app layer rule), other keyboards sharing the settings stayed OFF.</li>
+<li>Fixed a wrong description in <code>TUTORIAL-CLI.md</code> of the response of <code>--list</code> when the license is not valid (Issue #6).</li>
 </ul>
 <h3 id="section-1">2026-11-17 1.02</h3>
 <p>New features</p>

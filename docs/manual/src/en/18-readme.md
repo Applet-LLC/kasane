@@ -12,7 +12,7 @@ The installation steps are also in [1. Installation](01-install.html) of this he
 <a id="history"></a>
 ## Version history
 
-### 2026-12-03 1.03
+### 2026-12-04 1.03
 
 New features and changes
 
@@ -22,10 +22,23 @@ New features and changes
 - The Subscription and Pro editions now use the same binaries. In License Manager, you can switch the license by entering another license key (Free, Trial, Subscription, or Pro).
 - License Manager and About show the edition of the current license. License Manager can be started from About.
 - KeymapTool: added `--license-status` (license state and edition).
+- The installer's product name is now "kasane" (the word "Subscription" was removed). The distributed zip is named `kasane.zip`.
+- Revised the license agreement to match the four kinds of license keys.
+- Pro no longer checks its license again every 24 hours.
+- So that keyboards keep their sharing scope when you move from the Free edition to a paid edition, the editor now records the sharing scope when it starts and when you apply.
+- Upgrading from Pro 1.02 or earlier requires uninstalling first. Added the steps to chapter 1 of the help.
+- In the Free edition, importing a settings file exported with a paid edition now explains that the sharing scope is not imported (it used to show "Access is denied").
 
 #### Priority keyboard
 
 - Added the priority keyboard settings. Input can be stopped from keyboards other than the priority keyboard in use, and from keyboards that are not registered. The built-in keyboard can also be stopped only while an external keyboard is in use. It can be turned on and off with a helper action, and set from KeymapTool (`--priority-status`, `--priority-set`, and others).
+
+#### Shared settings and the main keyboard
+
+- Settings shared with "Share across all keyboards" or "Share across the same model" are now made on one keyboard, the main keyboard (Issue #5). When you select a keyboard other than the main one, the main keyboard's settings are shown read-only. You can move the main keyboard with "Make this the main keyboard".
+- Apply and OFF in the editor now reach all connected keyboards in the same scope (before, only apply in the Free edition did). When you change the sharing scope, the main keyboard's settings of the new scope are applied right away.
+- The Sharing scope tab of the Settings dialog now has a list of the connected keyboards and their sharing scope.
+- The editor now opens with the keyboard you selected last time (before, with the first keyboard in the list).
 
 #### Text input and IME operations
 
@@ -36,7 +49,7 @@ New features and changes
 
 #### Key override extensions
 
-- Key overrides now have "Active layers". An override can work only while a layer you chose is on (the editor, `layers=` in KeymapTool, and exchange files).
+- Key overrides now have "Active layers". An override can work only while a layer you chose is on (the editor, `layers=` in KeymapTool, and exchange files) (Issue #4).
 - Nodoka import: assignments with a modifier held, inside window and `&Prefix` keymaps, are now converted to key overrides with active layers.
 - Emacs-style setup example: added a version for switching Excel sheets (`emacs-excel.kasane.json`).
 
@@ -44,11 +57,22 @@ New features and changes
 
 - When you import a per-keyboard settings file, you can choose the first layer to import into. Settings can be added while your existing layers are kept.
 
+#### Help
+
+- Added where to ask (the kasane-MCP server, GitHub Issues, and email) and a note about the keyboard layout setting tool "Mana".
+- Added "In this chapter" (a list of links to the subheadings) at the top of each chapter. Added a print layout.
+- Retook the screenshots for the 1.03 screens.
+
 Bug fixes
 
 - When an exchange file was imported with "Append", the MACRO and HLP numbers in the replacement of a key override were not renumbered.
 - In English, the Ro key (`KC_RO`) showed "Ro" instead of "_" (Issue #3).
 - Editor: some keys with a key override that has active layers did not get the "R" mark.
+- In shared settings, selecting a keyboard other than the main one and applying replaced the shared settings with that keyboard's old contents (Issue #5).
+- When applying, old macros and key overrides left in the saved settings were not cleared, so the screen and the actual behavior disagreed.
+- "Press to identify" could not recognize a keyboard when you reopened it right after closing it.
+- When the tray turned remapping OFF temporarily (for example for a per-app layer rule), other keyboards sharing the settings stayed OFF.
+- Fixed a wrong description in `TUTORIAL-CLI.md` of the response of `--list` when the license is not valid (Issue #6).
 
 ### 2026-11-17 1.02
 
