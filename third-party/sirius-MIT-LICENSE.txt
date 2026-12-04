@@ -1,4 +1,4 @@
-天狼 sirius  http://www.sirius.spline.tv/wiki/WikiStart
+﻿天狼 sirius  http://www.sirius.spline.tv/wiki/WikiStart
 The MIT License
 Copyright (C) 2008-2010, MATSUMOTO Reiji <matsumoto@spline.oc.to>
 
