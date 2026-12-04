@@ -6,7 +6,7 @@ kasane is a tool that changes how the keys on a Windows keyboard behave. For eac
 
 Key input is handled by a keyboard filter driver (`kbdlayer.sys`).
 
-Because it uses a keyboard class filter driver, kasane can do things that are hard for ordinary key remapping apps built on user-mode low-level keyboard hooks. For text output in user mode it also runs with uiAccess set to true, so it can send keys to apps running with different privileges, which `SendInput()` fails to reach. Version 1.03 adds a Free edition: anyone can get a Free edition license key from Gumroad at no cost.
+Because it uses a keyboard class filter driver, kasane achieves stable key handling across the whole system, which is hard for ordinary key remapping apps built on user-mode low-level keyboard hooks. For text input in user mode it also uses a resident tool with uiAccess="true", so it can send keys to applications at a higher integrity level, which `SendInput()` cannot reach because of UIPI restrictions. Version 1.03 adds a Free edition: anyone can get a Free edition license key from Gumroad at no cost.
 
 ![The kasane editor](docs/manual/img/ja/editor-main-admin.png)
 
