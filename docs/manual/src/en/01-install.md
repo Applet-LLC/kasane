@@ -13,7 +13,7 @@ You can get a license key from these pages.
 | Subscription | <https://applet.gumroad.com/l/crijiq> |
 | Pro | <https://applet.gumroad.com/l/icbqj> |
 
-> Upgrading from Pro 1.02 or earlier (installing over it) is stopped by a check in the installer and fails. Export your settings, uninstall, and then install this version. You can restore the settings with Import afterwards ([14. Import and Export](14-import-export.html), [15. Backup and Migration](15-backup-migrate.html)).
+> You cannot install over Pro 1.02 or earlier. The installer stops with a check and fails. Uninstall the current version, and then install this version. The steps are in "[Upgrading from Pro 1.02 or earlier](#upgrade-from-pro)" in this chapter.
 
 ## What you need
 
@@ -132,9 +132,25 @@ Enter the license key in License Manager and activate it ([3. License Activation
 
 ## Overwrite installation
 
-You can install a newer version directly over the old one. You do not need to uninstall. The driver settings and the license carry over. However, you cannot install over Pro 1.02 or earlier (see the note at the top of this chapter).
+You can install a newer version directly over the old one. You do not need to uninstall. The driver settings and the license carry over. However, you cannot install over Pro 1.02 or earlier (see "[Upgrading from Pro 1.02 or earlier](#upgrade-from-pro)" below).
 
 Before an overwrite, an uninstall, or a repair, the installer stops the tray automatically.
+
+<a id="upgrade-from-pro"></a>
+## Upgrading from Pro 1.02 or earlier
+
+You cannot install this version over Pro 1.02 or earlier. The installer stops with a check and fails. Follow the steps below to uninstall the current version and then install this one. Your settings carry over in the file you export.
+
+1. Check where your settings folder is. In the editor, open **Settings...** and note the location of the settings folder on the **Data folder** tab ("Data folder" in [13. Settings Dialog](13-settings.html)). If the environment variable `KASANE` is empty and you use `%LOCALAPPDATA%\applet\kasane`, you do not need to note anything. Uninstalling removes the environment variable `KASANE`, so if you had specified a location, you enter it again in the installer later.
+2. Export your settings. On the **Export** tab of **Import / Export...**, choose **Everything** as the scope and **kasane settings file (*.kasane.json)** as the format. Be sure to check **Include recovery settings**. If you use helper settings, also check **Include helper settings**, and if you have calibrated, also check **Include measured scan codes**. When you press **Export...**, the default save location is `kasane-recovery.kasane.json` in the settings folder. Save it without changing the name or the location ([14. Import and Export](14-import-export.html)).
+3. Press **OFF** in the editor, uninstall, and restart Windows ([2. Uninstallation](02-uninstall.html)). The settings folder is not deleted by uninstalling.
+4. After the restart, install this version (1.03 or later). The "Settings folder" and "Import settings file" screens go as follows, depending on the result of step 1.
+   - If you noted a location in step 1: enter that folder on the "Settings folder" screen. The installer finds `kasane-recovery.kasane.json`, and on the "Import settings file" screen **Import a settings file** is already checked. Go on as it is.
+   - If you did not need to note anything: leave the "Settings folder" screen empty and go on. In this case, the installer does not look for the file. On the "Import settings file" screen, check **Import a settings file** and enter a full path such as `C:\Users\(user name)\AppData\Local\applet\kasane\kasane-recovery.kasane.json`.
+5. After the installation, restart Windows. When you sign in, License Manager opens. Enter your license key and activate it ([3. License Activation](03-license.html)). Each activation adds 1 to the usage count of the key.
+6. After the license is activated, reconnect the keyboard or restart Windows, and remapping becomes available.
+
+For the settings that are restored to the driver by the import, see "Import settings file" in this chapter.
 
 ## Silent installation
 

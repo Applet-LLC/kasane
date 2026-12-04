@@ -44,6 +44,7 @@
 <li><a href="#steps">Steps</a><ul><li><a href="#run-install-kasane.exe">1. Run Install-kasane.exe</a></li><li><a href="#follow-the-setup-wizard">2. Follow the setup wizard</a></li><li><a href="#run-the-installation">3. Run the installation</a></li><li><a href="#restart">4. Restart</a></li><li><a href="#activate-the-license-and-restart-again">5. Activate the license and restart again</a></li></ul></li>
 <li><a href="#what-is-installed">What is installed</a></li>
 <li><a href="#overwrite-installation">Overwrite installation</a></li>
+<li><a href="#upgrade-from-pro">Upgrading from Pro 1.02 or earlier</a></li>
 <li><a href="#silent-installation">Silent installation</a></li>
 <li><a href="#troubleshooting">If something goes wrong</a><ul><li><a href="#causes-of-error-1722">Causes of error 1722</a></li></ul></li>
 </ul></nav>
@@ -78,7 +79,7 @@
 </tbody>
 </table>
 <blockquote>
-<p>Upgrading from Pro 1.02 or earlier (installing over it) is stopped by a check in the installer and fails. Export your settings, uninstall, and then install this version. You can restore the settings with Import afterwards (<a href="14-import-export.html">14. Import and Export</a>, <a href="15-backup-migrate.html">15. Backup and Migration</a>).</p>
+<p>You cannot install over Pro 1.02 or earlier. The installer stops with a check and fails. Uninstall the current version, and then install this version. The steps are in &quot;<a href="#upgrade-from-pro">Upgrading from Pro 1.02 or earlier</a>&quot; in this chapter.</p>
 </blockquote>
 <h2 id="what-you-need">What you need</h2>
 <ul>
@@ -206,8 +207,25 @@
 </tbody>
 </table>
 <h2 id="overwrite-installation">Overwrite installation</h2>
-<p>You can install a newer version directly over the old one. You do not need to uninstall. The driver settings and the license carry over. However, you cannot install over Pro 1.02 or earlier (see the note at the top of this chapter).</p>
+<p>You can install a newer version directly over the old one. You do not need to uninstall. The driver settings and the license carry over. However, you cannot install over Pro 1.02 or earlier (see &quot;<a href="#upgrade-from-pro">Upgrading from Pro 1.02 or earlier</a>&quot; below).</p>
 <p>Before an overwrite, an uninstall, or a repair, the installer stops the tray automatically.</p>
+<p><a id="upgrade-from-pro"></a></p>
+<h2 id="upgrading-from-pro-1.02-or-earlier">Upgrading from Pro 1.02 or earlier</h2>
+<p>You cannot install this version over Pro 1.02 or earlier. The installer stops with a check and fails. Follow the steps below to uninstall the current version and then install this one. Your settings carry over in the file you export.</p>
+<ol>
+<li>Check where your settings folder is. In the editor, open <strong>Settings...</strong> and note the location of the settings folder on the <strong>Data folder</strong> tab (&quot;Data folder&quot; in <a href="13-settings.html">13. Settings Dialog</a>). If the environment variable <code>KASANE</code> is empty and you use <code>%LOCALAPPDATA%\applet\kasane</code>, you do not need to note anything. Uninstalling removes the environment variable <code>KASANE</code>, so if you had specified a location, you enter it again in the installer later.</li>
+<li>Export your settings. On the <strong>Export</strong> tab of <strong>Import / Export...</strong>, choose <strong>Everything</strong> as the scope and <strong>kasane settings file (*.kasane.json)</strong> as the format. Be sure to check <strong>Include recovery settings</strong>. If you use helper settings, also check <strong>Include helper settings</strong>, and if you have calibrated, also check <strong>Include measured scan codes</strong>. When you press <strong>Export...</strong>, the default save location is <code>kasane-recovery.kasane.json</code> in the settings folder. Save it without changing the name or the location (<a href="14-import-export.html">14. Import and Export</a>).</li>
+<li>Press <strong>OFF</strong> in the editor, uninstall, and restart Windows (<a href="02-uninstall.html">2. Uninstallation</a>). The settings folder is not deleted by uninstalling.</li>
+<li>After the restart, install this version (1.03 or later). The &quot;Settings folder&quot; and &quot;Import settings file&quot; screens go as follows, depending on the result of step 1.
+<ul>
+<li>If you noted a location in step 1: enter that folder on the &quot;Settings folder&quot; screen. The installer finds <code>kasane-recovery.kasane.json</code>, and on the &quot;Import settings file&quot; screen <strong>Import a settings file</strong> is already checked. Go on as it is.</li>
+<li>If you did not need to note anything: leave the &quot;Settings folder&quot; screen empty and go on. In this case, the installer does not look for the file. On the &quot;Import settings file&quot; screen, check <strong>Import a settings file</strong> and enter a full path such as <code>C:\Users\(user name)\AppData\Local\applet\kasane\kasane-recovery.kasane.json</code>.</li>
+</ul>
+</li>
+<li>After the installation, restart Windows. When you sign in, License Manager opens. Enter your license key and activate it (<a href="03-license.html">3. License Activation</a>). Each activation adds 1 to the usage count of the key.</li>
+<li>After the license is activated, reconnect the keyboard or restart Windows, and remapping becomes available.</li>
+</ol>
+<p>For the settings that are restored to the driver by the import, see &quot;Import settings file&quot; in this chapter.</p>
 <h2 id="silent-installation">Silent installation</h2>
 <p>You can install without showing any screens by using <code>msiexec</code>. Pass the settings folder and the settings file import with these properties.</p>
 <table>
