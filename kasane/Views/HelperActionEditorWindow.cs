@@ -92,7 +92,7 @@ public sealed class HelperActionEditorWindow : Window
     private readonly StackPanel _pausePanel = new();
     private readonly StackPanel _priorityPanel = new();
     private readonly ComboBox _priorityOp = new() { Name = "ActionPriorityOp", Width = 300 };
-    private readonly TextBlock _pathLabel = new() { Text = "Path", Width = 100, VerticalAlignment = VerticalAlignment.Center };
+    private readonly TextBlock _pathLabel = new() { Text = "Path", MinWidth = 100, VerticalAlignment = VerticalAlignment.Center };
     private readonly StackPanel _argsRow;
     private readonly StackPanel _workDirRow;
     private readonly TextBlock _status = new() { Name = "ActionStatus", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
@@ -142,6 +142,7 @@ public sealed class HelperActionEditorWindow : Window
         var pathRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 3, 0, 3) };
         pathRow.Children.Add(_pathLabel);
         pathRow.Children.Add(_path);
+        A11y.BindLabel(_pathLabel, _path);
         var browse = new Button { Name = "BrowseButton", Content = Loc.T("参照...", "Browse..."), MinWidth = 70, Margin = new Thickness(6, 0, 0, 0) };
         browse.Click += (_, _) => Browse();
         pathRow.Children.Add(browse);
@@ -182,7 +183,8 @@ public sealed class HelperActionEditorWindow : Window
         var wrap = new WrapPanel { ToolTip = Loc.T("対象は、そのキーを押したキーボードです", "Applies to the keyboard on which the key was pressed") };
         for (int i = 0; i < _layers.Length; i++)
         {
-            _layers[i] = new CheckBox { Name = $"ActionLayer{i}", Content = i.ToString(), Width = 54, Margin = new Thickness(0, 2, 0, 2) };
+            _layers[i] = new CheckBox { Name = $"ActionLayer{i}", Content = i.ToString(), MinWidth = 54, Margin = new Thickness(0, 2, 0, 2) };
+            System.Windows.Automation.AutomationProperties.SetName(_layers[i], Loc.T($"レイヤー {i}", $"Layer {i}"));
             _layers[i].Click += (_, _) => Revalidate();
             wrap.Children.Add(_layers[i]);
         }

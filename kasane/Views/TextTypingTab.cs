@@ -59,6 +59,7 @@ internal sealed class TextTypingTab : HelperTabBase
 
         var addRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 3, 0, 3) };
         addRow.Children.Add(new TextBlock { Text = Loc.T("レイヤー", "Layer"), MinWidth = 190, VerticalAlignment = VerticalAlignment.Center, ToolTip = layerTip });
+        System.Windows.Automation.AutomationProperties.SetName(_layerBox, Loc.T("上書きを足すレイヤー", "Layer to add an override for"));
         _layerBox.ToolTip = Loc.T("上書きを足すレイヤーを選んで、「追加」を押します。何度でも足せます", "Choose a layer to add an override for, then press Add. You can add as many as you like");
         _addLayer.ToolTip = _layerBox.ToolTip;
         _addLayer.Margin = new Thickness(6, 0, 0, 0);

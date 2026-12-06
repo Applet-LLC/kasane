@@ -64,7 +64,8 @@ public sealed class AppRuleEditorWindow : Window
         var wrap = new WrapPanel();
         for (int i = 0; i < KbdLayerLayers; i++)
         {
-            _layers[i] = new CheckBox { Name = $"RuleLayer{i}", Content = i.ToString(), Width = 54, Margin = new Thickness(0, 2, 0, 2) };
+            _layers[i] = new CheckBox { Name = $"RuleLayer{i}", Content = i.ToString(), MinWidth = 54, Margin = new Thickness(0, 2, 0, 2) };
+            System.Windows.Automation.AutomationProperties.SetName(_layers[i], Loc.T($"レイヤー {i}", $"Layer {i}"));
             _layers[i].Click += (_, _) => Revalidate();
             wrap.Children.Add(_layers[i]);
         }

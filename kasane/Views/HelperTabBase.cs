@@ -31,7 +31,10 @@ internal abstract class HelperTabBase
                                 "This keyboard's settings are used before the shared ones. Changes are saved with OK");
         _deviceRadio = new RadioButton { Name = idPrefix + "ScopeDevice", Content = Loc.T("このキーボード", "This keyboard"), GroupName = idPrefix + "Scope", Margin = new Thickness(0, 0, 16, 0), ToolTip = scopeTip };
         _globalRadio = new RadioButton { Name = idPrefix + "ScopeGlobal", Content = Loc.T("全キーボード共通", "All keyboards (shared)"), GroupName = idPrefix + "Scope", ToolTip = scopeTip };
-        var scopeBar = new StackPanel { Orientation = Orientation.Horizontal };
+        // 「対象:」のラベルは別の TextBlock なので、スクリーンリーダーには各ラジオが「このキーボード」とだけ読まれる。名前に「対象」を含める。
+        System.Windows.Automation.AutomationProperties.SetName(_deviceRadio, Loc.T("対象: このキーボード", "Target: This keyboard"));
+        System.Windows.Automation.AutomationProperties.SetName(_globalRadio, Loc.T("対象: 全キーボード共通", "Target: All keyboards (shared)"));
+        var scopeBar = new WrapPanel();
         scopeBar.Children.Add(new TextBlock { Text = Loc.T("対象:", "Target:"), Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center });
         scopeBar.Children.Add(_deviceRadio);
         scopeBar.Children.Add(_globalRadio);
@@ -82,16 +85,28 @@ internal abstract class HelperTabBase
     }
 
     protected static Button Btn(string name, string text, double width = 80) =>
-        new() { Name = name, Content = text, Width = width, Margin = new Thickness(0, 0, 6, 0) };
+        new() { Name = name, Content = text, MinWidth = width, Padding = new Thickness(8, 1, 8, 1), Margin = new Thickness(0, 0, 6, 2) };
 
     protected static ListBox ListBoxOf(string name, double height) =>
         new() { Name = name, Height = height, FontFamily = new FontFamily("Consolas"), Margin = new Thickness(0, 4, 0, 4) };
 
-    protected static StackPanel Buttons(params Button[] buttons)
+    protected static Panel Buttons(params Button[] buttons)
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8) };
+        var row = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
         foreach (var b in buttons) row.Children.Add(b);
         return row;
+    }
+
+    /// <summary>一覧に名前を付け、Enter で編集を開く（設定画面の既定ボタン OK が押されてしまわないように、Enter はここで受ける）。</summary>
+    protected static void Describe(ListBox list, string name, Action edit)
+    {
+        System.Windows.Automation.AutomationProperties.SetName(list, name);
+        list.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != System.Windows.Input.Key.Enter || list.SelectedIndex < 0) return;
+            e.Handled = true;
+            edit();
+        };
     }
 
     protected bool Confirm(string message) =>

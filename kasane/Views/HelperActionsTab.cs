@@ -56,12 +56,14 @@ internal sealed class HelperActionsTab : HelperTabBase
         _upAction.Click += (_, _) => MoveAction(-1);
         _downAction.Click += (_, _) => MoveAction(+1);
         _actions.MouseDoubleClick += (_, _) => EditAction();
+        Describe(_actions, Loc.T("動作の一覧", "Actions list"), EditAction);
         _actions.SelectionChanged += (_, _) => UpdateButtons();
         _addTrigger.Click += (_, _) => AddTrigger();
         _editTrigger.Click += (_, _) => EditTrigger();
         _copyTrigger.Click += (_, _) => CopyTrigger();
         _deleteTrigger.Click += (_, _) => DeleteTrigger();
         _triggers.MouseDoubleClick += (_, _) => EditTrigger();
+        Describe(_triggers, Loc.T("トリガーの一覧", "Triggers list"), EditTrigger);
         _triggers.SelectionChanged += (_, _) => UpdateButtons();
         Init();
     }

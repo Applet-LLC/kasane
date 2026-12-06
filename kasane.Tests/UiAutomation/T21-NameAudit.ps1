@@ -60,6 +60,33 @@ try {
         Invoke-Element (Find-ChildByAutomationId $ed "CancelButton")
         Start-Sleep -Milliseconds 500
     }
+
+    # 設定画面の全タブ（選んでいないタブは UIA のツリーに出ないので、順に選ぶ）。
+    $before = Get-AllTopWindowHandles $proc.Id
+    Invoke-Element (Find-ChildByAutomationId $main "BtnSettings")
+    $set = Find-NewTopWindow $proc.Id $before -timeoutMs 6000
+    Start-Sleep -Milliseconds 700
+    foreach ($tab in @("TabGeneral","TabFeatures","TabTiming","TabImeLayer","TabHelper","TabAppRules","TabTextTyping","TabEmergency","TabPriority","TabScope","TabDataDir","TabI8042","TabDesktop","TabAbout")) {
+        Select-TabById $set $tab; Start-Sleep -Milliseconds 500
+        $bad = @(Get-Unnamed $set)
+        "  settings $tab`: unnamed = $($bad -join ', ')"
+        Chk "settings $tab`: every operable element has a name" ($bad.Count -eq 0)
+    }
+    # 3つの編集画面（ヘルパー動作・アプリ別レイヤー）。ニコラは、NICOLA の設定を持つときだけ開くので、ここでは扱わない。
+    foreach ($pair in @(@("TabHelper","AddActionButton"), @("TabAppRules","AddRuleButton"))) {
+        Select-TabById $set $pair[0]; Start-Sleep -Milliseconds 400
+        $before = Get-AllTopWindowHandles $proc.Id
+        Invoke-Element (Find-ChildByAutomationId $set $pair[1])
+        $ed = Find-NewTopWindow $proc.Id $before -timeoutMs 6000
+        Start-Sleep -Milliseconds 700
+        $bad = @(Get-Unnamed $ed)
+        "  $($pair[1]) editor: unnamed = $($bad -join ', ')"
+        Chk "$($pair[1]) editor: every operable element has a name" ($bad.Count -eq 0)
+        Invoke-Element (Find-ChildByAutomationId $ed "CancelButton")
+        Start-Sleep -Milliseconds 500
+    }
+    Invoke-Element (Find-ChildByAutomationId $set "CancelButton")
+    Start-Sleep -Milliseconds 400
 }
 catch { "EXCEPTION: $($_ | Out-String)"; $fail++ }
 finally { if ($proc -and -not $proc.HasExited) { Stop-Process -Id $proc.Id -Force } }

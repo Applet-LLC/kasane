@@ -36,6 +36,7 @@ internal sealed class AppRulesTab : HelperTabBase
         _down.Click += (_, _) => Move(1);
         _toggle.Click += (_, _) => Toggle();
         _rules.MouseDoubleClick += (_, _) => Edit();
+        Describe(_rules, Loc.T("アプリ別レイヤーの規則の一覧", "Per-app layer rules list"), Edit);
         _rules.SelectionChanged += (_, _) => UpdateButtons();
         Init();
     }

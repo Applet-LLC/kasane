@@ -40,6 +40,8 @@ public sealed class SettingsDialog : Window
     private readonly uint _uniqId;      // 0 = オフライン
     private readonly bool _canWrite;
     private readonly TabControl _tabs = new() { Name = "SettingsTabs" };
+    private readonly TextBlock _errorIcon = new() { Margin = new Thickness(0, 6, 6, 0), VerticalAlignment = VerticalAlignment.Top };
+    private readonly DockPanel _errorRow = new();
     private readonly TextBlock _error = new() { Name = "SettingsError", Foreground = AppTheme.Palette.ErrorText, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
 
     // 機能
@@ -149,9 +151,12 @@ public sealed class SettingsDialog : Window
 
         var root = new DockPanel { Margin = new Thickness(10) };
         DockPanel.SetDock(buttons, Dock.Bottom);
-        DockPanel.SetDock(_error, Dock.Bottom);
+        DockPanel.SetDock(_errorIcon, Dock.Left);
+        _errorRow.Children.Add(_errorIcon);
+        _errorRow.Children.Add(_error);
+        DockPanel.SetDock(_errorRow, Dock.Bottom);
         root.Children.Add(buttons);
-        root.Children.Add(_error);
+        root.Children.Add(_errorRow);
         root.Children.Add(_tabs);
         Content = root;
     }
@@ -260,11 +265,14 @@ public sealed class SettingsDialog : Window
         panel.Children.Add(new TextBlock { Name = "AboutVersion", Text = Loc.T($"バージョン {AppInfo.VersionText}", $"Version {AppInfo.VersionText}"), FontSize = 15, Margin = new Thickness(0, 6, 0, 0) });
         panel.Children.Add(new TextBlock { Name = "AboutBuildTime", Text = Loc.T($"ビルド日時 {AppInfo.BuildTimeText}", $"Build time {AppInfo.BuildTimeText}"), Margin = new Thickness(0, 4, 0, 0) });
         // 実行しているファイルの、インストール先を含むフルパス（長くても折り返して、選んでコピーできる）。
-        panel.Children.Add(new TextBox
+        var aboutPath = new TextBox
         {
             Name = "AboutPath", Text = AppInfo.ExePath, IsReadOnly = true, BorderThickness = new Thickness(0), Background = Brushes.Transparent,
             Foreground = AppTheme.Palette.SubText, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(-2, 6, 0, 0),
-        });
+        };
+        // 読み取り専用でも、Tab で届いて選べる。名前がないと「名前のない編集」と読まれる。
+        System.Windows.Automation.AutomationProperties.SetName(aboutPath, Loc.T("実行ファイルの場所", "Executable location"));
+        panel.Children.Add(aboutPath);
         var link = new System.Windows.Documents.Hyperlink(new System.Windows.Documents.Run(AppInfo.Website)) { NavigateUri = new Uri(AppInfo.Website) };
         link.RequestNavigate += (_, e) =>
         {
@@ -1054,10 +1062,14 @@ public sealed class SettingsDialog : Window
 
         var variableBox = new TextBox { Name = "DataDirVariable", Text = variable, IsReadOnly = true, Margin = new Thickness(0, 0, 0, 4) };
         var effectiveBox = new TextBox { Name = "DataDirEffective", Text = effective, IsReadOnly = true, Margin = new Thickness(0, 0, 0, 4) };
-        panel.Children.Add(new TextBlock { Text = Loc.T("環境変数 KASANE の値:", "Value of the KASANE environment variable:") });
+        var variableLabel = new TextBlock { Text = Loc.T("環境変数 KASANE の値:", "Value of the KASANE environment variable:") };
+        var effectiveLabel = new TextBlock { Text = Loc.T("いま使っている保存先:", "Folder in use:") };
+        panel.Children.Add(variableLabel);
         panel.Children.Add(variableBox);
-        panel.Children.Add(new TextBlock { Text = Loc.T("いま使っている保存先:", "Folder in use:") });
+        panel.Children.Add(effectiveLabel);
         panel.Children.Add(effectiveBox);
+        A11y.BindLabel(variableLabel, variableBox);
+        A11y.BindLabel(effectiveLabel, effectiveBox);
 
         var open = new Button { Name = "DataDirOpenButton", Content = Loc.T("フォルダを開く", "Open folder"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0), Padding = new Thickness(8, 2, 8, 2) };
         var status = Status("DataDirStatus");
@@ -1345,10 +1357,14 @@ public sealed class SettingsDialog : Window
 
     private bool Commit()
     {
-        void Fail(string tab, string message)
+        // 該当のタブへ移り、エラーを読み上げ、欄（無ければタブ）にフォーカスを置く。Tab 一回で、直す欄へ届く。
+        void Fail(string tab, string message, Control? field = null)
         {
-            _tabs.SelectedItem = _tabs.Items.Cast<TabItem>().First(item => item.Name == tab);
-            _error.Text = message;
+            var item = _tabs.Items.Cast<TabItem>().First(i => i.Name == tab);
+            _tabs.SelectedItem = item;
+            _error.Tag = null; // 同じ文でも、押すたびに読み上げる
+            StatusStyle.ShowMessage(_errorIcon, _error, StatusKind.Error, message);
+            Dispatcher.BeginInvoke(() => { if (field == null || !field.Focus()) item.Focus(); }, System.Windows.Threading.DispatcherPriority.Input);
         }
 
         // 緊急解除の入力は、ここでドライバへ反映する（空なら変更しない）。不正なら緊急解除タブで止める。
@@ -1368,18 +1384,19 @@ public sealed class SettingsDialog : Window
         if (!uint.TryParse(_tap.Text, out var t) || !uint.TryParse(_combo.Text, out var c) || !uint.TryParse(_tapDance.Text, out var d)
             || t > 10000 || c > 10000 || d > 10000)
         {
-            Fail("TabTiming", Loc.T("TapTerm・ComboTerm・TapDanceTerm は0〜10000の整数で入力してください。", "Enter an integer from 0 to 10000 for TapTerm, ComboTerm, and TapDanceTerm."));
+            Fail("TabTiming", Loc.T("TapTerm・ComboTerm・TapDanceTerm は0〜10000の整数で入力してください。", "Enter an integer from 0 to 10000 for TapTerm, ComboTerm, and TapDanceTerm."),
+                !uint.TryParse(_tap.Text, out var t0) || t0 > 10000 ? _tap : !uint.TryParse(_combo.Text, out var c0) || c0 > 10000 ? _combo : _tapDance);
             return false;
         }
         uint q = KbdLayerClient.QuickTapTermDisabled;
         if (_quickEnabled.IsChecked == true && (!uint.TryParse(_quick.Text, out q) || q > 10000))
         {
-            Fail("TabTiming", Loc.T("Quick Tap は0〜10000の整数で入力してください。", "Enter an integer from 0 to 10000 for Quick Tap."));
+            Fail("TabTiming", Loc.T("Quick Tap は0〜10000の整数で入力してください。", "Enter an integer from 0 to 10000 for Quick Tap."), _quick);
             return false;
         }
         if (!uint.TryParse(_tt.Text, out var n) || n > KbdLayerClient.MaxTappingToggle)
         {
-            Fail("TabTiming", Loc.T($"TT の回数は0〜{KbdLayerClient.MaxTappingToggle}の整数で入力してください。", $"Enter an integer from 0 to {KbdLayerClient.MaxTappingToggle} for the TT count."));
+            Fail("TabTiming", Loc.T($"TT の回数は0〜{KbdLayerClient.MaxTappingToggle}の整数で入力してください。", $"Enter an integer from 0 to {KbdLayerClient.MaxTappingToggle} for the TT count."), _tt);
             return false;
         }
         if (_nicolaMode.SelectedIndex == 1 && _nicola != null)
