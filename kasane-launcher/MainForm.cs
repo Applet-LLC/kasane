@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Windows.Forms.Automation;
 #if KASANE_PRO
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
@@ -55,8 +56,9 @@ public sealed class MainForm : Form
         MaximizeBox = false;
         MinimizeBox = false;
         StartPosition = FormStartPosition.CenterScreen;
-        AutoScaleMode = AutoScaleMode.Font;
-        Font = new Font("Yu Gothic UI", 9f, FontStyle.Regular, GraphicsUnit.Point);
+        AutoScaleMode = AutoScaleMode.Dpi;
+        // 固定のフォントではなく、Windows の「文字のサイズ」とシステムのフォントに従う（大きい文字の設定で読めるように）。
+        Font = SystemFonts.MessageBoxFont ?? Font;
         Padding = new Padding(16);
         try
         {
@@ -73,8 +75,10 @@ public sealed class MainForm : Form
             TextAlign = ContentAlignment.MiddleRight,
             Anchor = AnchorStyles.Top | AnchorStyles.Right,
             Margin = new Padding(0, 0, 0, 8),
+            TabIndex = 0,
         };
-        _languageLink.Click += (_, _) =>
+        // Click ではなく LinkClicked にする（Enter・Space でも動く。Click だとマウスだけ）。
+        _languageLink.LinkClicked += (_, _) =>
         {
             Strings.IsJapanese = !Strings.IsJapanese;
             ApplyLanguage();
@@ -101,7 +105,7 @@ public sealed class MainForm : Form
             AutoSize = true,
             MaximumSize = new Size(420, 0),
             Margin = new Padding(0, 0, 0, 8),
-            ForeColor = Color.DimGray,
+            ForeColor = SystemColors.ControlText,
             MinimumSize = new Size(420, 32),
         };
 
@@ -112,6 +116,7 @@ public sealed class MainForm : Form
             MinimumSize = new Size(100, 30),
             Padding = new Padding(8, 2, 8, 2),
             Margin = new Padding(0, 0, 8, 0),
+            TabIndex = 3,
         };
         _installButton.Click += OnInstallClicked;
 
@@ -124,6 +129,7 @@ public sealed class MainForm : Form
             // Margin を明示しないと Button の既定値 Padding(3,3,3,3) が付き、
             // 上マージン 0 の _installButton より 3px 下にずれて見えていた。
             Margin = new Padding(0, 0, 0, 0),
+            TabIndex = 4,
         };
         _cancelButton.Click += (_, _) => Close();
 
@@ -150,8 +156,9 @@ public sealed class MainForm : Form
         root.Controls.Add(languageRow);
         root.Controls.Add(_description);
 #if KASANE_PRO
-        _keyLabel = new Label { AutoSize = true, Margin = new Padding(0, 0, 0, 4) };
-        _keyBox = new TextBox { Width = 420, Margin = new Padding(0, 0, 0, 12), MaxLength = 128 };
+        // ラベルは入力欄の直前（TabIndex が1つ前）に置き、アクセスキー（&K）でキー欄へ移れるようにする。
+        _keyLabel = new Label { AutoSize = true, Margin = new Padding(0, 0, 0, 4), UseMnemonic = true, TabIndex = 1 };
+        _keyBox = new TextBox { Width = 420, Margin = new Padding(0, 0, 0, 12), MaxLength = 128, TabIndex = 2 };
         root.Controls.Add(_keyLabel);
         root.Controls.Add(_keyBox);
 #endif
@@ -173,9 +180,12 @@ public sealed class MainForm : Form
     {
         Text = Strings.WindowTitle;
         _languageLink.Text = Strings.LanguageSwitchLabel;
+        _languageLink.AccessibleName = Strings.LanguageSwitchAccessibleName;
+        ApplyHighContrastColors();
         _description.Text = Strings.Description;
 #if KASANE_PRO
         _keyLabel.Text = Strings.KeyLabel;
+        _keyBox.AccessibleName = Strings.KeyLabel.Replace("&", "").TrimEnd(':', '：');
 #endif
         _installButton.Text = Strings.InstallButton;
         _cancelButton.Text = Strings.CancelButton;
@@ -183,14 +193,38 @@ public sealed class MainForm : Form
 
         if (_msiMissing)
         {
-            _statusLabel.ForeColor = Color.Firebrick;
-            _statusLabel.Text = Strings.MsiNotFoundStatus(MsiFileName);
+            _statusLabel.ForeColor = ErrorColor;
+            SetStatusText(Strings.MsiNotFoundStatus(MsiFileName), important: true);
             _installButton.Enabled = false;
         }
         else
         {
             _statusLabel.Text = string.Empty;
         }
+    }
+
+    /// <summary>エラーの文字色。高コントラストではシステムの文字色（独自の色は見えなくなるため）、通常は白地で 4.5:1 以上の暗い赤。</summary>
+    private static Color ErrorColor => SystemInformation.HighContrast ? SystemColors.WindowText : Color.FromArgb(0xA8, 0x1B, 0x1B);
+
+    private void ApplyHighContrastColors()
+    {
+        _languageLink.LinkColor = SystemInformation.HighContrast ? SystemColors.HotTrack : Color.FromArgb(0x00, 0x4F, 0xA8);
+        _languageLink.ActiveLinkColor = _languageLink.LinkColor;
+    }
+
+    /// <summary>状態の文言を変え、スクリーンリーダーへも知らせる（ラベルの文字が変わっただけでは、読み上げられない）。</summary>
+    private void SetStatusText(string text, bool important)
+    {
+        _statusLabel.Text = text;
+        if (string.IsNullOrEmpty(text) || !_statusLabel.IsHandleCreated) return;
+        try
+        {
+            _statusLabel.AccessibilityObject.RaiseAutomationNotification(
+                AutomationNotificationKind.Other,
+                important ? AutomationNotificationProcessing.ImportantAll : AutomationNotificationProcessing.MostRecent,
+                text);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or NotSupportedException or System.Runtime.InteropServices.COMException) { /* 通知できないだけ */ }
     }
 
     /// <summary>
@@ -364,8 +398,8 @@ public sealed class MainForm : Form
 #endif
         _installButton.Enabled = !busy && !_msiMissing;
         _cancelButton.Enabled = !busy;
-        _statusLabel.ForeColor = Color.DimGray;
-        _statusLabel.Text = statusText;
+        _statusLabel.ForeColor = SystemColors.ControlText;
+        SetStatusText(statusText, important: false);
         Cursor = busy ? Cursors.WaitCursor : Cursors.Default;
     }
 }

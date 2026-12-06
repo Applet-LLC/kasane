@@ -165,21 +165,21 @@
     <UI>
       <!-- 設定フォルダ（環境変数 KASANE）。機能ツリー（CustomizeDlg）の次、ImportSettingsDlg の前。 -->
       <Dialog Id="DataDirDlg" Width="370" Height="270" Title="!(loc.DataDirDlg_Title)">
-        <Control Id="BannerBitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="44" TabSkip="no" Text="WixUI_Bmp_Banner" />
+        <Control Id="BannerBitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="44" TabSkip="yes" Text="WixUI_Bmp_Banner" />
         <Control Id="BannerLine" Type="Line" X="0" Y="44" Width="370" Height="0" />
         <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" />
 
         <Control Id="Title" Type="Text" X="15" Y="6" Width="280" Height="15" Transparent="yes" NoPrefix="yes">
           <Text>{\WixUI_Font_Title}!(loc.DataDirDlg_Title)</Text>
         </Control>
-        <Control Id="Description" Type="Text" X="25" Y="23" Width="340" Height="15" Transparent="yes" NoPrefix="yes" Text="!(loc.DataDirDlg_Description)" />
+        <Control Id="Description" Type="Text" X="25" Y="23" Width="340" Height="20" Transparent="yes" NoPrefix="yes" Text="!(loc.DataDirDlg_Description)" />
 
-        <Control Id="Explain" Type="Text" X="25" Y="52" Width="330" Height="75" Text="!(loc.DataDirDlg_Explain)" />
+        <Control Id="Explain" Type="Text" X="25" Y="52" Width="330" Height="82" Text="!(loc.DataDirDlg_Explain)" />
 
-        <Control Id="DirLabel" Type="Text" X="25" Y="135" Width="330" Height="10" Text="!(loc.DataDirDlg_Label)" />
-        <Control Id="KasaneDirEdit" Type="Edit" X="25" Y="147" Width="320" Height="15" Property="KASANE_DIR" Sunken="yes" />
+        <Control Id="DirLabel" Type="Text" X="25" Y="138" Width="330" Height="12" Text="!(loc.DataDirDlg_Label)" />
+        <Control Id="KasaneDirEdit" Type="Edit" X="25" Y="152" Width="320" Height="15" Property="KASANE_DIR" Sunken="yes" />
         <!-- フォルダ選択ダイアログ（CA_BrowseKasaneDir）。選ぶと KASANE_DIR が更新され、上の欄に反映される。 -->
-        <Control Id="BrowseKasaneDir" Type="PushButton" X="25" Y="167" Width="80" Height="17" Text="!(loc.DataDirDlg_Browse)">
+        <Control Id="BrowseKasaneDir" Type="PushButton" X="25" Y="173" Width="80" Height="17" Text="!(loc.DataDirDlg_Browse)">
           <Publish Event="DoAction" Value="CA_BrowseKasaneDir" Order="1">1</Publish>
           <!-- Edit は、カスタムアクションが変えたプロパティを読み直さない（同じダイアログへの NewDialog はエラー 2856 になる）。
                カスタムアクションは選んだパスを KASANE_DIR_PICKED に入れ、コントロールイベントの Property で KASANE_DIR へ移すと、欄に反映される。 -->
@@ -189,7 +189,7 @@
         <Control Id="Back" Type="PushButton" X="192" Y="243" Width="56" Height="17" Text="!(loc.WixUIBack)">
           <Publish Event="NewDialog" Value="CustomizeDlg">1</Publish>
         </Control>
-        <Control Id="Next" Type="PushButton" X="248" Y="243" Width="56" Height="17" Text="!(loc.WixUINext)">
+        <Control Id="Next" Type="PushButton" X="248" Y="243" Width="56" Height="17" Default="yes" Text="!(loc.WixUINext)">
           <Publish Event="DoAction" Value="CA_NormalizeKasaneDir" Order="1">1</Publish>
           <!-- 設定フォルダに kasane-recovery.kasane.json があれば、次の画面で取り込むファイルとして選んでおく（新規インストールのときだけ）。 -->
           <Publish Event="DoAction" Value="CA_FindRecoveryFile" Order="2"><![CDATA[NOT Installed AND NOT WIX_UPGRADE_DETECTED]]></Publish>
@@ -202,32 +202,32 @@
 
       <!-- 設定ファイルの取り込み（既定オフ）。DataDirDlg の次、VerifyReadyDlg の前。Next で、ファイルがあるか確かめる。 -->
       <Dialog Id="ImportSettingsDlg" Width="370" Height="270" Title="!(loc.ImportSettingsDlg_Title)">
-        <Control Id="BannerBitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="44" TabSkip="no" Text="WixUI_Bmp_Banner" />
+        <Control Id="BannerBitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="44" TabSkip="yes" Text="WixUI_Bmp_Banner" />
         <Control Id="BannerLine" Type="Line" X="0" Y="44" Width="370" Height="0" />
         <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" />
 
         <Control Id="Title" Type="Text" X="15" Y="6" Width="280" Height="15" Transparent="yes" NoPrefix="yes">
           <Text>{\WixUI_Font_Title}!(loc.ImportSettingsDlg_Title)</Text>
         </Control>
-        <Control Id="Description" Type="Text" X="25" Y="23" Width="340" Height="15" Transparent="yes" NoPrefix="yes" Text="!(loc.ImportSettingsDlg_Description)" />
+        <Control Id="Description" Type="Text" X="25" Y="23" Width="340" Height="20" Transparent="yes" NoPrefix="yes" Text="!(loc.ImportSettingsDlg_Description)" />
 
         <Control Id="Explain" Type="Text" X="25" Y="52" Width="330" Height="62" Text="!(loc.ImportSettingsDlg_Explain)" />
 
         <Control Id="ImportCheck" Type="CheckBox" X="25" Y="120" Width="330" Height="18" Property="IMPORT_SETTINGS" CheckBoxValue="1" Text="!(loc.ImportSettingsDlg_Check)" />
-        <Control Id="ImportLabel" Type="Text" X="40" Y="144" Width="315" Height="10" Text="!(loc.ImportSettingsDlg_Label)" />
+        <Control Id="ImportLabel" Type="Text" X="40" Y="144" Width="315" Height="12" Text="!(loc.ImportSettingsDlg_Label)" />
         <Control Id="ImportFileEdit" Type="Edit" X="40" Y="156" Width="305" Height="15" Property="IMPORT_SETTINGS_FILE" Sunken="yes">
           <Condition Action="disable">NOT IMPORT_SETTINGS</Condition>
           <Condition Action="enable">IMPORT_SETTINGS</Condition>
         </Control>
-        <Control Id="ImportHint" Type="Text" X="40" Y="178" Width="315" Height="30" Text="!(loc.ImportSettingsDlg_Hint)" />
-        <Control Id="RecoveryFoundNote" Type="Text" X="40" Y="208" Width="315" Height="24" Text="!(loc.ImportSettingsDlg_RecoveryFound)">
+        <Control Id="ImportHint" Type="Text" X="40" Y="176" Width="315" Height="28" Text="!(loc.ImportSettingsDlg_Hint)" />
+        <Control Id="RecoveryFoundNote" Type="Text" X="40" Y="205" Width="315" Height="28" Text="!(loc.ImportSettingsDlg_RecoveryFound)">
           <Condition Action="hide"><![CDATA[NOT RECOVERY_FILE_FOUND]]></Condition>
         </Control>
 
         <Control Id="Back" Type="PushButton" X="192" Y="243" Width="56" Height="17" Text="!(loc.WixUIBack)">
           <Publish Event="NewDialog" Value="DataDirDlg">1</Publish>
         </Control>
-        <Control Id="Next" Type="PushButton" X="248" Y="243" Width="56" Height="17" Text="!(loc.WixUINext)">
+        <Control Id="Next" Type="PushButton" X="248" Y="243" Width="56" Height="17" Default="yes" Text="!(loc.WixUINext)">
           <Publish Event="DoAction" Value="CA_CheckImportFile" Order="1">IMPORT_SETTINGS</Publish>
           <Publish Event="SpawnDialog" Value="ImportFileMissingDlg" Order="2">IMPORT_SETTINGS AND NOT IMPORT_FILE_OK</Publish>
 <?if $(var.Edition) = "Pro" ?>
@@ -259,17 +259,17 @@
         有効にならない不具合が、kbdaddid 買い切り版の実機で出た）。
       -->
       <Dialog Id="LicenseKeyDlg" Width="370" Height="270" Title="!(loc.LicenseKeyDlg_Title)">
-        <Control Id="BannerBitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="44" TabSkip="no" Text="WixUI_Bmp_Banner" />
+        <Control Id="BannerBitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="44" TabSkip="yes" Text="WixUI_Bmp_Banner" />
         <Control Id="BannerLine" Type="Line" X="0" Y="44" Width="370" Height="0" />
         <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" />
 
         <Control Id="Title" Type="Text" X="15" Y="6" Width="280" Height="15" Transparent="yes" NoPrefix="yes">
           <Text>{\WixUI_Font_Title}!(loc.LicenseKeyDlg_Title)</Text>
         </Control>
-        <Control Id="Description" Type="Text" X="25" Y="23" Width="340" Height="15" Transparent="yes" NoPrefix="yes" Text="!(loc.LicenseKeyDlg_Description)" />
+        <Control Id="Description" Type="Text" X="25" Y="23" Width="340" Height="20" Transparent="yes" NoPrefix="yes" Text="!(loc.LicenseKeyDlg_Description)" />
 
         <Control Id="Explain" Type="Text" X="25" Y="52" Width="330" Height="50" Text="!(loc.LicenseKeyDlg_Explain)" />
-        <Control Id="KeyLabel" Type="Text" X="25" Y="110" Width="330" Height="10" Text="!(loc.LicenseKeyDlg_Label)" />
+        <Control Id="KeyLabel" Type="Text" X="25" Y="108" Width="330" Height="12" Text="!(loc.LicenseKeyDlg_Label)" />
         <Control Id="LicenseKeyEdit" Type="Edit" X="25" Y="122" Width="320" Height="15" Property="LICENSEKEY" Sunken="yes" />
         <Control Id="KeyHint" Type="Text" X="25" Y="144" Width="320" Height="30" Text="!(loc.LicenseKeyDlg_Hint)" />
 

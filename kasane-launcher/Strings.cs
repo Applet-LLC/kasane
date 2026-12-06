@@ -13,6 +13,9 @@ internal static class Strings
 
     public static string LanguageSwitchLabel => IsJapanese ? "English" : "日本語";
 
+    /// <summary>言語切替のリンクの、読み上げ用の名前（リンクの文字だけでは、何のリンクか分からない）。</summary>
+    public static string LanguageSwitchAccessibleName => IsJapanese ? "表示言語を English に切り替える" : "Switch the display language to 日本語 (Japanese)";
+
 #if KASANE_PRO
     public static string WindowTitle => IsJapanese ? "かさね Pro セットアップ" : "kasane Pro Setup";
 
@@ -20,7 +23,7 @@ internal static class Strings
         ? "かさね Pro(買い切り版)をインストールします。\nGumroad で購入したライセンスキーを入力してください。キーの確認はインストール時に1回だけ行い、インターネット接続が必要です。"
         : "This installs kasane Pro (the one-time purchase edition).\nEnter the license key you purchased on Gumroad. The key is checked once during installation, so an internet connection is required.";
 
-    public static string KeyLabel => IsJapanese ? "ライセンスキー:" : "License key:";
+    public static string KeyLabel => IsJapanese ? "ライセンスキー(&K):" : "License &key:";
 
     public static string KeyEmptyMessage => IsJapanese
         ? "ライセンスキーを入力してください。"
@@ -79,7 +82,7 @@ internal static class Strings
         }
     }
 
-    public static string InstallButton => IsJapanese ? "インストール" : "Install";
+    public static string InstallButton => IsJapanese ? "インストール(&I)" : "&Install";
 
     public static string CancelButton => IsJapanese ? "キャンセル" : "Cancel";
 
