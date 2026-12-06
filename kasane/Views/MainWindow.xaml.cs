@@ -511,13 +511,21 @@ public partial class MainWindow : Window
         // キー置換・コンボ・マクロ・タップダンスの印（右下）と、その説明。
         var marks = KeyMarks.For(project, _layout!, _layer, slot, _helperLookup);
         if (marks.ToolTip.Length > 0) tip += "\n" + marks.ToolTip;
+        // Windows の予約キー（CapsLock/Insert、Win、Shift など）を付け替えていれば、⚠ と、使えなくなる操作を出す（色だけにしない）。
+        string markText = marks.Marks;
+        var reserved = _layer == 0 ? ReservedShortcuts.CheckRemap(slot.DefaultKeycode, token).Where(x => x.Severity == ReservedSeverity.Critical).ToList() : new();
+        if (reserved.Count > 0)
+        {
+            markText = "⚠" + markText;
+            tip += "\n" + Loc.T("⚠ 予約キーを付け替えています。使えなくなる操作:", "⚠ A reserved key is reassigned. Operations that stop working:") + "\n" + ReservedShortcuts.Describe(reserved);
+        }
 
         // スクリーンリーダー用: 名前に現在の割り当てを含め、説明にマーク・透過・スキャンコードを、状態に「未適用」を入れる。
         string assigned = isTransparent ? Loc.T("透過(下のレイヤーの割り当て)", "transparent (uses the layer below)") : KeycodeCatalog.ShortName(token);
         string spoken = $"{slot.Description}: {assigned}";
-        string help = tip.Contains('\n') ? tip[(tip.IndexOf('\n') + 1)..].Replace('\n', ' ') : "";
+        string help = tip.Contains('\n') ? tip[(tip.IndexOf('\n') + 1)..].Replace('\n', ' ').Replace("⚠", Loc.T("警告:", "Warning:")).Replace("・", "") : "";
         string? status = _client != null && SelectedDevice is { UniqId: not 0 } dv && _unapplied.Contains(dv.UniqId) ? Loc.T("未適用", "Not applied") : null;
-        return new KeyVisual(main, bg, border, thickness, tip, fg, marks.Marks, spoken, help, status);
+        return new KeyVisual(main, bg, border, thickness, tip, fg, markText, spoken, help, status);
     }
 
     // キーの割り当て画面は、編集画面（マクロなど）と同じ非モーダルの別ウィンドウ。マクロの画面を開いたまま、一覧を見たり、
@@ -1120,10 +1128,32 @@ public partial class MainWindow : Window
     /// 選んでいるキーボードに適用し、同じ保存先の接続中のキーボードにも同じ設定を入れる（MainWindow.Sharing.cs の ApplyAndShare）。
     /// <paramref name="confirm"/> が true なら、ほかのキーボードの共有の設定を置き換えるときに確かめる。
     /// </summary>
+    // 予約キー（Windows の支援機能のキー操作）を使えなくする割り当ての、確認済みの印（この起動のあいだ。同じものを毎回は聞かない）。
+    private readonly HashSet<string> _reservedAcknowledged = new();
+
+    /// <summary>キーボードへ適用する前に、Critical の予約を使えなくする割り当ての一覧を見せて、確かめる。続けてよければ true。</summary>
+    private bool ConfirmReservedBeforeApply()
+    {
+        if (_project == null || _layout == null) return true;
+        var findings = ReservedShortcuts.Scan(_project, _layout).Where(f => f.Shortcut.Severity == ReservedSeverity.Critical).ToList();
+        var fresh = findings.Where(f => !_reservedAcknowledged.Contains($"{_project.UniqId}|{f.Where}|{f.Shortcut.Id}")).ToList();
+        if (fresh.Count == 0) return true;
+        string lines = string.Join("\n", fresh.Take(12).Select(f => $"・{f.Where} → {f.Shortcut.Description}")) + (fresh.Count > 12 ? Loc.T($"\n…ほか {fresh.Count - 12} 件", $"\n…and {fresh.Count - 12} more") : "");
+        var answer = ChoiceBox.Show(this,
+            Loc.T($"次の割り当てで、Windows の予約された操作が使えなくなります。\n{lines}\n\nキーボードへ適用しますか？",
+                  $"These assignments stop reserved Windows operations from working.\n{lines}\n\nApply to the keyboard?"),
+            Loc.T("予約されたキーの警告", "Reserved Key Warning"), StatusKind.Warn,
+            Loc.T("それでも適用する", "Apply anyway"), Loc.T("戻る", "Go back"), null, MessageBoxResult.No);
+        if (answer != MessageBoxResult.Yes) return false;
+        foreach (var f in fresh) _reservedAcknowledged.Add($"{_project.UniqId}|{f.Where}|{f.Shortcut.Id}");
+        return true;
+    }
+
     private void ApplyCurrent(bool confirm)
     {
         if (!CanWrite || ViewingShared || _project == null || _layout == null) return;
         if (confirm && !ConfirmReplaceShared(_project.UniqId)) return;
+        if (!ConfirmReservedBeforeApply()) return;
         try
         {
             var warnings = ApplyAndShare(_project, _layout, out int shared, out int failed);

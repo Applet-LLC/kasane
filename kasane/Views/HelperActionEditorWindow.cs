@@ -416,6 +416,10 @@ public sealed class HelperActionEditorWindow : Window
             StatusStyle.ShowMessage(null, _status, StatusKind.Error, string.Join("\n", errors));
             return false;
         }
+        if (_mode == HelperEditMode.Trigger &&
+            !ReservedConfirm.Ask(this, ReservedShortcuts.CheckKeyOverride(NullIfEmpty(TriggerMods()), _key.Text.Trim()),
+                Loc.T("このトリガーは、次の組合せを横取りします。", "This trigger takes over one of these key combinations."), Loc.T("それでも保存する", "Save anyway")))
+            return false;
         ResultBody = body;
         if (_mode == HelperEditMode.Action)
         {

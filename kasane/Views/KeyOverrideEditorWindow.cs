@@ -14,6 +14,10 @@ public sealed class KeyOverrideEditorWindow : IdListEditorWindow
 
     public List<KeyOverrideDef> Result { get; private set; } = new();
 
+    protected override bool ConfirmReserved() =>
+        ReservedConfirm.Ask(this, Result.Where(o => !o.Disabled).SelectMany(o => ReservedShortcuts.CheckKeyOverride(o.Mods, o.Key)),
+            Loc.T("キー置換が、次の組合せを置き換えます。", "A key override replaces one of these key combinations."), Loc.T("それでも保存する", "Save anyway"));
+
     protected override string HelpTopic => HelpTopics.KeyOverride;
 
     public KeyOverrideEditorWindow(IEnumerable<KeyOverrideDef> keyOverrides, IReadOnlyDictionary<int, string>? names = null, KeymapProject? project = null)

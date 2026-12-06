@@ -13,6 +13,11 @@ public sealed class ComboEditorWindow : IdListEditorWindow
     private readonly ComboDef?[] _combos = new ComboDef?[KbdLayerClient.MaxComboCount];
 
     public List<ComboDef> Result { get; private set; } = new();
+
+    protected override bool ConfirmReserved() =>
+        ReservedConfirm.Ask(this, Result.Where(c => !c.Disabled).SelectMany(c => ReservedShortcuts.CheckChord(new[]
+            { _layout.Slots.ElementAtOrDefault(c.Slot1)?.DefaultKeycode ?? "", _layout.Slots.ElementAtOrDefault(c.Slot2)?.DefaultKeycode ?? "" })),
+            Loc.T("コンボが、次のキーの同時押しを横取りします。", "A combo takes over a simultaneous press of these keys."), Loc.T("それでも保存する", "Save anyway"));
 
     protected override string HelpTopic => HelpTopics.Combo;
 

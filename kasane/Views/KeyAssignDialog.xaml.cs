@@ -917,6 +917,15 @@ public partial class KeyAssignDialog : Window
         }
         var token = TxtToken.Text.Trim();
         if (!KeycodeTable.TryResolve(token, out _)) return;
+        // Windows の支援機能の予約キー（CapsLock/Insert、Win、Shift など）を付け替えると、その操作が使えなくなるので、確かめてから割り当てる（レイヤー0だけ）。
+        // 元から同じ割り当てだったときは聞かない。
+        if (_layer == 0 && token != ResultToken &&
+            !ReservedConfirm.Ask(this, ReservedShortcuts.CheckRemap(_slot.DefaultKeycode, token),
+                Loc.T($"「{KeycodeCatalog.ShortName(_slot.DefaultKeycode ?? "").TrimStart('⚠')}」キーに {token} を割り当てます。", $"You are assigning {token} to the \"{KeycodeCatalog.ShortName(_slot.DefaultKeycode ?? "").TrimStart('⚠')}\" key."),
+                Loc.T("それでも割り当てる", "Assign anyway")))
+        {
+            return;
+        }
         // 電源キーは、割り当てたキーを押すだけでPCの状態が変わるので、確かめてから割り当てる
         // （元から同じキーだったときは聞かない）。
         if (KeycodeCatalog.IsPowerKey(token) && token != ResultToken &&

@@ -329,6 +329,7 @@ public abstract class IdListEditorWindow : Window
             ShowValidation(error, isError: true);
             return false;
         }
+        if (!ConfirmReserved()) return false;
         var names = new Dictionary<int, string>();
         for (int i = 0; i < Names.Length; i++)
             if (!string.IsNullOrWhiteSpace(Names[i])) names[i] = Names[i]!;
@@ -486,4 +487,7 @@ public abstract class IdListEditorWindow : Window
     protected abstract string Summary(int id);
     protected abstract void ShowDetail(int id);
     protected abstract bool ValidateAll(out string error);
+
+    /// <summary>保存する内容が、Windows の予約キーの操作を使えなくするなら、確かめる（既定は何もしない）。続けてよければ true。</summary>
+    protected virtual bool ConfirmReserved() => true;
 }
