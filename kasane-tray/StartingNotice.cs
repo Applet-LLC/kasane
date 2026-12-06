@@ -32,26 +32,40 @@ internal sealed class StartingNotice : Form
         TopMost = true;
         Text = Kasane.Model.AppInfo.DisplayName;
         Name = "StartingNotice";
-        ClientSize = new Size(340, 84);
+        AutoSize = true;
+        AutoSizeMode = AutoSizeMode.GrowAndShrink; // 文字を大きくしても、拡大率を上げても、文言が欠けないよう、中身に合わせて広げる
+        Padding = new Padding(16, 12, 16, 12);
         Font = SystemFonts.MessageBoxFont ?? Font;
 
         var label = new Label
         {
             Name = "StartingNoticeText",
             Text = message,
-            AutoSize = false,
+            AutoSize = true,
+            MaximumSize = new Size(360, 0),
             TextAlign = ContentAlignment.MiddleLeft,
-            Bounds = new Rectangle(16, 12, 308, 32),
+            Margin = new Padding(0, 0, 0, 8),
         };
         var bar = new ProgressBar
         {
             Name = "StartingNoticeProgress",
             Style = ProgressBarStyle.Marquee,
             MarqueeAnimationSpeed = 30,
-            Bounds = new Rectangle(16, 52, 308, 14),
+            Size = new Size(308, 14),
+            Margin = new Padding(0),
+            AccessibleName = message,
         };
-        Controls.Add(label);
-        Controls.Add(bar);
+        var layout = new FlowLayoutPanel
+        {
+            FlowDirection = FlowDirection.TopDown,
+            WrapContents = false,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            Dock = DockStyle.Fill,
+        };
+        layout.Controls.Add(label);
+        layout.Controls.Add(bar);
+        Controls.Add(layout);
 
         _timer.Tick += (_, _) => CloseIfReady();
         _timer.Start();

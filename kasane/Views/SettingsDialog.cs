@@ -58,6 +58,7 @@ public sealed class SettingsDialog : Window
     private CheckBox _imeLink = null!;
     private bool _globalNicolaLink; // 全キーボード共通の、NICOLAのIME連動（tray.json の ImeLink。OK のとき保存）
     private CheckBox _showLayerOnIcon = null!;
+    private CheckBox _notifyStateByBalloon = null!;
     private ComboBox _imeSourceBox = null!; // IME の状態の取得方法（tray.json の ImeSource）
     private ComboBox _imeSwitchBox = null!; // ヘルパー動作の IME の切り替え方（tray.json の ImeSwitch）
     private ComboBox _imeKeyPathBox = null!; // IME のキーの送り方（tray.json の ImeKeyPath）
@@ -188,6 +189,17 @@ public sealed class SettingsDialog : Window
             Margin = new Thickness(0, 6, 0, 8),
         };
         panel.Children.Add(_showLayerOnIcon);
+
+        _notifyStateByBalloon = new CheckBox
+        {
+            Name = "NotifyStateByBalloonCheck",
+            Content = Loc.T("状態の変化をバルーンで通知する", "Notify state changes with a balloon"),
+            ToolTip = Loc.T("レイヤーの切り替え、一時停止・再開、リマップの停止を、通知領域のバルーンで知らせます。スクリーンリーダーには、この設定に関係なく知らせます",
+                            "Shows a balloon from the notification area when the layer changes, remapping is paused or resumed, or remapping stops. Screen readers are told regardless of this setting"),
+            IsChecked = _trayConfig.NotifyStateByBalloon,
+            Margin = new Thickness(0, 0, 0, 8),
+        };
+        panel.Children.Add(_notifyStateByBalloon);
 
         // 色のモード（ライト／ダーク）。既定はライト。OK で、開いている画面と、これから開く画面すべてに効く。
         panel.Children.Add(new TextBlock { Text = Loc.T("画面の色", "Colors"), FontWeight = FontWeights.Bold, Margin = new Thickness(0, 12, 0, 4) });
@@ -1416,6 +1428,7 @@ public sealed class SettingsDialog : Window
         // IME連動はプロジェクトではなく、このPCの利用者の設定（トレイが数秒ごとに読む）。変えたときだけ保存する。
         bool imeLink = _globalNicolaLink;
         bool showLayer = _showLayerOnIcon.IsChecked == true;
+        bool notifyBalloon = _notifyStateByBalloon.IsChecked == true;
         bool remapOnlyWhileTray = _remapOnlyWhileTray.IsChecked == true;
         int? desktopView = SelectedDesktopViewMode();
         string imeSource = ((ImeSourceMode)Math.Max(0, _imeSourceBox.SelectedIndex)).ToString();
@@ -1427,7 +1440,7 @@ public sealed class SettingsDialog : Window
         bool colorChanged = colorMode != _trayConfig.ColorModeName;
         string language = ((UiLanguage)Math.Max(0, _languageBox.SelectedIndex)).ToString();
         bool languageChanged = language != _trayConfig.UiLanguageName;
-        if (languageChanged || colorChanged || imeSwitchChanged || imeKeyPathChanged || imeSource != _trayConfig.ImeSource || imeLink != _trayConfig.ImeLink || showLayer != _trayConfig.ShowLayerOnIcon || remapOnlyWhileTray != _trayConfig.RemapOnlyWhileTrayRuns
+        if (languageChanged || colorChanged || imeSwitchChanged || imeKeyPathChanged || imeSource != _trayConfig.ImeSource || imeLink != _trayConfig.ImeLink || showLayer != _trayConfig.ShowLayerOnIcon || notifyBalloon != _trayConfig.NotifyStateByBalloon || remapOnlyWhileTray != _trayConfig.RemapOnlyWhileTrayRuns
             || desktopView != _trayConfig.DesktopViewMode)
         {
             try
@@ -1440,6 +1453,7 @@ public sealed class SettingsDialog : Window
                 _trayConfig.UiLanguageName = language;
                 _trayConfig.ImeLink = imeLink;
                 _trayConfig.ShowLayerOnIcon = showLayer;
+                _trayConfig.NotifyStateByBalloon = notifyBalloon;
                 _trayConfig.RemapOnlyWhileTrayRuns = remapOnlyWhileTray;
                 _trayConfig.Save();
             }

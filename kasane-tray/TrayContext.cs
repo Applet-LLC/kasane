@@ -28,15 +28,17 @@ public sealed class TrayContext : ApplicationContext
     private DesktopViewApplier? _desktopView; // デスクトップのアイコンの表示方法を合わせている最中のもの（設定が無ければ null）
     private int? _desktopViewApplied;        // 最後に反映を始めた DesktopViewMode（設定が変わったかを見るため）
     private readonly ContextMenuStrip _menu = new();
-    private readonly ToolStripMenuItem _settingsItem = new(Loc.T("設定/エディタ", "Settings/Editor")) { Name = "TraySettings" };
-    private readonly ToolStripMenuItem _pauseItem = new(Loc.T("一時停止", "Pause")) { Name = "TrayPause" };
-    private readonly ToolStripMenuItem _layerItem = new(Loc.T("レイヤー", "Layers")) { Name = "TrayLayers" };
-    private readonly ToolStripMenuItem _licenseItem = new(Loc.T("ライセンス", "License")) { Name = "TrayLicense" };
+    private static readonly string PauseText = Loc.T("一時停止(&P)", "&Pause");
+    private static readonly string LayersText = Loc.T("レイヤー(&L)", "&Layers");
+    private readonly ToolStripMenuItem _settingsItem = new(Loc.T("設定/エディタ(&S)", "&Settings/Editor")) { Name = "TraySettings" };
+    private readonly ToolStripMenuItem _pauseItem = new(PauseText) { Name = "TrayPause" };
+    private readonly ToolStripMenuItem _layerItem = new(LayersText) { Name = "TrayLayers" };
+    private readonly ToolStripMenuItem _licenseItem = new(Loc.T("ライセンス(&I)", "L&icense")) { Name = "TrayLicense" };
     // 保存先に書けないときだけ出す（管理者保護で、トレイが昇格していない ADMIN_ユーザー名 として動くとき。kasane.exe --ensure-data-acl を昇格して実行する）。
-    private readonly ToolStripMenuItem _fixAccessItem = new(Loc.T("保存先の権限を直す…", "Fix data folder access…")) { Name = "TrayFixDataAccess", Visible = false };
-    private readonly ToolStripMenuItem _helpItem = new(Loc.T("ヘルプ", "Help")) { Name = "TrayHelp" };
-    private readonly ToolStripMenuItem _aboutItem = new(Loc.T("バージョン情報", "About")) { Name = "TrayAbout" };
-    private readonly ToolStripMenuItem _exitItem = new(Loc.T("終了", "Exit")) { Name = "TrayExit" };
+    private readonly ToolStripMenuItem _fixAccessItem = new(Loc.T("保存先の権限を直す(&F)…", "&Fix data folder access…")) { Name = "TrayFixDataAccess", Visible = false };
+    private readonly ToolStripMenuItem _helpItem = new(Loc.T("ヘルプ(&H)", "&Help")) { Name = "TrayHelp" };
+    private readonly ToolStripMenuItem _aboutItem = new(Loc.T("バージョン情報(&A)", "&About")) { Name = "TrayAbout" };
+    private readonly ToolStripMenuItem _exitItem = new(Loc.T("終了(&X)", "E&xit")) { Name = "TrayExit" };
     private readonly System.Windows.Forms.Timer _timer = new() { Interval = PollIntervalMs };
 
     private readonly Icon _normalIcon;
@@ -49,6 +51,9 @@ public sealed class TrayContext : ApplicationContext
     private readonly Dictionary<char, Icon> _badgeIcons = new(); // レイヤー番号つきのアイコン（最大16個。GDIハンドルを増やさないよう使い回す）
     private readonly HashSet<(uint UniqId, int Layer)> _menuHeld = new(); // 「レイヤー」メニューで立てたもの（他の入力源が立てたものと見分けるため）
     private volatile bool _showLayer = true;
+    private volatile bool _notifyBalloon;       // 状態の変化をバルーンでも知らせる（tray.json の NotifyStateByBalloon）
+    private TrayStatus? _announcedStatus;        // 最後に知らせた状態（変わったときだけ知らせるため）
+    private int _announcedActive = -1;
     private LayerBadge? _layerBadge;
     private TraySnapshot _snapshot = new(TrayStatus.DriverUnavailable, 0, 0);
 
@@ -161,6 +166,12 @@ public sealed class TrayContext : ApplicationContext
         var states = ReadLayerStates();
         var keyboards = LayerMenuModel.Build(states, _menuHeld);
         _layerItem.Enabled = _snapshot.Status == TrayStatus.Running && keyboards.Count > 0;
+        _layerItem.Text = LayersText + (_layerItem.Enabled ? "" : _snapshot.Status switch
+        {
+            TrayStatus.Paused => Loc.T("（一時停止中のため使えません）", " (unavailable while paused)"),
+            TrayStatus.DriverUnavailable => Loc.T("（ドライバに接続できないため使えません）", " (unavailable: cannot connect to the driver)"),
+            _ => Loc.T("（レイヤーを使うキーボードがないため使えません）", " (unavailable: no keyboard uses layers)"),
+        });
         if (!_layerItem.Enabled || !_imeLink.SessionActive)
         {
             _menuHeld.Clear(); // 一時停止・ロックでは、メニューが立てたレイヤーは下ろされる（ActionLayerController）
@@ -174,8 +185,8 @@ public sealed class TrayContext : ApplicationContext
             var target = keyboards.Count == 1 ? _layerItem : new ToolStripMenuItem(kb.Label) { Name = "TrayLayers_" + kb.UniqId.ToString("X8") };
             foreach (var item in kb.Items)
             {
-                var entry = new ToolStripMenuItem(Loc.T($"レイヤー {item.Layer}", $"Layer {item.Layer}")) { Name = $"TrayLayer_{kb.UniqId:X8}_{item.Layer}", Checked = item.Checked, CheckOnClick = false, Enabled = item.Enabled };
-                if (!item.Enabled) entry.ToolTipText = Loc.T("キーボードのレイヤー切り替え、IME 連動、アプリ別レイヤーのどれかで有効になっているので、ここからは無効にできません", "This layer is active through a keyboard layer switch, IME link, or a per-app layer, so it cannot be turned off here.");
+                var entry = new ToolStripMenuItem(Loc.T($"レイヤー {item.Layer}", $"Layer {item.Layer}") + (item.Enabled ? "" : Loc.T("（ほかの設定で有効のため、ここからは切り替えできません）", " (on by another setting; cannot be changed here)"))) { Name = $"TrayLayer_{kb.UniqId:X8}_{item.Layer}", Checked = item.Checked, CheckOnClick = false, Enabled = item.Enabled };
+                if (!item.Enabled) entry.AccessibleDescription = entry.ToolTipText = Loc.T("キーボードのレイヤー切り替え、IME 連動、アプリ別レイヤーのどれかで有効になっているので、ここからは無効にできません", "This layer is active through a keyboard layer switch, IME link, or a per-app layer, so it cannot be turned off here.");
                 uint uniq = kb.UniqId;
                 int layer = item.Layer;
                 entry.Click += (_, _) =>
@@ -300,6 +311,7 @@ public sealed class TrayContext : ApplicationContext
             // 表示言語が変わっていたら、新しい言語で起動し直す。
             if (config.UiLanguageValue != Kasane.Model.Loc.Setting && RestartForLanguage()) return;
             _showLayer = config.ShowLayerOnIcon;
+            _notifyBalloon = config.NotifyStateByBalloon;
             _autoOffMode = config.RemapOnlyWhileTrayRuns;
             // 動いている間だけ有効にするモード: セッションが非アクティブなら OFF、アクティブなら（起動直後も）記録した分を ON に戻す。
             // 一時停止の判定より前に行う（起動直後に、戻す前の「リマップ中のキーボードなし」を見せないため）。
@@ -322,9 +334,40 @@ public sealed class TrayContext : ApplicationContext
                 if (Equals(badge, _layerBadge)) return;
                 _layerBadge = badge;
                 ApplySnapshot(_snapshot);
+                if (_snapshot.Status == TrayStatus.Running)
+                    AnnounceState(badge == null ? Loc.T("基底のレイヤーに戻りました", "Back to the base layer") : Loc.T($"{badge.Text}に切り替わりました", $"Switched to {badge.Text}"), important: false);
             }));
         }
         catch (InvalidOperationException) { /* 終了中 */ }
+    }
+
+    /// <summary>状態の変化を、スクリーンリーダーへ知らせる。設定でオンなら、バルーンでも知らせる。</summary>
+    private void AnnounceState(string text, bool important)
+    {
+        TrayA11y.Announce(_ui, text, important);
+        if (_notifyBalloon) _notifyIcon?.ShowBalloonTip(3000, AppInfo.DisplayName, text, important ? ToolTipIcon.Warning : ToolTipIcon.Info);
+    }
+
+    // 一時停止・再開・ドライバの接続・リマップの停止（緊急解除を含む）が変わったときに知らせる。起動後の最初の状態は知らせない。
+    private void AnnounceStateChange(TraySnapshot snapshot)
+    {
+        var previous = _announcedStatus;
+        int previousActive = _announcedActive;
+        _announcedStatus = snapshot.Status;
+        _announcedActive = snapshot.ActiveCount;
+        if (previous == null || _notifyIcon == null) return;
+        if (previous != snapshot.Status)
+        {
+            switch (snapshot.Status)
+            {
+                case TrayStatus.Paused: AnnounceState(Loc.T("一時停止しました。キーボードは素通しです", "Paused. Keyboards pass keys through unchanged"), true); break;
+                case TrayStatus.Running when previous == TrayStatus.Paused: AnnounceState(Loc.T("リマップを再開しました", "Remapping resumed"), false); break;
+                case TrayStatus.DriverUnavailable: AnnounceState(Loc.T("ドライバに接続できません", "Cannot connect to the driver"), true); break;
+                case TrayStatus.Running: AnnounceState(Loc.T("ドライバに接続しました", "Connected to the driver"), false); break;
+            }
+        }
+        else if (snapshot.Status == TrayStatus.Running && previousActive > 0 && snapshot.ActiveCount == 0)
+            AnnounceState(Loc.T("リマップ中のキーボードがなくなりました（緊急解除などでリマップが止まりました）", "No keyboards are being remapped now (remapping stopped, for example by an emergency release)"), true);
     }
 
     private Icon BadgeIcon(LayerBadge badge)
@@ -340,6 +383,10 @@ public sealed class TrayContext : ApplicationContext
         _imeLink.Paused = snapshot.Status == TrayStatus.Paused; // 一時停止中は、前面のアプリの規則を止める
         _pauseItem.Checked = snapshot.Status == TrayStatus.Paused;
         _pauseItem.Enabled = snapshot.CanTogglePause;
+        _pauseItem.Text = PauseText + (snapshot.CanTogglePause ? "" : snapshot.Status == TrayStatus.DriverUnavailable
+            ? Loc.T("（ドライバに接続できないため使えません）", " (unavailable: cannot connect to the driver)")
+            : Loc.T("（リマップ中のキーボードがないため使えません）", " (unavailable: no keyboards are being remapped)"));
+        AnnounceStateChange(snapshot);
 
         (Icon icon, string text) = snapshot.Status switch
         {

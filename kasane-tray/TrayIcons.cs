@@ -21,7 +21,7 @@ public static class TrayIcons
         return new Icon(stream, size);
     }
 
-    /// <summary>灰色にしたアイコン。<paramref name="pauseMarks"/> なら右下に「一時停止」の縦棒2本を描く。</summary>
+    /// <summary>灰色にしたアイコン。<paramref name="pauseMarks"/> なら右下に「一時停止」の縦棒2本を、そうでなければ「×」を描く（白黒でも、通常・一時停止・接続不可を見分けられる）。</summary>
     public static Icon Gray(Icon source, bool pauseMarks)
     {
         using var bmp = source.ToBitmap();
@@ -52,6 +52,21 @@ public static class TrayIcons
                 {
                     g.FillRectangle(outline, bx - 1, y - 1, w + 2, h + 2);
                     g.FillRectangle(fill, bx, y, w, h);
+                }
+            }
+            else
+            {
+                // 右下に「×」（白い太線に濃い縁）。
+                int size = Math.Max(6, bmp.Width / 2);
+                int x0 = bmp.Width - size - 1, y0 = bmp.Height - size - 1;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                float thick = Math.Max(2f, bmp.Width / 8f);
+                using var outline = new Pen(Color.FromArgb(40, 40, 40), thick + 2f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
+                using var fill = new Pen(Color.White, thick) { StartCap = LineCap.Round, EndCap = LineCap.Round };
+                foreach (var pen in new[] { outline, fill })
+                {
+                    g.DrawLine(pen, x0, y0, x0 + size, y0 + size);
+                    g.DrawLine(pen, x0 + size, y0, x0, y0 + size);
                 }
             }
         }

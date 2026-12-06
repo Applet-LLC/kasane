@@ -77,6 +77,9 @@ public sealed class TrayConfig
     /// <summary>トレイのアイコンの右下に、今のレイヤー番号を重ねる（基底のレイヤーだけのときは重ねない）。既定はON。</summary>
     public bool ShowLayerOnIcon { get; set; } = true;
 
+    /// <summary>レイヤーの切り替え・一時停止／再開・リマップの停止を、バルーンでも知らせる（既定はOFF。2026-12-06）。スクリーンリーダーへの通知は、この設定に関係なく行う。</summary>
+    public bool NotifyStateByBalloon { get; set; } = false;
+
     /// <summary>
     /// トレイが動いている間だけ、リマップを有効にする（既定はON。2026-10-13）。ドライバは永続化された設定で、ログオン画面や起動直後でも
     /// リマップを続けるので、このモードでは、トレイの終了・ログオフ・シャットダウン、セッションが非アクティブな間（ロック・ユーザー切り替え）に

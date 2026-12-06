@@ -94,15 +94,18 @@ try {
     $items = @(Get-MenuItems)
     $names = @($items | ForEach-Object { $_.Current.Name })
     "  menu: $($names -join ' / ')"
-    Chk "the menu is 設定/エディタ / 一時停止 / レイヤー / ライセンス / ヘルプ / バージョン情報 / 終了 in this order" (($names -join ',') -eq "設定/エディタ,一時停止,レイヤー,ライセンス,終了")
+    # each item has an access key shown as "(X)" after the Japanese label; the base names are compared without it
+    $plain = @($names | ForEach-Object { $_ -replace '（.*）$', '' -replace '\([A-Za-z]\)$', '' })
+    Chk "the menu is 設定/エディタ / 一時停止 / レイヤー / ライセンス / ヘルプ / バージョン情報 / 終了 in this order" (($plain -join ',') -eq "設定/エディタ,一時停止,レイヤー,ライセンス,ヘルプ,バージョン情報,終了")
+    Chk "every menu item has an access key (S, P, L, I, H, A, X)" ((($names | ForEach-Object { if ($_ -match '\(([A-Za-z])\)') { $Matches[1] } }) -join '') -eq "SPLIHAX")
 
-    $license = $items | Where-Object { $_.Current.Name -eq "ライセンス" }
+    $license = $items | Where-Object { $_.Current.Name -like "ライセンス*" }
     $license.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     Start-Sleep 3
     Chk "ライセンス opens the license manager (kasane-license.exe)" (@(Get-Process kasane-license -ErrorAction SilentlyContinue).Count -ge 1)
 
     Right-Click-TrayIcon
-    $exit = Get-MenuItems | Where-Object { $_.Current.Name -eq "終了" }
+    $exit = Get-MenuItems | Where-Object { $_.Current.Name -like "終了*" }
     $exit.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     Start-Sleep 2
     Chk "終了 ends the tray" (@(Get-Process kasane-tray-nua -ErrorAction SilentlyContinue).Count -eq 0)
