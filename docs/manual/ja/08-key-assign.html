@@ -52,6 +52,7 @@
 <li><a href="#keycap-text">キートップの表示</a></li>
 <li><a href="#section-11">キーワード一覧</a></li>
 <li><a href="#f13">例: F13 やブラウザーの「戻る」を割り当てる</a></li>
+<li><a href="#reserved-keys">予約されたキーの警告</a></li>
 </ul></nav>
 
 <p>エディタのキーボード図でキーをクリックすると、「キーの割り当て」の画面が開きます。ここで、そのキーに割り当てる動作を選びます。</p>
@@ -573,6 +574,60 @@
 <li><strong>OK</strong> を押して、<strong>キーボードに適用(ON)</strong> を押します。</li>
 </ol>
 <p>F13〜F24 は、ほかのツールや、ヘルパー動作のトリガーに使うと便利です。ただし、F24 は kasane が内部で使うことがあります（<a href="11-helper-apprules.html">11. ヘルパー動作とアプリ別レイヤー</a>）。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
+<p><a id="reserved-keys"></a></p>
+<h2 id="section-12">予約されたキーの警告</h2>
+<p>Windows は、アクセシビリティなどのために、特定のキー操作を予約しています。そのキーを別の割り当てにすると、予約された操作が使えなくなります。レイヤー 0 でそうした割り当てをしようとすると、使えなくなる操作を示す確認が出ます。確認の初期のボタンは <strong>戻る</strong> です。続けるときは <strong>それでも割り当てる</strong> を押します。</p>
+<p>確認が出る主な操作は、次のとおりです。</p>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>関わるキー</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ナレーターのキー</td>
+<td>CapsLock、Insert</td>
+</tr>
+<tr>
+<td>ナレーターの起動と終了（Win+Ctrl+Enter）</td>
+<td>Win、Enter</td>
+</tr>
+<tr>
+<td>アクセシビリティの設定（Win+U）</td>
+<td>Win</td>
+</tr>
+<tr>
+<td>拡大鏡（Win+プラス、Win+マイナス、Win+Esc）</td>
+<td>Win</td>
+</tr>
+<tr>
+<td>カラーフィルター（Win+Ctrl+C）、スクリーンキーボード（Win+Ctrl+O）</td>
+<td>Win</td>
+</tr>
+<tr>
+<td>画面のロック（Win+L）、音声入力（Win+H）</td>
+<td>Win</td>
+</tr>
+<tr>
+<td>セキュリティ画面（Ctrl+Alt+Del）</td>
+<td>Delete</td>
+</tr>
+<tr>
+<td>固定キー（Shift を 5 回押す）、フィルターキー（右 Shift を 8 秒押し続ける）</td>
+<td>左右の Shift</td>
+</tr>
+<tr>
+<td>ハイコントラストの切り替え（左 Alt+左 Shift+PrintScreen）</td>
+<td>左 Alt、左 Shift、PrintScreen</td>
+</tr>
+</tbody>
+</table></div>
+<p>Alt+Tab、Win+Tab、Win+D、Win+B、Ctrl+Esc、Win キー単体も予約されていますが、使えなくなっても困りにくいので、確認は出しません。</p>
+<p>確認は、キー置換、コンボ、ヘルパー動作のトリガーでも出ます。キー置換やコンボ、トリガーが、上の操作と同じ組み合わせを横取りするときです。また、キーボードへ <strong>適用</strong> する前にも、該当する割り当ての一覧が出ます。同じ割り当てを、kasane を開いている間にもう一度適用するときは、確認を省きます。</p>
+<p>キー図では、予約されたキーを付け替えたキーに ⚠ が付き、使えなくなる操作がツールチップと説明に出ます。</p>
 
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 

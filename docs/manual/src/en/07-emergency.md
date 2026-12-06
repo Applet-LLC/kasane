@@ -19,6 +19,8 @@ Open **Settings...** in the editor and choose the **Emergency release** tab. Whe
 - **Reset to default** enters the default combination (left and right Ctrl, and left and right Shift).
 - The combination you entered takes effect when you move to another tab or press **OK**. After it takes effect, closing the settings dialog with **Cancel** does not undo it. If all the boxes are empty, nothing is changed.
 - If there is only one key, a duplicated key, or anything other than a plain key, an error appears and you cannot move to another tab.
+- If it is hard to press four keys at once, you can use a combination of just two keys.
+- If you include Shift and hold it for a long time, Windows may show its Filter Keys prompt (after holding the right Shift for 8 seconds) or its Sticky Keys prompt (after pressing Shift five times). Cancel the prompt and try again. If this bothers you, choose a combination that does not use Shift.
 
 There is one combination for the whole driver.
 

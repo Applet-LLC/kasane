@@ -225,3 +225,28 @@ This is a list of the short names you write in assignment boxes, macros, combos,
 3. Press **OK**, and then press **Apply to keyboard (ON)**.
 
 F13 to F24 are handy to use with other tools, and as triggers for helper actions. However, F24 may be used internally by kasane ([11. Helper Actions and Per-App Layers](11-helper-apprules.html)).
+
+<a id="reserved-keys"></a>
+## Warnings for reserved keys
+
+Windows reserves certain key operations, for accessibility and other purposes. If you assign something else to one of those keys, the reserved operation stops working. When you try to make such an assignment on layer 0, a confirmation appears and shows the operations that will stop working. The default button of the confirmation is **Go back**. To continue, press **Assign anyway**.
+
+The main operations that trigger the confirmation are these.
+
+| Operation | Keys involved |
+|---|---|
+| The Narrator key | CapsLock, Insert |
+| Start or stop Narrator (Win+Ctrl+Enter) | Win, Enter |
+| Accessibility settings (Win+U) | Win |
+| Magnifier (Win+Plus, Win+Minus, Win+Esc) | Win |
+| Color filters (Win+Ctrl+C), on-screen keyboard (Win+Ctrl+O) | Win |
+| Lock the PC (Win+L), voice typing (Win+H) | Win |
+| The security screen (Ctrl+Alt+Del) | Delete |
+| Sticky Keys (press Shift five times), Filter Keys (hold the right Shift for 8 seconds) | Left and right Shift |
+| Toggle high contrast (Left Alt+Left Shift+PrintScreen) | Left Alt, Left Shift, PrintScreen |
+
+Alt+Tab, Win+Tab, Win+D, Win+B, Ctrl+Esc, and the Windows key by itself are reserved too, but losing them is less troublesome, so no confirmation appears.
+
+The confirmation also appears for key overrides, combos, and helper-action triggers, when they take over the same combination as one of the operations above. Before you **Apply** to the keyboard, a list of the matching assignments is shown as well. If you apply the same assignments again while kasane stays open, the confirmation is skipped.
+
+In the key map, a key whose reserved key you reassigned gets a ⚠, and the operations that stop working appear in its tooltip and description.

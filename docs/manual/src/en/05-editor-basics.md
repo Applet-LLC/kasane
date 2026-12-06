@@ -270,3 +270,27 @@ While an editing window is open, you cannot do the following, so that the conten
 - Adding and removing layers
 
 If an editing window is open when you try to close kasane, a confirmation appears.
+
+<a id="keyboard-operation"></a>
+## Using the editor with only the keyboard
+
+You can operate the editor without a mouse.
+
+| Action | What happens |
+|---|---|
+| Tab / Shift+Tab | Moves to the next or previous control. The key map is passed with a single Tab |
+| Arrow keys | Move between keys inside the key map. Home / End go to the edge of the row, and Ctrl+Home / Ctrl+End to the edge of the whole map |
+| Enter / Space | Opens the assign dialog for the selected key |
+| Shift+F10 or the Menu key | Opens the right-click menu of the selected key |
+| Ctrl+S | Saves |
+| Ctrl+Enter | Applies to the keyboard |
+| Ctrl+PageUp / Ctrl+PageDown | Switches the layer |
+| F6 / Shift+F6 | Moves between the key map, the layer list, and the row of buttons |
+| Ctrl+Plus / Ctrl+Minus / Ctrl+0 | Zooms the key map in, out, or back to its normal size (the mouse wheel works too) |
+| F1 | Opens the help for the current screen |
+
+An underlined letter in a button label (for example Settings(S)...) is an access key: hold Alt and press that letter.
+
+Changes of state (applied, saved, invalid input, and so on) are also announced to screen readers. Each key in the key map has its assignment, its marks, and whether it is unapplied, as its name and description.
+
+You can choose light, dark, or follow-the-system colors in **General** of the settings. When a Windows contrast theme (high contrast) is on, kasane follows its colors. Text gets larger along with Windows "Make text bigger".

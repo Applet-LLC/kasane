@@ -53,6 +53,7 @@
 <li><a href="#opening-help">Opening help</a></li>
 <li><a href="#saving-and-the-confirmation-when-you-close">Saving, and the confirmation when you close</a></li>
 <li><a href="#limits-while-an-editing-window-is-open">Limits while an editing window is open</a></li>
+<li><a href="#keyboard-operation">Using the editor with only the keyboard</a></li>
 </ul></nav>
 
 <p>kasane (the editor) is the app where you edit what each key on your keyboard does, and apply it to the keyboard. This chapter explains the parts of the main window, and the basic flow from swapping keys to checking that they work. The key assignment screen, and editing macros and the like, are explained in later chapters.</p>
@@ -443,6 +444,63 @@ override 1 &quot;Ctrl-1&quot;: Ctrl+1  -&gt; Macro 0           : MOD_LCTL + KC_1
 <li>Adding and removing layers</li>
 </ul>
 <p>If an editing window is open when you try to close kasane, a confirmation appears.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
+<p><a id="keyboard-operation"></a></p>
+<h2 id="using-the-editor-with-only-the-keyboard">Using the editor with only the keyboard</h2>
+<p>You can operate the editor without a mouse.</p>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Action</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tab / Shift+Tab</td>
+<td>Moves to the next or previous control. The key map is passed with a single Tab</td>
+</tr>
+<tr>
+<td>Arrow keys</td>
+<td>Move between keys inside the key map. Home / End go to the edge of the row, and Ctrl+Home / Ctrl+End to the edge of the whole map</td>
+</tr>
+<tr>
+<td>Enter / Space</td>
+<td>Opens the assign dialog for the selected key</td>
+</tr>
+<tr>
+<td>Shift+F10 or the Menu key</td>
+<td>Opens the right-click menu of the selected key</td>
+</tr>
+<tr>
+<td>Ctrl+S</td>
+<td>Saves</td>
+</tr>
+<tr>
+<td>Ctrl+Enter</td>
+<td>Applies to the keyboard</td>
+</tr>
+<tr>
+<td>Ctrl+PageUp / Ctrl+PageDown</td>
+<td>Switches the layer</td>
+</tr>
+<tr>
+<td>F6 / Shift+F6</td>
+<td>Moves between the key map, the layer list, and the row of buttons</td>
+</tr>
+<tr>
+<td>Ctrl+Plus / Ctrl+Minus / Ctrl+0</td>
+<td>Zooms the key map in, out, or back to its normal size (the mouse wheel works too)</td>
+</tr>
+<tr>
+<td>F1</td>
+<td>Opens the help for the current screen</td>
+</tr>
+</tbody>
+</table></div>
+<p>An underlined letter in a button label (for example Settings(S)...) is an access key: hold Alt and press that letter.</p>
+<p>Changes of state (applied, saved, invalid input, and so on) are also announced to screen readers. Each key in the key map has its assignment, its marks, and whether it is unapplied, as its name and description.</p>
+<p>You can choose light, dark, or follow-the-system colors in <strong>General</strong> of the settings. When a Windows contrast theme (high contrast) is on, kasane follows its colors. Text gets larger along with Windows &quot;Make text bigger&quot;.</p>
 
 <p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 

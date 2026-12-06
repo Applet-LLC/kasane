@@ -53,6 +53,7 @@
 <li><a href="#section-16">ヘルプを開く</a></li>
 <li><a href="#section-17">保存と閉じるときの確認</a></li>
 <li><a href="#section-18">編集画面を開いている間の制限</a></li>
+<li><a href="#keyboard-operation">キーボードだけで操作する</a></li>
 </ul></nav>
 
 <p>kasane（エディタ）は、キーボードのキーに割り当てる動作を編集して、キーボードに適用するアプリです。この章では、メイン画面の各部と、キーを入れ替えて動作を確かめるまでの基本の流れを説明します。キーの割り当ての画面や、マクロなどの編集は、後の章で説明します。</p>
@@ -443,6 +444,63 @@ override 1「Ctrl-1」: Ctrl+1  -&gt; マクロ0          : MOD_LCTL + KC_1 -&gt
 <li>レイヤーの追加と削除</li>
 </ul>
 <p>kasane を閉じようとしたときに編集画面が開いていれば、確認が出ます。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
+<p><a id="keyboard-operation"></a></p>
+<h2 id="section-19">キーボードだけで操作する</h2>
+<p>マウスを使わなくても、エディタを操作できます。</p>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>動き</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tab / Shift+Tab</td>
+<td>次、前の部品へ移ります。キー図は、全体で 1 回の Tab で通り過ぎます</td>
+</tr>
+<tr>
+<td>矢印キー</td>
+<td>キー図の中で、キーを移ります。Home / End は行の端、Ctrl+Home / Ctrl+End は全体の端です</td>
+</tr>
+<tr>
+<td>Enter / Space</td>
+<td>選んでいるキーの割り当て画面を開きます</td>
+</tr>
+<tr>
+<td>Shift+F10 または アプリケーションキー</td>
+<td>選んでいるキーの、右クリックのメニューを開きます</td>
+</tr>
+<tr>
+<td>Ctrl+S</td>
+<td>保存します</td>
+</tr>
+<tr>
+<td>Ctrl+Enter</td>
+<td>キーボードに適用します</td>
+</tr>
+<tr>
+<td>Ctrl+PageUp / Ctrl+PageDown</td>
+<td>レイヤーを切り替えます</td>
+</tr>
+<tr>
+<td>F6 / Shift+F6</td>
+<td>キー図、レイヤーの一覧、ボタンの列の間を移ります</td>
+</tr>
+<tr>
+<td>Ctrl+プラス / Ctrl+マイナス / Ctrl+0</td>
+<td>キー図を拡大、縮小、元の大きさに戻します（マウスのホイールでも変わります）</td>
+</tr>
+<tr>
+<td>F1</td>
+<td>今の画面の説明を開きます</td>
+</tr>
+</tbody>
+</table></div>
+<p>ボタンの文字にある下線の文字（例: 設定(S)...）は、Alt を押しながらその文字を押す、アクセスキーです。</p>
+<p>画面の状態の変化（適用した、保存した、入力が正しくないなど）は、スクリーンリーダーにも通知されます。キー図の各キーには、割り当て、印、未適用かどうかが、名前と説明として付いています。</p>
+<p>画面の色は、設定の <strong>全般</strong> で、ライト、ダーク、システムに合わせる、から選べます。Windows のコントラストテーマ（ハイコントラスト）を使っているときは、その色に従います。文字は、Windows の「テキストを大きくする」に合わせて大きくなります。</p>
 
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 

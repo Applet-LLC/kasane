@@ -52,6 +52,7 @@
 <li><a href="#keycap-text">Key cap display</a></li>
 <li><a href="#keyword-list">Keyword list</a></li>
 <li><a href="#example-assigning-f13-or-the-browser-back-key">Example: assigning F13 or the browser &quot;Back&quot; key</a></li>
+<li><a href="#reserved-keys">Warnings for reserved keys</a></li>
 </ul></nav>
 
 <p>When you click a key in the editor's keyboard diagram, the &quot;Assign key&quot; window opens. Here you choose the action to assign to that key.</p>
@@ -573,6 +574,60 @@
 <li>Press <strong>OK</strong>, and then press <strong>Apply to keyboard (ON)</strong>.</li>
 </ol>
 <p>F13 to F24 are handy to use with other tools, and as triggers for helper actions. However, F24 may be used internally by kasane (<a href="11-helper-apprules.html">11. Helper Actions and Per-App Layers</a>).</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
+<p><a id="reserved-keys"></a></p>
+<h2 id="warnings-for-reserved-keys">Warnings for reserved keys</h2>
+<p>Windows reserves certain key operations, for accessibility and other purposes. If you assign something else to one of those keys, the reserved operation stops working. When you try to make such an assignment on layer 0, a confirmation appears and shows the operations that will stop working. The default button of the confirmation is <strong>Go back</strong>. To continue, press <strong>Assign anyway</strong>.</p>
+<p>The main operations that trigger the confirmation are these.</p>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Keys involved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The Narrator key</td>
+<td>CapsLock, Insert</td>
+</tr>
+<tr>
+<td>Start or stop Narrator (Win+Ctrl+Enter)</td>
+<td>Win, Enter</td>
+</tr>
+<tr>
+<td>Accessibility settings (Win+U)</td>
+<td>Win</td>
+</tr>
+<tr>
+<td>Magnifier (Win+Plus, Win+Minus, Win+Esc)</td>
+<td>Win</td>
+</tr>
+<tr>
+<td>Color filters (Win+Ctrl+C), on-screen keyboard (Win+Ctrl+O)</td>
+<td>Win</td>
+</tr>
+<tr>
+<td>Lock the PC (Win+L), voice typing (Win+H)</td>
+<td>Win</td>
+</tr>
+<tr>
+<td>The security screen (Ctrl+Alt+Del)</td>
+<td>Delete</td>
+</tr>
+<tr>
+<td>Sticky Keys (press Shift five times), Filter Keys (hold the right Shift for 8 seconds)</td>
+<td>Left and right Shift</td>
+</tr>
+<tr>
+<td>Toggle high contrast (Left Alt+Left Shift+PrintScreen)</td>
+<td>Left Alt, Left Shift, PrintScreen</td>
+</tr>
+</tbody>
+</table></div>
+<p>Alt+Tab, Win+Tab, Win+D, Win+B, Ctrl+Esc, and the Windows key by itself are reserved too, but losing them is less troublesome, so no confirmation appears.</p>
+<p>The confirmation also appears for key overrides, combos, and helper-action triggers, when they take over the same combination as one of the operations above. Before you <strong>Apply</strong> to the keyboard, a list of the matching assignments is shown as well. If you apply the same assignments again while kasane stays open, the confirmation is skipped.</p>
+<p>In the key map, a key whose reserved key you reassigned gets a ⚠, and the operations that stop working appear in its tooltip and description.</p>
 
 <p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 

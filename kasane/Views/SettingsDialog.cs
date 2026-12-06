@@ -677,6 +677,13 @@ public sealed class SettingsDialog : Window
                          $"Holding {KbdLayerClient.EmergencyMinKeys} to {KbdLayerClient.EmergencyMaxKeys} keys for {KbdLayerClient.EmergencyHoldMs / 1000} seconds turns remapping off on all keyboards"),
             TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8),
         });
+        // 押しにくい人向けの案内: 2 個の組み合わせでもよいこと、Shift の長押しで Windows の確認が出ることがあること。
+        panel.Children.Add(new TextBlock
+        {
+            Text = Loc.T($"同時に押しにくいときは、{KbdLayerClient.EmergencyMinKeys} 個の組み合わせにもできます。Shift を長く押すと、Windows の固定キー・フィルターキーの確認が出ることがあります。気になるときは、Shift を使わない組み合わせを選んでください。",
+                         $"If pressing many keys at once is hard, you can use a combination of just {KbdLayerClient.EmergencyMinKeys}. Holding Shift for a long time may bring up the Windows Sticky Keys or Filter Keys prompt. If that bothers you, choose a combination that does not use Shift."),
+            TextWrapping = TextWrapping.Wrap, Foreground = AppTheme.Palette.SubText, Margin = new Thickness(0, 0, 0, 8),
+        });
 
         bool writable = IsOnline && _canWrite;
         var boxes = new TextBox[KbdLayerClient.EmergencyMaxKeys];
