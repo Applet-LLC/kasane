@@ -907,10 +907,11 @@ public partial class KeyAssignDialog : Window
         // パネルで選んだ内容を、「キーコード欄に入れる」で入れていなければ、入れるかを聞く。
         if (PendingFormToken() is { } pending)
         {
-            var answer = MessageBox.Show(this,
-                Loc.T($"左のパネルで選んだ内容({pending})を、まだキーコード欄に入れていません。入れてから OK しますか?\n\n「はい」: 入れて OK\n「いいえ」: 今のキーコード({TxtToken.Text.Trim()})のまま OK\n「キャンセル」: 戻る",
-                      $"What you chose in the left panel ({pending}) has not been inserted into the key code field yet. Insert it and press OK?\n\nYes: insert and OK\nNo: OK with the current key code ({TxtToken.Text.Trim()})\nCancel: go back"),
-                Kasane.Model.AppInfo.DisplayName, MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+            var answer = ChoiceBox.Show(this,
+                Loc.T($"左のパネルで選んだ内容({pending})を、まだキーコード欄に入れていません。入れてから OK しますか?\n今のキーコードは {TxtToken.Text.Trim()} です。",
+                      $"What you chose in the left panel ({pending}) has not been inserted into the key code field yet. Insert it and press OK?\nThe current key code is {TxtToken.Text.Trim()}."),
+                Kasane.Model.AppInfo.DisplayName, StatusKind.Ok,
+                Loc.T("入れて OK", "Insert and OK"), Loc.T("今のキーコードで OK", "OK with the current key code"), Loc.T("戻る", "Go back"));
             if (answer == MessageBoxResult.Cancel) return;
             if (answer == MessageBoxResult.Yes) TxtToken.Text = pending;
         }

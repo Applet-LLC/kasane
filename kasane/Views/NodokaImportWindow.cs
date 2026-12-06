@@ -17,13 +17,13 @@ namespace Kasane.Views;
 /// </summary>
 public sealed class NodokaImportWindow : Window
 {
-    private readonly ComboBox _profiles = new() { Name = "NodokaProfileCombo", Width = 460 };
-    private readonly TextBox _path = new() { Name = "NodokaPath", Width = 460, Margin = new Thickness(0, 4, 0, 0) };
-    private readonly TextBox _symbols = new() { Name = "NodokaSymbols", Width = 460, Margin = new Thickness(0, 4, 0, 0) };
-    private readonly Button _convert = new() { Name = "NodokaConvertButton", Content = Loc.T("変換する", "Convert"), Width = 100, Margin = new Thickness(0, 8, 8, 0) };
-    private readonly Button _accept = new() { Name = "NodokaAcceptButton", Content = Loc.T("この内容で取り込む", "Import this"), Width = 150, Margin = new Thickness(0, 8, 8, 0), IsEnabled = false };
+    private readonly ComboBox _profiles = new() { Name = "NodokaProfileCombo", MinWidth = 460 };
+    private readonly TextBox _path = new() { Name = "NodokaPath", MinWidth = 460, Margin = new Thickness(0, 4, 0, 0) };
+    private readonly TextBox _symbols = new() { Name = "NodokaSymbols", MinWidth = 460, Margin = new Thickness(0, 4, 0, 0) };
+    private readonly Button _convert = new() { Name = "NodokaConvertButton", Content = Loc.T("変換する", "Convert"), MinWidth = 100, Padding = new Thickness(8, 2, 8, 2), IsDefault = true, Margin = new Thickness(0, 8, 8, 0) };
+    private readonly Button _accept = new() { Name = "NodokaAcceptButton", Content = Loc.T("この内容で取り込む", "Import this"), MinWidth = 150, Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(0, 8, 8, 0), IsEnabled = false };
     private readonly TextBlock _summary = new() { Name = "NodokaSummary", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 4) };
-    private readonly ComboBox _filter = new() { Name = "NodokaFilter", Width = 160 };
+    private readonly ComboBox _filter = new() { Name = "NodokaFilter", MinWidth = 160 };
     private readonly ListBox _list = new() { Name = "NodokaLines", FontFamily = new FontFamily("Consolas"), MinHeight = 200 };
     private NodokaConversion? _conversion;
 
@@ -51,23 +51,29 @@ public sealed class NodokaImportWindow : Window
 
         var top = new StackPanel();
         // 画面の説明は、マニュアル（14 章「のどかの設定を取り込む」）に置く。「?」と F1 で開く（2026-11-08）。
-        top.Children.Add(new TextBlock { Text = Loc.T("のどかの設定一覧:", "Nodoka settings list:") });
+        var profilesLabel = new TextBlock { Text = Loc.T("のどかの設定一覧:", "Nodoka settings list:") };
+        A11y.BindLabel(profilesLabel, _profiles);
+        top.Children.Add(profilesLabel);
         top.Children.Add(_profiles);
 
-        var pathRow = new StackPanel { Orientation = Orientation.Horizontal };
+        var pathRow = new WrapPanel();
         pathRow.Children.Add(_path);
         var pick = new Button { Name = "NodokaPickButton", Content = Loc.T("ファイルを選ぶ...", "Browse..."), MinWidth = 120, Margin = new Thickness(8, 4, 0, 0) };
         pick.Click += (_, _) => PickFile();
         pathRow.Children.Add(pick);
-        top.Children.Add(new TextBlock { Text = Loc.T("設定ファイル:", "Settings file:"), Margin = new Thickness(0, 8, 0, 0) });
+        var pathLabel = new TextBlock { Text = Loc.T("設定ファイル:", "Settings file:"), Margin = new Thickness(0, 8, 0, 0) };
+        A11y.BindLabel(pathLabel, _path);
+        top.Children.Add(pathLabel);
         top.Children.Add(pathRow);
 
         string symbolsTip = Loc.T("空白かカンマで区切ります。例: USE109 EMACS", "Separate with spaces or commas, e.g. USE109 EMACS");
-        top.Children.Add(new TextBlock { Text = Loc.T("シンボル(-D):", "Symbols (-D):"), Margin = new Thickness(0, 8, 0, 0), ToolTip = symbolsTip });
+        var symbolsLabel = new TextBlock { Text = Loc.T("シンボル(-D):", "Symbols (-D):"), Margin = new Thickness(0, 8, 0, 0), ToolTip = symbolsTip };
+        A11y.BindLabel(symbolsLabel, _symbols);
+        top.Children.Add(symbolsLabel);
         _symbols.ToolTip = symbolsTip;
         top.Children.Add(_symbols);
 
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal };
+        var buttons = new WrapPanel();
         _convert.Click += (_, _) => Convert();
         _accept.Click += (_, _) => Accept();
         buttons.Children.Add(_convert);
@@ -82,7 +88,11 @@ public sealed class NodokaImportWindow : Window
         top.Children.Add(_summary);
 
         var filterRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 4) };
-        filterRow.Children.Add(new TextBlock { Text = Loc.T("表示:", "Show:"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) });
+        var filterLabel = new TextBlock { Text = Loc.T("表示:", "Show:"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
+        A11y.BindLabel(filterLabel, _filter);
+        filterRow.Children.Add(filterLabel);
+        System.Windows.Automation.AutomationProperties.SetName(_list, Loc.T("変換の結果", "Conversion results"));
+        A11y.SetLive(_summary);
         foreach (var item in new[] { Loc.T("すべて", "All"), Loc.T("変換できないもの", "Not converted"), Loc.T("近似したもの", "Approximated"), Loc.T("変換できたもの", "Converted"), Loc.T("情報", "Info") }) _filter.Items.Add(item);
         _filter.SelectedIndex = 1;
         _filter.SelectionChanged += (_, _) => RefreshList();
@@ -124,7 +134,7 @@ public sealed class NodokaImportWindow : Window
         _profiles.Items.Clear();
         var list = NodokaRegistry.ListProfiles();
         _profiles.Items.Add(new Profile(null, list.Count == 0 ? Loc.T("(のどかの設定が見つかりません。ファイルを選んでください)", "(No Nodoka settings found. Choose a file.)") : Loc.T("(選んでください)", "(Choose one)")));
-        foreach (var p in list) _profiles.Items.Add(new Profile(p, (p.IsActive ? "★ " : "") + $"{p.Name}  {p.Path}"));
+        foreach (var p in list) _profiles.Items.Add(new Profile(p, (p.IsActive ? Loc.T("(使用中) ", "(in use) ") : "") + $"{p.Name}  {p.Path}"));
         int active = list.FindIndex(p => p.IsActive);
         _profiles.SelectedIndex = active >= 0 ? active + 1 : 0;
     }
@@ -177,6 +187,7 @@ public sealed class NodokaImportWindow : Window
         _accept.IsEnabled = !_conversion.Lines.Any(l => l.Level == ConvLevel.Error) && kb.Count > 0;
         _filter.SelectedIndex = skipped > 0 ? 1 : 0;
         RefreshList();
+        A11y.Announce(_summary, _summary.Text);
     }
 
     private void RefreshList()

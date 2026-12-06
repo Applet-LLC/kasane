@@ -1004,18 +1004,17 @@ public partial class MainWindow : Window
     /// </summary>
     private bool ConfirmDiscardAfterSaveFailure(string? error)
     {
-        var r = MessageBox.Show(this,
+        var r = ChoiceBox.Show(this,
             Loc.T($"保存できませんでした: {error}\n\n" +
                   $"保存先: {HelperConfig.BaseDirectory}\n" +
                   $"実行ユーザー: {Environment.UserDomainName}\\{Environment.UserName}\n\n" +
-                  "トレイのメニューに「保存先の権限を直す…」があれば、それで直せることがあります。\n\n" +
-                  "はい: 保存せずに続ける(今の変更は捨てる)　／　いいえ: 戻る",
+                  "トレイのメニューに「保存先の権限を直す…」があれば、それで直せることがあります。",
                   $"Could not save: {error}\n\n" +
                   $"Data folder: {HelperConfig.BaseDirectory}\n" +
                   $"Running as: {Environment.UserDomainName}\\{Environment.UserName}\n\n" +
-                  "If the tray menu has \"Fix data folder access…\", it may fix this.\n\n" +
-                  "Yes: continue without saving (discard the current changes) / No: go back"),
-            DialogCaption, MessageBoxButton.YesNo, MessageBoxImage.Error, MessageBoxResult.No);
+                  "If the tray menu has \"Fix data folder access…\", it may fix this."),
+            DialogCaption, StatusKind.Error,
+            Loc.T("保存せずに続ける(変更は捨てる)", "Continue without saving (discard changes)"), Loc.T("戻る", "Go back"), null, MessageBoxResult.No);
         if (r != MessageBoxResult.Yes) return false;
         _dirty = false;
         _unapplied.Remove(_project?.UniqId ?? 0);
@@ -1264,14 +1263,13 @@ public partial class MainWindow : Window
         if (!_dirty) return true;
         if (_autoSaveBlocked)
         {
-            var r = MessageBox.Show(this,
+            var r = ChoiceBox.Show(this,
                 Loc.T("このキーボードの保存済みの設定は、読めない、またはレイアウトが見つからないため、使わずに開いています。\n" +
-                "保存すると、保存済みの設定がこの内容で置き換わります。保存しますか？\n\n" +
-                "はい: 保存する　／　いいえ: 保存しない(変更を捨てる)　／　キャンセル: 戻る",
+                "保存すると、保存済みの設定がこの内容で置き換わります。保存しますか？",
                 "The saved settings for this keyboard could not be read or their layout was not found, so they were not used.\n" +
-                "If you save, the saved settings will be replaced with the current contents. Save?\n\n" +
-                "Yes: save / No: do not save (discard changes) / Cancel: go back"),
-                DialogCaption, MessageBoxButton.YesNoCancel, MessageBoxImage.Warning);
+                "If you save, the saved settings will be replaced with the current contents. Save?"),
+                DialogCaption, StatusKind.Warn,
+                Loc.T("保存する", "Save"), Loc.T("保存しない(変更を捨てる)", "Don't save (discard changes)"), Loc.T("戻る", "Go back"));
             if (r == MessageBoxResult.Cancel) return false;
             if (r == MessageBoxResult.No) { _dirty = false; _unapplied.Remove(_project?.UniqId ?? 0); UpdateTitle(); return true; }
         }
@@ -1317,12 +1315,11 @@ public partial class MainWindow : Window
                     "If needed, start kasane as administrator and click \"Apply to keyboard (ON)\".\n\n" +
                     "Close anyway?"), DialogCaption, MessageBoxButton.OKCancel, MessageBoxImage.Information) == MessageBoxResult.OK;
             case UnappliedPrompt.AskApply:
-                var r = MessageBox.Show(this,
-                    Loc.T($"キーボードに反映していない設定が{targets.Count}台分あります。反映しますか？\n\n" +
-                    "はい: 反映して閉じる　／　いいえ: 反映せずに閉じる(設定は保存済み)　／　キャンセル: 戻る",
-                    $"Settings for {targets.Count} keyboard(s) have not been applied. Apply them now?\n\n" +
-                    "Yes: apply and close / No: close without applying (settings are saved) / Cancel: go back"),
-                    DialogCaption, MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+                var r = ChoiceBox.Show(this,
+                    Loc.T($"キーボードに反映していない設定が{targets.Count}台分あります。反映しますか？\n設定は保存済みです。",
+                    $"Settings for {targets.Count} keyboard(s) have not been applied. Apply them now?\nThe settings are saved."),
+                    DialogCaption, StatusKind.Ok,
+                    Loc.T("反映して閉じる", "Apply and close"), Loc.T("反映せずに閉じる", "Close without applying"), Loc.T("戻る", "Go back"));
                 if (r == MessageBoxResult.Cancel) return false;
                 if (r == MessageBoxResult.No) return true;
                 foreach (var id in targets)

@@ -274,14 +274,15 @@ public partial class MainWindow
         // メインがいない（または、メインの設定を入れられなかった）: このキーボードの設定で、共有の設定をそろえる。
         if (_project == null || _layout == null || ViewingShared) { LoadProjectForSelectedDevice(); return; }
         int others = OtherKeyboardsSharing(uniqId, key).Count;
-        var r = MessageBox.Show(this,
+        var r = ChoiceBox.Show(this,
             Loc.T("共有範囲を変えました。このキーボードの設定を、共有の設定にしますか？\n" +
                   (others > 0 ? $"共有している {others} 台のキーボードにも、同じ設定を入れます。\n" : "") +
-                  "\nはい: このキーボードの設定にする(このキーボードがメインになります)\nいいえ: 今は変えない",
+                  "この場合、このキーボードがメインになります。",
                   "Changed the sharing scope.\nUse this keyboard's settings as the shared settings?\n" +
                   (others > 0 ? $"The same settings will also be applied to\n{others} keyboard(s) sharing them.\n" : "") +
-                  "\nYes: use this keyboard's settings\n       (this keyboard becomes the main one)\nNo: don't change them now"),
-            DialogCaption, MessageBoxButton.YesNo, MessageBoxImage.Question);
+                  "In that case, this keyboard becomes the main one."),
+            DialogCaption, StatusKind.Ok,
+            Loc.T("このキーボードの設定にする", "Use this keyboard's settings"), Loc.T("今は変えない", "Don't change now"), null);
         if (r == MessageBoxResult.Yes) ApplyCurrent(confirm: false);
         else RefreshDeviceStatusOnly();
     }

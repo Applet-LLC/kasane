@@ -438,10 +438,11 @@ public abstract class IdListEditorWindow : Window
     {
         string? token = PendingInsertToken();
         if (token == null) return true;
-        var answer = MessageBox.Show(this,
-            Loc.T($"{token} を、他の画面の入力欄にまだ入れていません。入れてから閉じますか?\n\n「はい」: 入れて閉じる\n「いいえ」: 入れずに閉じる\n「キャンセル」: 閉じない",
-                  $"{token} has not been inserted into the field in the other window yet. Insert it before closing?\n\nYes: insert and close\nNo: close without inserting\nCancel: do not close"),
-            Kasane.Model.AppInfo.DisplayName, MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+        var answer = ChoiceBox.Show(this,
+            Loc.T($"{token} を、他の画面の入力欄にまだ入れていません。入れてから閉じますか?",
+                  $"{token} has not been inserted into the field in the other window yet. Insert it before closing?"),
+            Kasane.Model.AppInfo.DisplayName, StatusKind.Ok,
+            Loc.T("入れて閉じる", "Insert and close"), Loc.T("入れずに閉じる", "Close without inserting"), Loc.T("閉じない", "Don't close"));
         if (answer == MessageBoxResult.Cancel) return false;
         if (answer == MessageBoxResult.No) return true;
         if (MacroInsert.TryInsert(token, out var reason)) return true;

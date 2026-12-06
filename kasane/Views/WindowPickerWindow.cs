@@ -28,6 +28,7 @@ public sealed class WindowPickerWindow : Window
 
         var refresh = new Button { Name = "RefreshButton", Content = Loc.T("一覧を更新", "Refresh"), MinWidth = 100, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0) };
         refresh.Click += (_, _) => Reload();
+        System.Windows.Automation.AutomationProperties.SetName(_list, Loc.T("実行中のアプリ", "Running apps"));
         _list.ToolTip = Loc.T("選ぶと、exe のファイル名が照合条件に入ります。管理者として動くアプリも選べます", "Choosing one enters its exe file name as the match condition. Apps running as administrator can be chosen too");
 
         var ok = new Button { Name = "OkButton", Content = Loc.T("選ぶ", "Select"), IsDefault = true, MinWidth = 90 };

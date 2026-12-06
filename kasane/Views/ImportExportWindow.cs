@@ -181,11 +181,16 @@ public sealed class ImportExportWindow : Window
         Content = root;
     }
 
-    private static TextBox ReportBox(string name) => new()
+    private static TextBox ReportBox(string name)
     {
-        Name = name, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-        MinHeight = 90, Margin = new Thickness(0, 8, 0, 0), Background = AppTheme.Palette.ReportBackground,
-    };
+        var box = new TextBox
+        {
+            Name = name, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            MinHeight = 90, Margin = new Thickness(0, 8, 0, 0), Background = AppTheme.Palette.ReportBackground,
+        };
+        System.Windows.Automation.AutomationProperties.SetName(box, Loc.T("結果", "Result"));
+        return box;
+    }
 
     private static CheckBox Check(string name, string text, string? tip = null) => new() { Name = name, Content = text, ToolTip = tip, IsChecked = true, Margin = new Thickness(0, 1, 0, 1) };
 
@@ -202,13 +207,14 @@ public sealed class ImportExportWindow : Window
     private bool ConfirmSavedForAll(string action)
     {
         if (!_dirty || _saveProject == null) return true;
-        var r = MessageBox.Show(this,
+        var r = ChoiceBox.Show(this,
             Loc.T(
                 $"このキーボードに、保存していない変更があります。\n\n{action}は保存先の設定を対象にします。先に保存しますか？\n" +
-                "(「いいえ」で保存せずに続けると、保存していない変更は反映されず、失われます)",
+                "(保存せずに続けると、保存していない変更は反映されず、失われます)",
                 $"This keyboard has unsaved changes.\n\n{action} uses the saved settings. Save first?\n" +
-                "(If you choose No and continue without saving, the unsaved changes are not included and will be lost.)"),
-            Title, MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+                "(If you continue without saving, the unsaved changes are not included and will be lost.)"),
+            Title, StatusKind.Warn,
+            Loc.T("保存して続ける", "Save and continue"), Loc.T("保存せずに続ける", "Continue without saving"), Loc.T("戻る", "Go back"));
         if (r == MessageBoxResult.Cancel) return false;
         if (r == MessageBoxResult.Yes)
         {
@@ -232,6 +238,7 @@ public sealed class ImportExportWindow : Window
         if (report.Lines.Count > 0) text.Append("\n\n").Append(report.ToString());
         box.Text = text.ToString();
         box.ScrollToHome();
+        A11y.Announce(box, header); // 結果の欄は読み取り専用で、フォーカスが行かない。見出しの1行だけを読み上げる
     }
 
     // ------------------------------------------------------------------

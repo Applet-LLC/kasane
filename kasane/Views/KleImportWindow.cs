@@ -49,14 +49,14 @@ public sealed class KleImportWindow : Window
         private void Changed(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
 
-    private readonly TextBox _file = new() { Name = "KleFileBox", Width = 440 };
+    private readonly TextBox _file = new() { Name = "KleFileBox", MinWidth = 440 };
     private readonly TextBox _name = new() { Name = "KleNameBox", Width = 200 };
     private readonly Canvas _canvas = new() { Name = "KleCanvas", HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
     private readonly DataGrid _grid = new() { Name = "KleKeyGrid", AutoGenerateColumns = false, CanUserAddRows = false, SelectionMode = DataGridSelectionMode.Single, HeadersVisibility = DataGridHeadersVisibility.Column, MinWidth = 330 };
     private readonly TextBlock _summary = new() { Name = "KleSummary", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 2) };
     private readonly TextBlock _warnings = new() { Name = "KleWarnings", TextWrapping = TextWrapping.Wrap, Foreground = AppTheme.Palette.WarnText, Margin = new Thickness(0, 0, 0, 4) };
     private readonly Button _pick = new() { Name = "KlePickKeycodeButton", Content = Loc.T("一覧から選ぶ...", "Choose from list..."), Margin = new Thickness(0, 6, 0, 0), HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(8, 2, 8, 2) };
-    private readonly Button _save = new() { Name = "KleSaveButton", Content = Loc.T("保存して使う", "Save and use"), IsDefault = true, Width = 120, IsEnabled = false };
+    private readonly Button _save = new() { Name = "KleSaveButton", Content = Loc.T("保存して使う", "Save and use"), IsDefault = true, MinWidth = 120, Padding = new Thickness(8, 2, 8, 2), IsEnabled = false };
 
     private readonly Dictionary<int, Button> _keyBoxes = new();
     private List<Row> _rows = new();
@@ -80,8 +80,10 @@ public sealed class KleImportWindow : Window
         var load = new Button { Name = "KleLoadButton", Content = Loc.T("読み込む", "Load"), Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(6, 0, 0, 0) };
         load.Click += (_, _) => LoadFromBox();
         _file.KeyDown += (_, e) => { if (e.Key == Key.Enter) LoadFromBox(); };
-        var fileRow = new StackPanel { Orientation = Orientation.Horizontal };
-        fileRow.Children.Add(new TextBlock { Text = Loc.T("ファイル:", "File:"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) });
+        var fileRow = new WrapPanel();
+        var fileLabel = new TextBlock { Text = Loc.T("ファイル:", "File:"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
+        A11y.BindLabel(fileLabel, _file);
+        fileRow.Children.Add(fileLabel);
         fileRow.Children.Add(_file);
         fileRow.Children.Add(choose);
         fileRow.Children.Add(load);
@@ -89,7 +91,9 @@ public sealed class KleImportWindow : Window
         _name.TextChanged += (_, _) => UpdateSave();
         var nameRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
         string nameTip = Loc.T("英数字とハイフン。レイアウトの一覧にこの名前で出ます", "Letters, digits, and hyphens. It appears under this name in the layout list");
-        nameRow.Children.Add(new TextBlock { Text = Loc.T("名前:", "Name:"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0), ToolTip = nameTip });
+        var nameLabel = new TextBlock { Text = Loc.T("名前:", "Name:"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0), ToolTip = nameTip };
+        A11y.BindLabel(nameLabel, _name);
+        nameRow.Children.Add(nameLabel);
         _name.ToolTip = nameTip;
         nameRow.Children.Add(_name);
 
@@ -110,6 +114,12 @@ public sealed class KleImportWindow : Window
         _grid.CellEditEnding += Grid_CellEditEnding;
         _grid.SelectionChanged += (_, _) => HighlightSelected();
         _pick.Click += (_, _) => PickKeycode();
+        KeyboardNavigation.SetTabIndex(_grid, 0); // キー図から Tab 一回で、一覧（表）へ。「一覧から選ぶ」はその次
+        KeyboardNavigation.SetTabIndex(_pick, 1);
+        System.Windows.Automation.AutomationProperties.SetName(_grid, Loc.T("キーの一覧", "Key list"));
+        // キー図は、約100個のボタンを1つの Tab 停止にして、矢印キーで動く（メイン画面のキー図と同じ）。Tab で、すぐ右の一覧へ行ける。
+        System.Windows.Automation.AutomationProperties.SetName(_canvas, Loc.T("キー図(矢印キーで移動、Enter で一覧の行を選ぶ)", "Key map (arrow keys to move, Enter to select the row)"));
+        _canvas.PreviewKeyDown += Canvas_PreviewKeyDown;
 
         var right = new DockPanel { Margin = new Thickness(10, 0, 0, 0) };
         DockPanel.SetDock(_pick, Dock.Bottom);
@@ -240,13 +250,14 @@ public sealed class KleImportWindow : Window
                 Content = new TextBlock { Text = ShortText(r), FontSize = 10, TextWrapping = TextWrapping.NoWrap, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(2), VerticalAlignment = VerticalAlignment.Center },
             };
             System.Windows.Automation.AutomationProperties.SetAutomationId(box, $"KleKey{k.Slot + 1}");
-            System.Windows.Automation.AutomationProperties.SetName(box, $"#{k.Slot + 1} {k.Label}");
             Canvas.SetLeft(box, (k.X + dx) * Scale + 4);
             Canvas.SetTop(box, (k.Y + dy) * Scale + 4);
             if (k.Angle != 0)
                 box.RenderTransform = new RotateTransform(k.Angle, (k.OriginX - k.X) * Scale, (k.OriginY - k.Y) * Scale);
             int slot = k.Slot;
             box.Click += (_, _) => SelectRow(slot);
+            box.GotKeyboardFocus += (_, _) => { _activeSlot = slot; SetTabStops(); };
+            System.Windows.Automation.AutomationProperties.SetName(box, SpokenName(r));
             _canvas.Children.Add(box);
             _keyBoxes[k.Slot] = box;
             var bb = KeyGeometry.Bounds(k.X, k.Y, k.W, k.H, k.Angle, k.OriginX, k.OriginY);
@@ -255,7 +266,49 @@ public sealed class KleImportWindow : Window
         }
         _canvas.Width = maxX + 12;
         _canvas.Height = maxY + 12;
+        _activeSlot = _rows.Count > 0 ? _rows[0].Slot : -1;
+        SetTabStops();
     }
+
+    private int _activeSlot = -1;
+
+    // 先頭（または最後に居たキー）だけを Tab 停止にする。
+    private void SetTabStops()
+    {
+        foreach (var (slot, box) in _keyBoxes) KeyboardNavigation.SetIsTabStop(box, slot == _activeSlot);
+    }
+
+    // 色だけでなく、読み上げの名前にも状態とキーコードを入れる。
+    private static string SpokenName(Row r) =>
+        $"#{r.Slot + 1} {r.Label}、{r.StatusText}、{(r.Keycode.Length > 0 ? r.Keycode : Loc.T("キーコードなし", "no keycode"))}";
+
+    private void Canvas_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (Keyboard.FocusedElement is not Button current || !_keyBoxes.ContainsValue(current)) return;
+        (double dx, double dy) = e.Key switch
+        {
+            Key.Left => (-1.0, 0.0), Key.Right => (1.0, 0.0), Key.Up => (0.0, -1.0), Key.Down => (0.0, 1.0), _ => (0.0, 0.0),
+        };
+        if (dx == 0 && dy == 0) return;
+        e.Handled = true;
+        (double cx, double cy) = Center(current);
+        Button? best = null;
+        double bestScore = double.MaxValue;
+        foreach (var box in _keyBoxes.Values)
+        {
+            if (box == current) continue;
+            (double x, double y) = Center(box);
+            double along = (x - cx) * dx + (y - cy) * dy;
+            if (along <= 1) continue;
+            double across = Math.Abs((x - cx) * dy) + Math.Abs((y - cy) * dx);
+            double score = along + across * 2;
+            if (score < bestScore) { bestScore = score; best = box; }
+        }
+        best?.Focus();
+    }
+
+    private static (double X, double Y) Center(Button b) =>
+        (Canvas.GetLeft(b) + b.Width / 2, Canvas.GetTop(b) + b.Height / 2);
 
     private static string ShortText(Row r)
     {
@@ -271,6 +324,7 @@ public sealed class KleImportWindow : Window
         {
             box.Background = StatusBrush(r.Status);
             if (box.Content is TextBlock t) t.Text = ShortText(r);
+            System.Windows.Automation.AutomationProperties.SetName(box, SpokenName(r));
         }
         if (_grid.ItemContainerGenerator.ContainerFromItem(r) is DataGridRow row) ColorRow(row);
     }
