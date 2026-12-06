@@ -316,3 +316,4 @@ $builtCount = @($chapters | Where-Object { $_.Built }).Count
 $untranslated = $chapters.Count - $builtCount
 if ($untranslated -gt 0) { Write-Host "未訳の章が $untranslated 章あります(日本語版へのリンクにしました)。" -ForegroundColor Yellow }
 Write-Host "OK: $builtCount ページを $out に作りました。"
+exit 0
