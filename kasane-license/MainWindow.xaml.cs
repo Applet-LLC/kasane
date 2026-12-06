@@ -13,9 +13,46 @@ public partial class MainWindow : Window
     // （appsettings.jsonのGumroad:ProductIdと同じ商品）のpermalink。
     private const string GumroadManageUrl = "https://applet.gumroad.com/l/crijiq";
 
-    private static Brush OkBrush => Kasane.Views.AppTheme.Palette.OkText; // 暗いモードでは、明るい緑
-    private static readonly Brush NgBrush = Brushes.Crimson;
-    private static readonly Brush PendingBrush = Brushes.Gray;
+    // 状態の種類。色（Palette。ライト・ダーク・ハイコントラストのどれでも、文字の基準を満たす）に加えて、記号と語を付ける
+    // （色だけで区別しない。スクリーンリーダーには、語を付けた名前で読ませる）。
+    private enum Kind { Pending, Ok, Warn, Error }
+    private const Kind OkBrush = Kind.Ok;
+    private const Kind NgBrush = Kind.Error;
+    private const Kind PendingBrush = Kind.Pending;
+
+    private static Brush BrushOf(Kind kind) => kind switch
+    {
+        Kind.Ok => Kasane.Views.AppTheme.Palette.OkText,
+        Kind.Warn => Kasane.Views.AppTheme.Palette.WarnText,
+        Kind.Error => Kasane.Views.AppTheme.Palette.ErrorText,
+        _ => Kasane.Views.AppTheme.Palette.SubText,
+    };
+
+    private static string Icon(Kind kind) => kind switch { Kind.Ok => "✓ ", Kind.Warn => "⚠ ", Kind.Error => "✖ ", _ => "" };
+
+    private static string Word(Kind kind)
+    {
+        bool ja = LocalizationHelper.CurrentLanguage == "ja";
+        return kind switch
+        {
+            Kind.Ok => ja ? "正常: " : "OK: ",
+            Kind.Warn => ja ? "注意: " : "Warning: ",
+            Kind.Error => ja ? "エラー: " : "Error: ",
+            _ => "",
+        };
+    }
+
+    /// <summary>状態の文を、記号・色・読み上げの名前つきで出す。同じ文は、続けて2回は通知しない。</summary>
+    private static void SetState(TextBlock target, Kind kind, string text)
+    {
+        target.Text = text.Length == 0 ? "" : Icon(kind) + text;
+        target.Foreground = BrushOf(kind);
+        string spoken = text.Length == 0 ? "" : Word(kind) + text;
+        System.Windows.Automation.AutomationProperties.SetName(target, spoken);
+        if (spoken.Length > 0 && !string.Equals(target.Tag as string, spoken, StringComparison.Ordinal))
+            Kasane.Views.A11y.Announce(target, spoken, kind == Kind.Error ? Kasane.Views.A11yKind.Error : kind == Kind.Warn ? Kasane.Views.A11yKind.Warn : Kasane.Views.A11yKind.Info);
+        target.Tag = spoken;
+    }
 
     private bool _suppressLanguageEvent;
     private PipeClient.StatusResponse? _lastStatus;
@@ -24,7 +61,12 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         ApplyLocalization();
-        Loaded += async (_, _) => await RefreshStatusAsync();
+        Loaded += async (_, _) =>
+        {
+            await RefreshStatusAsync();
+            // 最初のフォーカス: キーの入力欄が出ていればそこ、なければ「再確認」。
+            if (PanelActivateInput.Visibility == Visibility.Visible) TxtLicenseKey.Focus(); else BtnRefresh.Focus();
+        };
     }
 
     // 静的な画面文言（ボタン・ラベル・言語コンボ等）を現在の表示言語で再設定する。
@@ -53,8 +95,7 @@ public partial class MainWindow : Window
         }
         else
         {
-            TxtStatus.Text = Strings.Get("Status_Checking");
-            TxtStatus.Foreground = PendingBrush;
+            SetState(TxtStatus, Kind.Pending, Strings.Get("Status_Checking"));
         }
 
         _suppressLanguageEvent = false;
@@ -243,8 +284,7 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             ClientDebugLog.Log($"RefreshStatusAsync: EXCEPTION {ex.GetType().FullName}: {ex.Message}\n{ex}");
-            TxtStatus.Text = Strings.Get("Status_ServiceNotRunning");
-            TxtStatus.Foreground = Brushes.Gray;
+            SetState(TxtStatus, Kind.Warn, Strings.Get("Status_ServiceNotRunning"));
             TxtExpiry.Text = string.Empty;
             TxtUser.Text   = string.Empty;
         }
@@ -258,26 +298,22 @@ public partial class MainWindow : Window
         {
             if (status.IsTrial)
             {
-                TxtStatus.Text = Strings.Format("Status_TrialActive", status.DaysRemaining);
-                TxtStatus.Foreground = Brushes.DarkOrange;
+                SetState(TxtStatus, Kind.Warn, Strings.Format("Status_TrialActive", status.DaysRemaining));
                 TxtExpiry.Text = Strings.Format("Status_TrialExpiry", status.Expiry);
             }
             else if (status.Edition == "pro")
             {
-                TxtStatus.Text = Strings.Get("Status_ProActive");
-                TxtStatus.Foreground = Kasane.Views.AppTheme.Palette.OkText;
+                SetState(TxtStatus, Kind.Ok, Strings.Get("Status_ProActive"));
                 TxtExpiry.Text = Strings.Get("Status_ProNote");
             }
             else if (status.Edition == "free")
             {
-                TxtStatus.Text = Strings.Format("Status_FreeActive", status.DaysRemaining);
-                TxtStatus.Foreground = Kasane.Views.AppTheme.Palette.OkText;
+                SetState(TxtStatus, Kind.Ok, Strings.Format("Status_FreeActive", status.DaysRemaining));
                 TxtExpiry.Text = Strings.Get("Status_FreeNote");
             }
             else
             {
-                TxtStatus.Text = Strings.Format("Status_Active", status.DaysRemaining);
-                TxtStatus.Foreground = Kasane.Views.AppTheme.Palette.OkText;
+                SetState(TxtStatus, Kind.Ok, Strings.Format("Status_Active", status.DaysRemaining));
                 TxtExpiry.Text = Strings.Format("Status_NextRenewal", status.Expiry);
             }
             TxtUser.Text   = string.IsNullOrEmpty(status.User) ? string.Empty : Strings.Format("Status_User", status.User);
@@ -291,8 +327,7 @@ public partial class MainWindow : Window
             if (status.IsTrial)
             {
                 // トライアル期限切れ。Gumroad の明示的拒否ではないので LastRejectionReason 分岐より優先する。
-                TxtStatus.Text = Strings.Get("Status_TrialExpired");
-                TxtStatus.Foreground = Brushes.Crimson;
+                SetState(TxtStatus, Kind.Error, Strings.Get("Status_TrialExpired"));
                 TxtExpiry.Text = string.Empty;
             }
             else if (!string.IsNullOrEmpty(status.LastRejectionReason))
@@ -300,8 +335,7 @@ public partial class MainWindow : Window
                 // Gumroad が明示的に拒否した理由が分かっている場合はそれを表示する
                 // （支払い滞納・返金・チャージバック・台数超過など）。
                 // この理由文字列自体はサービス側から渡される値であり、ここでは翻訳しない。
-                TxtStatus.Text = Strings.Get("Status_Deactivated");
-                TxtStatus.Foreground = Brushes.Crimson;
+                SetState(TxtStatus, Kind.Error, Strings.Get("Status_Deactivated"));
                 TxtExpiry.Text = status.LastRejectionReason;
             }
             else if (status.HasSavedKey)
@@ -309,14 +343,12 @@ public partial class MainWindow : Window
                 // 過去にこの PC でアクティベートされた形跡はあるが、まだ今回の起動で
                 // Gumroad への再確認が済んでいない（PC起動直後にネットワーク未接続だった等）。
                 // 「未アクティベート」だと再入力が必要に見えてしまうため、案内文言を分ける。
-                TxtStatus.Text = Strings.Get("Status_CannotVerify");
-                TxtStatus.Foreground = Brushes.OrangeRed;
+                SetState(TxtStatus, Kind.Warn, Strings.Get("Status_CannotVerify"));
                 TxtExpiry.Text = Strings.Get("Status_CannotVerifyHint");
             }
             else
             {
-                TxtStatus.Text = Strings.Get("Status_NotActivated");
-                TxtStatus.Foreground = Brushes.OrangeRed;
+                SetState(TxtStatus, Kind.Warn, Strings.Get("Status_NotActivated"));
                 TxtExpiry.Text = string.Empty;
             }
             TxtUser.Text = string.Empty;
@@ -328,19 +360,17 @@ public partial class MainWindow : Window
 
     private void ShowMessage(string message, bool isError)
     {
-        TxtMessage.Text       = message;
-        TxtMessage.Foreground = isError ? Brushes.Crimson : Kasane.Views.AppTheme.Palette.OkText;
         TxtMessage.Visibility = string.IsNullOrEmpty(message)
-            ? Visibility.Collapsed : Visibility.Visible;
+            ? Visibility.Collapsed : Visibility.Visible; // 通知は、表示されてから出す
+        SetState(TxtMessage, isError ? Kind.Error : Kind.Ok, message);
     }
 
     private void ShowDiagnostics(bool visible) =>
         PanelDiagnostics.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
 
-    private static void SetDiag(System.Windows.Controls.TextBlock target, string label, string status, Brush color)
+    private static void SetDiag(System.Windows.Controls.TextBlock target, string label, string status, Kind kind)
     {
-        target.Text = $"{label}: {status}";
-        target.Foreground = color;
+        SetState(target, kind, $"{label}: {status}");
     }
 
     private void SetBusy(bool busy, string? statusText = null)
@@ -348,7 +378,7 @@ public partial class MainWindow : Window
         BtnActivate.IsEnabled    = !busy;
         TxtLicenseKey.IsEnabled  = !busy;
         BtnRefresh.IsEnabled     = !busy;
-        if (statusText is not null) TxtStatus.Text = statusText;
+        if (statusText is not null) SetState(TxtStatus, Kind.Pending, statusText);
     }
 
     private void LinkGumroad_Click(object sender, RoutedEventArgs e)

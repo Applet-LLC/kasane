@@ -3,8 +3,9 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="kasane License Manager"
         Icon="Resources/app.ico"
-        Width="560" Height="420"
-        ResizeMode="NoResize"
+        Width="560" MinWidth="440" MinHeight="300"
+        SizeToContent="Height"
+        ResizeMode="CanResize"
         WindowStartupLocation="CenterScreen">
 
     <Window.Resources>
@@ -27,7 +28,7 @@
         <!-- 手動言語切替（自動判定の上書き）。インストーラ側には置かず、この常駐GUIのみに設置する -->
         <StackPanel Grid.Row="0" Orientation="Horizontal"
                     HorizontalAlignment="Right" Margin="16,10,16,0">
-            <ComboBox x:Name="CmbLanguage" Width="110"
+            <ComboBox x:Name="CmbLanguage" MinWidth="110" AutomationProperties.Name="Language / 言語"
                       SelectionChanged="CmbLanguage_SelectionChanged">
                 <ComboBoxItem x:Name="CmbLanguageJa" Tag="ja"/>
                 <ComboBoxItem x:Name="CmbLanguageEn" Tag="en"/>
@@ -56,7 +57,7 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" Margin="0,0,10,0">
-                        <TextBlock x:Name="TxtStatus" FontSize="14" FontWeight="Bold"
+                        <TextBlock x:Name="TxtStatus" FontSize="14" FontWeight="Bold" AutomationProperties.LiveSetting="Polite"
                                    Foreground="{DynamicResource Theme.LicenseMuted}" TextWrapping="Wrap"/>
                         <TextBlock x:Name="TxtExpiry" Foreground="{DynamicResource Theme.LicenseMuted2}" TextWrapping="Wrap"/>
                         <TextBlock x:Name="TxtUser"   Foreground="{DynamicResource Theme.LicenseMuted2}" TextWrapping="Wrap"/>
@@ -77,7 +78,8 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <TextBox x:Name="TxtLicenseKey" Grid.Column="0"
-                             Height="28" VerticalContentAlignment="Center"
+                             MinHeight="28" VerticalContentAlignment="Center"
+                             AutomationProperties.LabeledBy="{Binding ElementName=LblLicenseKey}"
                              FontFamily="Consolas" FontSize="13"/>
                     <Button x:Name="BtnActivate" Grid.Column="2"
                             Click="BtnActivate_Click"/>
@@ -94,7 +96,8 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <TextBox x:Name="TxtActivatedKey" Grid.Column="0" IsReadOnly="True"
-                             Height="28" VerticalContentAlignment="Center"
+                             MinHeight="28" VerticalContentAlignment="Center"
+                             AutomationProperties.LabeledBy="{Binding ElementName=LblLicenseKeyRegistered}"
                              FontFamily="Consolas" FontSize="13"
                              Background="{DynamicResource Theme.LicenseReadOnly}" Foreground="{DynamicResource Theme.LicenseMuted}"/>
                     <!-- 別の版のキー（フリー版から有料版へ、など）に入れ替えるとき -->
@@ -107,8 +110,8 @@
             <StackPanel Grid.Row="4" x:Name="PanelDiagnostics" Visibility="Collapsed">
                 <Border BorderBrush="{DynamicResource Theme.LicenseLine2}" BorderThickness="1" CornerRadius="4" Padding="10,8">
                     <StackPanel>
-                        <TextBlock x:Name="TxtDiagService" FontSize="12"/>
-                        <TextBlock x:Name="TxtDiagGumroad" FontSize="12"/>
+                        <TextBlock x:Name="TxtDiagService" FontSize="12" AutomationProperties.LiveSetting="Polite"/>
+                        <TextBlock x:Name="TxtDiagGumroad" FontSize="12" AutomationProperties.LiveSetting="Polite"/>
                     </StackPanel>
                 </Border>
             </StackPanel>
@@ -116,10 +119,11 @@
             <!-- エラー・メッセージ -->
             <TextBlock x:Name="TxtMessage" Grid.Row="6"
                        Foreground="{DynamicResource Theme.LicenseError}" TextWrapping="Wrap"
+                       AutomationProperties.LiveSetting="Assertive"
                        Visibility="Collapsed"/>
 
             <!-- Gumroad リンク -->
-            <StackPanel Grid.Row="8" Orientation="Horizontal"
+            <WrapPanel Grid.Row="8"
                         HorizontalAlignment="Right">
                 <TextBlock x:Name="LblPurchase" VerticalAlignment="Center" Margin="0,0,8,0"
                            Foreground="{DynamicResource Theme.LicenseMuted2}" FontSize="12"/>
@@ -128,7 +132,7 @@
                         <Run x:Name="RunLinkGumroad"/>
                     </Hyperlink>
                 </TextBlock>
-            </StackPanel>
+            </WrapPanel>
         </Grid>
     </Grid>
 </Window>
