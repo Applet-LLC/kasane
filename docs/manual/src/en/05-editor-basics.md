@@ -31,7 +31,9 @@ If you select a keyboard other than the main one among keyboards whose sharing s
 <a id="editor-parts"></a>
 ## The parts of the window
 
-![The parts of the main window](../img/ja/editor-main-labeled.png)
+![The main window with numbers 1 to 6 overlaid. From top to bottom: 1 title bar, 2 keyboard row and layout, 3 layer row, 4 keyboard diagram, 5 buttons at the bottom, 6 status bar.](../img/ja/editor-main-labeled.png)
+
+The numbers in the figure match the numbers in the table below.
 
 | No. | Part | Contents |
 |---|---|---|
