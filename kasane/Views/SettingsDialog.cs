@@ -257,60 +257,7 @@ public sealed class SettingsDialog : Window
     }
 
     /// <summary>バージョン情報: 名前・バージョン・（1行あけて）発行元。保存するものはない。</summary>
-    private UIElement BuildAboutTab()
-    {
-        var panel = new StackPanel { Margin = new Thickness(8, 8, 0, 0) };
-        // アイコンの絵は、右上に置く（文字の列とは重ねない外側の Grid で）。
-        panel.Children.Add(new TextBlock { Name = "AboutName", Text = AppInfo.DisplayName, FontSize = 26, FontWeight = FontWeights.Bold });
-        panel.Children.Add(new TextBlock { Name = "AboutVersion", Text = Loc.T($"バージョン {AppInfo.VersionText}", $"Version {AppInfo.VersionText}"), FontSize = 15, Margin = new Thickness(0, 6, 0, 0) });
-        panel.Children.Add(new TextBlock { Name = "AboutBuildTime", Text = Loc.T($"ビルド日時 {AppInfo.BuildTimeText}", $"Build time {AppInfo.BuildTimeText}"), Margin = new Thickness(0, 4, 0, 0) });
-        // 実行しているファイルの、インストール先を含むフルパス（長くても折り返して、選んでコピーできる）。
-        var aboutPath = new TextBox
-        {
-            Name = "AboutPath", Text = AppInfo.ExePath, IsReadOnly = true, BorderThickness = new Thickness(0), Background = Brushes.Transparent,
-            Foreground = AppTheme.Palette.SubText, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(-2, 6, 0, 0),
-        };
-        // 読み取り専用でも、Tab で届いて選べる。名前がないと「名前のない編集」と読まれる。
-        System.Windows.Automation.AutomationProperties.SetName(aboutPath, Loc.T("実行ファイルの場所", "Executable location"));
-        panel.Children.Add(aboutPath);
-        var link = new System.Windows.Documents.Hyperlink(new System.Windows.Documents.Run(AppInfo.Website)) { NavigateUri = new Uri(AppInfo.Website) };
-        link.RequestNavigate += (_, e) =>
-        {
-            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true }); }
-            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { /* ブラウザーを起動できない */ }
-            e.Handled = true;
-        };
-        panel.Children.Add(new TextBlock(link) { Name = "AboutWebsite", Margin = new Thickness(0, 14, 0, 0) });
-        panel.Children.Add(new TextBlock { Name = "AboutCopyright", Text = AppInfo.Copyright, Foreground = AppTheme.Palette.SubText, Margin = new Thickness(0, 4, 0, 0) });
-
-        // 今のライセンスの版（ライセンス管理サービスに聞く。待つ間は「確認中」）と、License Manager を開くボタン。
-        var license = new TextBlock { Name = "AboutLicense", Text = Loc.T("ライセンス: 確認中...", "License: checking..."), Margin = new Thickness(0, 14, 0, 0) };
-        panel.Children.Add(license);
-        LicenseEditionInfo.DescribeAsync().ContinueWith(t => license.Text = t.Result,
-            CancellationToken.None, TaskContinuationOptions.OnlyOnRanToCompletion, TaskScheduler.FromCurrentSynchronizationContext());
-        if (LicenseEditionInfo.FindLicenseManager() is { } licenseManager)
-        {
-            var open = new Button { Name = "AboutOpenLicenseManager", Content = Loc.T("License Manager を開く", "Open License Manager"),
-                                    HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0), Padding = new Thickness(8, 2, 8, 2) };
-            open.Click += (_, _) =>
-            {
-                if (LicenseEditionInfo.OpenLicenseManager(licenseManager) is { } error)
-                    MessageBox.Show(this, error, Loc.T("License Manager を開けません", "Cannot open License Manager"), MessageBoxButton.OK, MessageBoxImage.Warning);
-            };
-            panel.Children.Add(open);
-        }
-
-        var logo = new Image
-        {
-            Name = "AboutLogo", Source = new System.Windows.Media.Imaging.BitmapImage(new Uri("pack://application:,,,/Resources/about.png")),
-            Width = 72, Height = 72, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 8, 8, 0),
-        };
-        System.Windows.Media.RenderOptions.SetBitmapScalingMode(logo, System.Windows.Media.BitmapScalingMode.HighQuality);
-        var grid = new Grid();
-        grid.Children.Add(panel);
-        grid.Children.Add(logo);
-        return grid;
-    }
+    private UIElement BuildAboutTab() => AboutPanel.Build(this);
 
     private bool IsOnline => _uniqId != 0;
 

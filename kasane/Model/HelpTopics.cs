@@ -57,6 +57,8 @@ public static class HelpTopics
     public const string Import = "import";
     public const string NodokaImport = "nodoka-import";
     public const string Reset = "reset";
+    public const string Terms = "terms";
+    public const string ThirdParty = "third-party";
 
     /// <summary>画面の名前 → 節。</summary>
     public static readonly IReadOnlyDictionary<string, HelpSection> All = new Dictionary<string, HelpSection>
@@ -107,6 +109,8 @@ public static class HelpTopics
         [Import] = new("14-import-export.html", "import"),
         [NodokaImport] = new("14-import-export.html", "nodoka"),
         [Reset] = new("14-import-export.html", "reset"),
+        [Terms] = new("19-terms.html", null),
+        [ThirdParty] = new("20-third-party.html", null),
     };
 
     /// <summary>画面の名前の節（知らない名前なら、エディタの節）。</summary>

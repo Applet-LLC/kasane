@@ -134,6 +134,9 @@ internal static class TrayTheme
                 b.ForeColor = Text;
                 b.FlatAppearance.BorderColor = Border;
                 b.FlatAppearance.MouseOverBackColor = Hover;
+                // フラットの枠は、フォーカスの印が見えない。フォーカスのあるボタンは、枠を太く明るくする（ダークでも、どのボタンか分かる）。
+                b.GotFocus += (_, _) => { b.FlatAppearance.BorderSize = 2; b.FlatAppearance.BorderColor = Text; };
+                b.LostFocus += (_, _) => { b.FlatAppearance.BorderSize = 1; b.FlatAppearance.BorderColor = Border; };
                 break;
             case LinkLabel l:
                 l.LinkColor = Link;

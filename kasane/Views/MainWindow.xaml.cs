@@ -1209,20 +1209,15 @@ public partial class MainWindow : Window
     {
         var menu = new ContextMenu();
         var about = new MenuItem { Name = "MenuAbout", Header = Loc.T("バージョン情報...", "About...") };
-        about.Click += (_, _) => OpenSettings(SettingsDialog.AboutTab);
-        menu.Opened += (_, _) => about.IsEnabled = _project != null;
+        about.Click += (_, _) => new AboutWindow { Owner = this }.ShowDialog();
         menu.Items.Add(about);
         return menu;
     }
 
-    private void BtnAbout_Click(object sender, RoutedEventArgs e)
-    {
-        if (_project != null) OpenSettings(SettingsDialog.AboutTab);
-    }
+    private void BtnAbout_Click(object sender, RoutedEventArgs e) => new AboutWindow { Owner = this }.ShowDialog();
 
     private void UpdateButtons()
     {
-        BtnAbout.IsEnabled = _project != null;
         BtnApply.IsEnabled = CanWrite && !ViewingShared;
         // OFF（SET_LAYERMAP_ENABLED）は読み取り側のIOCTLなので、閲覧専用モードでも使える。
         BtnOff.IsEnabled = IsOnline && SelectedDevice!.Enabled && !ViewingShared;

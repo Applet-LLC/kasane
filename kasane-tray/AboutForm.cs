@@ -51,15 +51,42 @@ internal sealed class AboutForm : Form
         content.Controls.Add(new Label { Name = "AboutVersion", Text = Loc.T($"バージョン {AppInfo.VersionText}", $"Version {AppInfo.VersionText}"), AutoSize = true, Margin = new Padding(2, 0, 0, 4) });
         content.Controls.Add(new Label { Name = "AboutBuildTime", Text = Loc.T($"ビルド日時 {AppInfo.BuildTimeText}", $"Build time {AppInfo.BuildTimeText}"), AutoSize = true, Margin = new Padding(2, 0, 0, 4) });
         // 実行しているファイルの、インストール先を含むフルパス（長くても折り返して、選んでコピーできる）。
-        content.Controls.Add(new TextBox
+        // 幅は画面の拡大率に合わせ、高さは文字の量から決める（固定の高さだと、大きい文字で切れる）。選べて、読み上げでも名前が分かるように枠と名前を付ける。
+        int pathWidth = LogicalToDeviceUnits(560);
+        var pathBox = new TextBox
         {
-            Name = "AboutPath", Text = AppInfo.ExePath, ReadOnly = true, BorderStyle = BorderStyle.None, BackColor = BackColor,
-            ForeColor = SystemColors.GrayText, Multiline = true, Size = new Size(560, 36), ScrollBars = ScrollBars.None, Margin = new Padding(2, 0, 0, 8),
-        });
+            Name = "AboutPath", Text = AppInfo.ExePath, ReadOnly = true, BorderStyle = BorderStyle.FixedSingle, BackColor = BackColor,
+            ForeColor = SystemColors.GrayText, Multiline = true, ScrollBars = ScrollBars.None, Margin = new Padding(2, 0, 0, 8),
+            AccessibleName = Loc.T("実行ファイルの場所", "Executable location"),
+        };
+        pathBox.Size = new Size(pathWidth, TextRenderer.MeasureText(pathBox.Text, Font, new Size(pathWidth - 8, 0), TextFormatFlags.WordBreak).Height + 10);
+        content.Controls.Add(pathBox);
         var link = new LinkLabel { Name = "AboutWebsite", Text = AppInfo.Website, AutoSize = true, Margin = new Padding(2, 0, 0, 4) };
         link.LinkClicked += (_, _) => OpenWebsite();
         content.Controls.Add(link);
         content.Controls.Add(new Label { Name = "AboutCopyright", Text = AppInfo.Copyright, ForeColor = SystemColors.GrayText, AutoSize = true, Margin = new Padding(2, 0, 0, 0) });
+
+        // バージョン情報を、まとめてクリップボードへ。
+        var copyStatus = new Label { Name = "AboutCopyStatus", AutoSize = true, Margin = new Padding(8, 6, 0, 0) };
+        var copy = new Button { Name = "AboutCopyButton", Text = Loc.T("バージョン情報をコピー(&C)", "&Copy version info"), AutoSize = true, Margin = new Padding(2, 8, 0, 0) };
+        copy.Click += (_, _) =>
+        {
+            try
+            {
+                Clipboard.SetText(string.Join(Environment.NewLine, AppInfo.DisplayName,
+                    Loc.T($"バージョン {AppInfo.VersionText}", $"Version {AppInfo.VersionText}"),
+                    Loc.T($"ビルド日時 {AppInfo.BuildTimeText}", $"Build time {AppInfo.BuildTimeText}"),
+                    AppInfo.ExePath));
+                copyStatus.Text = Loc.T("コピーしました。", "Copied.");
+            }
+            catch (System.Runtime.InteropServices.ExternalException)
+            {
+                copyStatus.Text = Loc.T("コピーできませんでした。少し待ってから、もう一度押してください。", "Couldn't copy. Wait a moment and try again.");
+            }
+            TrayA11y.Announce(copyStatus, copyStatus.Text, important: false);
+        };
+        content.Controls.Add(copy);
+        content.Controls.Add(copyStatus);
 
         // 今のライセンスの版（ライセンス管理サービスに聞く。待つ間は「確認中」）と、License Manager を開くボタン。
         var license = new Label { Name = "AboutLicense", Text = Loc.T("ライセンス: 確認中...", "License: checking..."), AutoSize = true, Margin = new Padding(2, 12, 0, 4) };
@@ -86,6 +113,7 @@ internal sealed class AboutForm : Form
         var logo = new PictureBox
         {
             Name = "AboutLogo", Image = logoIcon.ToBitmap(), SizeMode = PictureBoxSizeMode.Zoom, Size = new Size(72, 72),
+            AccessibleRole = AccessibleRole.Graphic, AccessibleName = AppInfo.DisplayName,
             Anchor = AnchorStyles.Top | AnchorStyles.Right, Margin = new Padding(16, 0, 0, 12),
         };
 
@@ -110,5 +138,7 @@ internal sealed class AboutForm : Form
         CancelButton = ok;
         ActiveControl = ok; // 最初に、パスの欄を選択状態にしない
         TrayTheme.Apply(this); // 色のモード（ダークなら暗くする）
+        // メニューから開くとき、前面に出ないことがある（オーナーがない）。表示したら前面にして、OK にフォーカスを置く。
+        Shown += (_, _) => { Activate(); ok.Focus(); };
     }
 }
