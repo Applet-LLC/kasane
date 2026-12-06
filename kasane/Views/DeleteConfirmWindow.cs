@@ -50,6 +50,7 @@ public sealed class DeleteConfirmWindow : Window
         {
             stack.Children.Add(new TextBlock { Text = Loc.T($"次の {references.Count} か所で使われています:", $"It is used in {references.Count} place(s):"), Margin = new Thickness(0, 8, 0, 2) });
             var list = new ListBox { Name = "ReferenceList", MaxHeight = 180 };
+            System.Windows.Automation.AutomationProperties.SetName(list, Loc.T("使われている場所", "Where it is used"));
             foreach (var r in references) list.Items.Add(r);
             stack.Children.Add(list);
             stack.Children.Add(_unassign);
@@ -63,13 +64,14 @@ public sealed class DeleteConfirmWindow : Window
         if (note != null)
             stack.Children.Add(new TextBlock { Text = note, TextWrapping = TextWrapping.Wrap, Foreground = AppTheme.Palette.SubText, Margin = new Thickness(0, 8, 0, 0) });
 
-        var delete = new Button { Name = "DeleteButton", Content = Loc.T("削除", "Delete"), MinWidth = 90, IsDefault = true };
+        var delete = new Button { Name = "DeleteButton", Content = AccessKeys.Label(Loc.T("削除", "Delete"), 'D'), MinWidth = 90 }; // Enter は「キャンセル」。取り返しのつかない操作を、うっかり確定しない
         delete.Click += (_, _) => DialogResult = true;
-        var cancel = new Button { Name = "CancelButton", Content = Loc.T("キャンセル", "Cancel"), MinWidth = 90, IsCancel = true, Margin = new Thickness(6, 0, 0, 0) };
+        var cancel = new Button { Name = "CancelButton", Content = Loc.T("キャンセル", "Cancel"), MinWidth = 90, IsDefault = true, IsCancel = true, Margin = new Thickness(6, 0, 0, 0) };
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };
         buttons.Children.Add(delete);
         buttons.Children.Add(cancel);
         stack.Children.Add(buttons);
         Content = stack;
+        Loaded += (_, _) => A11y.Announce(this, Loc.T($"{what}を削除しますか? Enter でキャンセルになります", $"Delete {what}? Enter cancels."));
     }
 }

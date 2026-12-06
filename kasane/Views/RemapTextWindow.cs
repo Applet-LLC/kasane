@@ -39,13 +39,13 @@ public sealed class RemapTextWindow : Window
         ShowInTaskbar = false;
 
         var refresh = new Button { Name = "RefreshButton", Content = Loc.T("最新にする", "Refresh"), MinWidth = 90, Margin = new Thickness(0, 0, 6, 0) };
-        refresh.Click += (_, _) => { Fill(); _status.Text = Loc.T("最新にしました。", "Refreshed."); };
+        refresh.Click += (_, _) => { Fill(); Say(Loc.T("最新にしました。", "Refreshed.")); };
         var copy = new Button { Name = "CopyButton", Content = Loc.T("コピー", "Copy"), MinWidth = 90, Margin = new Thickness(0, 0, 6, 0) };
         copy.Click += (_, _) =>
         {
             string? error = Kasane.Interop.ClipboardText.Set(_text.Text, new System.Windows.Interop.WindowInteropHelper(this).Handle);
-            _status.Text = error == null ? Loc.T("クリップボードにコピーしました。", "Copied to the clipboard.")
-                                         : Loc.T($"コピーできませんでした: {error}", $"Couldn't copy: {error}");
+            Say(error == null ? Loc.T("クリップボードにコピーしました。", "Copied to the clipboard.")
+                                         : Loc.T($"コピーできませんでした: {error}", $"Couldn't copy: {error}"));
         };
         var save = new Button { Name = "SaveButton", Content = Loc.T("保存...", "Save..."), MinWidth = 90, Margin = new Thickness(0, 0, 6, 0) };
         save.Click += (_, _) =>
@@ -60,11 +60,11 @@ public sealed class RemapTextWindow : Window
             try
             {
                 File.WriteAllText(dlg.FileName, _text.Text, new UTF8Encoding(true)); // メモ帳以外でも日本語が化けないよう、BOM 付き
-                _status.Text = Loc.T($"保存しました: {dlg.FileName}", $"Saved: {dlg.FileName}");
+                Say(Loc.T($"保存しました: {dlg.FileName}", $"Saved: {dlg.FileName}"));
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                _status.Text = Loc.T($"保存できませんでした: {ex.Message}", $"Couldn't save: {ex.Message}");
+                Say(Loc.T($"保存できませんでした: {ex.Message}", $"Couldn't save: {ex.Message}"));
             }
         };
         var close = new Button { Name = "CloseButton", Content = Loc.T("閉じる", "Close"), MinWidth = 90, IsCancel = true };
@@ -82,8 +82,11 @@ public sealed class RemapTextWindow : Window
         root.Children.Add(buttons);
         root.Children.Add(_text);
         Content = root;
+        System.Windows.Automation.AutomationProperties.SetName(_text, Loc.T("割り当ての一覧", "Assignment list"));
         Fill();
     }
+
+    private void Say(string message) { _status.Text = message; A11y.Announce(_status, message); }
 
     private void Fill() => _text.Text = _build();
 

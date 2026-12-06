@@ -60,7 +60,7 @@ public static class StepInsertBar
         (Loc.T("英数 (VK_DBE_ALPHANUMERIC)", "Alphanumeric (VK_DBE_ALPHANUMERIC)"), "vk DBE_ALPHANUMERIC", "alphanumeric"),
     };
 
-    public static StackPanel Create(TextBox box)
+    public static Panel Create(TextBox box)
     {
         void Insert(string line)
         {
@@ -73,10 +73,11 @@ public static class StepInsertBar
         var command = new ComboBox
         {
             Name = box.Name + "Command",
-            Width = 70,
+            MinWidth = 70,
             Margin = new Thickness(0, 0, 6, 0),
             ToolTip = Loc.T("挿入する行の命令: key = 押して離す、down = 押す、up = 離す", "Command of the inserted line: key = press and release, down = press, up = release"),
         };
+        System.Windows.Automation.AutomationProperties.SetName(command, Loc.T("挿入する行の命令", "Command of the inserted line"));
         foreach (var c in new[] { "key", "down", "up" }) command.Items.Add(c);
         command.SelectedIndex = 0;
 
@@ -178,7 +179,7 @@ public static class StepInsertBar
             vkMenu.IsOpen = true;
         };
 
-        var panel = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 3) };
+        var panel = new WrapPanel { Margin = new Thickness(0, 0, 0, 3) };
         panel.Children.Add(command);
         panel.Children.Add(capture);
         panel.Children.Add(pick);
