@@ -24,12 +24,15 @@
         <TextBlock x:Name="TxtLast" DockPanel.Dock="Top" Margin="0,6,0,6" FontSize="13" TextWrapping="Wrap" />
 
         <DockPanel x:Name="BottomBar" DockPanel.Dock="Bottom" Margin="0,8,0,0" LastChildFill="False">
+        <!-- 開いただけでは計測を始めない（計測中は、スクリーンリーダーのキーを含め、押したキーが Windows に届かない）。この「開始」で始める。
+             Esc を 1 秒押し続けると、計測を止めて、ここへ戻る（2026-12-06、アクセシビリティ計画 1-4b）。 -->
+        <Button x:Name="BtnStart" DockPanel.Dock="Left" Content="計測を開始(_S)" FontWeight="Bold" IsDefault="True" Click="BtnStart_Click" />
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
             <Button x:Name="BtnResetChecks" Content="確認済みをリセット" Click="BtnResetChecks_Click" />
             <Button x:Name="BtnBack" Content="1つ戻る" Click="BtnBack_Click" />
             <Button x:Name="BtnSkip" Content="このキーを飛ばす" Click="BtnSkip_Click" />
             <Button x:Name="BtnFinish" Content="実測値を保存して閉じる" FontWeight="Bold" Click="BtnFinish_Click" />
-            <Button x:Name="BtnCancel" Content="閉じる" Click="BtnCancel_Click" ToolTip="実測値は保存しません" />
+            <Button x:Name="BtnCancel" Content="閉じる" IsCancel="True" Click="BtnCancel_Click" ToolTip="実測値は保存しません" />
         </StackPanel>
         </DockPanel>
 

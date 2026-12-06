@@ -20,7 +20,7 @@
     <SolidColorBrush x:Key="Theme.Border" Color="#6A6F77" />
     <SolidColorBrush x:Key="Theme.Text" Color="#E8E8E8" />
     <SolidColorBrush x:Key="Theme.TextDim" Color="#A3A7AE" />
-    <SolidColorBrush x:Key="Theme.TextDisabled" Color="#6F737A" />
+    <SolidColorBrush x:Key="Theme.TextDisabled" Color="#9A9EA5" />
     <SolidColorBrush x:Key="Theme.Accent" Color="#5B9BE6" />
     <SolidColorBrush x:Key="Theme.Selection" Color="#2D5F9A" />
     <SolidColorBrush x:Key="Theme.Link" Color="#7DB4F2" />
@@ -43,7 +43,7 @@
     <SolidColorBrush x:Key="{x:Static SystemColors.ControlLightLightBrushKey}" Color="#50555C" />
     <SolidColorBrush x:Key="{x:Static SystemColors.ControlDarkBrushKey}" Color="#6A6F77" />
     <SolidColorBrush x:Key="{x:Static SystemColors.ControlDarkDarkBrushKey}" Color="#8A8F97" />
-    <SolidColorBrush x:Key="{x:Static SystemColors.GrayTextBrushKey}" Color="#6F737A" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.GrayTextBrushKey}" Color="#9A9EA5" />
     <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#2D5F9A" />
     <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#FFFFFF" />
     <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#3A4A63" />
@@ -57,9 +57,21 @@
     <Color x:Key="{x:Static SystemColors.ControlTextColorKey}">#E8E8E8</Color>
     <Color x:Key="{x:Static SystemColors.HighlightColorKey}">#2D5F9A</Color>
 
+    <!-- キーボードフォーカスの枠（2026-12-06、アクセシビリティ計画 1-1b）: 2px の実線。背景に対して 3:1 以上になる色（ライトは文字色、ダークは明るい色）。 -->
+    <SolidColorBrush x:Key="Theme.FocusBrush" Color="#FFFFFF" />
+    <Style x:Key="Theme.FocusVisual">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Rectangle Margin="-2" Stroke="{DynamicResource Theme.FocusBrush}" StrokeThickness="2" RadiusX="3" RadiusY="3" IsHitTestVisible="False" SnapsToDevicePixels="True" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
     <!-- ===== ボタン ===== -->
     <!-- ボタンとコンボボックスは、キー付き（余白などの寸法は、使う側が決める。kasane は AppTheme が足す。ライセンス管理は寸法を変えない）。 -->
     <Style x:Key="Theme.Button" TargetType="Button">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Theme.FocusVisual}" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="Background" Value="{DynamicResource Theme.Control}" />
         <Setter Property="Foreground" Value="{DynamicResource Theme.Text}" />
@@ -79,7 +91,8 @@
                             <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource Theme.Accent}" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource Theme.Accent}" />
+                            <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource Theme.FocusBrush}" />
+                            <Setter TargetName="bd" Property="BorderThickness" Value="2" />
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="bd" Property="Background" Value="{DynamicResource Theme.ControlHover}" />
@@ -100,6 +113,7 @@
 
     <!-- ===== チェックボックス・ラジオボタン ===== -->
     <Style TargetType="CheckBox">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Theme.FocusVisual}" />
         <Setter Property="Foreground" Value="{DynamicResource Theme.Text}" />
         <Setter Property="Template">
             <Setter.Value>
@@ -139,6 +153,7 @@
         </Setter>
     </Style>
     <Style TargetType="RadioButton">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Theme.FocusVisual}" />
         <Setter Property="Foreground" Value="{DynamicResource Theme.Text}" />
         <Setter Property="Template">
             <Setter.Value>
@@ -203,6 +218,7 @@
         </Setter>
     </Style>
     <Style x:Key="Theme.ComboBox" TargetType="ComboBox">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Theme.FocusVisual}" />
         <Setter Property="Foreground" Value="{DynamicResource Theme.Text}" />
         <Setter Property="Template">
             <Setter.Value>
@@ -261,6 +277,7 @@
         <Setter Property="BorderBrush" Value="{DynamicResource Theme.Border}" />
     </Style>
     <Style TargetType="ListBoxItem">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Theme.FocusVisual}" />
         <Setter Property="Foreground" Value="{DynamicResource Theme.Text}" />
         <Setter Property="Padding" Value="6,2" />
         <Setter Property="Template">
@@ -306,6 +323,7 @@
         </Setter>
     </Style>
     <Style TargetType="TabItem">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Theme.FocusVisual}" />
         <Setter Property="Foreground" Value="{DynamicResource Theme.TextDim}" />
         <Setter Property="Template">
             <Setter.Value>

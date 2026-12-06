@@ -7,8 +7,9 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#content">本文へ移動</a>
 <div class="layout">
-<nav class="toc">
+<nav class="toc" aria-label="章の一覧">
 <a class="brand" href="index.html">かさね ヘルプ</a>
 <ol>
 <li><a href="index.html">はじめに</a></li>
@@ -31,14 +32,14 @@
 <li><a href="17-keymaptool.html">17. KeymapTool とサンプル</a></li>
 <li><a href="18-readme.html">18. README、来歴</a></li>
 <li><a href="19-terms.html">19. 使用許諾</a></li>
-<li class="current"><a href="20-third-party.html">20. サードパーティノーティス</a></li>
+<li class="current"><a href="20-third-party.html" aria-current="page">20. サードパーティノーティス</a></li>
 </ol>
 
 </nav>
-<main>
-<div class="pagehead">かさね1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../en/20-third-party.html">English</a></div>
+<main id="content" tabindex="-1">
+<div class="pagehead">かさね1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../en/20-third-party.html" lang="en" hreflang="en">English</a></div>
 <h1 id="section">20. サードパーティノーティス</h1>
-<nav class="pagetoc"><p class="pagetoc-title">この章の内容</p>
+<nav class="pagetoc" id="pagetoc" aria-label="この章の内容"><p class="pagetoc-title">この章の内容</p>
 <ul>
 <li><a href="#section-1">一覧</a></li>
 <li><a href="#section-2">ライセンスの全文</a></li>
@@ -46,7 +47,7 @@
 
 <p>かさねには、他の作者のソフトウェアやデータに由来するものが含まれています。どれを、どのライセンスで使っているかは、インストール先の直下にある <code>THIRD-PARTY-NOTICES.txt</code> にまとめてあります。各ライセンスの全文は、インストール先の <code>third-party</code> フォルダに入っています。リンクをクリックすると、Windows の既定のアプリで開きます。</p>
 <h2 id="section-1">一覧</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>ファイル</th>
@@ -59,9 +60,10 @@
 <td>使っているソフトウェアの一覧と、それぞれの出典、使っている場所、ライセンスの要点です</td>
 </tr>
 </tbody>
-</table>
+</table></div>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-2">ライセンスの全文</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>ファイル</th>
@@ -94,8 +96,10 @@
 <td>インストーラーを作る WiX Toolset のライセンス（Microsoft Reciprocal License）です</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>のどか（nodoka4）の Eclipse Public License 2.0 と、窓使いの憂鬱（mayu）と YAMY の BSD-3-Clause は、全文を <code>THIRD-PARTY-NOTICES.txt</code> に載せています。</p>
+
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 
 <div class="pager"><a href="19-terms.html">← 19. 使用許諾</a><span></span></div>
 </main>

@@ -129,7 +129,7 @@ public sealed class KleImportWindow : Window
         _save.Click += (_, _) => Save();
         var saveCancel = new StackPanel { Orientation = Orientation.Horizontal };
         saveCancel.Children.Add(_save);
-        saveCancel.Children.Add(new Button { Name = "KleCancelButton", Content = Loc.T("キャンセル", "Cancel"), IsCancel = true, Width = 90, Margin = new Thickness(6, 0, 0, 0) });
+        saveCancel.Children.Add(new Button { Name = "KleCancelButton", Content = Loc.T("キャンセル", "Cancel"), IsCancel = true, MinWidth = 90, Margin = new Thickness(6, 0, 0, 0) });
         var buttons = new DockPanel { Margin = new Thickness(0, 8, 0, 0), LastChildFill = false };
         var help = HelpButton.Create(Kasane.Model.HelpTopics.KleImport);
         DockPanel.SetDock(help, Dock.Left);
@@ -233,7 +233,7 @@ public sealed class KleImportWindow : Window
                 Width = Math.Max(8, k.W * Scale - 3),
                 Height = Math.Max(8, k.H * Scale - 3),
                 Padding = new Thickness(0),
-                BorderBrush = Brushes.Gray,
+                BorderBrush = AppTheme.Palette.KeyBorder,
                 BorderThickness = new Thickness(1),
                 Background = StatusBrush(r.Status),
                 ToolTip = $"#{k.Slot + 1} {k.Label}",
@@ -260,7 +260,9 @@ public sealed class KleImportWindow : Window
     private static string ShortText(Row r)
     {
         string kc = r.Keycode.StartsWith("KC_", StringComparison.Ordinal) ? r.Keycode[3..] : r.Keycode;
-        return r.Label.Length > 0 ? $"{(r.Label.Length > 8 ? r.Label[..8] : r.Label)}\n{kc}" : kc;
+        // 色だけで区別しない: 確定は ✓、推定は ?、不明は ! を頭に付ける。
+        string mark = r.Status switch { KleKeyStatus.Confirmed => "✓", KleKeyStatus.Inferred => "?", _ => "!" };
+        return r.Label.Length > 0 ? $"{mark} {(r.Label.Length > 8 ? r.Label[..8] : r.Label)}\n{kc}" : $"{mark} {kc}";
     }
 
     private void RefreshKeyBox(Row r)
@@ -286,7 +288,7 @@ public sealed class KleImportWindow : Window
         foreach (var (slot, box) in _keyBoxes)
         {
             bool selected = _grid.SelectedItem is Row r && r.Slot == slot;
-            box.BorderBrush = selected ? Brushes.RoyalBlue : Brushes.Gray;
+            box.BorderBrush = selected ? AppTheme.Palette.KeySelectedBorder : AppTheme.Palette.KeyBorder;
             box.BorderThickness = new Thickness(selected ? 3 : 1);
         }
     }

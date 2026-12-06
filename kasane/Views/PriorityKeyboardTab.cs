@@ -57,7 +57,7 @@ internal sealed class PriorityKeyboardTab
         _mode.SelectedIndex = 0;
         _stack.Children.Add(_enabled);
         var modeRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 3, 0, 3) };
-        modeRow.Children.Add(new TextBlock { Text = Loc.T("方式", "Method"), Width = 80, VerticalAlignment = VerticalAlignment.Center });
+        modeRow.Children.Add(new TextBlock { Text = Loc.T("方式", "Method"), MinWidth = 80, VerticalAlignment = VerticalAlignment.Center });
         modeRow.Children.Add(_mode);
         _stack.Children.Add(modeRow);
         _stack.Children.Add(_allowInternal);
@@ -344,8 +344,7 @@ internal sealed class PriorityKeyboardTab
 
     private void ShowStatus(string text, bool isError)
     {
-        _status.Foreground = isError ? AppTheme.Palette.ErrorText : AppTheme.Palette.OkText;
-        _status.Text = text;
+        StatusStyle.ShowMessage(null, _status, isError ? StatusKind.Error : StatusKind.Ok, text);
     }
 
     private static Button Btn(string name, string text) =>

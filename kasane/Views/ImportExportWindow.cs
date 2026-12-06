@@ -162,7 +162,7 @@ public sealed class ImportExportWindow : Window
         _tabs.Items.Add(new TabItem { Name = "TabClear", Header = Loc.T("初期化", "Reset"), Content = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = BuildClear() } });
         _tabs.SelectedIndex = startTab == StartTab.Import ? 1 : startTab == StartTab.Clear ? 2 : 0;
 
-        var close = new Button { Name = "CloseButton", Content = Loc.T("閉じる", "Close"), IsCancel = true, IsDefault = false, Width = 90 };
+        var close = new Button { Name = "CloseButton", Content = Loc.T("閉じる", "Close"), IsCancel = true, IsDefault = false, MinWidth = 90 };
         close.Click += (_, _) => Close();
         // 左に「?」（今のタブの説明をマニュアルで開く。F1 も同じ）、右に「閉じる」。
         string Topic() => _tabs.SelectedIndex switch { 1 => HelpTopics.Import, 2 => HelpTopics.Reset, _ => HelpTopics.Export };
@@ -267,7 +267,7 @@ public sealed class ImportExportWindow : Window
         foreach (var r in new[] { _exAll, _exKeyboard, _exLayer, _exFormatKasane, _exFormatKeymapTool }) { r.Checked += (_, _) => UpdateExportFormat(); r.Unchecked += (_, _) => UpdateExportFormat(); }
         UpdateExportFormat();
 
-        var go = new Button { Name = "ExportDoButton", Content = Loc.T("書き出す...", "Export..."), Width = 110, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 10, 0, 0) };
+        var go = new Button { Name = "ExportDoButton", Content = Loc.T("書き出す...", "Export..."), MinWidth = 110, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 10, 0, 0) };
         go.Click += (_, _) => DoExport();
         _exOpen.Click += (_, _) => OpenInExplorer(_lastExportPath ?? DialogDefaults.DataFolder);
         UpdateExportDestination();
@@ -470,7 +470,7 @@ public sealed class ImportExportWindow : Window
                     "The driver cannot be written to (not connected, or read-only), so only the on-screen settings are cleared. The driver's settings remain (later, apply to the keyboard as administrator, or run this reset again)."),
         });
 
-        var go = new Button { Name = "ClearDoButton", Content = Loc.T("初期化する...", "Reset..."), Width = 110, ToolTip = Loc.T("実行の前に、今の設定を自動でバックアップします", "Your current settings are backed up automatically first"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 10, 0, 0) };
+        var go = new Button { Name = "ClearDoButton", Content = Loc.T("初期化する...", "Reset..."), MinWidth = 110, ToolTip = Loc.T("実行の前に、今の設定を自動でバックアップします", "Your current settings are backed up automatically first"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 10, 0, 0) };
         go.Click += (_, _) => DoClear();
         p.Children.Add(go);
         p.Children.Add(_clReport);
@@ -576,9 +576,9 @@ public sealed class ImportExportWindow : Window
     {
         var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         var p = new StackPanel { Margin = new Thickness(10) };
-        var pick = new Button { Name = "ImportPickButton", Content = Loc.T("ファイルを選ぶ...", "Choose File..."), Width = 130 };
+        var pick = new Button { Name = "ImportPickButton", Content = Loc.T("ファイルを選ぶ...", "Choose File..."), MinWidth = 130 };
         pick.Click += (_, _) => PickFile();
-        var nodoka = new Button { Name = "ImportNodokaButton", Content = Loc.T("のどかの設定を取り込む...", "Import Nodoka Settings..."), Width = 190, Margin = new Thickness(8, 0, 0, 0) };
+        var nodoka = new Button { Name = "ImportNodokaButton", Content = Loc.T("のどかの設定を取り込む...", "Import Nodoka Settings..."), MinWidth = 190, Margin = new Thickness(8, 0, 0, 0) };
         nodoka.Click += (_, _) => PickNodoka();
         var pickRow = new StackPanel { Orientation = Orientation.Horizontal };
         pickRow.Children.Add(pick);
@@ -586,7 +586,7 @@ public sealed class ImportExportWindow : Window
         pickRow.Children.Add(_imPath);
         p.Children.Add(pickRow);
         // Emacs の設定例は、決まったファイル（同梱）を読む。ファイルを選ぶボタンとは別の行に置く（2026-11-08、利用者の指摘）。
-        var emacs = new Button { Name = "ImportEmacsButton", Content = Loc.T("Emacs の設定例...", "Emacs Example..."), Width = 150, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0),
+        var emacs = new Button { Name = "ImportEmacsButton", Content = Loc.T("Emacs の設定例...", "Emacs Example..."), MinWidth = 150, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0),
                                  ToolTip = Loc.T("同梱の Emacs 風の設定例を読み込みます", "Loads the bundled Emacs-style example") };
         emacs.Click += (_, _) => PickEmacsExample();
         p.Children.Add(emacs);
@@ -815,7 +815,7 @@ public sealed class ImportExportWindow : Window
             combo.SelectedItem = targets.First(t => t.Id == defaultTarget);
             _mapCombos.Add(combo);
             var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 0, 2) };
-            row.Children.Add(new TextBlock { Text = $"{kb.UniqId ?? Loc.T("(共通)", "(shared)")}  {kb.LayoutName} →", Width = 230, VerticalAlignment = VerticalAlignment.Center });
+            row.Children.Add(new TextBlock { Text = $"{kb.UniqId ?? Loc.T("(共通)", "(shared)")}  {kb.LayoutName} →", MinWidth = 230, VerticalAlignment = VerticalAlignment.Center });
             row.Children.Add(combo);
             _imMapPanel.Children.Add(row);
         }

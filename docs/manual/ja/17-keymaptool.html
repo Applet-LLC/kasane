@@ -7,8 +7,9 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#content">本文へ移動</a>
 <div class="layout">
-<nav class="toc">
+<nav class="toc" aria-label="章の一覧">
 <a class="brand" href="index.html">かさね ヘルプ</a>
 <ol>
 <li><a href="index.html">はじめに</a></li>
@@ -28,17 +29,17 @@
 <li><a href="14-import-export.html">14. インポート／エクスポート</a></li>
 <li><a href="15-backup-migrate.html">15. バックアップと移行</a></li>
 <li><a href="16-reference.html">16. トラブル対応、既知の制限など</a></li>
-<li class="current"><a href="17-keymaptool.html">17. KeymapTool とサンプル</a></li>
+<li class="current"><a href="17-keymaptool.html" aria-current="page">17. KeymapTool とサンプル</a></li>
 <li><a href="18-readme.html">18. README、来歴</a></li>
 <li><a href="19-terms.html">19. 使用許諾</a></li>
 <li><a href="20-third-party.html">20. サードパーティノーティス</a></li>
 </ol>
 
 </nav>
-<main>
-<div class="pagehead">かさね1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../en/17-keymaptool.html">English</a></div>
+<main id="content" tabindex="-1">
+<div class="pagehead">かさね1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../en/17-keymaptool.html" lang="en" hreflang="en">English</a></div>
 <h1 id="keymaptool">17. KeymapTool とサンプル</h1>
-<nav class="pagetoc"><p class="pagetoc-title">この章の内容</p>
+<nav class="pagetoc" id="pagetoc" aria-label="この章の内容"><p class="pagetoc-title">この章の内容</p>
 <ul>
 <li><a href="#section">手順書</a></li>
 <li><a href="#section-1">サンプルのキーマップ</a></li>
@@ -47,7 +48,7 @@
 <p>KeymapTool（<code>KeymapTool.exe</code>）は、コマンドラインでキーボードを設定するツールです。キャリブレーション、キーマップの書き込み、ON と OFF の切り替えを、コンソールから行えます。画面で操作する場合は、<a href="05-editor-basics.html">5. エディタの基本画面</a>から読んでください。</p>
 <p>インストール先には、KeymapTool で使う手順書とサンプルのキーマップが入っています。ここでは、その案内をします。リンクをクリックすると、Windows の既定のアプリでファイルが開きます。</p>
 <h2 id="section">手順書</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>ファイル</th>
@@ -60,12 +61,13 @@
 <td>インストールから、キャリブレーション、キーの入れ替えの書き込み、動作の確認までを、コマンドで行う手順です。JIS キーボードと US キーボードの両方を扱います。テンキー単体、親指シフト（NICOLA）、IME 連動の使い方のほか、キー置換を効くレイヤーに限る方法（<code>layers=</code>）、ライセンスの状態の確認（<code>--license-status</code>）、優先キーボードの設定（<code>--priority-status</code>、<code>--priority-set</code> など）も載っています</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>手順書の保存先は、インストール先の <code>docs</code> フォルダです。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-1">サンプルのキーマップ</h2>
 <p>インストール先の <code>samples</code> フォルダに入っています。<a href="../../samples/README.md">samples/README.md</a> に、各ファイルの使い方と確認項目があります。</p>
 <p>はじめに使うのは、次の 4 つです。<a href="../../docs/TUTORIAL-CLI.md">TUTORIAL-CLI.md</a> の手順で使います。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>ファイル</th>
@@ -90,9 +92,9 @@
 <td>テンキー単体のキーボードで、NumLock に関係なく常に数字を出します</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>機能ごとの動作確認に使うサンプルです。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>ファイル</th>
@@ -149,8 +151,10 @@
 <td>テンキー単体（17 キー）のキーマップです</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>画面でヘルパー動作を設定したい場合は、<a href="11-helper-apprules.html">11. ヘルパー動作とアプリ別レイヤー</a>を見てください。</p>
+
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 
 <div class="pager"><a href="16-reference.html">← 16. トラブル対応、既知の制限など</a><a href="18-readme.html">18. README、来歴 →</a></div>
 </main>

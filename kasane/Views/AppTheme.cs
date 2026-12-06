@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using Kasane.Model;
@@ -32,6 +33,8 @@ public static class AppTheme
         public required Brush KeySelected { get; init; }
         public required Brush KeySelectedBorder { get; init; }
         public required Brush KeyDisabledText { get; init; }
+        /// <summary>キーの面に印字する刻印の文字（どのキーの背景色の上でも 4.5:1 以上）。</summary>
+        public required Brush KeyLabelText { get; init; }
         public required Brush ReportBackground { get; init; }
         public required Brush StrongText { get; init; }
         public required Brush SubText { get; init; }
@@ -60,12 +63,12 @@ public static class AppTheme
 
     private static readonly PaletteSet LightPalette = new()
     {
-        KeyDefault = Rgb(0xF4F4F4), KeyBorder = Rgb(0x9A9A9A), KeyText = Brushes.Black,
-        KeyChanged = Rgb(0xCFE8FF), KeyAction = Rgb(0xD6F5D6), KeyTransparent = Rgb(0xFBFBFB), KeyTransparentText = Brushes.Silver,
-        KeyMeasuredBorder = Rgb(0xF08C00), KeyUnknownBorder = Rgb(0xD02020), KeySelected = Rgb(0xBFDBFF), KeySelectedBorder = Brushes.SteelBlue,
-        KeyDisabledText = Brushes.Silver,
-        ReportBackground = Rgb(0xF7F7F7), StrongText = Brushes.Black, SubText = Brushes.DimGray, OkText = Brushes.DarkGreen,
-        InfoText = Rgb(0x2F6FB3), WarnText = Rgb(0xB35C00), ErrorText = Rgb(0xB22222), // ErrorText はこれまでの Firebrick と同じ
+        KeyDefault = Rgb(0xF4F4F4), KeyBorder = Rgb(0x767676), KeyText = Brushes.Black,
+        KeyChanged = Rgb(0xCFE8FF), KeyAction = Rgb(0xD6F5D6), KeyTransparent = Rgb(0xFBFBFB), KeyTransparentText = Rgb(0x6B6B6B),
+        KeyMeasuredBorder = Rgb(0xA85A00), KeyUnknownBorder = Rgb(0xC01818), KeySelected = Rgb(0xBFDBFF), KeySelectedBorder = Rgb(0x2B5F8F),
+        KeyLabelText = Rgb(0x595959), KeyDisabledText = Rgb(0x626262), // 無効・透過のキーの文字も、4.5:1 以上（薄くするのは、色でなく、枠の破線と「無効」「透過」の語で示す）
+        ReportBackground = Rgb(0xF7F7F7), StrongText = Brushes.Black, SubText = Rgb(0x595959), OkText = Brushes.DarkGreen,
+        InfoText = Rgb(0x2F6FB3), WarnText = Rgb(0xA65400), ErrorText = Rgb(0xB22222), // ErrorText はこれまでの Firebrick と同じ
         CheckFaceOff = Brushes.WhiteSmoke, CheckFaceOn = Brushes.LightGreen,
         CalibCurrent = Rgb(0xFFE066), CalibDone = Rgb(0xC8EEC8), CalibTarget = Rgb(0xFFFFFF), CalibDown = Rgb(0xFF9F43),
         KleConfirmed = Rgb(0xD5EED5), KleInferred = Rgb(0xFFF1B8), KleUnknown = Rgb(0xF6C9C9),
@@ -73,25 +76,50 @@ public static class AppTheme
 
     private static readonly PaletteSet DarkPalette = new()
     {
-        KeyDefault = Rgb(0x3A3D41), KeyBorder = Rgb(0x6E7178), KeyText = Rgb(0xEAEAEA),
-        KeyChanged = Rgb(0x1F4E79), KeyAction = Rgb(0x2A5A33), KeyTransparent = Rgb(0x2B2D30), KeyTransparentText = Rgb(0x777B82),
-        KeyMeasuredBorder = Rgb(0xF08C00), KeyUnknownBorder = Rgb(0xE04848), KeySelected = Rgb(0x2D5F9A), KeySelectedBorder = Rgb(0x6CA6E8),
-        KeyDisabledText = Rgb(0x666A70),
+        KeyDefault = Rgb(0x3A3D41), KeyBorder = Rgb(0x9A9DA4), KeyText = Rgb(0xEAEAEA),
+        KeyChanged = Rgb(0x1F4E79), KeyAction = Rgb(0x2A5A33), KeyTransparent = Rgb(0x2B2D30), KeyTransparentText = Rgb(0xB0B4BB),
+        KeyMeasuredBorder = Rgb(0xF08C00), KeyUnknownBorder = Rgb(0xFF7070), KeySelected = Rgb(0x2D5F9A), KeySelectedBorder = Rgb(0xBBD6F7),
+        KeyLabelText = Rgb(0xE0E3E8), KeyDisabledText = Rgb(0xD0D3D8),
         ReportBackground = Rgb(0x26282B), StrongText = Rgb(0xF0F0F0), SubText = Rgb(0xA3A7AE), OkText = Rgb(0x7FD38A),
         InfoText = Rgb(0x79B8FF), WarnText = Rgb(0xF0B050), ErrorText = Rgb(0xFF7B72),
         CheckFaceOff = Rgb(0x3A3D41), CheckFaceOn = Rgb(0x2F6B3A),
-        CalibCurrent = Rgb(0x8A6D00), CalibDone = Rgb(0x2F5B35), CalibTarget = Rgb(0x2B2D30), CalibDown = Rgb(0xB3590F),
+        CalibCurrent = Rgb(0x7A5F00), CalibDone = Rgb(0x2F5B35), CalibTarget = Rgb(0x2B2D30), CalibDown = Rgb(0x9A4A0A),
         KleConfirmed = Rgb(0x2F5B35), KleInferred = Rgb(0x6B5A12), KleUnknown = Rgb(0x6B2B2B),
     };
 
+    // 高コントラスト（Windows の「コントラストテーマ」）のとき。色は、システムの色（SystemColors）だけを使う（2026-12-06）。
+    private static PaletteSet BuildHighContrastPalette()
+    {
+        Brush text = SystemColors.WindowTextBrush, back = SystemColors.WindowBrush;
+        return new PaletteSet
+        {
+            KeyDefault = back, KeyBorder = text, KeyText = text,
+            KeyChanged = back, KeyAction = back, KeyTransparent = back, KeyTransparentText = SystemColors.GrayTextBrush,
+            KeyMeasuredBorder = SystemColors.HotTrackBrush, KeyUnknownBorder = text, KeySelected = SystemColors.HighlightBrush, KeySelectedBorder = SystemColors.HighlightTextBrush,
+            KeyDisabledText = SystemColors.GrayTextBrush, KeyLabelText = text,
+            ReportBackground = back, StrongText = text, SubText = text, OkText = text,
+            InfoText = text, WarnText = text, ErrorText = text,
+            CheckFaceOff = back, CheckFaceOn = SystemColors.HighlightBrush,
+            CalibCurrent = SystemColors.HighlightBrush, CalibDone = back, CalibTarget = back, CalibDown = SystemColors.HotTrackBrush,
+            KleConfirmed = back, KleInferred = back, KleUnknown = back,
+        };
+    }
+
+    private static PaletteSet? _highContrastPalette;
     private static ResourceDictionary? _darkDictionary;
     private static bool _initialized;
 
-    /// <summary>今のモード。</summary>
+    /// <summary>今のモード（設定で選んだもの）。</summary>
     public static ColorMode Mode { get; private set; } = ColorMode.Light;
 
-    /// <summary>コードで決める色（今のモードのもの）。</summary>
-    public static PaletteSet Palette => Mode == ColorMode.Dark ? DarkPalette : LightPalette;
+    /// <summary>Windows の高コントラストがオンか。オンの間は、ライト・ダークの設定にかかわらず、システムの色を使う。</summary>
+    public static bool IsHighContrast => SystemParameters.HighContrast;
+
+    /// <summary>ダークの見た目を実際に使うか（ダークの設定で、高コントラストがオフ）。</summary>
+    public static bool IsDarkApplied => Mode == ColorMode.Dark && !IsHighContrast;
+
+    /// <summary>コードで決める色（今の見た目のもの）。高コントラストのときは、システムの色。</summary>
+    public static PaletteSet Palette => IsHighContrast ? (_highContrastPalette ??= BuildHighContrastPalette()) : Mode == ColorMode.Dark ? DarkPalette : LightPalette;
 
     /// <summary>モードが変わった（<see cref="Apply"/>）。</summary>
     public static event Action? Changed;
@@ -109,8 +137,19 @@ public static class AppTheme
         if (_initialized) return;
         _initialized = true;
         _kasaneMetrics = kasaneMetrics;
-        EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler((s, _) => StyleWindow((Window)s)));
+        EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler((s, _) => { StyleWindow((Window)s); A11yDefaults((Window)s); }));
         Apply(mode);
+        // 高コントラストのオン・オフ、コントラストテーマの切り替えで、見た目を作り直す。
+        SystemParameters.StaticPropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(SystemParameters.HighContrast) or null or "")
+                Application.Current?.Dispatcher.BeginInvoke(new Action(() => { _highContrastPalette = null; Apply(Mode, force: true); }));
+        };
+        Microsoft.Win32.SystemEvents.UserPreferenceChanged += (_, e) =>
+        {
+            if (e.Category is Microsoft.Win32.UserPreferenceCategory.Color or Microsoft.Win32.UserPreferenceCategory.Accessibility)
+                Application.Current?.Dispatcher.BeginInvoke(new Action(() => { _highContrastPalette = null; Apply(Mode, force: true); }));
+        };
     }
 
     // ダークのボタン・コンボボックスの暗黙のスタイル（Dark.xaml のキー付きスタイルに、寸法を足したもの）。
@@ -137,15 +176,21 @@ public static class AppTheme
     }
 
     /// <summary>モードを切り替える。同じモードなら何もしない。</summary>
-    public static void Apply(ColorMode mode)
+    public static void Apply(ColorMode mode) => Apply(mode, force: false);
+
+    private static bool _lastDarkApplied;
+
+    private static void Apply(ColorMode mode, bool force)
     {
         var app = Application.Current;
         if (app == null) { Mode = mode; return; }
-        bool changed = mode != Mode || (mode == ColorMode.Dark && _darkDictionary == null);
         Mode = mode;
+        bool dark = IsDarkApplied;
+        bool changed = force || dark != _lastDarkApplied || (dark && _darkDictionary == null);
+        _lastDarkApplied = dark;
 
         var merged = app.Resources.MergedDictionaries;
-        if (mode == ColorMode.Dark)
+        if (dark)
         {
             _darkDictionary ??= new ResourceDictionary { Source = new Uri("pack://application:,,,/Themes/Dark.xaml", UriKind.Absolute) };
             _implicitDictionary ??= BuildImplicitStyles();
@@ -162,10 +207,65 @@ public static class AppTheme
         if (changed) Changed?.Invoke();
     }
 
+    // 画面を開いたときの、アクセシビリティの既定の処理（2026-12-06、アクセシビリティ計画 1-4a）。
+    //  - 初期フォーカス: 画面の側で何もフォーカスしていなければ、最初の入力欄（Tab 順の先頭）へ置く。画面の側の指定があれば、それを優先する。
+    //  - デバッグビルドだけ: Esc で閉じられない画面（IsCancel のボタンがない）と、名前のない入力欄を、Debug 出力に警告する。
+    private static void A11yDefaults(Window w)
+    {
+        w.Dispatcher.BeginInvoke(new Action(() =>
+        {
+            if (!w.IsLoaded) return;
+            var focused = FocusManager.GetFocusedElement(w);
+            if ((focused == null || ReferenceEquals(focused, w)) && !w.IsKeyboardFocusWithin)
+                w.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+#if DEBUG
+            WarnMissingNames(w);
+#endif
+        }), System.Windows.Threading.DispatcherPriority.ContextIdle);
+    }
+
+#if DEBUG
+    private static void WarnMissingNames(Window w)
+    {
+        if (w is not { } || w.GetType().Name == "MainWindow") return;
+        if (w.Owner != null && !HasCancel(w)) System.Diagnostics.Debug.WriteLine($"[a11y] {w.GetType().Name}: IsCancel のボタンがありません（Esc で閉じられない）");
+        void Walk(DependencyObject d)
+        {
+            if (d is TextBox or ComboBox or CheckBox or ListBox && d is FrameworkElement fe && fe.IsVisible &&
+                string.IsNullOrEmpty(System.Windows.Automation.AutomationProperties.GetName(d)) &&
+                System.Windows.Automation.AutomationProperties.GetLabeledBy(d) == null &&
+                !(d is CheckBox cb && cb.Content != null) && !(d is ComboBox && IsInside<TextBox>(d)) && !IsPartOfTemplate(d))
+                System.Diagnostics.Debug.WriteLine($"[a11y] {w.GetType().Name}: 名前のない入力欄 {d.GetType().Name} '{(d as FrameworkElement)?.Name}'");
+            foreach (var child in LogicalTreeHelper.GetChildren(d)) if (child is DependencyObject cd) Walk(cd);
+        }
+        Walk(w);
+    }
+
+    private static bool HasCancel(DependencyObject d)
+    {
+        if (d is Button { IsCancel: true }) return true;
+        foreach (var child in LogicalTreeHelper.GetChildren(d)) if (child is DependencyObject cd && HasCancel(cd)) return true;
+        return false;
+    }
+
+    private static bool IsInside<T>(DependencyObject d) where T : DependencyObject
+    {
+        for (DependencyObject? p = LogicalTreeHelper.GetParent(d); p != null; p = LogicalTreeHelper.GetParent(p)) if (p is T) return true;
+        return false;
+    }
+
+    private static bool IsPartOfTemplate(DependencyObject d) => d is FrameworkElement { TemplatedParent: not null };
+#endif
+
     // ウィンドウの背景・文字色（明示していないもの）と、タイトルバー。ダークのときだけ変える。ライトは、元の既定に戻す。
     private static void StyleWindow(Window w)
     {
-        if (Mode == ColorMode.Dark)
+        // 画面（作業領域）より大きい窓は、収まる大きさにする（小さい画面・大きい倍率で、ボタンが画面の外に出ないように）。
+        var work = SystemParameters.WorkArea;
+        if (!double.IsNaN(w.Width) && w.Width > work.Width) w.Width = work.Width;
+        if (!double.IsNaN(w.Height) && w.Height > work.Height) w.Height = work.Height;
+
+        if (IsDarkApplied)
         {
             w.SetResourceReference(Control.BackgroundProperty, "Theme.WindowBackground");
             w.SetResourceReference(Control.ForegroundProperty, "Theme.Text");
@@ -175,7 +275,7 @@ public static class AppTheme
             w.ClearValue(Control.BackgroundProperty);
             w.ClearValue(Control.ForegroundProperty);
         }
-        SetDarkTitleBar(w, Mode == ColorMode.Dark);
+        SetDarkTitleBar(w, IsDarkApplied);
     }
 
     private const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;

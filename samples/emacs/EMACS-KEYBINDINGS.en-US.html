@@ -35,11 +35,12 @@
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font: 16px/1.8 "Yu Gothic UI", "Meiryo UI", "Hiragino Sans", system-ui, sans-serif;
+  font: 1rem/1.8 "Yu Gothic UI", "Meiryo UI", "Hiragino Sans", system-ui, sans-serif;
 }
 a { color: var(--accent); }
 .layout { display: flex; max-width: 1120px; margin: 0 auto; }
@@ -49,21 +50,22 @@ nav.toc {
   border-right: 1px solid var(--line);
   position: sticky; top: 0; align-self: flex-start;
   max-height: 100vh; overflow-y: auto;
-  font-size: 14px; line-height: 1.6;
+  font-size: 0.875rem; line-height: 1.6;
 }
-nav.toc .brand { font-weight: 700; font-size: 16px; margin-bottom: 12px; display: block; color: var(--fg); text-decoration: none; }
+nav.toc .brand { font-weight: 700; font-size: 1rem; margin-bottom: 12px; display: block; color: var(--fg); text-decoration: none; }
 nav.toc ol { list-style: none; margin: 0; padding: 0; }
 nav.toc li a { display: block; padding: 3px 8px; border-radius: 4px; color: var(--fg); text-decoration: none; }
 nav.toc li a:hover { background: var(--panel); }
-nav.toc li.current a { background: var(--panel); color: var(--accent); font-weight: 700; }
+nav.toc li.current a, nav.toc a[aria-current] { background: var(--panel); color: var(--accent); font-weight: 700; border-left: 4px solid var(--accent); padding-left: 4px; }
 main { flex: 1 1 auto; min-width: 0; padding: 24px 32px 64px; }
-h1 { font-size: 28px; line-height: 1.4; margin: 0 0 16px; }
-h2 { font-size: 22px; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
-h3 { font-size: 18px; margin: 28px 0 8px; }
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 16px; }
+h2 { font-size: 1.375rem; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.125rem; margin: 28px 0 8px; }
 img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; }
 figure { margin: 16px 0; }
-figcaption { color: var(--sub); font-size: 14px; margin-top: 4px; }
-table { border-collapse: collapse; margin: 16px 0; display: block; overflow-x: auto; }
+figcaption { color: var(--sub); font-size: 0.875rem; margin-top: 4px; }
+table { border-collapse: collapse; margin: 0; }
+.table-wrap { margin: 16px 0; overflow-x: auto; }
 th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
 th { background: var(--panel); }
 code { background: var(--code-bg); padding: 1px 5px; border-radius: 3px; font: 0.92em Consolas, "Cascadia Mono", monospace; }
@@ -79,7 +81,7 @@ blockquote p { margin: 4px 0; }
   nav.toc { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); padding: 16px; }
   main { padding: 16px; }
 }
-.pagehead { text-align: right; color: var(--sub); font-size: 13px; line-height: 1.5; margin: 0 0 16px; }
+.pagehead { text-align: right; color: var(--sub); font-size: 0.8125rem; line-height: 1.5; margin: 0 0 16px; }
 .pagehead a { color: var(--sub); }
 .title-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 16px; }
 .title-row h1 { margin: 0; }
@@ -87,7 +89,7 @@ blockquote p { margin: 4px 0; }
 .banner { margin: 0 0 24px; }
 .banner img { display: block; width: 100%; }
 /* この章の内容（ページ先頭の、小見出しへのリンクの一覧） */
-nav.pagetoc { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 16px; margin: 0 0 24px; font-size: 14px; line-height: 1.6; }
+nav.pagetoc { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 16px; margin: 0 0 24px; font-size: 0.875rem; line-height: 1.6; }
 nav.pagetoc .pagetoc-title { margin: 0 0 4px; font-weight: 700; color: var(--sub); }
 nav.pagetoc ul { margin: 0; padding-left: 18px; }
 nav.pagetoc > ul { columns: 2; column-gap: 32px; padding-left: 18px; }
@@ -97,32 +99,59 @@ nav.pagetoc li.pagetoc-nohead { list-style: none; }
 nav.pagetoc a { text-decoration: none; }
 nav.pagetoc a:hover { text-decoration: underline; }
 @media (max-width: 800px) { nav.pagetoc > ul { columns: 1; } }
+/* 本文へのスキップリンク（フォーカスされたときだけ見える） */
+.skip { position: absolute; left: 8px; top: -100px; z-index: 10; background: var(--bg); color: var(--accent); border: 2px solid var(--accent); padding: 6px 12px; border-radius: 4px; }
+.skip:focus { top: 8px; }
+main:focus { outline: none; }
+/* 各節の末尾の「この章の内容へ」 */
+.backtotop { text-align: right; font-size: 0.875rem; margin: 8px 0 0; }
+/* 強制カラー（Windows の高コントラスト）では背景色が消えるので、枠や線で示す */
+@media (forced-colors: active) {
+  nav.toc li.current a, nav.toc a[aria-current] { border: 2px solid Highlight; forced-color-adjust: none; color: Highlight; background: Canvas; }
+  blockquote, .todo { border: 2px solid CanvasText; }
+  nav.pagetoc, .table-wrap:focus-visible { border: 1px solid CanvasText; }
+}
 /* 印刷（画面の表示には効かない）。章の一覧・ページ送り・右上の表示を出さず、本文を用紙の幅いっぱいに使う。
    ダークモードの画面から印刷しても、白地に黒の文字にする。図・表・見出しの直後で、なるべくページを分けない。 */
 @media print {
   @page { size: A4; margin: 15mm 14mm; }
   :root { --bg: #ffffff; --fg: #000000; --sub: #444c56; --line: #b8c0c8; --panel: #f3f5f7; --accent: #0b4f94; --note-bg: #fff8e1; --note-line: #c9a200; --warn-bg: #fdecea; --warn-line: #c0392b; --code-bg: #eff1f3; }
   body { background: #ffffff; color: #000000; font-size: 10.5pt; }
-  nav.toc, .pager, .pagehead, .banner { display: none; }
+  nav.toc, .pager, .pagehead, .banner, .skip, .backtotop { display: none; }
   .layout { display: block; max-width: none; }
   main { padding: 0; }
   a { color: var(--accent); text-decoration: none; }
   h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
   img, figure, tr, blockquote, pre, nav.pagetoc { break-inside: avoid; page-break-inside: avoid; }
-  table { display: table; overflow: visible; }
+  .table-wrap { overflow: visible; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
 </style>
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 <div class="layout">
-<main>
+<main id="content" tabindex="-1">
 <h1 id="emacs-style-key-operation-example">Emacs-Style Key Operation Example</h1>
+<nav class="pagetoc" id="pagetoc" aria-label="On this page"><p class="pagetoc-title">On this page</p>
+<ul>
+<li><a href="#what-is-included">What is included</a></li>
+<li><a href="#assigned-keys">Assigned keys</a><ul><li><a href="#extending-the-selection">Extending the selection</a></li></ul></li>
+<li><a href="#operations-that-start-with-c-x">Operations that start with C-x</a></li>
+<li><a href="#c-q-send-the-next-key-as-it-is">C-q (send the next key as it is)</a></li>
+<li><a href="#mark-mode-ctrlspace">Mark mode (Ctrl+Space)</a></li>
+<li><a href="#how-to-write-it-to-the-keyboard">How to write it to the keyboard</a><ul><li><a href="#from-the-command-line">From the command line</a></li><li><a href="#from-the-editor">From the editor</a></li></ul></li>
+<li><a href="#notes">Notes</a></li>
+<li><a href="#making-ctrlk-behave-like-emacs">Making Ctrl+K behave like Emacs</a></li>
+<li><a href="#switching-sheets-in-excel">Switching sheets in Excel</a><ul><li><a href="#how-to-write-it-to-the-keyboard-1">How to write it to the keyboard</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#notes-1">Notes</a></li></ul></li>
+<li><a href="#what-is-not-included">What is not included</a><ul><li><a href="#differences-of-mark-mode-from-emacs">Differences of mark mode from Emacs</a></li><li><a href="#other-c-x-operations">Other C-x operations</a></li><li><a href="#others">Others</a></li></ul></li>
+</ul></nav>
+
 <p>The <code>samples\emacs\</code> folder in the installation folder contains a setup that makes basic Emacs cursor movement and editing, operations that start with C-x, C-q (send the next key as it is), and the Ctrl+Space mark mode available in ordinary Windows apps. The basic setup is 3 layers, 36 macros, and 35 key overrides. It does not depend on the tray. It works even when the tray is not running.</p>
 <p>The behavior was checked with the built-in keyboard by looking at the sequence of keys that reach Windows (representative movement and editing operations, the one key after C-x, the one key after C-q, and mark mode). The 32 movement and editing operations were also checked in Notepad. The actual behavior in apps was not checked for the C-x operations, C-q, and mark mode. Some apps may not behave as expected.</p>
 <h2 id="what-is-included">What is included</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>File</th>
@@ -143,10 +172,11 @@ nav.pagetoc a:hover { text-decoration: underline; }
 <td>A script that reads the file above and writes it to the keyboard with KeymapTool</td>
 </tr>
 </tbody>
-</table>
+</table></div>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="assigned-keys">Assigned keys</h2>
 <p>Either Ctrl works, and either Alt works.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Key you press</th>
@@ -241,7 +271,7 @@ nav.pagetoc a:hover { text-decoration: underline; }
 <td>Extend the selection while moving</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="extending-the-selection">Extending the selection</h3>
 <p>The Ctrl+Shift combinations extend the selection without entering mark mode. Each time you press a movement key while holding Ctrl and Shift, the selection grows by one step. You do not need to set a starting point. Where the cursor is now is the starting point.</p>
 <p>Example: select from the middle of a line to the end of the line.</p>
@@ -257,9 +287,10 @@ nav.pagetoc a:hover { text-decoration: underline; }
 <li>To stop selecting, use movement without Shift (Ctrl+F and so on). Ctrl+G only sends Esc, so in some apps it does not clear the selection.</li>
 <li>Operations that select by word (M-S-f and so on) are not included.</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="operations-that-start-with-c-x">Operations that start with C-x</h2>
 <p>After you press Ctrl+X, only the one key you press next gets a different assignment. It is the same whether you keep holding Ctrl or release it first (C-x C-s and C-x s both save).</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Key you press</th>
@@ -304,12 +335,13 @@ nav.pagetoc a:hover { text-decoration: underline; }
 <td>Undo</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <ul>
 <li>If you press a key that is not in the table above after C-x, that key works normally (if you are holding Ctrl, it stays a Ctrl key). The effect of C-x ends after the next one key.</li>
 <li>If you press C-x twice in a row, the wait stays at one.</li>
 <li>Windows Ctrl+X (cut) becomes the C-x prefix. Use C-w to cut.</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="c-q-send-the-next-key-as-it-is">C-q (send the next key as it is)</h2>
 <p>After you press Ctrl+Q, only the one key you press next is delivered as a Ctrl key as it is, without the Emacs-style replacement. It is used the same way as nodoka's <code>key C-Q = &amp;Prefix(KeymapDefault)</code>. For example, C-q C-f sends Ctrl+F to the app as it is, instead of →.</p>
 <ul>
@@ -317,9 +349,10 @@ nav.pagetoc a:hover { text-decoration: underline; }
 <li>The effect of C-q ends after the next one key. If you press C-f again, it becomes →.</li>
 <li>The mechanism is the same as C-x: each key on layer 2 is assigned a macro that sends a modified key such as <code>LCTL(KC_F)</code>. This is because if a modified key were placed directly on a layer, its output would hit another replacement.</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="mark-mode-ctrlspace">Mark mode (Ctrl+Space)</h2>
 <p>Ctrl+Space enters mark mode. While you are in it, Shift is added to the movement keys (←↑→↓, Home, End, PageUp, PageDown), and the selection grows with every move. Shift is also added to assignments that send a movement key, such as Ctrl+F and Alt+F.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Key you press during mark mode</th>
@@ -348,7 +381,7 @@ nav.pagetoc a:hover { text-decoration: underline; }
 <td>The same key with Shift</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Mark mode ends when you press a key other than a movement key or a modifier key. It ends after that key has been sent, so C-w (cut) and Alt+W (copy) work as before, and then mark mode ends.</p>
 <ul>
 <li><strong>It ends with</strong>: C-w, Alt+W, Ctrl+G (sends Esc and ends), Enter, typing characters, BackSpace, and so on. It also ends when the foreground window changes (while the tray is running).</li>
@@ -356,6 +389,7 @@ nav.pagetoc a:hover { text-decoration: underline; }
 <li><strong>Changing the selection with the mouse does not end mark mode.</strong> To end it, press one key other than movement.</li>
 <li>The start of the range is where the cursor was when you started moving. Pressing Ctrl+Space does not change what you see.</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="how-to-write-it-to-the-keyboard">How to write it to the keyboard</h2>
 <h3 id="from-the-command-line">From the command line</h3>
 <p>In PowerShell with administrator rights, move to the <code>samples/emacs</code> folder and run it. <code>&lt;ID&gt;</code> is the 8-digit hexadecimal number shown by <code>KeymapTool --list</code>.</p>
@@ -380,6 +414,7 @@ PowerShell -ExecutionPolicy RemoteSigned .\apply-emacs.ps1 -Id &lt;ID&gt;
 </ul>
 <h3 id="from-the-editor">From the editor</h3>
 <p>In the <strong>Import</strong> tab of <strong>Import / Export...</strong>, press <strong>Emacs Example...</strong> (this loads <code>samples\emacs\emacs.kasane.json</code> bundled with the installation. If you use a downloaded file, choose <code>emacs.kasane.json</code> with <strong>Choose File...</strong>). Choose the three items &quot;Layers&quot;, &quot;Macros&quot;, and &quot;Key overrides&quot;, and choose <strong>Replace</strong> as the mode. Check the keyboard's assignments, import, and press <strong>Apply to keyboard (ON)</strong>. This way the settings remain in <code>project.json</code>, so you can edit them on the screen.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="notes">Notes</h2>
 <ul>
 <li><strong>It replaces the keyboard's layer map.</strong> This setup writes 3 layers (0 is normal, 1 is C-x, 2 is C-q) covering only the 27 keys A to Z and Space. On a keyboard that already has a layer map, it is erased. Other keys are given no assignment and pass through as they are. Take a backup first.</li>
@@ -389,6 +424,7 @@ PowerShell -ExecutionPolicy RemoteSigned .\apply-emacs.ps1 -Id &lt;ID&gt;
 <li><strong>Ctrl+K behaves differently depending on the app.</strong> With the default setup, it only sends Shift+End and then Ctrl+X. When pressed at the end of a line, Notepad and similar apps cut nothing. In apps such as VS Code that cut the whole line when there is no selection, the whole line is removed. It does not delete the line break at the end of a line as Emacs does. With <code>-KillLine</code>, it behaves the same as Emacs in ordinary apps such as Notepad (next section).</li>
 <li>Assignments are decided by key position (scan code). Alt+Shift+, and Alt+Shift+. are the keys that type &quot;&lt;&quot; and &quot;&gt;&quot; on either layout.</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="making-ctrlk-behave-like-emacs">Making Ctrl+K behave like Emacs</h2>
 <p>When you add <code>-KillLine</code> to <code>apply-emacs.ps1</code>, Ctrl+K becomes the tray's helper action <code>KillLine</code> (built the same way as nodoka's <code>&amp;EmacsEditKillLine</code>). It adds the action with Id 100 to the keyboard's <code>helper.json</code>. It does not change other actions. <code>-Remove</code> also removes this action.</p>
 <p>It behaves as follows.</p>
@@ -404,9 +440,10 @@ PowerShell -ExecutionPolicy RemoteSigned .\apply-emacs.ps1 -Id &lt;ID&gt;
 <li><strong>It does not fit as it is in VS Code and similar apps.</strong> In apps that cut the whole line when there is no selection, or that handle line breaks differently, the behavior is off. It was checked in ordinary apps such as Notepad. Support that changes the behavior per app is still to come.</li>
 <li>From the first time you use it, the tray watches actual key input (to know whether a key other than Ctrl+K was pressed). The contents of the keys are not recorded.</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="switching-sheets-in-excel">Switching sheets in Excel</h2>
 <p><code>emacs-excel.kasane.json</code> keeps the Emacs-style setup as it is and, only while Excel is in front, adds the two keys below. In other apps it is the same as <code>emacs.kasane.json</code>.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Key you press</th>
@@ -426,7 +463,7 @@ PowerShell -ExecutionPolicy RemoteSigned .\apply-emacs.ps1 -Id &lt;ID&gt;
 <td>Next sheet</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>The tray must be running.</strong> While it is stopped, Ctrl+L / Ctrl+; reach Excel as they are (the other Emacs-style operations work without the tray).</p>
 <h3 id="how-to-write-it-to-the-keyboard-1">How to write it to the keyboard</h3>
 <p>From the command line, add <code>-Excel</code>. It can be used together with <code>-KillLine</code>.</p>
@@ -457,6 +494,7 @@ PowerShell -ExecutionPolicy RemoteSigned .\apply-emacs.ps1 -Id &lt;ID&gt;
 <li>Assignments are decided by key position (scan code). &quot;;&quot; is the key to the right of L on both US and JIS layouts.</li>
 <li>The behavior has not been checked on real hardware yet.</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="what-is-not-included">What is not included</h2>
 <h3 id="differences-of-mark-mode-from-emacs">Differences of mark mode from Emacs</h3>
 <p>It does not keep a mark position as Emacs does, so these points differ.</p>
@@ -469,6 +507,8 @@ PowerShell -ExecutionPolicy RemoteSigned .\apply-emacs.ps1 -Id &lt;ID&gt;
 <p>C-x C-c (exit), splitting and switching windows (C-x 0, 1, 2, 3, o), rectangles (C-x r ...), and C-x C-x are not included. You can add the key after C-x to layer 1 as <code>MACRO(n)</code> (if you put a modified key such as <code>LCTL(KC_S)</code> on layer 1, its output would hit the replacement of Ctrl+S (search)).</p>
 <h3 id="others">Others</h3>
 <p>The kill ring (the operation that goes back through the cut history with M-y after C-y), rectangle selection, the repeat count of C-u, and nodoka's <code>&amp;Emacs*</code> functions cannot be reproduced.</p>
+
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 
 </main>
 </div>

@@ -7,11 +7,12 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 <div class="layout">
-<nav class="toc">
+<nav class="toc" aria-label="Chapters">
 <a class="brand" href="index.html">kasane Help</a>
 <ol>
-<li class="current"><a href="index.html">Introduction</a></li>
+<li class="current"><a href="index.html" aria-current="page">Introduction</a></li>
 <li><a href="01-install.html">1. Installation</a></li>
 <li><a href="02-uninstall.html">2. Uninstallation</a></li>
 <li><a href="03-license.html">3. License Activation</a></li>
@@ -35,14 +36,14 @@
 </ol>
 
 </nav>
-<main>
-<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/index.html">日本語</a></div>
+<main id="content" tabindex="-1">
+<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/index.html" lang="ja" hreflang="ja">日本語</a></div>
 <div class="banner"><img src="../img/en/editor-main-admin.png" alt="The kasane editor window"></div>
 <div class="title-row">
 <h1 id="kasane">kasane Help</h1>
 <img src="../assets/about.png" alt="kasane">
 </div>
-<nav class="pagetoc"><p class="pagetoc-title">On this page</p>
+<nav class="pagetoc" id="pagetoc" aria-label="On this page"><p class="pagetoc-title">On this page</p>
 <ul>
 <li><a href="#system-requirements">System requirements</a></li>
 <li><a href="#new-to-kasane">New to kasane</a></li>
@@ -59,6 +60,7 @@
 <li>Administrator rights for installation</li>
 <li>An internet connection. At activation, and for Subscription and Free about every 24 hours, the license management service connects to the license server (run by Applet LLC) to check that the license is valid. It uses the result of the latest check, so you can keep using kasane offline for up to 7 days. Pro does not connect after activation.</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="new-to-kasane">New to kasane</h2>
 <ol>
 <li><a href="01-install.html">Install</a> kasane and restart.</li>
@@ -66,8 +68,9 @@
 <li>In the <a href="05-editor-basics.html">editor</a>, choose a keyboard, swap some keys, and apply the changes to the keyboard.</li>
 <li>In case something goes wrong, it helps to read about <a href="07-emergency.html">emergency release</a> and <a href="02-uninstall.html">uninstallation</a> first.</li>
 </ol>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="names-and-files">Names and files</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Part</th>
@@ -132,9 +135,10 @@
 <td><code>%LOCALAPPDATA%\applet\kasane</code> (can be changed with the <code>KASANE</code> environment variable)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="find-what-you-want-to-do">Find what you want to do</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>What you want to do</th>
@@ -243,9 +247,10 @@
 <td><a href="19-terms.html">19. Terms of Use</a>, <a href="20-third-party.html">20. Third-Party Notices</a></td>
 </tr>
 </tbody>
-</table>
+</table></div>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="chapter-guide">Chapter guide</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Chapter</th>
@@ -334,7 +339,9 @@
 <td>Licenses of the bundled software</td>
 </tr>
 </tbody>
-</table>
+</table></div>
+
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 
 <div class="pager"><span></span><a href="01-install.html">1. Installation →</a></div>
 </main>

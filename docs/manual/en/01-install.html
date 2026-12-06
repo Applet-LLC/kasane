@@ -7,12 +7,13 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 <div class="layout">
-<nav class="toc">
+<nav class="toc" aria-label="Chapters">
 <a class="brand" href="index.html">kasane Help</a>
 <ol>
 <li><a href="index.html">Introduction</a></li>
-<li class="current"><a href="01-install.html">1. Installation</a></li>
+<li class="current"><a href="01-install.html" aria-current="page">1. Installation</a></li>
 <li><a href="02-uninstall.html">2. Uninstallation</a></li>
 <li><a href="03-license.html">3. License Activation</a></li>
 <li><a href="04-tray.html">4. Tray</a></li>
@@ -35,10 +36,10 @@
 </ol>
 
 </nav>
-<main>
-<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/01-install.html">日本語</a></div>
+<main id="content" tabindex="-1">
+<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/01-install.html" lang="ja" hreflang="ja">日本語</a></div>
 <h1 id="installation">1. Installation</h1>
-<nav class="pagetoc"><p class="pagetoc-title">On this page</p>
+<nav class="pagetoc" id="pagetoc" aria-label="On this page"><p class="pagetoc-title">On this page</p>
 <ul>
 <li><a href="#what-you-need">What you need</a></li>
 <li><a href="#steps">Steps</a><ul><li><a href="#run-install-kasane.exe">1. Run Install-kasane.exe</a></li><li><a href="#follow-the-setup-wizard">2. Follow the setup wizard</a></li><li><a href="#run-the-installation">3. Run the installation</a></li><li><a href="#restart">4. Restart</a></li><li><a href="#activate-the-license-and-restart-again">5. Activate the license and restart again</a></li></ul></li>
@@ -52,7 +53,7 @@
 <p>The kasane installer installs the keyboard driver (kbdlayer), the license management service, the editor (kasane), and the tray (the resident app) together. The installation folder is fixed at <code>C:\Program Files\applet\kasane</code> and cannot be changed.</p>
 <p>There is one installer. You enter any license key, Free, Trial, Subscription, or Pro (one-time purchase), in License Manager after the installation finishes and the PC restarts (<a href="03-license.html">3. License Activation</a>).</p>
 <p>You can get a license key from these pages.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Edition</th>
@@ -77,7 +78,7 @@
 <td><a href="https://applet.gumroad.com/l/icbqj">https://applet.gumroad.com/l/icbqj</a></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <blockquote>
 <p>You cannot install over Pro 1.02 or earlier. The installer stops with a check and fails. Uninstall the current version, and then install this version. The steps are in &quot;<a href="#upgrade-from-pro">Upgrading from Pro 1.02 or earlier</a>&quot; in this chapter.</p>
 </blockquote>
@@ -88,7 +89,7 @@
 <li>The downloaded <code>kasane.zip</code>. You can download it again at any time from your Gumroad library</li>
 </ul>
 <p>When you extract the zip, you get these files.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>File</th>
@@ -121,8 +122,9 @@
 <td>The list of third-party software, and the full license texts</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Run <code>Install-kasane.exe</code> with the <code>.msi</code> files left in the same folder.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="steps">Steps</h2>
 <h3 id="run-install-kasane.exe">1. Run Install-kasane.exe</h3>
 <p>Run <code>Install-kasane.exe</code>. It is shown in Japanese if Windows is set to Japanese, and in English otherwise. You can switch with the link at the top right.</p>
@@ -179,8 +181,9 @@
 <p>After you restart and sign in, License Manager opens automatically, just once. The tray icon also appears in the notification area. Until you restart, the driver is still stopped, so remapping does not work.</p>
 <h3 id="activate-the-license-and-restart-again">5. Activate the license and restart again</h3>
 <p>Enter the license key in License Manager and activate it (<a href="03-license.html">3. License Activation</a>). Then restart once more, or reconnect the keyboard, and kasane is ready to use.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="what-is-installed">What is installed</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Item</th>
@@ -205,10 +208,12 @@
 <td>The keyboard class filter driver <code>kbdlayer</code> (takes effect after a restart)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="overwrite-installation">Overwrite installation</h2>
 <p>You can install a newer version directly over the old one. You do not need to uninstall. The driver settings and the license carry over. However, you cannot install over Pro 1.02 or earlier (see &quot;<a href="#upgrade-from-pro">Upgrading from Pro 1.02 or earlier</a>&quot; below).</p>
 <p>Before an overwrite, an uninstall, or a repair, the installer stops the tray automatically.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="upgrade-from-pro"></a></p>
 <h2 id="upgrading-from-pro-1.02-or-earlier">Upgrading from Pro 1.02 or earlier</h2>
 <p>You cannot install this version over Pro 1.02 or earlier. The installer stops with a check and fails. Follow the steps below to uninstall the current version and then install this one. Your settings carry over in the file you export.</p>
@@ -226,9 +231,10 @@
 <li>After the license is activated, reconnect the keyboard or restart Windows, and remapping becomes available.</li>
 </ol>
 <p>For the settings that are restored to the driver by the import, see &quot;Import settings file&quot; in this chapter.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="silent-installation">Silent installation</h2>
 <p>You can install without showing any screens by using <code>msiexec</code>. Pass the settings folder and the settings file import with these properties.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Property</th>
@@ -253,13 +259,14 @@
 <td><code>IMPORT_SETTINGS_FILE=C:\work\settings.kasane.json</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <pre><code>msiexec /i KasaneSetup-en-US.msi /qn KASANE_DIR=D:\kasane IMPORT_SETTINGS=1 IMPORT_SETTINGS_FILE=C:\work\settings.kasane.json
 </code></pre>
 <p>When administrator protection is enabled, a silent installation also creates an autostart task for each signed-in user. When nobody is signed in (for example, when a deployment tool runs it before sign-in), the task cannot be created, so autostart stays as a Run key. In that case a UAC prompt appears at every sign-in. Run the installer again (repair) while the user who will use kasane is signed in.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="troubleshooting"></a></p>
 <h2 id="if-something-goes-wrong">If something goes wrong</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Symptom</th>
@@ -280,9 +287,11 @@
 <td>Check <code>%TEMP%\MSI*.LOG</code> and <code>%ProgramData%\kbdlayer-license\debug.log</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="causes-of-error-1722">Causes of error 1722</h3>
 <p>Error 1722 means that a program the installer called partway through failed. In kasane, it happens when you uninstalled just before and the removal of the driver is waiting for a restart. Installation is cancelled and the PC is not changed. Restart the computer, then install again.</p>
+
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 
 <div class="pager"><a href="index.html">← Introduction</a><a href="02-uninstall.html">2. Uninstallation →</a></div>
 </main>

@@ -7,8 +7,9 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#content">本文へ移動</a>
 <div class="layout">
-<nav class="toc">
+<nav class="toc" aria-label="章の一覧">
 <a class="brand" href="index.html">かさね ヘルプ</a>
 <ol>
 <li><a href="index.html">はじめに</a></li>
@@ -29,22 +30,22 @@
 <li><a href="15-backup-migrate.html">15. バックアップと移行</a></li>
 <li><a href="16-reference.html">16. トラブル対応、既知の制限など</a></li>
 <li><a href="17-keymaptool.html">17. KeymapTool とサンプル</a></li>
-<li class="current"><a href="18-readme.html">18. README、来歴</a></li>
+<li class="current"><a href="18-readme.html" aria-current="page">18. README、来歴</a></li>
 <li><a href="19-terms.html">19. 使用許諾</a></li>
 <li><a href="20-third-party.html">20. サードパーティノーティス</a></li>
 </ol>
 
 </nav>
-<main>
-<div class="pagehead">かさね1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../en/18-readme.html">English</a></div>
+<main id="content" tabindex="-1">
+<div class="pagehead">かさね1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../en/18-readme.html" lang="en" hreflang="en">English</a></div>
 <h1 id="readme">18. README、来歴</h1>
-<nav class="pagetoc"><p class="pagetoc-title">この章の内容</p>
+<nav class="pagetoc" id="pagetoc" aria-label="この章の内容"><p class="pagetoc-title">この章の内容</p>
 <ul>
 <li><a href="#history">来歴</a><ul><li><a href="#section-1">2026-12-04 1.03</a></li><li><a href="#section-8">2026-11-17 1.02</a></li><li><a href="#section-9">2026-11-10 1.01</a></li><li><a href="#section-10">2026-11-01 1.00</a></li></ul></li>
 </ul></nav>
 
 <p>インストール先の直下に、かさねの README があります。インストーラーの使い方、動作環境、インストール手順が書かれています。リンクをクリックすると、Windows の既定のアプリ（メモ帳など）で開きます。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>ファイル</th>
@@ -61,7 +62,7 @@
 <td>英語の README です</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>インストールの手順は、このヘルプの<a href="01-install.html">1. インストール</a>にも、画面つきで載っています。</p>
 <p><a id="history"></a></p>
 <h2 id="section">来歴</h2>
@@ -167,6 +168,8 @@
 </ul>
 <h3 id="section-10">2026-11-01 1.00</h3>
 <p>初版リリース。</p>
+
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 
 <div class="pager"><a href="17-keymaptool.html">← 17. KeymapTool とサンプル</a><a href="19-terms.html">19. 使用許諾 →</a></div>
 </main>

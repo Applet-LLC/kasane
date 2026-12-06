@@ -45,6 +45,13 @@ public partial class MainWindow : Window
         InitializeComponent();
         KbdCanvas.KeyClicked += Keyboard_KeyClicked;
         PreviewKeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.F1 && !e.Handled) { e.Handled = true; OpenManual(); } }; // F1 でマニュアル
+        PreviewKeyDown += MainWindow_ShortcutKeyDown;
+        PreviewMouseWheel += MainWindow_ZoomWheel;
+        UiScale.Initialize();
+        Action zoomChanged = () => ApplyZoom(announce: true);
+        UiScale.Changed += zoomChanged;
+        Closed += (_, _) => UiScale.Changed -= zoomChanged;
+        Loaded += (_, _) => ApplyZoom(announce: false);
         KbdCanvas.KeyRightClicked += Keyboard_KeyRightClicked;
         LstLayers.ContextMenu = BuildLayerMenu();
         MacroDirectory.Provider = CurrentMacros; // 他の画面の「マクロ...」の選択肢
@@ -504,7 +511,13 @@ public partial class MainWindow : Window
         // キー置換・コンボ・マクロ・タップダンスの印（右下）と、その説明。
         var marks = KeyMarks.For(project, _layout!, _layer, slot, _helperLookup);
         if (marks.ToolTip.Length > 0) tip += "\n" + marks.ToolTip;
-        return new KeyVisual(main, bg, border, thickness, tip, fg, marks.Marks);
+
+        // スクリーンリーダー用: 名前に現在の割り当てを含め、説明にマーク・透過・スキャンコードを、状態に「未適用」を入れる。
+        string assigned = isTransparent ? Loc.T("透過(下のレイヤーの割り当て)", "transparent (uses the layer below)") : KeycodeCatalog.ShortName(token);
+        string spoken = $"{slot.Description}: {assigned}";
+        string help = tip.Contains('\n') ? tip[(tip.IndexOf('\n') + 1)..].Replace('\n', ' ') : "";
+        string? status = _client != null && SelectedDevice is { UniqId: not 0 } dv && _unapplied.Contains(dv.UniqId) ? Loc.T("未適用", "Not applied") : null;
+        return new KeyVisual(main, bg, border, thickness, tip, fg, marks.Marks, spoken, help, status);
     }
 
     // キーの割り当て画面は、編集画面（マクロなど）と同じ非モーダルの別ウィンドウ。マクロの画面を開いたまま、一覧を見たり、
@@ -590,6 +603,13 @@ public partial class MainWindow : Window
     {
         if (_project == null || BlockedBySharedView()) return;
         var menu = new ContextMenu();
+        // キーボード（Shift+F10・アプリケーションキー）で開いたときは、マウスの位置でなく、そのキーの下に開く。
+        if (KbdCanvas.RightClickFromKeyboard && KbdCanvas.FaceFor(slot) is { } face)
+        {
+            menu.PlacementTarget = face;
+            menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+            menu.Closed += (_, _) => face.Focus(); // 閉じたら、キーへ戻る
+        }
 
         var clearMeasured = new MenuItem
         {
@@ -1196,8 +1216,14 @@ public partial class MainWindow : Window
         return menu;
     }
 
+    private void BtnAbout_Click(object sender, RoutedEventArgs e)
+    {
+        if (_project != null) OpenSettings(SettingsDialog.AboutTab);
+    }
+
     private void UpdateButtons()
     {
+        BtnAbout.IsEnabled = _project != null;
         BtnApply.IsEnabled = CanWrite && !ViewingShared;
         // OFF（SET_LAYERMAP_ENABLED）は読み取り側のIOCTLなので、閲覧専用モードでも使える。
         BtnOff.IsEnabled = IsOnline && SelectedDevice!.Enabled && !ViewingShared;
@@ -1210,10 +1236,10 @@ public partial class MainWindow : Window
     private void UpdateDefinitionButtons()
     {
         var p = _project;
-        BtnMacros.Content = KeyMarks.ButtonText(Loc.T("マクロ", "Macros"), p?.Macros.Count ?? 0, p == null || KeyMarks.FeatureOn(p, KbdLayerClient.FeatureMacro), p?.Macros.Count(d => d.Disabled) ?? 0);
-        BtnCombos.Content = KeyMarks.ButtonText(Loc.T("コンボ", "Combos"), p?.Combos.Count ?? 0, p == null || KeyMarks.FeatureOn(p, KbdLayerClient.FeatureCombo), p?.Combos.Count(d => d.Disabled) ?? 0);
-        BtnTapDances.Content = KeyMarks.ButtonText(Loc.T("タップダンス", "Tap dances"), p?.TapDances.Count ?? 0, p == null || KeyMarks.FeatureOn(p, KbdLayerClient.FeatureTapDance), p?.TapDances.Count(d => d.Disabled) ?? 0);
-        BtnKeyOverrides.Content = KeyMarks.ButtonText(Loc.T("キー置換", "Key overrides"), p?.KeyOverrides.Count ?? 0, p == null || KeyMarks.FeatureOn(p, KbdLayerClient.FeatureKeyOverride), p?.KeyOverrides.Count(d => d.Disabled) ?? 0);
+        BtnMacros.Content = KeyMarks.ButtonText(Loc.T("マクロ", "Macros"), p?.Macros.Count ?? 0, p == null || KeyMarks.FeatureOn(p, KbdLayerClient.FeatureMacro), p?.Macros.Count(d => d.Disabled) ?? 0, accessKey: 'M');
+        BtnCombos.Content = KeyMarks.ButtonText(Loc.T("コンボ", "Combos"), p?.Combos.Count ?? 0, p == null || KeyMarks.FeatureOn(p, KbdLayerClient.FeatureCombo), p?.Combos.Count(d => d.Disabled) ?? 0, accessKey: Loc.IsJapanese ? 'O' : 'o');
+        BtnTapDances.Content = KeyMarks.ButtonText(Loc.T("タップダンス", "Tap dances"), p?.TapDances.Count ?? 0, p == null || KeyMarks.FeatureOn(p, KbdLayerClient.FeatureTapDance), p?.TapDances.Count(d => d.Disabled) ?? 0, accessKey: 'T');
+        BtnKeyOverrides.Content = KeyMarks.ButtonText(Loc.T("キー置換", "Key overrides"), p?.KeyOverrides.Count ?? 0, p == null || KeyMarks.FeatureOn(p, KbdLayerClient.FeatureKeyOverride), p?.KeyOverrides.Count(d => d.Disabled) ?? 0, accessKey: Loc.IsJapanese ? 'R' : 'v');
     }
 
     // ドライバの状態（今リマップが効いているか・画面の変更を適用したか）。状態の印のツールチップに出す。

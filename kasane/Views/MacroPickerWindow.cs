@@ -30,9 +30,9 @@ public sealed class MacroPickerWindow : Window
         foreach (var m in items) _list.Items.Add(m);
         if (items.Count > 0) _list.SelectedIndex = 0;
 
-        var ok = new Button { Name = "MacroPickOk", Content = "OK", IsDefault = true, Width = 90, IsEnabled = items.Count > 0 };
+        var ok = new Button { Name = "MacroPickOk", Content = "OK", IsDefault = true, MinWidth = 90, IsEnabled = items.Count > 0 };
         ok.Click += (_, _) => Choose();
-        var cancel = new Button { Name = "MacroPickCancel", Content = Loc.T("キャンセル", "Cancel"), IsCancel = true, Width = 90, Margin = new Thickness(6, 0, 0, 0) };
+        var cancel = new Button { Name = "MacroPickCancel", Content = Loc.T("キャンセル", "Cancel"), IsCancel = true, MinWidth = 90, Margin = new Thickness(6, 0, 0, 0) };
         _list.MouseDoubleClick += (_, e) =>
         {
             if (_list.SelectedItem != null && ((FrameworkElement)e.OriginalSource).DataContext is MacroInfo) Choose();

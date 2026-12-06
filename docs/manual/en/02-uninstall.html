@@ -7,13 +7,14 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 <div class="layout">
-<nav class="toc">
+<nav class="toc" aria-label="Chapters">
 <a class="brand" href="index.html">kasane Help</a>
 <ol>
 <li><a href="index.html">Introduction</a></li>
 <li><a href="01-install.html">1. Installation</a></li>
-<li class="current"><a href="02-uninstall.html">2. Uninstallation</a></li>
+<li class="current"><a href="02-uninstall.html" aria-current="page">2. Uninstallation</a></li>
 <li><a href="03-license.html">3. License Activation</a></li>
 <li><a href="04-tray.html">4. Tray</a></li>
 <li><a href="05-editor-basics.html">5. Editor Basics</a></li>
@@ -35,10 +36,10 @@
 </ol>
 
 </nav>
-<main>
-<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/02-uninstall.html">日本語</a></div>
+<main id="content" tabindex="-1">
+<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/02-uninstall.html" lang="ja" hreflang="ja">日本語</a></div>
 <h1 id="uninstallation">2. Uninstallation</h1>
-<nav class="pagetoc"><p class="pagetoc-title">On this page</p>
+<nav class="pagetoc" id="pagetoc" aria-label="On this page"><p class="pagetoc-title">On this page</p>
 <ul>
 <li><a href="#steps">Steps</a><ul><li><a href="#turn-remapping-off">1. Turn remapping OFF</a></li><li><a href="#remove-it-from-apps">2. Remove it from Apps</a></li><li><a href="#restart">3. Restart</a></li></ul></li>
 <li><a href="#what-is-removed">What is removed</a></li>
@@ -69,8 +70,9 @@
 <p>Uninstallation completes with either choice. The restart in step 3 is needed in both cases.</p>
 <h3 id="restart">3. Restart</h3>
 <p>Restart your PC. Removal of the driver is completed when you restart.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="what-is-removed">What is removed</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Item</th>
@@ -99,11 +101,12 @@
 <td>The tray's autostart entry (Run key). If you use administrator protection, also the Task Scheduler task <code>kasane-tray-&lt;user name&gt;</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The i8042prt settings are stored in the driver, not in the settings folder, so uninstalling deletes them. If you want to keep them, export everything before you uninstall, with <strong>Include recovery settings</strong> selected (<a href="14-import-export.html">14. Import and Export</a>).</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="what-remains">What remains</h2>
 <p>So that they carry over when you install again, the following are kept.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Location</th>
@@ -120,14 +123,18 @@
 <td>The settings for each keyboard (<code>project.json</code>), the tray settings, and the logs. If you specified the environment variable <code>KASANE</code>, that folder</td>
 </tr>
 </tbody>
-</table>
+</table></div>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="removing-everything">Removing everything</h2>
 <p>After you uninstall and restart, delete the two folders above by hand. If you delete <code>%LOCALAPPDATA%\applet\kasane</code>, your saved settings are lost. If you want to keep them, <a href="14-import-export.html">export</a> first. If you delete <code>%ProgramData%\kbdlayer-license</code>, the saved license key is lost. The inside of <code>license-svc</code> in this folder cannot be deleted without administrator rights. The next time you install, you enter the key again in License Manager. The license key is not included in exports, so make sure you can look it up in your Gumroad email or library.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="when-you-install-again">When you install again</h2>
 <ul>
 <li>The license is checked again automatically with the saved key.</li>
 <li>The saved keymap (<code>project.json</code>) is loaded when you open kasane. The driver-side settings have been deleted, so press <strong>Apply to keyboard (ON)</strong> to restore them.</li>
 </ul>
+
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 
 <div class="pager"><a href="01-install.html">← 1. Installation</a><a href="03-license.html">3. License Activation →</a></div>
 </main>

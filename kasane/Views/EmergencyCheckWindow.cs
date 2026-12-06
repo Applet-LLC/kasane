@@ -28,6 +28,9 @@ public sealed class EmergencyCheckWindow : Window
     private readonly TextBlock _result;
     private int _maxTogether;
     private bool _succeeded;
+    private bool _measuring;
+    private readonly Button _start;
+    private readonly EscapeGuard _escGuard;
 
     public bool Succeeded => _succeeded;
 
@@ -74,7 +77,7 @@ public sealed class EmergencyCheckWindow : Window
             _faces[i] = new Border
             {
                 Name = $"CheckKey{i + 1}",
-                BorderBrush = Brushes.Gray,
+                BorderBrush = AppTheme.Palette.KeyBorder,
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(4),
                 Background = AppTheme.Palette.CheckFaceOff,
@@ -86,19 +89,42 @@ public sealed class EmergencyCheckWindow : Window
         }
         panel.Children.Add(row);
 
-        _result = new TextBlock { Name = "CheckResult", TextWrapping = TextWrapping.Wrap, Text = Loc.T("まだ押されていません。", "Nothing pressed yet.") };
+        _result = new TextBlock { Name = "CheckResult", TextWrapping = TextWrapping.Wrap, Text = Loc.T("「計測を開始」を押すと、キー入力の待ち受けを始めます。待っている間は、スクリーンリーダーのキーも含めて、押したキーがWindowsに届きません。Esc を1秒押し続けると中止できます。", "Press Start to begin. While listening, keys you press do not reach Windows (including screen reader keys). Hold Esc for 1 second to cancel.") };
+        A11y.SetLive(_result);
         panel.Children.Add(_result);
 
-        var close = new Button { Name = "CloseButton", Content = Loc.T("閉じる", "Close"), IsCancel = true, Width = 90, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 10, 0, 0) };
+        // 開いただけでは計測を始めない。フォーカスのある「開始」ボタンで始める（計測中は、スクリーンリーダーのキーを含め、押したキーが
+        // Windows に届かないため）。計測中も、Esc を 1 秒押し続けると中止して、「開始」へ戻る（2026-12-06、アクセシビリティ計画 1-4b）。
+        _start = new Button { Name = "StartButton", Content = Loc.T("計測を開始(_S)", "_Start"), IsDefault = true, MinWidth = 90 };
+        _start.Click += (_, _) => StartMeasuring();
+        var close = new Button { Name = "CloseButton", Content = Loc.T("閉じる", "Close"), IsCancel = true, MinWidth = 90 };
         close.Click += (_, _) => Close();
-        panel.Children.Add(close);
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 10, 0, 0) };
+        buttons.Children.Add(_start);
+        buttons.Children.Add(close);
+        panel.Children.Add(buttons);
         Content = panel;
 
         _hook.KeySwallowed += (sc, isDown) => Dispatcher.BeginInvoke(() =>
         {
             if (!_driverKeys) OnKey(sc, isDown); // ドライバから受けているときは、フックは「渡さない」ためだけ
         });
-        Loaded += (_, _) =>
+        _escGuard = new EscapeGuard(this);
+        _hook.AbortRequested += () => Dispatcher.BeginInvoke(AbortByUser);
+        Loaded += (_, _) => _start.Focus();
+    }
+
+    // 「計測を開始」: キーの監視（フック）と、ドライバからのキーの受け取りを始める。
+    private void StartMeasuring()
+    {
+        if (_measuring) return;
+        _measuring = true;
+        _start.IsEnabled = false;
+        _down.Clear();
+        _maxTogether = 0;
+        _succeeded = false;
+        _result.Text = Loc.T("キー入力を待っています。組み合わせのキーを全部同時に押してください。Esc を1秒押し続けると中止できます。", "Listening. Press all the keys of the combination at once. Hold Esc for 1 second to cancel.");
+        A11y.Announce(_result, Loc.T("計測中は、スクリーンリーダーのキーも含めて、キー入力がかさねに取られます。Esc を1秒押し続けると中止できます", "While listening, key input including screen reader keys is taken by kasane. Hold Esc for 1 second to cancel"), A11yKind.Warn);
         {
             try { _hook.Install(); }
             catch (Exception ex) { _result.Text = Loc.T($"キーの監視を始められませんでした: {ex.Message}", $"Could not start monitoring keys: {ex.Message}"); }
@@ -117,12 +143,50 @@ public sealed class EmergencyCheckWindow : Window
                     }));
                 _stream.Start();
             }
-        };
-        Closed += (_, _) =>
+        }
+    }
+
+    // Esc の長押し: 計測をやめて（フックを外し、ドライバからの受け取りも止める）、「開始」へ戻る。
+    private void AbortByUser()
+    {
+        if (!_measuring) return;
+        _escGuard.Arm();
+        _measuring = false;
+        _hook.Uninstall();
+        _stream?.Dispose();
+        _stream = null;
+        _driverKeys = false;
+        _down.Clear();
+        OnKeyDisplayOnly();
+        _start.IsEnabled = true;
+        _start.Focus();
+        string text = Loc.T("中止しました。もう一度試すには「計測を開始」を押してください。", "Canceled. Press Start to try again.");
+        _result.Foreground = AppTheme.Palette.StrongText;
+        _result.Text = text;
+        A11y.Announce(_result, text, A11yKind.Warn);
+    }
+
+    // 押されているキーの表示だけを、すべて「離した」状態に戻す（結果の文は変えない）。
+    private void OnKeyDisplayOnly()
+    {
+        for (int i = 0; i < _keys.Count; i++)
         {
-            _stream?.Dispose();
-            _hook.Dispose();
-        };
+            _faces[i].Background = AppTheme.Palette.CheckFaceOff;
+            _faces[i].BorderThickness = new Thickness(1);
+            if (_faces[i].Child is TextBlock face)
+            {
+                string keyName = KeycodeTable.NameForScanCode(_keys[i]) ?? $"0x{_keys[i]:X4}";
+                face.Text = keyName;
+                System.Windows.Automation.AutomationProperties.SetName(_faces[i], keyName);
+            }
+        }
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        _stream?.Dispose();
+        _hook.Dispose();
+        base.OnClosed(e);
     }
 
     private void OnKey(ushort scanCode, bool isDown)
@@ -136,9 +200,19 @@ public sealed class EmergencyCheckWindow : Window
             bool on = _down.Contains(_keys[i]);
             if (on) together++;
             _faces[i].Background = on ? AppTheme.Palette.CheckFaceOn : AppTheme.Palette.CheckFaceOff;
+            // 色だけで区別しない: 押されているキーは、✓ と太い枠でも示し、スクリーンリーダーには「押されている」と読ませる。
+            _faces[i].BorderThickness = new Thickness(on ? 3 : 1);
+            if (_faces[i].Child is TextBlock face)
+            {
+                string keyName = KeycodeTable.NameForScanCode(_keys[i]) ?? $"0x{_keys[i]:X4}";
+                face.Text = on ? "✓ " + keyName : keyName;
+                System.Windows.Automation.AutomationProperties.SetName(_faces[i], on ? Loc.T($"{keyName}（押されている）", $"{keyName} (pressed)") : keyName);
+            }
         }
         _maxTogether = Math.Max(_maxTogether, together);
+        bool wasSucceeded = _succeeded;
         if (together == _keys.Count) _succeeded = true;
+        if (_succeeded && !wasSucceeded) A11y.Announce(_result, Loc.T("成功: 全部のキーを同時に検出できました。キーを離してください", "Success: all keys were detected at the same time. Release the keys"), A11yKind.Error);
 
         _result.Foreground = _succeeded ? AppTheme.Palette.OkText : AppTheme.Palette.StrongText;
         _result.Text = _succeeded

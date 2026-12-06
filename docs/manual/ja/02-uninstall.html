@@ -7,13 +7,14 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#content">本文へ移動</a>
 <div class="layout">
-<nav class="toc">
+<nav class="toc" aria-label="章の一覧">
 <a class="brand" href="index.html">かさね ヘルプ</a>
 <ol>
 <li><a href="index.html">はじめに</a></li>
 <li><a href="01-install.html">1. インストール</a></li>
-<li class="current"><a href="02-uninstall.html">2. アンインストール</a></li>
+<li class="current"><a href="02-uninstall.html" aria-current="page">2. アンインストール</a></li>
 <li><a href="03-license.html">3. ライセンスの認証</a></li>
 <li><a href="04-tray.html">4. トレイ</a></li>
 <li><a href="05-editor-basics.html">5. エディタの基本画面</a></li>
@@ -35,10 +36,10 @@
 </ol>
 
 </nav>
-<main>
-<div class="pagehead">かさね1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../en/02-uninstall.html">English</a></div>
+<main id="content" tabindex="-1">
+<div class="pagehead">かさね1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../en/02-uninstall.html" lang="en" hreflang="en">English</a></div>
 <h1 id="section">2. アンインストール</h1>
-<nav class="pagetoc"><p class="pagetoc-title">この章の内容</p>
+<nav class="pagetoc" id="pagetoc" aria-label="この章の内容"><p class="pagetoc-title">この章の内容</p>
 <ul>
 <li><a href="#section-1">手順</a><ul><li><a href="#off">1. リマップを OFF にする</a></li><li><a href="#section-2">2. アプリと機能から削除する</a></li><li><a href="#section-4">3. 再起動する</a></li></ul></li>
 <li><a href="#section-5">削除されるもの</a></li>
@@ -69,8 +70,9 @@
 <p>どちらを選んでも、アンインストールは完了します。手順 3 の再起動は、どちらでも要ります。</p>
 <h3 id="section-4">3. 再起動する</h3>
 <p>パソコンを再起動します。再起動した時点で、ドライバの削除が完了します。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-5">削除されるもの</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>項目</th>
@@ -99,11 +101,12 @@
 <td>トレイの自動起動の登録（Run キー）。管理者保護を使っているときは、タスクスケジューラのタスク <code>kasane-tray-&lt;ユーザー名&gt;</code> も</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>i8042prt の設定は、設定フォルダではなくドライバに保存されるので、アンインストールで消えます。残したいときは、アンインストールの前に、<strong>復旧用の設定も含める</strong> を選んで全体一括をエクスポートしてください（<a href="14-import-export.html">14. インポート／エクスポート</a>）。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-6">削除されずに残るもの</h2>
 <p>再インストールしたときに引き継ぐため、次のものは残ります。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>場所</th>
@@ -120,14 +123,18 @@
 <td>キーボードごとの設定（<code>project.json</code>）、トレイの設定、ログ。環境変数 <code>KASANE</code> を指定していた場合は、そのフォルダ</td>
 </tr>
 </tbody>
-</table>
+</table></div>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-7">完全に削除したいとき</h2>
 <p>アンインストールと再起動のあとで、上の 2 つのフォルダを手で削除してください。<code>%LOCALAPPDATA%\applet\kasane</code> を削除すると、保存した設定が失われます。設定を残したいときは、先に<a href="14-import-export.html">エクスポート</a>してください。<code>%ProgramData%\kbdlayer-license</code> を削除すると、保存したライセンスキーが失われます。このフォルダの <code>license-svc</code> の中は、管理者権限がないと削除できません。次にインストールしたときに、License Manager でキーを入力し直します。ライセンスキーはエクスポートされないので、Gumroad のメールかライブラリで、キーを確認できるようにしておいてください。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-8">再インストールしたとき</h2>
 <ul>
 <li>ライセンスは、保存されたキーで自動的に再確認されます。</li>
 <li>保存したキーマップ（<code>project.json</code>）は、kasane を開くと読み込まれます。ドライバ側の設定は削除されているため、<strong>キーボードに適用(ON)</strong> を押すと、元に戻せます。</li>
 </ul>
+
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 
 <div class="pager"><a href="01-install.html">← 1. インストール</a><a href="03-license.html">3. ライセンスの認証 →</a></div>
 </main>

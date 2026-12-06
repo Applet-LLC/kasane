@@ -108,7 +108,7 @@ public sealed class KeyOverrideEditorWindow : IdListEditorWindow
         var layerHint = new TextBlock
         {
             Text = Loc.T("どれも選ばないと、すべてのレイヤーで効きます", "If none is checked, it works on all layers"),
-            Foreground = System.Windows.Media.Brushes.Gray, Margin = new Thickness(110, 0, 0, 0),
+            Foreground = AppTheme.Palette.SubText, Margin = new Thickness(110, 0, 0, 0),
         };
 
         void Changed()

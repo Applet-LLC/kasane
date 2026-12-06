@@ -42,10 +42,11 @@ public sealed class KeycodePickerWindow : Window
         var tabs = new TabControl { Name = "PickerTabs" };
         var soft = new SoftKeyboardPanel { Margin = new Thickness(8) };
         soft.KeySelected += kc => SetBase(kc);
+        Loaded += (_, _) => Dispatcher.BeginInvoke(new Action(soft.FocusFirst), System.Windows.Threading.DispatcherPriority.ContextIdle);
         tabs.Items.Add(new TabItem { Header = Loc.T("キーボード図", "Keyboard view"), Name = "PickerTabKeyboard", Content = soft });
         tabs.Items.Add(new TabItem { Header = Loc.T("一覧", "List"), Name = "PickerTabList", Content = BuildList() });
 
-        var ok = new Button { Name = "PickerOk", Content = onAdd == null ? "OK" : Loc.T("追加", "Add"), IsDefault = true, Width = 80, IsEnabled = false };
+        var ok = new Button { Name = "PickerOk", Content = onAdd == null ? "OK" : Loc.T("追加", "Add"), IsDefault = true, MinWidth = 80, IsEnabled = false };
         ok.Click += (_, _) =>
         {
             if (_onAdd != null) { _onAdd(_token.Text); return; }
@@ -57,7 +58,7 @@ public sealed class KeycodePickerWindow : Window
         var bottom = new DockPanel { Margin = new Thickness(0, 8, 0, 0) };
         var buttons = new StackPanel { Orientation = Orientation.Horizontal };
         buttons.Children.Add(ok);
-        buttons.Children.Add(new Button { Name = "PickerCancel", Content = onAdd == null ? Loc.T("キャンセル", "Cancel") : Loc.T("閉じる", "Close"), IsCancel = true, Width = 80 });
+        buttons.Children.Add(new Button { Name = "PickerCancel", Content = onAdd == null ? Loc.T("キャンセル", "Cancel") : Loc.T("閉じる", "Close"), IsCancel = true, MinWidth = 80 });
         DockPanel.SetDock(buttons, Dock.Right);
         bottom.Children.Add(buttons);
         var tokenLabel = new TextBlock { Text = Loc.T("選んだキー:", "Selected key:"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };

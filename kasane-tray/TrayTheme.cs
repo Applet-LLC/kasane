@@ -21,8 +21,11 @@ internal static class TrayTheme
     public static readonly Color Selection = Color.FromArgb(0x2D, 0x5F, 0x9A);
     public static readonly Color Link = Color.FromArgb(0x7D, 0xB4, 0xF2);
 
-    /// <summary>今のモードがダークか（tray.json を読む）。</summary>
-    public static bool IsDark => ColorModeStore.Read() == ColorMode.Dark;
+    /// <summary>Windows の高コントラストがオンか。オンの間は、ダークの設定でも独自の色を使わず、システムの標準の描画にする（2026-12-06）。</summary>
+    public static bool IsHighContrast => SystemInformation.HighContrast;
+
+    /// <summary>今のモードがダークか（tray.json を読む）。高コントラストのときは、ダークにしない。</summary>
+    public static bool IsDark => !IsHighContrast && ColorModeStore.Read() == ColorMode.Dark;
 
     // ---- メニュー ----
 

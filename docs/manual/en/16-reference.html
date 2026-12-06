@@ -7,8 +7,9 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 <div class="layout">
-<nav class="toc">
+<nav class="toc" aria-label="Chapters">
 <a class="brand" href="index.html">kasane Help</a>
 <ol>
 <li><a href="index.html">Introduction</a></li>
@@ -27,7 +28,7 @@
 <li><a href="13-settings.html">13. Settings Dialog</a></li>
 <li><a href="14-import-export.html">14. Import and Export</a></li>
 <li><a href="15-backup-migrate.html">15. Backup and Migration</a></li>
-<li class="current"><a href="16-reference.html">16. Troubleshooting and Known Limitations</a></li>
+<li class="current"><a href="16-reference.html" aria-current="page">16. Troubleshooting and Known Limitations</a></li>
 <li><a href="17-keymaptool.html">17. KeymapTool and Samples</a></li>
 <li><a href="18-readme.html">18. README and Background</a></li>
 <li><a href="19-terms.html">19. Terms of Use</a></li>
@@ -35,10 +36,10 @@
 </ol>
 
 </nav>
-<main>
-<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/16-reference.html">日本語</a></div>
+<main id="content" tabindex="-1">
+<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/16-reference.html" lang="ja" hreflang="ja">日本語</a></div>
 <h1 id="troubleshooting-and-known-limitations">16. Troubleshooting and Known Limitations</h1>
-<nav class="pagetoc"><p class="pagetoc-title">On this page</p>
+<nav class="pagetoc" id="pagetoc" aria-label="On this page"><p class="pagetoc-title">On this page</p>
 <ul>
 <li><a href="#if-you-are-stuck-or-find-a-bug">If you are stuck or find a bug</a></li>
 <li><a href="#troubleshooting">Troubleshooting</a></li>
@@ -60,8 +61,9 @@
 </ul>
 <p>For questions about your Gumroad account or purchase, such as being unable to log in to Gumroad, changing your registered email address, or canceling a subscription, contact Gumroad.</p>
 <p>For anything else, you can also contact us by email (<a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a>) for support.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="troubleshooting">Troubleshooting</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Symptom</th>
@@ -138,7 +140,8 @@
 <td>See &quot;If something goes wrong&quot; in <a href="01-install.html">1. Installation</a></td>
 </tr>
 </tbody>
-</table>
+</table></div>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="known-limitations">Known limitations</h2>
 <p>These are the limitations known now. Some individual limitations are written in each chapter.</p>
 <ul>
@@ -150,15 +153,17 @@
 <li>A keyboard that sends right Shift as <code>E0 36</code> may not be handled by calibration (not confirmed on real hardware).</li>
 <li>The feature that reads the IME state with TSF is experimental. The problem that using it makes Explorer start slowly has not been solved (<a href="10-ime-nicola.html">10. IME Linking and NICOLA</a>).</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="the-environment-variable-kasane">The environment variable KASANE</h2>
 <p>This specifies the settings folder. It is valid only when you enter an absolute path. When it is invalid or not set, <code>%LOCALAPPDATA%\applet\kasane</code> is used.</p>
 <ul>
 <li>You normally specify it in the installer (<a href="01-install.html">1. Installation</a>).</li>
 <li>The value is read again each time it is used. After you change it, restart, or sign out and sign in, as needed.</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="command-line">Command line</h2>
 <p>You do not use these in normal operation. They are for being called from the installer, from diagnostics, and from other tools.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Executable</th>
@@ -208,10 +213,11 @@
 <td>The command-line configuration tool</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>How to configure from commands is in <a href="17-keymaptool.html">17. KeymapTool and Samples</a>.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="logs-and-files">Logs and files</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Location</th>
@@ -248,9 +254,10 @@
 <td>Events of the license service</td>
 </tr>
 </tbody>
-</table>
+</table></div>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="internal-names">Internal names</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Name</th>
@@ -267,7 +274,9 @@
 <td>The license storage location, an internal name used by license management</td>
 </tr>
 </tbody>
-</table>
+</table></div>
+
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 
 <div class="pager"><a href="15-backup-migrate.html">← 15. Backup and Migration</a><a href="17-keymaptool.html">17. KeymapTool and Samples →</a></div>
 </main>

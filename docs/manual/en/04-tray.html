@@ -7,15 +7,16 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 <div class="layout">
-<nav class="toc">
+<nav class="toc" aria-label="Chapters">
 <a class="brand" href="index.html">kasane Help</a>
 <ol>
 <li><a href="index.html">Introduction</a></li>
 <li><a href="01-install.html">1. Installation</a></li>
 <li><a href="02-uninstall.html">2. Uninstallation</a></li>
 <li><a href="03-license.html">3. License Activation</a></li>
-<li class="current"><a href="04-tray.html">4. Tray</a></li>
+<li class="current"><a href="04-tray.html" aria-current="page">4. Tray</a></li>
 <li><a href="05-editor-basics.html">5. Editor Basics</a></li>
 <li><a href="06-calibration.html">6. Calibration</a></li>
 <li><a href="07-emergency.html">7. Emergency Release</a></li>
@@ -35,10 +36,10 @@
 </ol>
 
 </nav>
-<main>
-<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/04-tray.html">日本語</a></div>
+<main id="content" tabindex="-1">
+<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/04-tray.html" lang="ja" hreflang="ja">日本語</a></div>
 <h1 id="tray">4. Tray</h1>
-<nav class="pagetoc"><p class="pagetoc-title">On this page</p>
+<nav class="pagetoc" id="pagetoc" aria-label="On this page"><p class="pagetoc-title">On this page</p>
 <ul>
 <li><a href="#icon-states">Icon states</a></li>
 <li><a href="#left-click">Left click</a></li>
@@ -61,7 +62,7 @@
 </ul>
 <p>The remapping itself is done by the driver. Even when the tray is stopped, your settings keep working (with the default settings, key remapping is enabled only while the tray is running).</p>
 <h2 id="icon-states">Icon states</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>State</th>
@@ -82,17 +83,19 @@
 <td>Gray</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><img src="../img/en/tray-icons.png" alt="Icon states (running, paused)" /></p>
 <p>At the lower right of the icon, the number of the current layer is shown (1 to 9, and A to F for 10 and above). When only the base layer 0 is active, nothing is shown. If the number gets in the way, you can turn it off in &quot;General&quot; of the settings dialog (<a href="13-settings.html">13. Settings Dialog</a>).</p>
 <p>When you hold the mouse over the icon, the state is shown: &quot;kasane 1.03 - Running (N)&quot;, &quot;kasane 1.03 - Paused&quot;, or &quot;kasane 1.03 - No keyboards are being remapped&quot;. If the tray cannot connect to the driver, that is shown. When NICOLA is set up, &quot;NICOLA on&quot; or &quot;NICOLA standby (IME link)&quot; is also shown.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="left-click">Left click</h2>
 <p>This opens kasane (the editor). If it is already open, it comes to the front.</p>
 <p>When starting takes time, such as the first time, a small notice saying &quot;Starting kasane editor…&quot; is shown until the window appears. It disappears automatically when the window appears (after 30 seconds at the longest).</p>
 <p><img src="../img/en/tray-starting.png" alt="Starting" /></p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="the-right-click-menu">The right-click menu</h2>
 <p><img src="../img/en/tray-menu.png" alt="The right-click menu" /></p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Item</th>
@@ -133,7 +136,7 @@
 <td>Exits the tray</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="pause">Pause</h3>
 <p><img src="../img/en/tray-menu-paused.png" alt="The menu and icon while paused" /></p>
 <p>When you press it, remapping on all keyboards stops and the icon turns gray. When you press it again, the keyboards that were ON before you paused go back to ON. It cannot be pressed when no keyboard is being remapped.</p>
@@ -151,6 +154,7 @@
 <h3 id="exit">Exit</h3>
 <p>This exits the tray. When <strong>Remap only while the tray is running</strong> in &quot;General&quot; of the settings dialog (ON by default) is ON, remapping also goes OFF. If you exit while paused, it stays paused.</p>
 <p>After exiting, you can start it again by clicking <strong>kasane Tray</strong> in the <code>applet</code> folder of the Start menu. If you click it while the tray is already running, a second one does not start.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="when-you-are-connected-with-remote-desktop">When you are connected with Remote Desktop</h2>
 <p>In a session connected with Remote Desktop (RDP), the tray works the same as at the physical console. While you are connected and the screen is not locked, the session counts as &quot;in use&quot;.</p>
 <ul>
@@ -159,9 +163,10 @@
 <li>Right after you connect with RDP, Windows may lock the session. Until you unlock it, it is not counted as in use.</li>
 </ul>
 <p>Not every key operation is necessarily sent through. We recommend trying it for real. Also, with remote connection apps other than RDP, we cannot guarantee that key remapping works.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="the-difference-between-pause-and-off">The difference between Pause and OFF</h2>
 <p><strong>OFF</strong> in the editor and <strong>Pause</strong> in the tray both stop remapping, but what they apply to and how you undo them differ.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th></th>
@@ -191,8 +196,9 @@
 <td>Stay in the driver</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>With both, your settings are not lost.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="remapping-linked-to-the-tray">Remapping linked to the tray</h2>
 <p>When <strong>Remap only while the tray is running</strong> in &quot;General&quot; of the settings dialog (ON by default) is ON, remapping goes OFF in these situations.</p>
 <ul>
@@ -202,11 +208,13 @@
 </ul>
 <p>When the tray starts, and when the screen is unlocked, only the keyboards that this mechanism turned OFF go back to ON. Keyboards you stopped with emergency release or the <strong>OFF</strong> button do not come back.</p>
 <p>When the tray ends abnormally (a crash, a forced exit, a power loss, and so on), or when the installer stops the tray, remapping cannot be turned OFF. If you want to keep using remapping while it is OFF, turn this setting OFF.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="status-notifications">Status notifications</h2>
 <p>The tray tells you about failures with a balloon (notification).</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="autostart-and-the-two-executables">Autostart and the two executables</h2>
 <p>The tray starts automatically at sign-in for all users. There are two executables.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>File</th>
@@ -223,12 +231,12 @@
 <td>The edition without UI access. It is for starting by hand</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The editor opens with normal rights. When administrator rights are needed, for example to apply to the keyboard, use <strong>Restart as administrator</strong> in the editor (<a href="05-editor-basics.html">5. Editor Basics</a>).</p>
 <p><a id="admin-protection"></a></p>
 <h3 id="when-you-use-administrator-protection">When you use administrator protection</h3>
 <p>When Windows 11 administrator protection is enabled, the tray runs under an account whose name starts with <code>ADMIN_</code> (for example, <code>ADMIN_applet</code>). The installer checks the administrator protection setting at installation time and switches how the tray starts at sign-in, as follows.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Administrator protection</th>
@@ -245,13 +253,15 @@
 <td>The Task Scheduler task <code>kasane-tray-&lt;user name&gt;</code>. The Run key is disabled</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>With the Run key, a UAC confirmation dialog appears at every sign-in. With the task, it starts without a prompt.</p>
 <ul>
 <li>If the administrator protection setting changes and administrator protection becomes disabled, and you want to stop starting from Task Scheduler, choose repair in an overwrite installation, or uninstall and then install again. Autostart goes back to the Run key. The same applies when you enable administrator protection.</li>
 <li>The task is created only for the user who was signed in at installation. When another user will use kasane, run the installer again while signed in as that user.</li>
 <li>When the settings folder cannot be written to, the tray shows a notification. <strong>Fix data folder access…</strong> appears in the tray menu, so choose it. A single authentication prompt appears, and then the tray and the editor can write to the settings folder.</li>
 </ul>
+
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 
 <div class="pager"><a href="03-license.html">← 3. License Activation</a><a href="05-editor-basics.html">5. Editor Basics →</a></div>
 </main>

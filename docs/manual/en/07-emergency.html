@@ -7,8 +7,9 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 <div class="layout">
-<nav class="toc">
+<nav class="toc" aria-label="Chapters">
 <a class="brand" href="index.html">kasane Help</a>
 <ol>
 <li><a href="index.html">Introduction</a></li>
@@ -18,7 +19,7 @@
 <li><a href="04-tray.html">4. Tray</a></li>
 <li><a href="05-editor-basics.html">5. Editor Basics</a></li>
 <li><a href="06-calibration.html">6. Calibration</a></li>
-<li class="current"><a href="07-emergency.html">7. Emergency Release</a></li>
+<li class="current"><a href="07-emergency.html" aria-current="page">7. Emergency Release</a></li>
 <li><a href="08-key-assign.html">8. Assigning Keys</a></li>
 <li><a href="09-advanced.html">9. Macros, Combos, Tap Dances and Key Overrides</a></li>
 <li><a href="10-ime-nicola.html">10. IME Linking and NICOLA</a></li>
@@ -35,10 +36,10 @@
 </ol>
 
 </nav>
-<main>
-<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/07-emergency.html">日本語</a></div>
+<main id="content" tabindex="-1">
+<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/07-emergency.html" lang="ja" hreflang="ja">日本語</a></div>
 <h1 id="emergency-release">7. Emergency Release</h1>
-<nav class="pagetoc"><p class="pagetoc-title">On this page</p>
+<nav class="pagetoc" id="pagetoc" aria-label="On this page"><p class="pagetoc-title">On this page</p>
 <ul>
 <li><a href="#emergency-tab">Changing the combination</a></li>
 <li><a href="#emergency-test">Testing simultaneous press</a><ul><li><a href="#as-administrator">As administrator</a></li><li><a href="#when-not-administrator">When not administrator</a></li></ul></li>
@@ -62,6 +63,7 @@
 <li>If there is only one key, a duplicated key, or anything other than a plain key, an error appears and you cannot move to another tab.</li>
 </ul>
 <p>There is one combination for the whole driver.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="emergency-test"></a></p>
 <h2 id="testing-simultaneous-press">Testing simultaneous press</h2>
 <p>Press <strong>Test simultaneous press...</strong> to open the &quot;Test the emergency release combination&quot; window. You can check whether your keyboard can detect the keys of the combination at the same time.</p>
@@ -74,12 +76,16 @@
 <p><img src="../img/en/emergency-check.png" alt="The display when not administrator" /></p>
 <p>When you are not an administrator, the boxes and buttons of the tab cannot be pressed either.</p>
 <p><img src="../img/en/emergency-tab.png" alt="The Emergency release tab when not administrator" /></p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="keyboards-that-cannot-press-four-keys-at-once">Keyboards that cannot press four keys at once</h2>
 <p>Some keyboards cannot press four keys at the same time. This is the limit of simultaneous presses of each keyboard, and not a problem with kasane. Some keyboards can press all four.</p>
 <p>If you use a keyboard that cannot press four keys, change to a combination with the number of keys it can press (for example, three keys: left Ctrl, left Shift, and right Ctrl).</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="when-the-release-actually-works">When the release actually works</h2>
 <p>Every connected keyboard goes OFF. Open the editor and check that the status mark in the status bar is OFF. The settings remain in the driver.</p>
 <p>If you use the priority keyboard (<a href="13-settings.html#priority">13. Settings Dialog</a>), it is turned off too, and the keyboards that were stopped can type again. With an allowlist, however, pressing the combination on a keyboard that is not allowed does not trigger the emergency release.</p>
+
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 
 <div class="pager"><a href="06-calibration.html">← 6. Calibration</a><a href="08-key-assign.html">8. Assigning Keys →</a></div>
 </main>

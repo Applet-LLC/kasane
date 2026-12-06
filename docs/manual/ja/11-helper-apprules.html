@@ -7,8 +7,9 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#content">本文へ移動</a>
 <div class="layout">
-<nav class="toc">
+<nav class="toc" aria-label="章の一覧">
 <a class="brand" href="index.html">かさね ヘルプ</a>
 <ol>
 <li><a href="index.html">はじめに</a></li>
@@ -22,7 +23,7 @@
 <li><a href="08-key-assign.html">8. キーの割り当て</a></li>
 <li><a href="09-advanced.html">9. マクロ・コンボ・タップダンス・キー置換</a></li>
 <li><a href="10-ime-nicola.html">10. IME連動とNICOLA</a></li>
-<li class="current"><a href="11-helper-apprules.html">11. ヘルパー動作とアプリ別レイヤー</a></li>
+<li class="current"><a href="11-helper-apprules.html" aria-current="page">11. ヘルパー動作とアプリ別レイヤー</a></li>
 <li><a href="12-recipes.html">12. キーリマップ設定の例</a></li>
 <li><a href="13-settings.html">13. 設定ダイアログ</a></li>
 <li><a href="14-import-export.html">14. インポート／エクスポート</a></li>
@@ -35,10 +36,10 @@
 </ol>
 
 </nav>
-<main>
-<div class="pagehead">かさね1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../en/11-helper-apprules.html">English</a></div>
+<main id="content" tabindex="-1">
+<div class="pagehead">かさね1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../en/11-helper-apprules.html" lang="en" hreflang="en">English</a></div>
 <h1 id="section">11. ヘルパー動作とアプリ別レイヤー</h1>
-<nav class="pagetoc"><p class="pagetoc-title">この章の内容</p>
+<nav class="pagetoc" id="pagetoc" aria-label="この章の内容"><p class="pagetoc-title">この章の内容</p>
 <ul>
 <li><a href="#section-1">ヘルパー動作の使い方は 2 通り</a></li>
 <li><a href="#section-2">例: キーでメモ帳を起動する</a></li>
@@ -58,7 +59,7 @@
 </ul>
 <p>どちらも、トレイが動いている必要があります。設定の保存に管理者権限は要りません。設定ダイアログの <strong>OK</strong> で保存すると、トレイが数秒で読み直します。</p>
 <h2 id="section-1">ヘルパー動作の使い方は 2 通り</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>方法</th>
@@ -78,8 +79,9 @@
 <td>要らない</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>トレイが止まっているときは、<code>HLP(Id)</code> のキーは何も出しません。トリガーのキーは、普通のキーとして通ります。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-2">例: キーでメモ帳を起動する</h2>
 <ol>
 <li>エディタで、メモ帳を起動させたいキーをクリックします。</li>
@@ -90,11 +92,12 @@
 </ol>
 <p><img src="../img/ja/helper-assign.png" alt="ヘルパー動作の割り当て" /></p>
 <p>エディタの画面下の <strong>ヘルパー...</strong> を押すと、設定ダイアログが、「ヘルパー動作」タブを開いた状態で開きます。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="helper-tab"></a></p>
 <h2 id="section-3">「ヘルパー動作」タブ</h2>
 <p>動作とトリガーを、一覧で管理します。対象は <strong>このキーボード</strong> と <strong>全キーボード共通</strong> から選びます。</p>
 <p><img src="../img/ja/helper-tab.png" alt="ヘルパー動作のタブ" /></p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>範囲</th>
@@ -114,7 +117,7 @@
 <td>どのキーボードでも動かす</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>動作を探すときは、キーボードごとの設定が先、共通の設定が後です。動作の Id は 0〜65535 で、このキーボードの分と共通の分で重ならない数にします。</p>
 <p>動作の一覧の下の <strong>上へ</strong>、<strong>下へ</strong> で、一覧の並びを変えられます。Id は変わらないので、<code>HLP(Id)</code> の割り当てはそのままです。</p>
 <p>動作を <strong>削除</strong> するときは、その <code>HLP(Id)</code> を使っているキーの割り当てとキー置換が、確認の画面に並びます。<strong>使っている場所の割り当ても外す</strong>（既定でオン）のままにすると、設定ダイアログの <strong>OK</strong> で、キーの割り当ては ▽（透過）に戻り、置き換え先がその動作のキー置換は無効になります（<a href="09-advanced.html">9. マクロ・コンボ・タップダンス・キー置換</a>の「削除・複製・並べ替え」と同じ）。</p>
@@ -124,7 +127,7 @@
 </ul>
 <p><a id="helper-kinds"></a></p>
 <h3 id="section-4">動作の種類</h3>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>種類</th>
@@ -165,12 +168,12 @@
 <td>Emacs の C-k。行末までを切り取り、続けて押した分をクリップボードにつなぐ</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><img src="../img/ja/helper-text.png" alt="文字列を入力する" /></p>
 <p><a id="helper-datetime"></a></p>
 <h3 id="section-5">日付・時刻を入力する</h3>
 <p>「文字列を入力する」の文字列には、次の記法を書けます。キーを押した時点の日付・時刻に置き換わります。「キー・文字列・マウスの操作」の <code>text</code> の手順にも書けます。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>記法</th>
@@ -203,7 +206,7 @@
 <td><code>am</code> <code>pm</code>、<code>AM</code> <code>PM</code>。言語の設定によらず英字で入力する</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>短い日付や長い時刻などの 4 種類は、Windows の地域設定に従います。利用者が地域設定で変えた形式も、そのまま使います。</p>
 <p>たとえば <code>{now:yyyy-MM-dd (ddd) h:mm}{ampm}</code> は、<code>2026-11-18 (水) 9:00am</code> のように入力されます。曜日の表記は、Windows の「地域」の形式の言語で決まります（kasane の表示言語には従いません）。</p>
 <p>書式が 1 文字だけのときは、<code>{now:%h}</code> のように <code>%</code> を付けます。上の形に当てはまらない <code>{</code> と <code>}</code> は、そのまま入力します。<code>{date}</code> という文字そのものを入力したいときは、<code>{{date}</code> と書きます。書式が正しくない記法は、置き換えずに書いたまま入力します。</p>
@@ -213,7 +216,7 @@
 <p>「文字列を入力する」の動作と、手順（Sequence）の <code>Text</code> は、1 文字ずつ間隔を空けて入力します。間隔なしで送ると、メモ帳（新）などで、文字が落ちたり別の文字に化けたりするためです。手順の <code>key</code> や <code>vk</code> には、この間隔は入りません。</p>
 <p>間隔などは、設定ダイアログの <strong>文字入力の速さ</strong> タブで変えられます。</p>
 <p><img src="../img/ja/settings-typing.png" alt="文字入力の速さ" /></p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>項目</th>
@@ -243,12 +246,12 @@
 <td>0～3000 ms。文字を入力したあと、IME を操作する（切り替える、元に戻す）前に 1 回だけ待つ</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>既定の間隔だと、メモ帳では 22 文字で約 1 秒、68 文字で約 3 秒、137 文字で約 6 秒かかりました（揺らぎなしで測った値）。揺らぎを入れると、1 文字あたり平均で範囲の半分だけ長くなります。間隔を空けても、メモ帳では、まれに（22 文字で 10 回に 1 回ほど）文字が落ちることがあります。Edge や Word は処理が速く、間隔を短くしても入ることが多いアプリです。</p>
 <h4 id="ime">IME 操作前のウェイト</h4>
 <p><strong>IME 操作前のウェイト</strong> は、入力した文字をアプリが処理し終えるのを待つ時間です。文字を送った直後に IME を操作すると、アプリに残っていた文字を IME が取ってしまい、<code>-</code> が <code>ー</code> になるなどの崩れが起きます。</p>
 <p>待つ場面と、待つ時間は、次のとおりです。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>場面</th>
@@ -273,7 +276,7 @@
 <td>待たない</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>IME を切り替えた <strong>直後</strong> のウェイトは、設定できません。切り替えのあとは、IME の状態が変わったことを確かめてから（最大 200 ms）、入力を始めます。最初の 1 文字は、その確認の直後に送ります。<strong>1 文字ごとの間隔</strong> は、2 文字目から空けます。</p>
 <p>文字が崩れるときは、次のどちらかを試します。</p>
 <ul>
@@ -282,7 +285,7 @@
 </ul>
 <h4 id="section-7">空欄のときに使われる値</h4>
 <p>タブの上の <strong>対象</strong> で、このキーボードだけの設定と、全キーボード共通の設定を選びます。数の欄を空欄にした項目は、ほかの設定の値を使います。どの値を使うかは、欄のある場所で決まります。次の表の左から順に見て、最初に値が書いてあるものを使います。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>欄のある場所</th>
@@ -307,10 +310,10 @@
 <td>全キーボード共通の上段の値 → kasane の既定</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>空欄のときに使われる値は、欄の中に薄く表示されます。欄の右には、範囲と、kasane の既定の値が出ます（例: <code>ms (0～300: 既定 30)</code>）。</p>
 <h4 id="section-8">揺らぎの選択（追加と無し）</h4>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>状態</th>
@@ -327,7 +330,7 @@
 <td>選んだもの</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>触ったあとでも、空欄のときに使われる値と同じ選択にすると、触っていない状態に戻ります。</p>
 <h4 id="section-9">アプリごとに変える</h4>
 <p>タブの下の <strong>レイヤーごとの上書き</strong> では、レイヤーの番号ごとに値を変えられ、そのレイヤーが有効な間だけ使われます。上書きするレイヤーは、<strong>レイヤー</strong> の欄で選んで <strong>追加</strong> を押すと、一覧に足せます。足したレイヤーを一覧で選ぶと、下の欄で値を書けます。いくつでも足せ、<strong>OK</strong> を押して開き直す必要はありません。一覧のレイヤーを選んで <strong>このレイヤーの上書きを消す</strong> を押すと、そのレイヤーを外します。値を 1 つも書いていないレイヤーは、<strong>OK</strong> で保存されません。アプリごとに変えるには、<a href="#app-rules">アプリ別レイヤー</a> で、そのアプリにレイヤーを割り当てて、そのレイヤーに上書きを書きます。たとえば、メモ帳にレイヤー 8 を割り当て、レイヤー 8 の間隔を 30 ms、全体の既定を 5 ms にすると、メモ帳だけゆっくり入力します。IME 連動で有効になったレイヤーや、手で有効にしたレイヤーでも、同じ動きです。</p>
@@ -355,7 +358,7 @@ ime off abort        失敗したら、この動作の残りをやめる
 </code></pre>
 <p><img src="../img/ja/helper-sequence.png" alt="操作の手順の編集" /></p>
 <p>欄の上のボタンで、行を挿入できます（カーソルのある行の次に入ります）。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>ボタン</th>
@@ -384,13 +387,13 @@ ime off abort        失敗したら、この動作の残りをやめる
 <td>IME ON、IME OFF、半角/全角、変換、無変換など、日本語 IME 向けの仮想キーの行を選ぶ</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>手順は最大 2000 件です。待ちは、1 回で 10 秒まで、1 つの動作の合計で 60 秒までです。マウスのボタンを押している間だけ押す（ドラッグ）には、手順に <code>mouse left down</code>、離したときの手順に <code>mouse left up</code> を書きます。</p>
 <p><a id="helper-ime"></a></p>
 <h3 id="ime-onoff">IME の ON/OFF</h3>
 <p>日本語の IME が ON のとき、<code>key</code> で送るキーは、かな入力や変換の対象になります。意図した文字を出したい手順の前に、<code>ime off</code> を書いてください。IME の今の状態を読み、すでに OFF なら何もしません。ON のときだけ OFF にします。</p>
 <p>どうやって切り替えるかは、設定ダイアログの <strong>IME 連動</strong> タブの <strong>IME の切り替え方</strong> で選びます。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>選択</th>
@@ -419,13 +422,13 @@ ime off abort        失敗したら、この動作の残りをやめる
 <td>キーを送らずに、IMM32 で変える</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>IME オン / オフ キーと、変換 / 無変換は、ON か OFF かを直接指定するキーです。今の状態を読めないアプリにも送れます。キーを送っても IME が変わらなかったときは、IMM32 で変えます。</p>
 <blockquote>
 <p>変換 / 無変換は、Microsoft IME に割り当てないまま選ぶと、変換が再変換として働きます。入力済みの文字が変換の対象になり、文字が変換中の状態に変わることがあります。無変換で IME が OFF にならなかったときは、割り当てが無いとみなし、変換 / 無変換を送らなくなります（ログに 1 行残ります）。割り当てたあとは、<strong>IME の切り替え方</strong> をいったんほかのものにして OK を押し、もう一度 <strong>変換 / 無変換</strong> にして OK を押すか、トレイを起動し直してください。ただし、最初に <code>ime on</code> を実行したときは、まだ見分けられません。</p>
 </blockquote>
 <p>IME を切り替えるキー（Alt+半角/全角、IME オン / オフ、変換 / 無変換）を、どの経路で送るかは、同じタブの <strong>IME のキーの送り方</strong> で選びます。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>選択</th>
@@ -446,7 +449,7 @@ ime off abort        失敗したら、この動作の残りをやめる
 <td>いつも SendInput で送る。ドライバは使わない</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>文字列（Text）は、いつも SendInput で送ります。ドライバ経由の IME のキーと、SendInput の文字は、別の経路でアプリに届くので、順番は保証されません。管理者として動くトレイでの試験（メモ帳・Edge・Word、各 10 回）では、待ちを 0 ms にしても、順番の入れ替わりによる崩れは見つかりませんでした。崩れるときは、IME のキーを文字と同じ経路にそろえてみてください。そろえるには、<strong>IME の切り替え方</strong> を <strong>IME オン / オフ キー</strong>（または <strong>変換 / 無変換</strong>）にし、<strong>IME のキーの送り方</strong> を <strong>SendInput</strong> にします。IMM32 は、キーを送らずに IME をすぐ変えるので、この組み合わせでは使いません（キーで変わらなかったときだけ使います）。UI アクセスのある <code>kasane-tray.exe</code>（既定）なら、SendInput のキーは、ふだんの権限のトレイからも、管理者として動くトレイからも、管理者として動くウィンドウに届きます（2026-11-21 の試験）。UI アクセスのない <code>kasane-tray-nua.exe</code> では、SendInput のキーは管理者のウィンドウに届きません。その版で管理者のウィンドウの IME を切り替えるなら、<strong>IME の切り替え方</strong> を自動のまま（IMM32 で切り替わります）にしてください。</p>
 <p>今の状態をどう読むかは、同じタブの <strong>IME の状態の取得方法</strong> に従います（<a href="10-ime-nicola.html">IME 連動とNICOLA</a>）。</p>
 <p>切り替えに失敗したときは、ログ（<code>tray.log</code>）に理由を残し、手順を続けます。<code>ime off abort</code> のように <code>abort</code> を付けると、その動作の残りをやめます。切り替えたときも、どの方法で変えたかがログに 1 行残ります。</p>
@@ -477,6 +480,7 @@ vk LSHIFT+F1         修飾キーは + でつなぐ
 <li>Microsoft IME で確かめています。Google 日本語入力など、ほかの IME は確かめていません。</li>
 </ul>
 <p>どの場合も、IME の切り替えに失敗しても、手順や文字列そのものは続けて実行されます（<code>abort</code> を付けたときは、その動作の残りをやめます）。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="ctrlf1">例: トリガーで、Ctrl+F1 から文字列を出す</h2>
 <p>「修飾キー＋キー」で、決めた手順を出します。適用は要りません。</p>
 <ol>
@@ -504,6 +508,7 @@ vk LSHIFT+F1         修飾キーは + でつなぐ
 <li>Win を含むトリガーで F16 を選ぶと、環境によっては、スライドしてシャットダウンの画面が出ることがあります。Win を使うときは、F13〜F15 や F17〜F24 など、別のキーを選んでください。</li>
 <li>トリガーの修飾キーに Alt または Win を含む手順は、実行の前と後に、F24 を 1 回ずつ押して離す入力をアプリに送ります。F24 にショートカットを割り当てているアプリやツールがあると、それが動いてしまいます。Ctrl と Shift だけのトリガーでは、F24 は使いません。使いたくないときは、トリガーに Alt と Win を含めないか、<strong>実行中も、押している修飾キーを送る</strong> にチェックを付けます。</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-13">一時停止と再開をキーで行う</h2>
 <p>トレイのメニューの <strong>一時停止</strong> と同じ動作を、キー 1 つで行えます。</p>
 <ol>
@@ -512,6 +517,7 @@ vk LSHIFT+F1         修飾キーは + でつなぐ
 </ol>
 <p>トリガーは、一時停止中も動くので、同じキーで再開できます。<code>HLP(Id)</code> でキーに割り当てた場合は、一時停止中にキーボードのリマップが止まるので、同じキーでは再開できません。</p>
 <p>一時停止中は、一時停止の切り替えだけが動きます。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="emacs-c-k">行末まで切り取る（Emacs の C-k）</h2>
 <p>種類を「行末まで切り取る」にすると、Emacs の C-k と同じ動きをするキーを作れます。設定する項目はありません。</p>
 <ol>
@@ -535,6 +541,7 @@ vk LSHIFT+F1         修飾キーは + でつなぐ
 <li>メモ帳などの一般的なアプリで確かめています。選択がないと行全体を切り取る VS Code のようなアプリでは、動きが合いません。アプリごとに動きを変える対応は、これからです。</li>
 </ul>
 <p>Emacs 風の設定例に、この動作を入れる方法は、<code>samples\emacs\EMACS-KEYBINDINGS.md</code>（インストール先）の「Ctrl+K を Emacs と同じ動きにする」にあります。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="app-rules"></a></p>
 <h2 id="section-14">アプリ別レイヤー</h2>
 <p>前面のアプリに応じて、アプリ管理レイヤーを自動で有効にします。または、そのキーボードのリマップを OFFにします（ゲームなど）。設定ダイアログの <strong>アプリ別レイヤー</strong> タブで設定します。</p>
@@ -550,7 +557,7 @@ vk LSHIFT+F1         修飾キーは + でつなぐ
 <p><img src="../img/ja/apprules-editor.png" alt="前面のアプリの規則" /></p>
 <p><img src="../img/ja/apprules-picker.png" alt="実行中のアプリから選ぶ" /></p>
 <p>規則は、上から順に見て、最初に一致したものを使います。<strong>このキーボード</strong> の規則は、<strong>全キーボード共通</strong> の規則より先に見ます。<strong>上へ</strong>、<strong>下へ</strong> で順番を変えられます。どれにも一致しないときは、「既定」の規則を使います。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>条件</th>
@@ -575,9 +582,10 @@ vk LSHIFT+F1         修飾キーは + でつなぐ
 <td>のどかの <code>window</code> と同じ文字列（exe のフルパス:クラス:…:フォーカスのクラス、または exe のフルパス:タイトル:…）に対する正規表現。<strong>のどかの条件は、どちらかが一致すればよい</strong> にチェックを付けると、クラスとタイトルのどちらかが一致すれば一致する（付けないと両方）</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>既定の規則</strong> にチェックを付けた規則は、どの規則にも一致しなかったときに使われます。指定した条件は、すべて一致したときに一致します。空の項目は見ません。条件を 1 つも指定していない規則は、使われません。有効にしたレイヤーは、IME 連動など、ほかのレイヤーとは別に重なります。</p>
 <p>トレイが落ちても、リマップを OFF にしたキーボードは、次の起動で ON に戻ります。一時停止中は、この OFF の切り替えは行われません。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-16">動く条件と制約</h2>
 <ul>
 <li>管理者として動くウィンドウが前面のとき: ログオン時に自動起動する <code>kasane-tray.exe</code> は、UI アクセスの権限で動くので、キー入力も、送る入力も届きます。次の場合は届きません。
@@ -592,6 +600,7 @@ vk LSHIFT+F1         修飾キーは + でつなぐ
 <li>マウスの相対移動（<code>move</code>）は、Windows のポインター加速を受けます。位置を決めたいときは <code>moveto</code> を使います。</li>
 <li>5 秒より前の <code>HLP(Id)</code> の押下は捨てられます。トレイが止まっていた間のキーが、あとでまとめて動かないようにするためです。</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-17">動かないとき</h2>
 <ol>
 <li>トレイが動いているかを、通知領域のアイコンで確かめます。</li>
@@ -599,6 +608,8 @@ vk LSHIFT+F1         修飾キーは + でつなぐ
 <li><code>HLP(Id)</code> のキーは、<strong>キーボードに適用(ON)</strong> を押したかを確かめます。</li>
 <li>設定フォルダの <code>tray.log</code> に、読み込みの失敗が出ていないかを確かめます。</li>
 </ol>
+
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 
 <div class="pager"><a href="10-ime-nicola.html">← 10. IME連動とNICOLA</a><a href="12-recipes.html">12. キーリマップ設定の例 →</a></div>
 </main>

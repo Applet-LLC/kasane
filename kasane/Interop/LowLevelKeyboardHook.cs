@@ -11,6 +11,8 @@ namespace Kasane.Interop;
 ///  - 注入されたイベント（LLKHF_INJECTED）は通す。
 ///  - 押下を捨てたキーは、その解放も捨てる。フック設置前から押されていたキーの解放は通す
 ///    （通さないとOS側でそのキーが押しっぱなし扱いになる）。
+///  - Esc を 1 秒（<see cref="EscapeAbortMs"/>）押し続けると、<see cref="AbortRequested"/> を起こす（2026-12-06、アクセシビリティ計画 1-4b）。
+///    キーボードだけで操作している人が、計測中に画面から出られなくなることを防ぐ。短く押した Esc は、これまでどおり、計測のキーとして扱う。
 ///  - コールバックは即座に戻る（LowLevelHooksTimeoutを超えるとWindowsにフックを外されるため、
 ///    通知はDispatcherへ非同期で投げるだけ）。
 /// </summary>
@@ -29,6 +31,15 @@ public sealed class LowLevelKeyboardHook : IDisposable
     /// </summary>
     public event Action<ushort, bool>? KeySwallowed;
 
+    /// <summary>Esc の長押しで中止する時間（ミリ秒）。</summary>
+    public const int EscapeAbortMs = 1000;
+    private const uint VkEscape = 0x1B;
+    private long _escapeDownTicks;
+    private bool _escapeFired;
+
+    /// <summary>Esc を <see cref="EscapeAbortMs"/> 押し続けた。フックのスレッドで呼ばれる（受け側は、Dispatcher へ投げて即座に戻る）。</summary>
+    public event Action? AbortRequested;
+
     public LowLevelKeyboardHook()
     {
         _proc = HookProc;
@@ -40,6 +51,8 @@ public sealed class LowLevelKeyboardHook : IDisposable
     {
         if (_hook != IntPtr.Zero) return;
         _swallowedDown.Clear();
+        _escapeDownTicks = 0;
+        _escapeFired = false;
         _hook = NativeMethods.SetWindowsHookExW(NativeMethods.WH_KEYBOARD_LL, _proc,
             NativeMethods.GetModuleHandleW(null), 0);
         if (_hook == IntPtr.Zero)
@@ -67,6 +80,16 @@ public sealed class LowLevelKeyboardHook : IDisposable
                 bool isDown = msg == NativeMethods.WM_KEYDOWN || msg == NativeMethods.WM_SYSKEYDOWN;
                 bool isUp = msg == NativeMethods.WM_KEYUP || msg == NativeMethods.WM_SYSKEYUP;
                 ushort scan16 = (ushort)(((info.flags & NativeMethods.LLKHF_EXTENDED) != 0 ? 0xE000u : 0u) | (info.scanCode & 0xFFu));
+                if (info.vkCode == VkEscape)
+                {
+                    if (isUp) { _escapeDownTicks = 0; _escapeFired = false; }
+                    else if (isDown)
+                    {
+                        long now = Environment.TickCount64;
+                        if (_escapeDownTicks == 0) _escapeDownTicks = now;
+                        else if (!_escapeFired && now - _escapeDownTicks >= EscapeAbortMs) { _escapeFired = true; AbortRequested?.Invoke(); }
+                    }
+                }
                 if (isDown)
                 {
                     _swallowedDown.Add(info.vkCode);

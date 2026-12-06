@@ -7,8 +7,9 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#content">本文へ移動</a>
 <div class="layout">
-<nav class="toc">
+<nav class="toc" aria-label="章の一覧">
 <a class="brand" href="index.html">かさね ヘルプ</a>
 <ol>
 <li><a href="index.html">はじめに</a></li>
@@ -17,7 +18,7 @@
 <li><a href="03-license.html">3. ライセンスの認証</a></li>
 <li><a href="04-tray.html">4. トレイ</a></li>
 <li><a href="05-editor-basics.html">5. エディタの基本画面</a></li>
-<li class="current"><a href="06-calibration.html">6. キャリブレーション</a></li>
+<li class="current"><a href="06-calibration.html" aria-current="page">6. キャリブレーション</a></li>
 <li><a href="07-emergency.html">7. 緊急解除</a></li>
 <li><a href="08-key-assign.html">8. キーの割り当て</a></li>
 <li><a href="09-advanced.html">9. マクロ・コンボ・タップダンス・キー置換</a></li>
@@ -35,10 +36,10 @@
 </ol>
 
 </nav>
-<main>
-<div class="pagehead">かさね1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../en/06-calibration.html">English</a></div>
+<main id="content" tabindex="-1">
+<div class="pagehead">かさね1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../en/06-calibration.html" lang="en" hreflang="en">English</a></div>
 <h1 id="section">6. キャリブレーション</h1>
-<nav class="pagetoc"><p class="pagetoc-title">この章の内容</p>
+<nav class="pagetoc" id="pagetoc" aria-label="この章の内容"><p class="pagetoc-title">この章の内容</p>
 <ul>
 <li><a href="#section-1">開く</a></li>
 <li><a href="#calibration-check">入力確認</a><ul><li><a href="#section-3">管理者のとき</a></li><li><a href="#section-4">管理者でないとき</a></li></ul></li>
@@ -67,7 +68,7 @@
 <p>エディタの画面下の <strong>キャリブレーション...</strong> を押します。</p>
 <p><img src="../img/ja/calib-main.png" alt="キャリブレーションの画面" /></p>
 <p>画面の上の <strong>モード</strong> で、次の 3 つから選びます。最初は「入力確認」です。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>モード</th>
@@ -92,8 +93,9 @@
 <td>示されたキーを、順番に押して測る</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>画面が前面にある間は、押したキーは Windows には送られません（画面には「この画面が前面の間、キーは Windows に届きません」と出ます）。Enter や Win キーを押しても、何も起きません。操作はマウスで行ってください。別のウィンドウをクリックすると一時停止し、キーは普段どおりに戻ります。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="calibration-check"></a></p>
 <h2 id="section-2">入力確認</h2>
 <p>キーボードのキーを押すと、キーボード図の対応するキーが橙色になり、離すと戻ります。一度押したキーには ✓ が付きます。</p>
@@ -110,6 +112,7 @@
 <li>一部のキーで、解放が届かず、押したままに見えることがあります。</li>
 </ul>
 <p><img src="../img/ja/calib-main.png" alt="管理者でないときの入力確認" /></p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="calibration-single"></a></p>
 <h2 id="section-5">個別キーのキャリブレーション</h2>
 <ol>
@@ -119,11 +122,12 @@
 <li>終わったら <strong>実測値を保存して閉じる</strong> を押します。</li>
 </ol>
 <p><img src="../img/ja/calib-single.png" alt="個別キーのキャリブレーション" /></p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="calibration-all"></a></p>
 <h2 id="section-6">全体のキャリブレーション</h2>
 <p>黄色で示されたキーを、順番に押します。</p>
 <p><img src="../img/ja/calib-all.png" alt="全体のキャリブレーション" /></p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>ボタン</th>
@@ -148,14 +152,17 @@
 <td>実測値を保存せずに閉じる。何も実測していないとき（入力確認だけのとき）に使う</td>
 </tr>
 </tbody>
-</table>
+</table></div>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-7">実測した値を消す</h2>
 <p>実測値を消して、既定のスキャンコードに戻すには、キーボード図の上のキーを右クリックして、<strong>実測値を削除</strong> を選びます。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-8">結果の反映</h2>
 <p>実測した値が標準と違うキーは、キーボード図の上で橙色の枠になります。結果は、<strong>キーボードに適用(ON)</strong> を押したときに反映されます。</p>
 <blockquote>
 <p>実測した値は、別の機器には持ち越されません。キーボードを買い替えたときは、やり直してください（<a href="15-backup-migrate.html">15. バックアップと移行</a>）。</p>
 </blockquote>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="special-keys"></a></p>
 <h2 id="pausenumlockcopilotofficealtgr">Pause、NumLock、Copilot、Office、AltGr のキー</h2>
 <ul>
@@ -164,8 +171,11 @@
 <li>Copilot キー、Office キー: 多くのキーボードでは、1 つのキーではなく、複数のキーの同時押し（Copilot は Win + Shift + F23、Office は Ctrl + Shift + Alt + Win）として届きます。そのため、1 つの割り当てでは変えられません。同時押しのそれぞれのキー（左 Win、左 Shift、F23 など）の割り当てを変えると、同時押し全体が変わります。お使いのキーボードで、どのキーが届くかは、<strong>入力確認</strong> で確かめてください。</li>
 <li>AltGr: AltGr のある配列（ドイツ語など）の Windows では、右 Alt が AltGr として働きます。かさね では変えられません。<a href="16-reference.html">16. トラブル対応、既知の制限など</a>を見てください。</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-9">既知の制限</h2>
 <p>右 Shift を <code>E0 36</code> で出すキーボードは、キャリブレーションで扱えない場合があります。実機では確認できていません。</p>
+
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 
 <div class="pager"><a href="05-editor-basics.html">← 5. エディタの基本画面</a><a href="07-emergency.html">7. 緊急解除 →</a></div>
 </main>

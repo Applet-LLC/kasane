@@ -28,11 +28,12 @@
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font: 16px/1.8 "Yu Gothic UI", "Meiryo UI", "Hiragino Sans", system-ui, sans-serif;
+  font: 1rem/1.8 "Yu Gothic UI", "Meiryo UI", "Hiragino Sans", system-ui, sans-serif;
 }
 a { color: var(--accent); }
 .layout { display: flex; max-width: 1120px; margin: 0 auto; }
@@ -42,21 +43,22 @@ nav.toc {
   border-right: 1px solid var(--line);
   position: sticky; top: 0; align-self: flex-start;
   max-height: 100vh; overflow-y: auto;
-  font-size: 14px; line-height: 1.6;
+  font-size: 0.875rem; line-height: 1.6;
 }
-nav.toc .brand { font-weight: 700; font-size: 16px; margin-bottom: 12px; display: block; color: var(--fg); text-decoration: none; }
+nav.toc .brand { font-weight: 700; font-size: 1rem; margin-bottom: 12px; display: block; color: var(--fg); text-decoration: none; }
 nav.toc ol { list-style: none; margin: 0; padding: 0; }
 nav.toc li a { display: block; padding: 3px 8px; border-radius: 4px; color: var(--fg); text-decoration: none; }
 nav.toc li a:hover { background: var(--panel); }
-nav.toc li.current a { background: var(--panel); color: var(--accent); font-weight: 700; }
+nav.toc li.current a, nav.toc a[aria-current] { background: var(--panel); color: var(--accent); font-weight: 700; border-left: 4px solid var(--accent); padding-left: 4px; }
 main { flex: 1 1 auto; min-width: 0; padding: 24px 32px 64px; }
-h1 { font-size: 28px; line-height: 1.4; margin: 0 0 16px; }
-h2 { font-size: 22px; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
-h3 { font-size: 18px; margin: 28px 0 8px; }
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 16px; }
+h2 { font-size: 1.375rem; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.125rem; margin: 28px 0 8px; }
 img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; }
 figure { margin: 16px 0; }
-figcaption { color: var(--sub); font-size: 14px; margin-top: 4px; }
-table { border-collapse: collapse; margin: 16px 0; display: block; overflow-x: auto; }
+figcaption { color: var(--sub); font-size: 0.875rem; margin-top: 4px; }
+table { border-collapse: collapse; margin: 0; }
+.table-wrap { margin: 16px 0; overflow-x: auto; }
 th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
 th { background: var(--panel); }
 code { background: var(--code-bg); padding: 1px 5px; border-radius: 3px; font: 0.92em Consolas, "Cascadia Mono", monospace; }
@@ -72,7 +74,7 @@ blockquote p { margin: 4px 0; }
   nav.toc { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); padding: 16px; }
   main { padding: 16px; }
 }
-.pagehead { text-align: right; color: var(--sub); font-size: 13px; line-height: 1.5; margin: 0 0 16px; }
+.pagehead { text-align: right; color: var(--sub); font-size: 0.8125rem; line-height: 1.5; margin: 0 0 16px; }
 .pagehead a { color: var(--sub); }
 .title-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 16px; }
 .title-row h1 { margin: 0; }
@@ -80,7 +82,7 @@ blockquote p { margin: 4px 0; }
 .banner { margin: 0 0 24px; }
 .banner img { display: block; width: 100%; }
 /* この章の内容（ページ先頭の、小見出しへのリンクの一覧） */
-nav.pagetoc { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 16px; margin: 0 0 24px; font-size: 14px; line-height: 1.6; }
+nav.pagetoc { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 16px; margin: 0 0 24px; font-size: 0.875rem; line-height: 1.6; }
 nav.pagetoc .pagetoc-title { margin: 0 0 4px; font-weight: 700; color: var(--sub); }
 nav.pagetoc ul { margin: 0; padding-left: 18px; }
 nav.pagetoc > ul { columns: 2; column-gap: 32px; padding-left: 18px; }
@@ -90,18 +92,30 @@ nav.pagetoc li.pagetoc-nohead { list-style: none; }
 nav.pagetoc a { text-decoration: none; }
 nav.pagetoc a:hover { text-decoration: underline; }
 @media (max-width: 800px) { nav.pagetoc > ul { columns: 1; } }
+/* 本文へのスキップリンク（フォーカスされたときだけ見える） */
+.skip { position: absolute; left: 8px; top: -100px; z-index: 10; background: var(--bg); color: var(--accent); border: 2px solid var(--accent); padding: 6px 12px; border-radius: 4px; }
+.skip:focus { top: 8px; }
+main:focus { outline: none; }
+/* 各節の末尾の「この章の内容へ」 */
+.backtotop { text-align: right; font-size: 0.875rem; margin: 8px 0 0; }
+/* 強制カラー（Windows の高コントラスト）では背景色が消えるので、枠や線で示す */
+@media (forced-colors: active) {
+  nav.toc li.current a, nav.toc a[aria-current] { border: 2px solid Highlight; forced-color-adjust: none; color: Highlight; background: Canvas; }
+  blockquote, .todo { border: 2px solid CanvasText; }
+  nav.pagetoc, .table-wrap:focus-visible { border: 1px solid CanvasText; }
+}
 /* 印刷（画面の表示には効かない）。章の一覧・ページ送り・右上の表示を出さず、本文を用紙の幅いっぱいに使う。
    ダークモードの画面から印刷しても、白地に黒の文字にする。図・表・見出しの直後で、なるべくページを分けない。 */
 @media print {
   @page { size: A4; margin: 15mm 14mm; }
   :root { --bg: #ffffff; --fg: #000000; --sub: #444c56; --line: #b8c0c8; --panel: #f3f5f7; --accent: #0b4f94; --note-bg: #fff8e1; --note-line: #c9a200; --warn-bg: #fdecea; --warn-line: #c0392b; --code-bg: #eff1f3; }
   body { background: #ffffff; color: #000000; font-size: 10.5pt; }
-  nav.toc, .pager, .pagehead, .banner { display: none; }
+  nav.toc, .pager, .pagehead, .banner, .skip, .backtotop { display: none; }
   .layout { display: block; max-width: none; }
   main { padding: 0; }
   a { color: var(--accent); text-decoration: none; }
   h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
   img, figure, tr, blockquote, pre, nav.pagetoc { break-inside: avoid; page-break-inside: avoid; }
-  table { display: table; overflow: visible; }
+  .table-wrap { overflow: visible; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

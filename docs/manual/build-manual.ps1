@@ -68,12 +68,78 @@ function Escape-Html([string]$s) { [System.Net.WebUtility]::HtmlEncode($s) }
 
 # 章へのリンクの href と表示名。英語版で訳していない章は、日本語版を指し、名前に「(日本語)」を添える。
 function Get-ChapterHref($c) { if ($c.Built) { "$($c.Name).html" } else { "../ja/$($c.Name).html" } }
+function Get-ChapterLang($c) { if ($c.Built) { '' } else { ' lang="ja" hreflang="ja"' } }
 function Get-ChapterLabel($c) { if ($c.Built) { Escape-Html $c.Display } else { (Escape-Html $c.Display) + ' (日本語)' } }
 
+$skipText = if ($isEnglish) { 'Skip to content' } else { '本文へ移動' }
+$tocLabel = if ($isEnglish) { 'Chapters' } else { '章の一覧' }
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 $problems = [System.Collections.Generic.List[string]]::new()
 $bodies = @{}
 $missingImages = [System.Collections.Generic.List[string]]::new()
+
+# 本文に、アクセシビリティ用の加工を行う（章内の目次・「この章の内容へ」・表のラッパー）。
+# 章内の目次: ページの先頭に置く、小見出しへのリンクの一覧。h2 と、その下の h3 を拾う。
+# リンク先は、見出しの直前に原稿で書いたアンカー（<a id="..."></a>。アプリの「?」ボタンが使う）があればそれ、
+# 無ければ見出しに自動で付く id。見出しが 1 つ以下の章には付けない（2026-12-01）。
+# index は、章題がアイコンと横並びの枠（title-row）の中にあるので、枠の後ろに入れる。
+function Add-PageAids([string]$body) {
+    # 見出しの自動の id と同じ名前の明示アンカー（アプリの「?」が使う）があると、id が重複する（英語版では見出しの語がそのまま id になる）。
+    # アンカーを残し、見出しの id のほうを「-section」付きに変える。
+    $body = [regex]::Replace($body, '(<p><a id="([^"]+)"></a></p>\s*<h[1-6] id=")\2(")', '$1$2-section$3')
+    $headPattern = '(?:<p><a id="(?<anchor>[^"]+)"></a></p>\s*)?<h(?<level>[23]) id="(?<id>[^"]+)">(?<text>.*?)</h\k<level>>'
+    $heads = [regex]::Matches($body, $headPattern)
+    if ($heads.Count -ge 2) {
+        $pt = New-Object System.Text.StringBuilder
+        $pageTocTitle = if ($isEnglish) { 'On this page' } else { 'この章の内容' }
+        $pageTocLabel = if ($isEnglish) { 'On this page' } else { 'この章の内容' }
+        [void]$pt.AppendLine("<nav class=`"pagetoc`" id=`"pagetoc`" aria-label=`"$pageTocLabel`"><p class=`"pagetoc-title`">$pageTocTitle</p>")
+        [void]$pt.Append('<ul>')
+        $openSub = $false
+        $hasItem = $false
+        foreach ($h in $heads) {
+            $target = if ($h.Groups['anchor'].Success) { $h.Groups['anchor'].Value } else { $h.Groups['id'].Value }
+            $text = [regex]::Replace($h.Groups['text'].Value, '</?a\b[^>]*>', '')
+            $item = "<li><a href=`"#$target`">$text</a>"
+            if ($h.Groups['level'].Value -eq '2') {
+                if ($openSub) { [void]$pt.Append('</ul>'); $openSub = $false }
+                if ($hasItem) { [void]$pt.Append('</li>') }
+                [void]$pt.Append("`n" + $item)
+                $hasItem = $true
+            } else {
+                if (-not $hasItem) { [void]$pt.Append("`n<li class=`"pagetoc-nohead`">"); $hasItem = $true }
+                if (-not $openSub) { [void]$pt.Append('<ul>'); $openSub = $true }
+                [void]$pt.Append("$item</li>")
+            }
+        }
+        if ($openSub) { [void]$pt.Append('</ul>') }
+        if ($hasItem) { [void]$pt.Append('</li>') }
+        [void]$pt.AppendLine("`n</ul></nav>")
+
+        # 各節（2 つ目以降の h2 の前と、本文の末尾）に「この章の内容へ」を付ける。
+        $backText = if ($isEnglish) { '↑ On this page' } else { '↑ この章の内容へ' }
+        $back = "<p class=`"backtotop`"><a href=`"#pagetoc`">$backText</a></p>`n"
+        $state = @{ First = $true }
+        $body = [regex]::Replace($body, '(?:<p><a id="[^"]+"></a></p>\s*)?<h2 id=', {
+            param($m)
+            if ($state.First) { $state.First = $false; return $m.Value }
+            return $back + $m.Value
+        })
+        $body = $body + "`n" + $back
+
+        $h1End = $body.IndexOf('</h1>')
+        if ($h1End -ge 0) {
+            $at = $h1End + 5
+            $rowStart = $body.LastIndexOf('<div class="title-row">', $h1End)
+            if ($rowStart -ge 0) { $rowEnd = $body.IndexOf('</div>', $h1End); if ($rowEnd -ge 0) { $at = $rowEnd + 6 } }
+            $body = $body.Insert($at, "`n" + $pt.ToString())
+        }
+    }
+    # 表は、横にはみ出すときだけスクロールできるラッパーで包む（table 自体を display:block にすると、表としての読み上げが失われる）。
+    $tableLabel = if ($isEnglish) { 'Table' } else { '表' }
+    $body = $body.Replace('<table>', "<div class=`"table-wrap`" role=`"region`" aria-label=`"$tableLabel`" tabindex=`"0`"><table>").Replace('</table>', '</table></div>')
+    return $body
+}
 
 for ($i = 0; $i -lt $chapters.Count; $i++) {
     $ch = $chapters[$i]
@@ -99,66 +165,42 @@ for ($i = 0; $i -lt $chapters.Count; $i++) {
         }
     }
 
-    # この章の内容（ページの先頭に置く、小見出しへのリンクの一覧）。h2 と、その下の h3 を拾う。
-    # リンク先は、見出しの直前に原稿で書いたアンカー（<a id="..."></a>。アプリの「?」ボタンが使う）があればそれ、
-    # 無ければ見出しに自動で付く id。見出しが 1 つ以下の章には付けない（2026-12-01）。
-    # index は、章題がアイコンと横並びの枠（title-row）の中にあるので、枠の後ろに入れる。
-    if ($true) {
-        $heads = [regex]::Matches($body, '(?:<p><a id="(?<anchor>[^"]+)"></a></p>\s*)?<h(?<level>[23]) id="(?<id>[^"]+)">(?<text>.*?)</h\k<level>>')
-        if ($heads.Count -ge 2) {
-            $pt = New-Object System.Text.StringBuilder
-            $pageTocTitle = if ($isEnglish) { 'On this page' } else { 'この章の内容' }
-            [void]$pt.AppendLine("<nav class=`"pagetoc`"><p class=`"pagetoc-title`">$pageTocTitle</p>")
-            [void]$pt.Append('<ul>')
-            $openSub = $false
-            $hasItem = $false
-            foreach ($h in $heads) {
-                $target = if ($h.Groups['anchor'].Success) { $h.Groups['anchor'].Value } else { $h.Groups['id'].Value }
-                $text = [regex]::Replace($h.Groups['text'].Value, '</?a\b[^>]*>', '')
-                $item = "<li><a href=`"#$target`">$text</a>"
-                if ($h.Groups['level'].Value -eq '2') {
-                    if ($openSub) { [void]$pt.Append('</ul>'); $openSub = $false }
-                    if ($hasItem) { [void]$pt.Append('</li>') }
-                    [void]$pt.Append("`n" + $item)
-                    $hasItem = $true
-                } else {
-                    if (-not $hasItem) { [void]$pt.Append("`n<li class=`"pagetoc-nohead`">"); $hasItem = $true }
-                    if (-not $openSub) { [void]$pt.Append('<ul>'); $openSub = $true }
-                    [void]$pt.Append("$item</li>")
-                }
-            }
-            if ($openSub) { [void]$pt.Append('</ul>') }
-            if ($hasItem) { [void]$pt.Append('</li>') }
-            [void]$pt.AppendLine("`n</ul></nav>")
-            $h1End = $body.IndexOf('</h1>')
-            if ($h1End -ge 0) {
-                $at = $h1End + 5
-                $rowStart = $body.LastIndexOf('<div class="title-row">', $h1End)
-                if ($rowStart -ge 0) { $rowEnd = $body.IndexOf('</div>', $h1End); if ($rowEnd -ge 0) { $at = $rowEnd + 6 } }
-                $body = $body.Insert($at, "`n" + $pt.ToString())
-            }
-        }
+    $body = Add-PageAids $body
+
+    # 原稿の検査: 空の alt、見出しの階層の飛び、id の重複。
+    foreach ($m in [regex]::Matches($body, '<img\b[^>]*>')) {
+        if ($m.Value -notmatch '\balt="([^"]*)"' -or $Matches[1].Trim() -in @('', '画像', 'image', 'Image')) { $problems.Add("$($ch.Name): alt が空か、「画像」だけです: $($m.Value)") }
     }
+    $prevLevel = 1
+    foreach ($m in [regex]::Matches($body, '<h([1-6])\b')) {
+        $lv = [int]$m.Groups[1].Value
+        if ($lv -gt $prevLevel + 1) { $problems.Add("$($ch.Name): 見出しのレベルが飛んでいます（h$prevLevel の次が h$lv）") }
+        $prevLevel = $lv
+    }
+    $ids = [regex]::Matches($body, '\bid="([^"]+)"') | ForEach-Object { $_.Groups[1].Value }
+    $ids | Group-Object | Where-Object Count -gt 1 | ForEach-Object { $problems.Add("$($ch.Name): id が重複しています: $($_.Name)") }
 
     # 目次
     $toc = New-Object System.Text.StringBuilder
     [void]$toc.AppendLine('<ol>')
     foreach ($c in $chapters) {
         $cls = if ($c.Name -eq $ch.Name) { ' class="current"' } else { '' }
-        [void]$toc.AppendLine("<li$cls><a href=`"$(Get-ChapterHref $c)`">$(Get-ChapterLabel $c)</a></li>")
+        $cur = if ($c.Name -eq $ch.Name) { ' aria-current="page"' } else { '' }
+        $ja = if (-not $c.Built) { ' lang="ja" hreflang="ja"' } else { '' }
+        [void]$toc.AppendLine("<li$cls><a href=`"$(Get-ChapterHref $c)`"$cur$ja>$(Get-ChapterLabel $c)</a></li>")
     }
     [void]$toc.AppendLine('</ol>')
 
     # 前後の章
-    $prev = if ($i -gt 0) { "<a href=`"$(Get-ChapterHref $chapters[$i-1])`">← $(Get-ChapterLabel $chapters[$i-1])</a>" } else { '<span></span>' }
-    $next = if ($i -lt $chapters.Count - 1) { "<a href=`"$(Get-ChapterHref $chapters[$i+1])`">$(Get-ChapterLabel $chapters[$i+1]) →</a>" } else { '<span></span>' }
+    $prev = if ($i -gt 0) { "<a href=`"$(Get-ChapterHref $chapters[$i-1])`"$(Get-ChapterLang $chapters[$i-1])>← $(Get-ChapterLabel $chapters[$i-1])</a>" } else { '<span></span>' }
+    $next = if ($i -lt $chapters.Count - 1) { "<a href=`"$(Get-ChapterHref $chapters[$i+1])`"$(Get-ChapterLang $chapters[$i+1])>$(Get-ChapterLabel $chapters[$i+1]) →</a>" } else { '<span></span>' }
 
     # 言語の切り替え(もう一方の言語に、同じ章があるときだけ)
     $pageHead = $pageHeadBase
     if ($isEnglish) {
-        $pageHead += " <a href=`"../ja/$($ch.Name).html`">日本語</a>"
+        $pageHead += " <a href=`"../ja/$($ch.Name).html`" lang=`"ja`" hreflang=`"ja`">日本語</a>"
     } elseif (Test-Path (Join-Path $root "src/en/$($ch.Name).md")) {
-        $pageHead += " <a href=`"../en/$($ch.Name).html`">English</a>"
+        $pageHead += " <a href=`"../en/$($ch.Name).html`" lang=`"en`" hreflang=`"en`">English</a>"
     }
 
     $html = @"
@@ -171,12 +213,13 @@ for ($i = 0; $i -lt $chapters.Count; $i++) {
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#content">$skipText</a>
 <div class="layout">
-<nav class="toc">
+<nav class="toc" aria-label="$tocLabel">
 <a class="brand" href="index.html">$productName</a>
 $($toc.ToString())
 </nav>
-<main>
+<main id="content" tabindex="-1">
 <div class="pagehead">$pageHead</div>
 $body
 <div class="pager">$prev$next</div>
@@ -210,7 +253,7 @@ if ($Lang -eq 'ja' -or $Lang -eq 'en') {
     $guideSuffix = if ($Lang -eq 'en') { '.en-US' } else { '' }
     $guideMd = Join-Path $repoRoot "samples/emacs/EMACS-KEYBINDINGS$guideSuffix.md"
     $guideHtml = Join-Path $repoRoot "samples/emacs/EMACS-KEYBINDINGS$guideSuffix.html"
-    $guideBody = (ConvertFrom-Markdown -Path $guideMd).Html
+    $guideBody = Add-PageAids (ConvertFrom-Markdown -Path $guideMd).Html
     # md の中の、リポジトリ上の相対リンク（docs/manual/src/ja/NN-xxx.md）は、インストール先のヘルプ（manual\ja\NN-xxx.html）へ付け替える。
     $guideBody = [regex]::Replace($guideBody, "href=`"\.\./\.\./docs/manual/src/$Lang/([^`"#]+)\.md((?:#[^`"]*)?)`"", "href=`"../../manual/$Lang/`$1.html`$2`"")
     $guideCss = Get-Content -LiteralPath (Join-Path $root 'assets/style.css') -Raw -Encoding UTF8
@@ -227,8 +270,9 @@ $guideCss
 </style>
 </head>
 <body>
+<a class="skip" href="#content">$skipText</a>
 <div class="layout">
-<main>
+<main id="content" tabindex="-1">
 $guideBody
 </main>
 </div>

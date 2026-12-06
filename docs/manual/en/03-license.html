@@ -7,14 +7,15 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 <div class="layout">
-<nav class="toc">
+<nav class="toc" aria-label="Chapters">
 <a class="brand" href="index.html">kasane Help</a>
 <ol>
 <li><a href="index.html">Introduction</a></li>
 <li><a href="01-install.html">1. Installation</a></li>
 <li><a href="02-uninstall.html">2. Uninstallation</a></li>
-<li class="current"><a href="03-license.html">3. License Activation</a></li>
+<li class="current"><a href="03-license.html" aria-current="page">3. License Activation</a></li>
 <li><a href="04-tray.html">4. Tray</a></li>
 <li><a href="05-editor-basics.html">5. Editor Basics</a></li>
 <li><a href="06-calibration.html">6. Calibration</a></li>
@@ -35,10 +36,10 @@
 </ol>
 
 </nav>
-<main>
-<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/03-license.html">日本語</a></div>
+<main id="content" tabindex="-1">
+<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/03-license.html" lang="ja" hreflang="ja">日本語</a></div>
 <h1 id="license-activation">3. License Activation</h1>
-<nav class="pagetoc"><p class="pagetoc-title">On this page</p>
+<nav class="pagetoc" id="pagetoc" aria-label="On this page"><p class="pagetoc-title">On this page</p>
 <ul>
 <li><a href="#opening-license-manager">Opening License Manager</a></li>
 <li><a href="#entering-the-license-key">Entering the license key</a><ul><li><a href="#switching-to-another-key">Switching to another key</a></li></ul></li>
@@ -52,7 +53,7 @@
 </ul></nav>
 
 <p>kasane lets you use remapping once you enter a license key. There are four kinds of keys, and you enter any of them in License Manager, in kasane installed by the same installer. The kind of key decides what you can use and how the license is checked.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th></th>
@@ -92,13 +93,14 @@
 <td>Always usable</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2 id="opening-license-manager">Opening License Manager</h2>
 <ul>
 <li>It opens automatically, just once, when you sign in after the restart that follows installation.</li>
 <li>To open it later, choose <strong>kasane License Manager</strong> in the <code>applet</code> folder of the Start menu, or right-click the tray icon and choose <strong>License</strong>.</li>
 </ul>
 <p>In the list at the top right, you can choose the display language, Japanese or English.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="entering-the-license-key">Entering the license key</h2>
 <p>You can find the license key in the email from your Gumroad purchase (or download), or in your Gumroad library.</p>
 <p><img src="../img/en/license-input.png" alt="Entering the license key" /></p>
@@ -112,8 +114,9 @@
 <p>After activation, restart once more, or reconnect the keyboard, and remapping becomes available.</p>
 <h3 id="switching-to-another-key">Switching to another key</h3>
 <p>To move from Free or Trial to Subscription or Pro, press <strong>Use another key</strong>, enter the new key, and press <strong>Activate</strong>. If the new key cannot be confirmed, your current license stays as it is.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="reading-the-screen">Reading the screen</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Item</th>
@@ -150,13 +153,14 @@
 <td>&quot;Service connection: OK&quot;, &quot;License server: OK (license valid)&quot;, and so on. Shown after activation or a re-check</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><img src="../img/en/license-diagnostics.png" alt="Connection diagnostics" /></p>
 <p>For Subscription and Free, the license service connects to the license server (run by Applet LLC) at startup and about every 24 hours, and checks that the key is valid. The license server returns the result it confirmed with Gumroad. Only the license key and a PC identifier are sent, and the license server neither stores nor logs them. It uses the result of the latest check, so you can keep using kasane offline for up to 7 days even if you cannot connect to the network.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="free-edition">Free edition</h2>
 <p>With a Free key, all keyboards work with the same settings.</p>
 <p><img src="../img/en/license-free.png" alt="The Free edition" /></p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th></th>
@@ -173,19 +177,22 @@
 <td>Use different settings for each keyboard (&quot;Share across the same model&quot; and &quot;This keyboard only&quot; cannot be chosen under &quot;Sharing scope&quot; in <a href="13-settings.html">13. Settings Dialog</a>)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <ul>
 <li>When you press <strong>Apply to keyboard</strong> in the editor, the same settings go to all connected keyboards. You make the settings on one keyboard (the main keyboard). When you select another keyboard, the main keyboard's settings are shown read-only (see &quot;Shared settings and the main keyboard&quot; in <a href="13-settings.html#scope-main">13. Settings Dialog</a>).</li>
 <li>A keyboard you plug in later works with the same settings as soon as it is plugged in.</li>
 <li>After switching from another edition (such as Subscription) to a Free key, some connected keyboards may keep their standard Windows behavior until you press <strong>Apply to keyboard</strong> again in the editor.</li>
 <li>To use different settings for each keyboard, enter a Subscription or Pro key with <strong>Use another key</strong>. After you change the key, the keyboards stay in &quot;Share across all keyboards&quot; and keep working with the same settings. To separate them, change the sharing scope for each keyboard.</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="pro">Pro</h2>
 <p>A Pro key is checked with the license server just once, at activation. After that it is not checked, so you can keep using kasane without an internet connection.</p>
 <p>The license is tied to the PC. When you reinstall Windows or use another PC, activate the key again. Each activation adds 1 to the usage count of the key, and one key can be activated up to 100 times. If you go over the limit, get a new license key.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="trial">Trial</h2>
 <p>When you enter a trial key, you can use kasane as a trial for 6 days. The screen shows &quot;Trial (valid for 5 more day(s))&quot; and the trial expiry date, and displays &quot;Your 6-day trial has been activated.&quot; When the trial ends, remapping can no longer be used.</p>
 <p><img src="../img/en/license-trial.png" alt="The trial display" /></p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="when-there-is-no-license">When there is no license</h2>
 <p>Without a license, the key remapping features do not work. The keyboard stays in its standard Windows behavior, and you can still edit, save, and export settings and read the help.</p>
 <p>&quot;No license&quot; here includes a subscription that has become invalid, a trial whose period has ended, and a copy that has never been activated. With a Free key, a keyboard that has not been switched to &quot;Share across all keyboards&quot; is in the same state.</p>
@@ -210,9 +217,10 @@
 <li>Helper actions (including HLP and triggers)</li>
 </ul>
 <p>When the license is valid again, your settings are still in the driver, so restart or reconnect the keyboard and remapping works again.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="when-an-error-appears">When an error appears</h2>
 <p>The red message on the screen tells you the cause.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Kind of message</th>
@@ -241,12 +249,15 @@
 <td>The license service (<code>kasaneLicenseSvc</code>) is not running. Restart, or start it in the Windows Services screen</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><img src="../img/en/license-error.png" alt="An error message" /></p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="when-you-cannot-connect-to-the-license-server">When you cannot connect to the license server</h2>
 <p>Check that your company network or security software is not blocking communication to <code>https://kasane-license.applet-llc.workers.dev</code> (HTTPS, port 443). kasane connects to it at activation, and for Subscription and Free in the check about every 24 hours.</p>
 <p>For Subscription and Free, even if communication stops after activation, you can keep using kasane for up to 7 days. Pro does not communicate after activation.</p>
 <p>The logs are <code>debug.log</code> and <code>gui-debug.log</code> in <code>%ProgramData%\kbdlayer-license</code>.</p>
+
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 
 <div class="pager"><a href="02-uninstall.html">← 2. Uninstallation</a><a href="04-tray.html">4. Tray →</a></div>
 </main>

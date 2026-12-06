@@ -15,21 +15,30 @@ public partial class MainWindow
     private readonly DispatcherTimer _statusFade = new() { Interval = TimeSpan.FromSeconds(8) };
     private bool _statusFadeHooked;
 
-    /// <summary>ステータス欄にメッセージを出す。情報は数秒で薄くなる。注意とエラーは、次のメッセージまで、そのまま。</summary>
+    /// <summary>
+    /// ステータス欄にメッセージを出す。情報は数秒たつと、補足の色（SubText）になる（薄くはしない。コントラストを保つ）。
+    /// 注意とエラーは、次のメッセージまで、そのまま。スクリーンリーダーには、種類の語（「エラー：」「注意：」）を付けて通知する（2026-12-06）。
+    /// </summary>
     private void SetStatus(string text, StatusKind kind = StatusKind.Info)
     {
         _statusKind = kind;
         TxtStatus.Text = text;
-        TxtStatus.Opacity = 1;
+        TxtStatus.ClearValue(TextBlock.ForegroundProperty);
         TxtStatusIcon.Text = text.Length == 0 ? "" : StatusStyle.Icon(kind);
         TxtStatusIcon.Foreground = StatusStyle.Brush(kind);
         if (!_statusFadeHooked)
         {
             _statusFadeHooked = true;
-            _statusFade.Tick += (_, _) => { _statusFade.Stop(); if (_statusKind == StatusKind.Info) TxtStatus.Opacity = 0.55; };
+            _statusFade.Tick += (_, _) => { _statusFade.Stop(); if (_statusKind == StatusKind.Info) TxtStatus.Foreground = AppTheme.Palette.SubText; };
         }
         _statusFade.Stop();
         if (kind == StatusKind.Info && text.Length > 0) _statusFade.Start();
+
+        // 記号（⚠✖✓ℹ）は読み上げの対象から外し、種類は本文の名前に語で含める。変化は通知する。
+        A11y.SetDecorative(TxtStatusIcon);
+        string spoken = StatusStyle.Spoken(kind, text);
+        System.Windows.Automation.AutomationProperties.SetName(TxtStatus, spoken);
+        if (text.Length > 0) A11y.Announce(TxtStatus, spoken, kind == StatusKind.Error ? A11yKind.Error : kind == StatusKind.Warn ? A11yKind.Warn : A11yKind.Info);
     }
 
     /// <summary>タイトルバーは、名前・バージョン・未保存の印（*）だけ。状態は、ステータス欄の印に出す。</summary>

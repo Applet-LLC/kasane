@@ -7,8 +7,9 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 <div class="layout">
-<nav class="toc">
+<nav class="toc" aria-label="Chapters">
 <a class="brand" href="index.html">kasane Help</a>
 <ol>
 <li><a href="index.html">Introduction</a></li>
@@ -17,7 +18,7 @@
 <li><a href="03-license.html">3. License Activation</a></li>
 <li><a href="04-tray.html">4. Tray</a></li>
 <li><a href="05-editor-basics.html">5. Editor Basics</a></li>
-<li class="current"><a href="06-calibration.html">6. Calibration</a></li>
+<li class="current"><a href="06-calibration.html" aria-current="page">6. Calibration</a></li>
 <li><a href="07-emergency.html">7. Emergency Release</a></li>
 <li><a href="08-key-assign.html">8. Assigning Keys</a></li>
 <li><a href="09-advanced.html">9. Macros, Combos, Tap Dances and Key Overrides</a></li>
@@ -35,10 +36,10 @@
 </ol>
 
 </nav>
-<main>
-<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/06-calibration.html">日本語</a></div>
+<main id="content" tabindex="-1">
+<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/06-calibration.html" lang="ja" hreflang="ja">日本語</a></div>
 <h1 id="calibration">6. Calibration</h1>
-<nav class="pagetoc"><p class="pagetoc-title">On this page</p>
+<nav class="pagetoc" id="pagetoc" aria-label="On this page"><p class="pagetoc-title">On this page</p>
 <ul>
 <li><a href="#opening-it">Opening it</a></li>
 <li><a href="#calibration-check">Input check</a><ul><li><a href="#as-administrator">As administrator</a></li><li><a href="#when-not-administrator">When not administrator</a></li></ul></li>
@@ -67,7 +68,7 @@
 <p>Press <strong>Calibrate...</strong> at the bottom of the editor window.</p>
 <p><img src="../img/en/calib-main.png" alt="The calibration window" /></p>
 <p>With <strong>Mode</strong> at the top of the window, choose one of three. The first time, it is &quot;Input check&quot;.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Mode</th>
@@ -92,8 +93,9 @@
 <td>Press the keys shown, one after another, to measure them</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>While this window is in front, the keys you press are not sent to Windows (the window shows &quot;While this window is in front, keys do not reach Windows&quot;). Pressing Enter or the Win key does nothing. Use the mouse. If you click another window, it pauses and the keys go back to normal.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="calibration-check"></a></p>
 <h2 id="input-check">Input check</h2>
 <p>When you press a key on the keyboard, the matching key in the keyboard diagram turns orange, and goes back when you release it. A key you have pressed once gets a ✓.</p>
@@ -110,6 +112,7 @@
 <li>For some keys, the release does not arrive and the key looks as if it is still held down.</li>
 </ul>
 <p><img src="../img/en/calib-main.png" alt="Input check when not administrator" /></p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="calibration-single"></a></p>
 <h2 id="single-key-calibration">Single-key calibration</h2>
 <ol>
@@ -119,11 +122,12 @@
 <li>When you are done, press <strong>Save measurements and close</strong>.</li>
 </ol>
 <p><img src="../img/en/calib-single.png" alt="Single-key calibration" /></p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="calibration-all"></a></p>
 <h2 id="all-keys-calibration">All-keys calibration</h2>
 <p>Press the keys shown in yellow, one after another.</p>
 <p><img src="../img/en/calib-all.png" alt="All-keys calibration" /></p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Button</th>
@@ -148,14 +152,17 @@
 <td>Closes without saving measurements. Use it when you measured nothing (when you only did an input check)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="clearing-measured-values">Clearing measured values</h2>
 <p>To clear a measured value and go back to the default scan code, right-click the key in the keyboard diagram and choose <strong>Clear measured value</strong>.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="applying-the-result">Applying the result</h2>
 <p>A key whose measured value differs from the standard gets an orange border in the keyboard diagram. The result is applied when you press <strong>Apply to keyboard (ON)</strong>.</p>
 <blockquote>
 <p>Measured values are not carried over to another device. When you buy a new keyboard, do it again (<a href="15-backup-migrate.html">15. Backup and Migration</a>).</p>
 </blockquote>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="special-keys"></a></p>
 <h2 id="the-pause-numlock-copilot-office-and-altgr-keys">The Pause, NumLock, Copilot, Office, and AltGr keys</h2>
 <ul>
@@ -164,8 +171,11 @@
 <li>Copilot key, Office key: on many keyboards, they arrive not as one key but as several keys pressed together (Copilot is Win + Shift + F23, and Office is Ctrl + Shift + Alt + Win). So you cannot change them with a single assignment. If you change the assignment of each key in the combination (left Win, left Shift, F23, and so on), the whole combination changes. Use <strong>Input check</strong> to see which keys arrive on your keyboard.</li>
 <li>AltGr: in Windows with a layout that has AltGr (German and others), right Alt works as AltGr. kasane cannot change it. See <a href="16-reference.html">16. Troubleshooting and Known Limitations</a>.</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="known-limitations">Known limitations</h2>
 <p>A keyboard that sends right Shift as <code>E0 36</code> may not be handled by calibration. We have not been able to confirm this on real hardware.</p>
+
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 
 <div class="pager"><a href="05-editor-basics.html">← 5. Editor Basics</a><a href="07-emergency.html">7. Emergency Release →</a></div>
 </main>

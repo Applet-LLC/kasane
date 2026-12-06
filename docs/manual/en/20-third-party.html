@@ -7,8 +7,9 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 <div class="layout">
-<nav class="toc">
+<nav class="toc" aria-label="Chapters">
 <a class="brand" href="index.html">kasane Help</a>
 <ol>
 <li><a href="index.html">Introduction</a></li>
@@ -31,14 +32,14 @@
 <li><a href="17-keymaptool.html">17. KeymapTool and Samples</a></li>
 <li><a href="18-readme.html">18. README and Background</a></li>
 <li><a href="19-terms.html">19. Terms of Use</a></li>
-<li class="current"><a href="20-third-party.html">20. Third-Party Notices</a></li>
+<li class="current"><a href="20-third-party.html" aria-current="page">20. Third-Party Notices</a></li>
 </ol>
 
 </nav>
-<main>
-<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/20-third-party.html">日本語</a></div>
+<main id="content" tabindex="-1">
+<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/20-third-party.html" lang="ja" hreflang="ja">日本語</a></div>
 <h1 id="third-party-notices">20. Third-Party Notices</h1>
-<nav class="pagetoc"><p class="pagetoc-title">On this page</p>
+<nav class="pagetoc" id="pagetoc" aria-label="On this page"><p class="pagetoc-title">On this page</p>
 <ul>
 <li><a href="#list">List</a></li>
 <li><a href="#full-license-texts">Full license texts</a></li>
@@ -46,7 +47,7 @@
 
 <p>kasane includes things that come from software and data by other authors. Which ones are used, and under which licenses, is summarized in <code>THIRD-PARTY-NOTICES.txt</code>, directly under the installation folder. The full text of each license is in the <code>third-party</code> folder of the installation folder. When you click a link, it opens in the Windows default app.</p>
 <h2 id="list">List</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>File</th>
@@ -59,9 +60,10 @@
 <td>The list of the software used, with the source of each, where it is used, and the key points of its license</td>
 </tr>
 </tbody>
-</table>
+</table></div>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="full-license-texts">Full license texts</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>File</th>
@@ -94,8 +96,10 @@
 <td>The license of the WiX Toolset, which builds the installer (Microsoft Reciprocal License)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The full text of the Eclipse Public License 2.0 for nodoka (nodoka4), and the BSD-3-Clause license for Mado Tsukai no Yuutsu (mayu) and YAMY, are included in <code>THIRD-PARTY-NOTICES.txt</code>.</p>
+
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 
 <div class="pager"><a href="19-terms.html">← 19. Terms of Use</a><span></span></div>
 </main>

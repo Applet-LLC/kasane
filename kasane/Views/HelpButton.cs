@@ -23,10 +23,15 @@ public static class HelpButton
             MinHeight = 24,
             Padding = new Thickness(0),
             FontWeight = FontWeights.Bold,
-            Focusable = false, // 押してもフォーカスを奪わない（入力中の欄から離れないように）
             ToolTip = Loc.T("この画面の説明をマニュアルで開きます (F1)", "Open the manual for this screen (F1)"),
         };
         b.Click += (_, _) => Open(Window.GetWindow(b), topic());
+        // Tab で届く（2026-12-06）。スクリーンリーダーには、画面の名前を付けて「ヘルプ（〇〇）」と読ませる。
+        b.Loaded += (_, _) =>
+        {
+            string title = Window.GetWindow(b)?.Title ?? "";
+            System.Windows.Automation.AutomationProperties.SetName(b, title.Length > 0 ? Loc.T($"ヘルプ（{title}）", $"Help ({title})") : Loc.T("ヘルプ", "Help"));
+        };
         return b;
     }
 

@@ -132,11 +132,11 @@ public sealed class SettingsDialog : Window
             if (ReferenceEquals(e.OriginalSource, _tabs) && (_tabs.SelectedItem as TabItem)?.Name == "TabScope") _refreshScopeList?.Invoke();
         };
 
-        var ok = new Button { Name = "OkButton", Content = "OK", IsDefault = true, Width = 90 };
+        var ok = new Button { Name = "OkButton", Content = "OK", IsDefault = true, MinWidth = 90 };
         ok.Click += (_, _) => { if (Commit()) DialogResult = true; };
         var okCancel = new StackPanel { Orientation = Orientation.Horizontal };
         okCancel.Children.Add(ok);
-        okCancel.Children.Add(new Button { Name = "CancelButton", Content = Loc.T("キャンセル", "Cancel"), IsCancel = true, Width = 90 });
+        okCancel.Children.Add(new Button { Name = "CancelButton", Content = Loc.T("キャンセル", "Cancel"), IsCancel = true, MinWidth = 90 });
         // 左に「?」（今のタブの説明をマニュアルで開く）、右に OK・キャンセル。
         var buttons = new DockPanel { Margin = new Thickness(0, 8, 0, 0) };
         var help = HelpButton.Create(CurrentHelpTopic);
@@ -355,9 +355,11 @@ public sealed class SettingsDialog : Window
     private static StackPanel Row(Panel parent, string label, UIElement input, string? tip = null, double labelWidth = 120)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 3, 0, 3) };
-        row.Children.Add(new TextBlock { Text = label, Width = labelWidth, VerticalAlignment = VerticalAlignment.Center, ToolTip = tip });
+        var labelBlock = new TextBlock { Text = label, MinWidth = labelWidth, VerticalAlignment = VerticalAlignment.Center, ToolTip = tip };
+        row.Children.Add(labelBlock);
         if (tip != null && input is FrameworkElement fe && fe.ToolTip == null) fe.ToolTip = tip;
         row.Children.Add(input);
+        A11y.BindLabel(labelBlock, input);
         parent.Children.Add(row);
         return row;
     }
@@ -390,8 +392,7 @@ public sealed class SettingsDialog : Window
 
     private static void ShowStatus(TextBlock block, string text, bool isError)
     {
-        block.Foreground = isError ? AppTheme.Palette.ErrorText : AppTheme.Palette.OkText;
-        block.Text = text;
+        StatusStyle.ShowMessage(null, block, isError ? StatusKind.Error : StatusKind.Ok, text);
     }
 
     // ------------------------------------------------------------------
@@ -730,7 +731,7 @@ public sealed class SettingsDialog : Window
         {
             boxes[i] = new TextBox { Name = $"EmergencyKey{i + 1}", Width = 100, FontFamily = new FontFamily("Consolas") };
             var line = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 4) };
-            line.Children.Add(new TextBlock { Text = Loc.T($"キー{i + 1}", $"Key {i + 1}"), Width = 44, VerticalAlignment = VerticalAlignment.Center });
+            line.Children.Add(new TextBlock { Text = Loc.T($"キー{i + 1}", $"Key {i + 1}"), MinWidth = 44, VerticalAlignment = VerticalAlignment.Center });
             line.Children.Add(KeycodeField.Wrap(boxes[i], allowMods: false));
             grid.Children.Add(line);
         }
@@ -1145,8 +1146,10 @@ public sealed class SettingsDialog : Window
                 }
             };
             var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 3, 0, 3) };
-            row.Children.Add(new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center });
+            var restoreLabel = new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center };
+            row.Children.Add(restoreLabel);
             row.Children.Add(restore);
+            A11y.BindLabel(restoreLabel, restore);
             panel.Children.Add(row);
         }
         panel.Children.Add(status);

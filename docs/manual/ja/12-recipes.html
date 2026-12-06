@@ -7,8 +7,9 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#content">本文へ移動</a>
 <div class="layout">
-<nav class="toc">
+<nav class="toc" aria-label="章の一覧">
 <a class="brand" href="index.html">かさね ヘルプ</a>
 <ol>
 <li><a href="index.html">はじめに</a></li>
@@ -23,7 +24,7 @@
 <li><a href="09-advanced.html">9. マクロ・コンボ・タップダンス・キー置換</a></li>
 <li><a href="10-ime-nicola.html">10. IME連動とNICOLA</a></li>
 <li><a href="11-helper-apprules.html">11. ヘルパー動作とアプリ別レイヤー</a></li>
-<li class="current"><a href="12-recipes.html">12. キーリマップ設定の例</a></li>
+<li class="current"><a href="12-recipes.html" aria-current="page">12. キーリマップ設定の例</a></li>
 <li><a href="13-settings.html">13. 設定ダイアログ</a></li>
 <li><a href="14-import-export.html">14. インポート／エクスポート</a></li>
 <li><a href="15-backup-migrate.html">15. バックアップと移行</a></li>
@@ -35,10 +36,10 @@
 </ol>
 
 </nav>
-<main>
-<div class="pagehead">かさね1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../en/12-recipes.html">English</a></div>
+<main id="content" tabindex="-1">
+<div class="pagehead">かさね1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../en/12-recipes.html" lang="en" hreflang="en">English</a></div>
 <h1 id="section">12. キーリマップ設定の例</h1>
-<nav class="pagetoc"><p class="pagetoc-title">この章の内容</p>
+<nav class="pagetoc" id="pagetoc" aria-label="この章の内容"><p class="pagetoc-title">この章の内容</p>
 <ul>
 <li><a href="#section-1">キーを割り当てる手順</a></li>
 <li><a href="#recipe1">例 1: Caps Lock と左 Ctrl を入れ替える</a></li>
@@ -56,7 +57,7 @@
 </ul></nav>
 
 <p>よくある設定を、手順つきで紹介します。キーの割り当ての画面や、各エディタの使い方は、<a href="08-key-assign.html">8. キーの割り当て</a>と<a href="09-advanced.html">9. マクロ・コンボ・タップダンス・キー置換</a>で説明しています。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>やりたいこと</th>
@@ -113,7 +114,7 @@
 <td><a href="#recipe12">例 12</a></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2 id="section-1">キーを割り当てる手順</h2>
 <ol>
 <li>エディタで、設定するキーボードとレイアウトを選びます（<a href="05-editor-basics.html">5. エディタの基本画面</a>）。</li>
@@ -123,9 +124,10 @@
 </ol>
 <p>この章のキーコードは、<strong>キーコード</strong> 欄に書いてかまいません。キーの名前は、キーボード図の上のキーを押して、確かめられます。</p>
 <p>別のレイヤーのキーを設定するときは、画面上部のレイヤーの一覧で、レイヤーの番号を選んでから、キーをクリックします。レイヤーを増やすときは、<strong>＋ 追加</strong> を押します。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="recipe1"></a></p>
 <h2 id="caps-lock-ctrl">例 1: Caps Lock と左 Ctrl を入れ替える</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>キー</th>
@@ -142,13 +144,14 @@
 <td><code>KC_CAPSLOCK</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><img src="../img/ja/editor-swapped.png" alt="入れ替えたキー" /></p>
 <p>詳しい手順は、<a href="05-editor-basics.html">5. エディタの基本画面</a>の「キーを入れ替える」にあります。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="recipe2"></a></p>
 <h2 id="caps-lock-esc-ctrl">例 2: Caps Lock を、短く押すと Esc、長押しすると Ctrl にする</h2>
 <p>Mod-Tap を使います。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>キー</th>
@@ -161,16 +164,17 @@
 <td><code>MT(MOD_LCTL,KC_ESC)</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>「キーの割り当て」の画面では、左の一覧の <strong>Mod-Tap (MT)</strong> を選び、修飾キーに左 Ctrl、タップのキーに <code>KC_ESC</code> を指定して、<strong>キーコード欄に入れる</strong> を押します。</p>
 <ul>
 <li>短く押して離すと、Esc になります。</li>
 <li>押したまま別のキーを押すと、Ctrl を押した状態になります。たとえば、Caps Lock を押しながら <code>C</code> を押すと、Ctrl+C です。</li>
 <li>速く打つと、意図せず長押しになるときは、設定ダイアログの「タイミング」タブで、判定方式を変えます（<a href="13-settings.html">13. 設定ダイアログ</a>）。</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="recipe3"></a></p>
 <h2 id="space-shift">例 3: Space を押したまま、Shift として使う</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>キー</th>
@@ -183,8 +187,9 @@
 <td><code>MT(MOD_LSFT,KC_SPC)</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>短く押すと Space、押したまま別のキーを押すと、Shift を押した状態になります。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="recipe4"></a></p>
 <h2 id="space-hjkl">例 4: Space を押したまま、H、J、K、L で矢印キーを打つ</h2>
 <p>Layer-Tap を使って、Space を押している間だけ、別の配置（レイヤー 1）にします。</p>
@@ -193,7 +198,7 @@
 <li>レイヤー 0 の Space に、<code>LT(1,KC_SPC)</code> を割り当てます。「キーの割り当て」の画面の <strong>Layer-Tap (LT)</strong> で、レイヤーに 1、タップのキーに <code>KC_SPC</code> を指定してもかまいません。</li>
 <li>レイヤー 1 を選んで、次のキーを割り当てます。</li>
 </ol>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>キー</th>
@@ -218,11 +223,12 @@
 <td><code>KC_RIGHT</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>レイヤー 1 の、ほかのキーは、▽（透過）のままにします。Space を押している間も、ほかのキーは、普段どおり動きます。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="recipe5"></a></p>
 <h2 id="caps-lock">例 5: Caps Lock を無効にする</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>キー</th>
@@ -235,12 +241,13 @@
 <td><code>KC_NO</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>基本</strong> カテゴリの <strong>KC_NO</strong>（✕）を選んでも、同じです。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="recipe6"></a></p>
 <h2 id="caps-lock-ime">例 6: Caps Lock で IME をオン・オフする</h2>
 <p>Caps Lock を、日本語入力（IME）のオンとオフを切り替えるキーにします。Alt+半角/全角は、JIS 配列と US 配列のどちらのキーボードでも、Microsoft IME のオンとオフが切り替わる組み合わせです。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>キー</th>
@@ -253,7 +260,7 @@
 <td><code>LALT(KC_ZKHK)</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><code>KC_ZKHK</code> は、半角/全角キーです。<strong>NLS</strong> カテゴリの <strong>半/全</strong> を選び、修飾キーの <strong>左Alt</strong> にチェックを付けても、同じ割り当てになります。</p>
 <blockquote>
 <p>あるキーで IME をオン、別のキーでオフにしたいときは、<strong>NLS</strong> カテゴリの <strong>IMEオン</strong>（<code>KC_LNG1</code>）と <strong>IMEオフ</strong>（<code>KC_LNG2</code>）を割り当てます。IME の設定は変えなくてかまいません。すでにオンのときに IMEオン を押しても、オンのままです（<a href="08-key-assign.html">8. キーの割り当て</a>）。</p>
@@ -264,7 +271,7 @@
 <ol>
 <li>エディタの画面下の <strong>キー置換...</strong> を開き、次のように入力して、<strong>OK</strong> を押します。</li>
 </ol>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>項目</th>
@@ -285,7 +292,7 @@
 <td><code>LSFT(KC_CAPSLOCK)</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <ol start="2">
 <li><strong>設定...</strong> の「機能」タブで、キー置換が ON になっていることを確かめます。</li>
 <li><strong>キーボードに適用(ON)</strong> を押します。</li>
@@ -302,9 +309,10 @@
 <blockquote>
 <p>キー置換は、出力のキーで対象を決めます。そのため、本物の半角/全角キーを Shift と一緒に押したときも、Caps Lock に置き換わります。</p>
 </blockquote>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="recipe7"></a></p>
 <h2 id="alt-ctrl-alt-altgr">例 7: 右 Alt を、左 Ctrl と左 Alt の同時押し（AltGr）にする</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>キー</th>
@@ -317,9 +325,10 @@
 <td><code>LCTL(KC_LALT)</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>右 Alt を押すと、左 Ctrl と左 Alt を同時に押した状態になります。AltGr のあるキーボード配列（ドイツ語など）の Windows では、AltGr で入力する文字が出ます。AltGr のない配列（米国、日本、韓国）では、Ctrl+Alt のショートカットとして働きます。</p>
 <p>反対に、右 Alt が、意図せず AltGr（左 Ctrl と左 Alt の同時押し）になって困るときは、<a href="16-reference.html">16. トラブル対応、既知の制限など</a>のトラブル対応を見てください。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="recipe8"></a></p>
 <h2 id="shift2">例 8: Shift+2 で <code>&quot;</code> が出るようにする</h2>
 <blockquote>
@@ -331,7 +340,7 @@
 <li>エディタの画面下の <strong>キー置換...</strong> を開きます。</li>
 <li>次のように入力して、<strong>OK</strong> を押します。</li>
 </ol>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>項目</th>
@@ -352,7 +361,7 @@
 <td><code>LSFT(KC_QUOTE)</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <ol start="4">
 <li><strong>設定...</strong> の「機能」タブで、キー置換が ON になっていることを確かめます。</li>
 <li><strong>キーボードに適用(ON)</strong> を押します。</li>
@@ -361,9 +370,10 @@
 <blockquote>
 <p>反対に、US 配列のキーボードを、JIS 配列の Windows で使っている場合は、Shift+2 で <code>&quot;</code> が出ます。<code>@</code> を出したいときは、置き換え先に <code>KC_LBRC</code> を指定します（<a href="09-advanced.html">9. マクロ・コンボ・タップダンス・キー置換</a>の「キー置換」）。</p>
 </blockquote>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="recipe9"></a></p>
 <h2 id="shiftbs-delete">例 9: Shift+BS を Delete にする</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>項目</th>
@@ -384,8 +394,9 @@
 <td><code>KC_DELETE</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>手順は、例 8 と同じです。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="recipe10"></a></p>
 <h2 id="ctrl1">例 10: Ctrl+1 で、キーの並び（マクロ）を出す</h2>
 <p>例として、全選択してコピーする（Ctrl+A、Ctrl+C）マクロを、Ctrl+1 で出します。マクロとキー置換を使います。</p>
@@ -399,7 +410,7 @@
 <li><strong>OK</strong> を押します。</li>
 <li><strong>キー置換...</strong> を開き、次のように入力して、<strong>OK</strong> を押します。</li>
 </ol>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>項目</th>
@@ -420,13 +431,14 @@
 <td><code>MACRO(0)</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <ol start="5">
 <li><strong>設定...</strong> の「機能」タブで、マクロとキー置換が ON になっていることを確かめます。</li>
 <li><strong>キーボードに適用(ON)</strong> を押します。</li>
 </ol>
 <p>Ctrl+1 を押すと、マクロ 0 が 1 回実行されます。Ctrl+1 そのものは、アプリに届きません。実行の間だけ、押している Ctrl が離されるので、マクロの中で Ctrl を使うキーは、<code>LCTL(KC_A)</code> のように書きます。</p>
 <p>文字列や待ち(delay)を含む手順を出したいときは、ヘルパー動作のトリガーを使います（<a href="11-helper-apprules.html">11. ヘルパー動作とアプリ別レイヤー</a>）。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="recipe11"></a></p>
 <h2 id="section-2">例 11: テンキーを、押すたびに切り替わる 3 つの配置にする</h2>
 <p>テンキー単体のキーボードを、0 キーで、レイヤー 0 → 1 → 2 → 0 と切り替えます。</p>
@@ -441,7 +453,7 @@
 </ol>
 <h3 id="section-4">レイヤーを切り替える</h3>
 <p><code>TO(n)</code> は、レイヤー n だけを有効にします。3 つのレイヤーの 0 キーに、次のレイヤーへ進む <code>TO(n)</code> を割り当てると、押すたびに、0 → 1 → 2 → 0 と進みます。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>レイヤー</th>
@@ -462,11 +474,11 @@
 <td><code>TO(0)</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>「キーの割り当て」の画面では、<strong>レイヤー操作</strong> の <strong>種類</strong> で <code>TO</code> を選び、<strong>レイヤー</strong> に番号を指定して、<strong>キーコード欄に入れる</strong> を押します。</p>
 <h3 id="section-5">レイヤー 1 の割り当て</h3>
 <p>レイヤー 1 の 0 キーは、切り替えに使うので、左 Shift は、<code>+</code> キーに割り当てます。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>キー</th>
@@ -525,11 +537,11 @@
 <td>同じ</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><code>[</code> と <code>]</code> のキーコードが、配列で違うのは、キーコードが、キーの位置（スキャンコード）を表すためです。Windows の配列が JIS のときは、<code>]</code> のキーが <code>KC_BSLASH</code>、<code>[</code> のキーが <code>KC_RBRACKET</code> です。</p>
 <h3 id="section-6">レイヤー 2 の割り当て</h3>
 <p>1〜9 のキーに、ヘルパー動作の「文字列を入力する」を割り当てます。0 キーは、レイヤー 0 に戻ります。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>キー</th>
@@ -546,7 +558,7 @@
 <td><code>TO(0)</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <ol>
 <li>レイヤー 2 を選び、1 のキーをクリックします。</li>
 <li>左の一覧から <strong>ヘルパー動作</strong> を選び、<strong>新しい動作...</strong> を押します。</li>
@@ -563,6 +575,7 @@
 <li>0 キーを押す。レイヤー 0 に戻る。</li>
 </ol>
 <p>トレイのメニューの <strong>レイヤー</strong> からも、レイヤーを切り替えられます（<a href="04-tray.html">4. トレイ</a>）。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="recipe12"></a></p>
 <h2 id="excel-ctrll-ctrl">例 12: Excel のときだけ、Ctrl+L と Ctrl+; でシートを切り替える</h2>
 <p>Excel のシート切り替え（Ctrl+PageUp が左のシート、Ctrl+PageDown が右のシート）を、Emacs 風の Ctrl+L と Ctrl+; でも行います。Excel 以外のアプリでは、この 2 つのキーは元の動きのままです。キー置換に <strong>効くレイヤー</strong> を付けて、Excel のときだけ有効にするレイヤーに限ります。</p>
@@ -570,7 +583,7 @@
 <li><p>エディタで <strong>＋ 追加</strong> を押し、レイヤー 3 を作ります。割り当ては何も変えません。</p>
 </li>
 <li><p><strong>キー置換...</strong> を開き、次の 2 つを作ります。どちらも <strong>効くレイヤー</strong> は 3 だけにチェックを付け、<strong>OK</strong> を押します。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>修飾キー</th>
@@ -593,7 +606,7 @@
 <td>3</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </li>
 <li><p><strong>設定...</strong> の <strong>アプリ別レイヤー</strong> タブで <strong>追加...</strong> を押し、<strong>実行中のアプリから選ぶ...</strong> で Excel を選びます（exe は <code>EXCEL.EXE</code>）。有効にするレイヤーは 3 だけにチェックを付けます。</p>
 </li>
@@ -604,6 +617,8 @@
 </ol>
 <p>Excel でも、Ctrl+N（↓）や Ctrl+P（↑）などの、ほかの Emacs 風のキー置換はそのまま働きます。レイヤー 3 には、Ctrl を足す割り当てを置いていないためです。</p>
 <p>この組み合わせは、Emacs 風の設定例にも入っています（<code>samples\emacs\emacs-excel.kasane.json</code>）。</p>
+
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 
 <div class="pager"><a href="11-helper-apprules.html">← 11. ヘルパー動作とアプリ別レイヤー</a><a href="13-settings.html">13. 設定ダイアログ →</a></div>
 </main>

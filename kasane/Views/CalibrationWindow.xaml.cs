@@ -52,8 +52,10 @@ public partial class CalibrationWindow : Window
         CalibrationMode.AllKeys => HelpTopics.CalibrationAll,
         _ => HelpTopics.CalibrationCheck,
     };
+    private EscapeGuard _escGuard = null!;
     private bool _ready;
     private bool _active;
+    private bool _userPaused = true; // 開いた直後と、Esc の長押しで止めたあと。「計測を開始」を押すまで、フックを入れず、キーを奪わない
     private int _position;         // 全体モード: _layout.Slots の位置
     private KeySlot? _selected;    // 個別キーモード: クリックで選んだキー
 
@@ -80,6 +82,8 @@ public partial class CalibrationWindow : Window
         _model = new InputCheckModel(BuildMap());
 
         _hook.KeySwallowed += (sc, isDown) => Dispatcher.BeginInvoke(() => OnHookKey(sc, isDown));
+        _escGuard = new EscapeGuard(this);
+        _hook.AbortRequested += () => Dispatcher.BeginInvoke(AbortByUser);
         KbdCanvas.KeyClicked += OnKeyClicked;
 
         if (canCalibrate)
@@ -185,7 +189,7 @@ public partial class CalibrationWindow : Window
                 TxtNote.Foreground = AppTheme.Palette.SubText;
                 // 長い説明（色の意味・キーの受け取り方）は、マニュアル（6 章）へ移した（2026-11-08）。
                 TxtNote.Text = _driverKeys
-                    ? Loc.T("この画面が前面の間、キーは Windows に届きません", "While this window is in front, keys do not reach Windows")
+                    ? Loc.T("この画面が前面の間、キーは Windows に届きません。Esc を1秒押し続けると止められます", "While this window is in front, keys do not reach Windows. Hold Esc for 1 second to stop")
                     : Loc.T("この画面が前面の間、キーは Windows に届きません。正確に確かめるには、管理者として再起動してください",
                             "While this window is in front, keys do not reach Windows. For an accurate check, restart as administrator.");
                 break;
@@ -206,8 +210,9 @@ public partial class CalibrationWindow : Window
         if (!check && _active)
         {
             TxtNote.Foreground = AppTheme.Palette.SubText;
-            TxtNote.Text = Loc.T("この画面が前面の間、キーは Windows に届きません", "While this window is in front, keys do not reach Windows");
+            TxtNote.Text = Loc.T("この画面が前面の間、キーは Windows に届きません。Esc を1秒押し続けると止められます", "While this window is in front, keys do not reach Windows. Hold Esc for 1 second to stop");
         }
+        if (_userPaused) ShowIdleNote();
         Title = _mode switch
         {
             CalibrationMode.InputCheck => Loc.T("キャリブレーション：入力確認", "Calibration: Input Check"),
@@ -410,6 +415,7 @@ public partial class CalibrationWindow : Window
     private void Window_Activated(object? sender, EventArgs e)
     {
         if (!_ready) return;
+        if (_userPaused) { ShowIdleNote(); return; }
         try
         {
             _hook.Install();
@@ -429,8 +435,44 @@ public partial class CalibrationWindow : Window
         _hook.Uninstall();
         // 非アクティブの間は解放が見えないので、押している状態を解く。
         foreach (int i in _model.ReleaseAll()) RefreshKey(_layout.Slots[i]);
+        if (_userPaused) { ShowIdleNote(); return; }
         TxtNote.Foreground = AppTheme.Palette.ErrorText;
-        TxtNote.Text = Loc.T("一時停止中: この画面をクリックすると再開します", "Paused: click this window to resume");
+        // 色だけで示さず、⚠ と文言で示す。
+        TxtNote.Text = Loc.T("⚠ 一時停止中: この画面をクリックすると再開します", "⚠ Paused: click this window to resume");
+    }
+
+    // 「計測を開始」を押すまで（または Esc の長押しで止めたあと）の案内。
+    private void ShowIdleNote()
+    {
+        BtnStart.Visibility = Visibility.Visible;
+        TxtNote.Foreground = AppTheme.Palette.SubText;
+        TxtNote.Text = Loc.T("計測は始まっていません。「計測を開始」を押すと、この画面が前面の間、キーが Windows に届かなくなります(スクリーンリーダーのキーも含みます)。計測中は、Esc を1秒押し続けると止められます。",
+                             "Measuring has not started. When you press Start, keys do not reach Windows while this window is in front (including screen reader keys). While measuring, hold Esc for 1 second to stop.");
+    }
+
+    private void BtnStart_Click(object sender, RoutedEventArgs e)
+    {
+        _userPaused = false;
+        BtnStart.Visibility = Visibility.Collapsed;
+        string text = Loc.T("計測中は、スクリーンリーダーのキーも含めて、キー入力がかさねに取られます。Esc を1秒押し続けると中止できます", "While measuring, key input including screen reader keys is taken by kasane. Hold Esc for 1 second to stop");
+        Window_Activated(this, EventArgs.Empty);
+        A11y.Announce(TxtNote, text, A11yKind.Warn);
+        TxtLast.Focus();
+        BtnCancel.Focus();
+    }
+
+    // Esc の長押し: 計測を止め（フックを外し）、「計測を開始」へ戻る。
+    private void AbortByUser()
+    {
+        if (_userPaused) return;
+        _escGuard.Arm();
+        _userPaused = true;
+        _active = false;
+        _hook.Uninstall();
+        foreach (int i in _model.ReleaseAll()) RefreshKey(_layout.Slots[i]);
+        ShowIdleNote();
+        BtnStart.Focus();
+        A11y.Announce(TxtNote, Loc.T("計測を止めました。もう一度始めるには「計測を開始」を押してください", "Measuring stopped. Press Start to begin again"), A11yKind.Warn);
     }
 
     private void StopCapture()

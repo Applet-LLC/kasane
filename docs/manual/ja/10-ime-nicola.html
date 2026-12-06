@@ -7,8 +7,9 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#content">本文へ移動</a>
 <div class="layout">
-<nav class="toc">
+<nav class="toc" aria-label="章の一覧">
 <a class="brand" href="index.html">かさね ヘルプ</a>
 <ol>
 <li><a href="index.html">はじめに</a></li>
@@ -21,7 +22,7 @@
 <li><a href="07-emergency.html">7. 緊急解除</a></li>
 <li><a href="08-key-assign.html">8. キーの割り当て</a></li>
 <li><a href="09-advanced.html">9. マクロ・コンボ・タップダンス・キー置換</a></li>
-<li class="current"><a href="10-ime-nicola.html">10. IME連動とNICOLA</a></li>
+<li class="current"><a href="10-ime-nicola.html" aria-current="page">10. IME連動とNICOLA</a></li>
 <li><a href="11-helper-apprules.html">11. ヘルパー動作とアプリ別レイヤー</a></li>
 <li><a href="12-recipes.html">12. キーリマップ設定の例</a></li>
 <li><a href="13-settings.html">13. 設定ダイアログ</a></li>
@@ -35,10 +36,10 @@
 </ol>
 
 </nav>
-<main>
-<div class="pagehead">かさね1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../en/10-ime-nicola.html">English</a></div>
+<main id="content" tabindex="-1">
+<div class="pagehead">かさね1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../en/10-ime-nicola.html" lang="en" hreflang="en">English</a></div>
 <h1 id="ime-nicola">10. IME 連動とNICOLA</h1>
-<nav class="pagetoc"><p class="pagetoc-title">この章の内容</p>
+<nav class="pagetoc" id="pagetoc" aria-label="この章の内容"><p class="pagetoc-title">この章の内容</p>
 <ul>
 <li><a href="#ime-layer">IME に合わせてレイヤーを切り替える</a><ul><li><a href="#ime-1">IME の状態の取得方法</a></li><li><a href="#ime-2">IME の切り替え方</a></li></ul></li>
 <li><a href="#nicola">NICOLA（親指シフト）</a><ul><li><a href="#nicola-table">表を編集する</a></li><li><a href="#nicola-ime-link">IME 連動（NICOLA）</a></li><li><a href="#enter-space">例: 無変換と変換を Enter と Space にする</a></li></ul></li>
@@ -51,7 +52,7 @@
 <p><a id="ime-layer"></a></p>
 <h2 id="ime">IME に合わせてレイヤーを切り替える</h2>
 <p>IME の ON と OFF に合わせて、選んだレイヤーを自動で有効にします。IME が OFF になると、無効にします。NICOLA を使わなくても使えます。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>項目</th>
@@ -80,12 +81,12 @@
 <td>選んでいる対象の設定を消す。そのキーボードに設定がないときは、共通の設定に従う</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>有効にしたレイヤーは、キーボード側の <code>TG</code> などのレイヤーと、OR で重なります。</p>
 <p>前面のウィンドウの IME の状態が取れないとき（管理者として動いているウィンドウなど）は、直前の状態を保ちます。</p>
 <h3 id="ime-1">IME の状態の取得方法</h3>
 <p>IME の状態を読む方法を、<strong>IME の状態の取得方法</strong> で選びます。IME 連動のほか、ヘルパー動作の IME 操作（<a href="11-helper-apprules.html#helper-ime">IME の ON/OFF</a>）も、この方法で状態を読みます。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>方法</th>
@@ -106,7 +107,7 @@
 <td>TSF を先に読み、取れないときは IMM32 で読む。DLL が入るのは上と同じ</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>IMM32 では、次のアプリで状態が取れないか、追従しません。そのようなアプリが前面のときは、直前の状態を保ちます。</p>
 <ul>
 <li>設定アプリなど、一部のストアアプリ（値が固定されている）</li>
@@ -118,7 +119,7 @@
 </blockquote>
 <h3 id="ime-2">IME の切り替え方</h3>
 <p>ヘルパー動作で IME を ON/OFF にする方法を、<strong>IME の切り替え方</strong> で選びます。<code>ime</code> の手順と、文字列の入力の「入力の間だけ IME を OFF」に効きます。IME 連動（レイヤーを有効にする・無効にする）には関係しません。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>選択</th>
@@ -147,9 +148,10 @@
 <td>キーを送らない</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>その下の <strong>IME のキーの送り方</strong> で、IME を切り替えるキーをドライバ経由で送るか、SendInput で送るかを選べます（既定は自動。トレイが管理者として動いているときだけドライバ経由）。</p>
 <p>詳しい動きは <a href="11-helper-apprules.html#helper-ime">ヘルパー動作とアプリ別レイヤー</a> にあります。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="nicola">NICOLA（親指シフト）</h2>
 <p>親指シフトを使う設定です。IME 連動のタブを下へスクロールした部分にあります。</p>
 <p><img src="../img/ja/nicola-section.png" alt="NICOLA" /></p>
@@ -186,7 +188,7 @@
 <p>親指キーの単独打鍵（<code>thumbLeftTap</code>、<code>thumbRightTap</code>。Enter や Space など）は、適用のときに、NICOLA のレイヤーのキー割り当てとして自動で足されます。Ctrl や Shift を押している間は、NICOLA の判定が行われず、この割り当てが使われます。キー割り当てが 1 つもなくても、NICOLA は動きます。</p>
 <h3 id="enter-space">例: 無変換と変換を Enter と Space にする</h3>
 <p>親指シフトの親指キーに、無変換と変換を使い、IME に合わせて切り替える例です。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>操作</th>
@@ -215,7 +217,7 @@
 <td>Ctrl+Enter、Shift+Space など</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <ol>
 <li>NICOLA の部分で <strong>この設定を使う</strong> を選び、<strong>nicola.json を読み込む...</strong> で、インストール先の <code>samples\nicola-enter-space.json</code> を選びます。親指キーの単独打鍵が Enter と Space になります。JIS かな入力のときは、<strong>表を編集...</strong> で、IME の入力方式を合わせます。<strong>IME 連動</strong> にチェックが入っていることを確かめて、<strong>OK</strong> を押します。</li>
 <li>Windows の設定で、無変換キーを「IME-オン」にします（Microsoft IME の「キーとタッチのカスタマイズ」。画面の名前は、Windows の版で少し違います）。IME が OFF のときは NICOLA が働かないので、無変換が IME に届いて、IME が ON になります。変換キーも「IME-オン」になっている場合は、「変換」に戻しておくと、変換を変換のまま使えます。</li>
@@ -223,6 +225,8 @@
 <li>トレイの kasane が動いていることを確かめます。</li>
 </ol>
 <p>親指キーの単独打鍵は、同時打鍵の判定時間（既定は 100ms）が過ぎるか、離したときに確定します。</p>
+
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 
 <div class="pager"><a href="09-advanced.html">← 9. マクロ・コンボ・タップダンス・キー置換</a><a href="11-helper-apprules.html">11. ヘルパー動作とアプリ別レイヤー →</a></div>
 </main>

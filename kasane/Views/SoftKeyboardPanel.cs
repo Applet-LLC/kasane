@@ -48,11 +48,13 @@ public sealed class SoftKeyboardPanel : StackPanel
             current = _layoutFiles.Count - 1;
         }
         var header = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 6) };
-        header.Children.Add(new TextBlock { Text = Loc.T("配列:", "Layout:"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) });
+        var layoutLabel = new TextBlock { Text = Loc.T("配列:", "Layout:"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
+        header.Children.Add(layoutLabel);
+        System.Windows.Automation.AutomationProperties.SetLabeledBy(_layoutCombo, layoutLabel);
         header.Children.Add(_layoutCombo);
         header.Children.Add(new TextBlock
         {
-            Text = Loc.T("キーをクリックして選びます", "Click a key to select it"),
+            Text = Loc.T("キーを選びます(矢印キーで移動、Enter で決定)", "Select a key (arrow keys to move, Enter to choose)"),
             ToolTip = Loc.T("キーコードの名前は、US 配列が基準です", "Key code names are based on the US layout"),
             Foreground = AppTheme.Palette.SubText, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0),
         });
@@ -69,6 +71,8 @@ public sealed class SoftKeyboardPanel : StackPanel
             if (slot.DefaultKeycode == null) return;
             _selected = slot;
             _canvas.Render(_canvas.Layout, VisualFor); // 選択の強調を描き直す
+            _canvas.FocusSlot(slot);                   // 描き直しでフォーカスが失われるので、同じキーへ戻す
+            A11y.Announce(_canvas, Loc.T($"{slot.Description} を選びました", $"Selected {slot.Description}"));
             KeySelected?.Invoke(slot.DefaultKeycode);
         };
         _layoutCombo.SelectionChanged += (_, _) => LoadSelectedLayout();
@@ -106,12 +110,24 @@ public sealed class SoftKeyboardPanel : StackPanel
         bool selectable = slot.DefaultKeycode != null;
         bool selected = _selected != null && _selected.Index == slot.Index;
         Brush bg = selected ? SelectedBrush : KeyboardCanvas.DefaultKeyBrush;
+        string legend = slot.MainLegend.Length > 0 ? slot.MainLegend : slot.PrintedLabel;
         return new KeyVisual(
-            slot.MainLegend.Length > 0 ? slot.MainLegend : slot.PrintedLabel,
+            selected ? "✓ " + legend : legend, // 選択中は、色と枠に加えて、✓ でも示す
             bg,
             selected ? AppTheme.Palette.KeySelectedBorder : KeyboardCanvas.DefaultBorderBrush,
             selected ? 2 : 1,
             selectable ? slot.DefaultKeycode : slot.Description,
-            selectable ? null : AppTheme.Palette.KeyDisabledText);
+            selectable ? null : AppTheme.Palette.KeyDisabledText,
+            null,
+            selected ? Loc.T($"{slot.Description}（選択中）", $"{slot.Description} (selected)")
+                : selectable ? slot.Description : Loc.T($"{slot.Description}（選べません）", $"{slot.Description} (not selectable)"));
+    }
+
+    /// <summary>選択中のキー（なければ最初のキー）へフォーカスを置く。画面を開いたときの初期フォーカスに使う。</summary>
+    public void FocusFirst()
+    {
+        var layout = _canvas.Layout;
+        if (layout == null || layout.Slots.Count == 0) return;
+        _canvas.FocusSlot(_selected ?? layout.Slots[0]);
     }
 }

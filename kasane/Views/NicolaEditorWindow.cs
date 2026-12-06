@@ -87,14 +87,14 @@ public sealed class NicolaEditorWindow : Window
         detail.Children.Add(keyButtons);
         detail.Children.Add(_validation);
 
-        var ok = new Button { Name = "OkButton", Content = "OK", IsDefault = true, Width = 90 };
+        var ok = new Button { Name = "OkButton", Content = "OK", IsDefault = true, MinWidth = 90 };
         ok.Click += (_, _) =>
         {
             if (Validate()) { Result = _def; DialogResult = true; }
         };
         var okCancel = new StackPanel { Orientation = Orientation.Horizontal };
         okCancel.Children.Add(ok);
-        okCancel.Children.Add(new Button { Name = "CancelButton", Content = Loc.T("キャンセル", "Cancel"), IsCancel = true, Width = 90 });
+        okCancel.Children.Add(new Button { Name = "CancelButton", Content = Loc.T("キャンセル", "Cancel"), IsCancel = true, MinWidth = 90 });
         var buttons = new DockPanel { Margin = new Thickness(0, 8, 0, 0), LastChildFill = false };
         var help = HelpButton.Create(HelpTopics.NicolaTable);
         DockPanel.SetDock(help, Dock.Left);
@@ -170,10 +170,15 @@ public sealed class NicolaEditorWindow : Window
         var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 3, 0, 3) };
         foreach (var (label, input) in items)
         {
+            TextBlock? labelBlock = null;
             if (label.Length > 0)
-                row.Children.Add(new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0), MinWidth = 70, ToolTip = input.ToolTip });
+            {
+                labelBlock = new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0), MinWidth = 70, ToolTip = input.ToolTip };
+                row.Children.Add(labelBlock);
+            }
             input.Margin = new Thickness(0, 0, 16, 0);
             row.Children.Add(input);
+            if (labelBlock != null) A11y.BindLabel(labelBlock, input);
         }
         return row;
     }

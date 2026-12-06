@@ -159,6 +159,7 @@ public partial class KeyAssignDialog : Window
 
     private void ShowCategory(string name)
     {
+        A11y.Announce(CategoryContent, Loc.T($"カテゴリ: {name}", $"Category: {name}"));
         var cat = KeycodeCatalog.Categories.FirstOrDefault(c => c.Name == name);
         _noAssignPanel = cat == null && (name == CatCombo || name == CatKeyOverride);
         CategoryContent.Content = cat != null ? CategoryKeys(cat) : name switch
@@ -224,7 +225,7 @@ public partial class KeyAssignDialog : Window
     {
         var list = Id(new ListBox { Height = 110, Margin = new Thickness(0, 4, 0, 0) }, listId);
         foreach (var (_, text) in rows) list.Items.Add(text);
-        var open = Id(new Button { Content = Loc.T("開く...", "Open..."), Width = 90, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0) }, openId);
+        var open = Id(new Button { Content = Loc.T("開く...", "Open..."), MinWidth = 90, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0) }, openId);
         void Open()
         {
             int i = list.SelectedIndex;
@@ -313,10 +314,10 @@ public partial class KeyAssignDialog : Window
                 {
                     Text = $"{KeycodeCatalog.ShortName(kc)}\n{kc}",
                     TextAlignment = TextAlignment.Center,
-                    FontSize = 11,
+                    FontSize = 12,
                 },
-                Width = 96,
-                Height = 44,
+                MinWidth = 96,
+                MinHeight = 44,
                 ToolTip = kc,
             }, $"KeycodeButton_{kc}"); // 例: KeycodeButton_KC_A
             b.Click += (_, _) => TxtToken.Text = WithCheckedMods(kc);
@@ -343,6 +344,7 @@ public partial class KeyAssignDialog : Window
         if (_capture.IsActive) { _capture.Cancel(); return; }
         BtnCapture.Content = Loc.T("キーを押してください…", "Press a key...");
         _capture.Start();
+        A11y.Announce(BtnCapture, Loc.T("キーを押してください。Esc で中止", "Press a key. Esc to cancel"));
     }
 
     protected override void OnDeactivated(EventArgs e)
@@ -507,9 +509,9 @@ public partial class KeyAssignDialog : Window
         Fill(_prefill.HelperId);
         panel.Children.Add(list);
 
-        var assign = Id(new Button { Content = Loc.T("選んだ動作を割り当てる", "Assign selected action"), Width = 190, Margin = new Thickness(0, 0, 8, 0) }, "AssignHelperButton");
-        var edit = Id(new Button { Content = Loc.T("編集...", "Edit..."), Width = 90, Margin = new Thickness(0, 0, 8, 0) }, "EditHelperActionButton");
-        var create = Id(new Button { Content = Loc.T("新しい動作...", "New action..."), Width = 120 }, "NewHelperActionButton");
+        var assign = Id(new Button { Content = Loc.T("選んだ動作を割り当てる", "Assign selected action"), MinWidth = 190, Margin = new Thickness(0, 0, 8, 0) }, "AssignHelperButton");
+        var edit = Id(new Button { Content = Loc.T("編集...", "Edit..."), MinWidth = 90, Margin = new Thickness(0, 0, 8, 0) }, "EditHelperActionButton");
+        var create = Id(new Button { Content = Loc.T("新しい動作...", "New action..."), MinWidth = 120 }, "NewHelperActionButton");
         void Assign()
         {
             if (list.SelectedIndex >= 0 && list.SelectedIndex < items.Count) TxtToken.Text = $"HLP({items[list.SelectedIndex].Action.Id})";
@@ -575,8 +577,8 @@ public partial class KeyAssignDialog : Window
         Fill();
         section.Children.Add(list);
 
-        var assign = Id(new Button { Content = Loc.T("選んだトリガーのキーを割り当てる", "Assign selected trigger's key"), Width = 240, Margin = new Thickness(0, 0, 8, 0) }, "AssignTriggerButton");
-        var create = Id(new Button { Content = Loc.T("新しいトリガー...", "New trigger..."), Width = 140 }, "NewTriggerButton");
+        var assign = Id(new Button { Content = Loc.T("選んだトリガーのキーを割り当てる", "Assign selected trigger's key"), MinWidth = 240, Margin = new Thickness(0, 0, 8, 0) }, "AssignTriggerButton");
+        var create = Id(new Button { Content = Loc.T("新しいトリガー...", "New trigger..."), MinWidth = 140 }, "NewTriggerButton");
         void Assign()
         {
             if (list.SelectedIndex < 0 || list.SelectedIndex >= items.Count) return;
@@ -723,8 +725,10 @@ public partial class KeyAssignDialog : Window
         foreach (var (label, input) in new[] { a, b })
         {
             var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 0, 2) };
-            row.Children.Add(new TextBlock { Text = label, Width = 90, VerticalAlignment = VerticalAlignment.Center, ToolTip = tip });
+            var labelBlock = new TextBlock { Text = label, MinWidth = 90, VerticalAlignment = VerticalAlignment.Center, ToolTip = tip };
+            row.Children.Add(labelBlock);
             row.Children.Add(input);
+            A11y.BindLabel(labelBlock, input);
             panel.Children.Add(row);
         }
         var set = Id(new Button { Content = Loc.T("キーコード欄に入れる", "Insert into key code"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(90, 8, 0, 0) }, "InsertButton");
@@ -878,7 +882,21 @@ public partial class KeyAssignDialog : Window
         TxtValidation.Foreground = StatusStyle.Brush(kind);
         TxtValidation.Text = text;
         TokenFrame.BorderBrush = kind == StatusKind.Error ? AppTheme.Palette.ErrorText : System.Windows.Media.Brushes.Transparent;
+
+        // スクリーンリーダー: 記号は読ませず、種類を語で本文に含める。変わったら（Assertive で）通知し、赤枠のときは入力欄にもエラー文を持たせる。
+        A11y.SetDecorative(TxtValidationIcon);
+        A11y.SetLive(TxtValidation, assertive: true);
+        string spoken = StatusStyle.Spoken(kind, text);
+        System.Windows.Automation.AutomationProperties.SetName(TxtValidation, spoken);
+        System.Windows.Automation.AutomationProperties.SetHelpText(TokenFrame, kind == StatusKind.Error ? spoken : "");
+        if (text.Length > 0 && spoken != _lastSpokenValidation)
+        {
+            _lastSpokenValidation = spoken;
+            A11y.Announce(TxtValidation, spoken, kind == StatusKind.Error ? A11yKind.Error : kind == StatusKind.Warn ? A11yKind.Warn : A11yKind.Info);
+        }
     }
+
+    private string _lastSpokenValidation = "";
 
     private void BtnOk_Click(object sender, RoutedEventArgs e) => Confirm();
 

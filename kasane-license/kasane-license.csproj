@@ -18,6 +18,7 @@
     <StartupObject>KasaneLicense.App</StartupObject>
     <Platforms>AnyCPU;x64</Platforms>
     <ApplicationIcon>..\kasane\Resources\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
 
   <ItemGroup>
@@ -26,6 +27,7 @@
     <Compile Include="..\kasane\Model\ColorMode.cs" Link="Shared\ColorMode.cs" />
     <Compile Include="..\kasane\Model\UiLanguage.cs" Link="Shared\UiLanguage.cs" />
     <Compile Include="..\kasane\Views\AppTheme.cs" Link="Shared\AppTheme.cs" />
+    <Compile Include="..\kasane\Views\A11y.cs" Link="Shared\A11y.cs" />
     <Page Include="..\kasane\Themes\Dark.xaml" Link="Themes\Dark.xaml" />
   </ItemGroup>
 

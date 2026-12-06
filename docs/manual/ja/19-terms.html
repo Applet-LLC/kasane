@@ -7,8 +7,9 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#content">本文へ移動</a>
 <div class="layout">
-<nav class="toc">
+<nav class="toc" aria-label="章の一覧">
 <a class="brand" href="index.html">かさね ヘルプ</a>
 <ol>
 <li><a href="index.html">はじめに</a></li>
@@ -30,16 +31,16 @@
 <li><a href="16-reference.html">16. トラブル対応、既知の制限など</a></li>
 <li><a href="17-keymaptool.html">17. KeymapTool とサンプル</a></li>
 <li><a href="18-readme.html">18. README、来歴</a></li>
-<li class="current"><a href="19-terms.html">19. 使用許諾</a></li>
+<li class="current"><a href="19-terms.html" aria-current="page">19. 使用許諾</a></li>
 <li><a href="20-third-party.html">20. サードパーティノーティス</a></li>
 </ol>
 
 </nav>
-<main>
-<div class="pagehead">かさね1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../en/19-terms.html">English</a></div>
+<main id="content" tabindex="-1">
+<div class="pagehead">かさね1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../en/19-terms.html" lang="en" hreflang="en">English</a></div>
 <h1 id="section">19. 使用許諾</h1>
 <p>かさねの使用許諾契約書は、インストール先の直下にあります。インストーラーの画面に表示されるものと同じ内容です。リンクをクリックすると、テキストファイル（UTF-8）が Windows の既定のアプリ（メモ帳など）で開きます。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>ファイル</th>
@@ -56,7 +57,7 @@
 <td>英語の使用許諾契約書です</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>同じ内容の RTF 形式（<code>License.ja-JP.rtf</code>、<code>License.en-US.rtf</code>）も、同じフォルダにあります。</p>
 <p>かさねに含まれる、他の作者のソフトウェアのライセンスは、<a href="20-third-party.html">20. サードパーティノーティス</a>にあります。</p>
 

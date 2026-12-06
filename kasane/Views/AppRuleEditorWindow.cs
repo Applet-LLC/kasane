@@ -53,7 +53,7 @@ public sealed class AppRuleEditorWindow : Window
         _matchPanel.Children.Add(Row("NodokaClass", _nodokaClass, Loc.T("正規表現(のどかの window と同じ文字列)", "Regular expression (same string as Nodoka's window)")));
         _matchPanel.Children.Add(Row("NodokaTitle", _nodokaTitle, Loc.T("正規表現(のどかの window と同じ文字列)", "Regular expression (same string as Nodoka's window)")));
         _matchPanel.Children.Add(_nodokaOr);
-        var pick = new Button { Name = "PickWindowButton", Content = Loc.T("実行中のアプリから選ぶ...", "Choose from running apps..."), Width = 190, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0) };
+        var pick = new Button { Name = "PickWindowButton", Content = Loc.T("実行中のアプリから選ぶ...", "Choose from running apps..."), MinWidth = 190, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0) };
         pick.Click += (_, _) => PickWindow();
         _matchPanel.Children.Add(pick);
         panel.Children.Add(new GroupBox { Header = Loc.T("条件", "Conditions"), Content = _matchPanel, Margin = new Thickness(0, 8, 0, 0), Padding = new Thickness(8) });
@@ -73,11 +73,11 @@ public sealed class AppRuleEditorWindow : Window
         panel.Children.Add(new GroupBox { Header = Loc.T("そのときの動作", "Action"), Content = actionPanel, Margin = new Thickness(0, 8, 0, 0), Padding = new Thickness(8) });
         panel.Children.Add(_status);
 
-        var ok = new Button { Name = "OkButton", Content = "OK", IsDefault = true, Width = 90 };
+        var ok = new Button { Name = "OkButton", Content = "OK", IsDefault = true, MinWidth = 90 };
         ok.Click += (_, _) => { if (TryBuild(out var built, out var errors)) { Result = built; DialogResult = true; } else Show(errors); };
         var okCancel = new StackPanel { Orientation = Orientation.Horizontal };
         okCancel.Children.Add(ok);
-        okCancel.Children.Add(new Button { Name = "CancelButton", Content = Loc.T("キャンセル", "Cancel"), IsCancel = true, Width = 90 });
+        okCancel.Children.Add(new Button { Name = "CancelButton", Content = Loc.T("キャンセル", "Cancel"), IsCancel = true, MinWidth = 90 });
         var buttons = new DockPanel { Margin = new Thickness(0, 8, 0, 0), LastChildFill = false };
         var help = HelpButton.Create(HelpTopics.AppRules);
         DockPanel.SetDock(help, Dock.Left);
@@ -155,8 +155,7 @@ public sealed class AppRuleEditorWindow : Window
 
     private void Show(List<string> errors)
     {
-        _status.Foreground = errors.Count == 0 ? AppTheme.Palette.OkText : AppTheme.Palette.ErrorText;
-        _status.Text = errors.Count == 0 ? "OK" : string.Join("\n", errors);
+        StatusStyle.ShowMessage(null, _status, errors.Count == 0 ? StatusKind.Ok : StatusKind.Error, errors.Count == 0 ? "OK" : string.Join("\n", errors));
     }
 
     private void PickWindow()
@@ -174,9 +173,11 @@ public sealed class AppRuleEditorWindow : Window
     private static StackPanel Row(string label, UIElement input, string? help = null)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 3, 0, 3) };
-        row.Children.Add(new TextBlock { Text = label, Width = 110, VerticalAlignment = VerticalAlignment.Center, ToolTip = help });
+        var labelBlock = new TextBlock { Text = label, MinWidth = 110, VerticalAlignment = VerticalAlignment.Center, ToolTip = help };
+        row.Children.Add(labelBlock);
         if (help != null && input is FrameworkElement fe) fe.ToolTip ??= help;
         row.Children.Add(input);
+        A11y.BindLabel(labelBlock, input);
         return row;
     }
 }

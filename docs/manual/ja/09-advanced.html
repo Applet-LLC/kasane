@@ -7,8 +7,9 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#content">本文へ移動</a>
 <div class="layout">
-<nav class="toc">
+<nav class="toc" aria-label="章の一覧">
 <a class="brand" href="index.html">かさね ヘルプ</a>
 <ol>
 <li><a href="index.html">はじめに</a></li>
@@ -20,7 +21,7 @@
 <li><a href="06-calibration.html">6. キャリブレーション</a></li>
 <li><a href="07-emergency.html">7. 緊急解除</a></li>
 <li><a href="08-key-assign.html">8. キーの割り当て</a></li>
-<li class="current"><a href="09-advanced.html">9. マクロ・コンボ・タップダンス・キー置換</a></li>
+<li class="current"><a href="09-advanced.html" aria-current="page">9. マクロ・コンボ・タップダンス・キー置換</a></li>
 <li><a href="10-ime-nicola.html">10. IME連動とNICOLA</a></li>
 <li><a href="11-helper-apprules.html">11. ヘルパー動作とアプリ別レイヤー</a></li>
 <li><a href="12-recipes.html">12. キーリマップ設定の例</a></li>
@@ -35,10 +36,10 @@
 </ol>
 
 </nav>
-<main>
-<div class="pagehead">かさね1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../en/09-advanced.html">English</a></div>
+<main id="content" tabindex="-1">
+<div class="pagehead">かさね1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../en/09-advanced.html" lang="en" hreflang="en">English</a></div>
 <h1 id="section">9. マクロ・コンボ・タップダンス・キー置換</h1>
-<nav class="pagetoc"><p class="pagetoc-title">この章の内容</p>
+<nav class="pagetoc" id="pagetoc" aria-label="この章の内容"><p class="pagetoc-title">この章の内容</p>
 <ul>
 <li><a href="#editors-common">編集画面の共通の操作</a><ul><li><a href="#list-ops">削除・複製・並べ替え</a></li><li><a href="#section-3">定義を無効にする</a></li></ul></li>
 <li><a href="#macro">マクロ</a><ul><li><a href="#macron">MACRO(n) を入れる</a></li></ul></li>
@@ -48,7 +49,7 @@
 </ul></nav>
 
 <p>エディタの画面下の <strong>マクロ...</strong>、<strong>コンボ...</strong>、<strong>タップダンス...</strong>、<strong>キー置換...</strong> で、複雑な動作を作ります。この 4 つの動作は、ドライバが処理するので、トレイが動いていなくても効きます。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>機能</th>
@@ -73,14 +74,14 @@
 <td>修飾キーとキーの組み合わせを、別のキーや動作に置き換える。最大 128 個（0〜127）</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>設定ダイアログの「機能」タブで、使わない機能を OFF にできます（<a href="13-settings.html">13. 設定ダイアログ</a>）。OFF にしても、定義の中身は消えません。</p>
 <p>キーボード図のキーから始めることもできます。キーの割り当ての画面の <strong>コンボ</strong>、<strong>キー置換</strong>、<strong>マクロ / タップダンス</strong> か、キーの右クリックのメニューで、そのキーに関わる定義を開いたり、そのキーを入れた定義を作ったりできます（<a href="08-key-assign.html#combo-keyoverride">8. キーの割り当て</a>）。</p>
 <p><a id="editors-common"></a></p>
 <h2 id="section-1">編集画面の共通の操作</h2>
 <p>4 つの編集画面は、すべて同時に開いたまま使えます。画面は少しずつずらして開きます。同じ画面をもう一度開こうとすると、開いている画面が前に出ます。</p>
 <p>画面の下のボタンは、左から次のとおりです。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>ボタン</th>
@@ -101,14 +102,14 @@
 <td>反映せずに閉じる。Esc も同じ</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>適用</strong> も <strong>OK</strong> も押さずに閉じると、その画面の編集内容は捨てられます。変更をキーボードに送るには、そのあとエディタで <strong>キーボードに適用(ON)</strong> を押します。</p>
 <p>左の一覧には、<code>番号: 名前 — 中身</code> の形で定義が並びます。右側の先頭の <strong>名前（任意）</strong> 欄に、わかりやすい名前を付けられます。名前は、画面の表示とエクスポートのファイルだけに使われ、動作には関係しません。中身が空の番号にも、名前だけ付けておけます。名前だけの番号は未使用のままで、中身を入れるまで、キーボードには適用されません。</p>
 <p>キーコードの欄の右の <strong>×</strong> を押すと、その欄が空になります。</p>
 <p><a id="list-ops"></a></p>
 <h3 id="section-2">削除・複製・並べ替え</h3>
 <p>一覧の下のボタンで、右側に出している番号を操作します。どれも、<strong>適用</strong> か <strong>OK</strong> を押すまで、プロジェクトには入りません。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>ボタン</th>
@@ -129,14 +130,14 @@
 <td>1 つ前・後の番号と入れ替える。コンボとキー置換だけ</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <ul>
 <li>マクロとタップダンスは、キーに <code>MACRO(n)</code>、<code>TAPDANCE(n)</code> と番号で割り当てるので、番号を動かせません。削除しても、後ろの番号は詰めません。並べ替えのボタンも出ません。</li>
 <li>コンボとキー置換は、ほかから番号で使われないので、削除すると後ろの番号が 1 つずつ前に詰まります。キー置換は、番号の小さいものから順に照合するので、並べ替えで優先する順を変えられます。</li>
 <li>複製したコンボは、元と同じキーを使うので、無効にしてあります。キーを変えてから、<strong>無効にする</strong> のチェックを外してください。</li>
 </ul>
 <p>マクロとタップダンスを削除するとき、その番号を使っている場所があれば、確認の画面に一覧が出ます。調べるのは、キーマップの全レイヤー、コンボの出力、タップダンスの各欄、キー置換の置き換え先です。<strong>使っている場所の割り当ても外す</strong>（既定でオン）のままにすると、次のように外します。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>使っている場所</th>
@@ -157,7 +158,7 @@
 <td>その定義を無効にする（中身は残す）</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>チェックを外すと、使っている場所はそのまま残り、そのキーを押しても何も起きなくなります。ヘルパー動作の削除も、同じ確認の画面を使います（<a href="11-helper-apprules.html">11. ヘルパー動作とアプリ別レイヤー</a>）。</p>
 <h3 id="section-3">定義を無効にする</h3>
 <p>書いた内容は残したまま、キーボードには適用したくないときは、右側の <strong>無効にする</strong> にチェックを付けます。一覧の行には <code>[無効]</code> と出ます。チェックを外せば、また適用されます。</p>
@@ -170,6 +171,7 @@
 <li>エディタの画面下のボタンは、無効の数も表します（<code>マクロ(2・無効1)...</code>）。無効のコンボとキー置換には、キーボード図の <strong>C</strong>・<strong>R</strong> の印が付きません。</li>
 <li>無効の指定は、設定ファイルとエクスポートのファイルに残ります。ドライバから設定を読み直すと、無効だった定義は戻りません（ドライバには入っていないため）。</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="macro"></a></p>
 <h2 id="section-4">マクロ</h2>
 <p><strong>マクロ...</strong> で、順に打つキーの列を作ります。作ったマクロは、キーに <code>MACRO(n)</code> を割り当てて動かします。</p>
@@ -187,6 +189,7 @@
 <li>マクロの画面を開いたままにして、ほかの画面の入れたい入力欄を一度クリックし、マクロの画面の一覧の行をダブルクリックする方法もあります。<strong>他の画面の入力欄に MACRO(n) を入れる</strong> のボタンでも同じです。最後にクリックした入力欄に入ります。</li>
 <li>入れ忘れないように、次の 2 つの工夫があります。マクロの内容を変えて、まだ入れていないとき（入れ先の入力欄をクリックしてあり、その欄に <code>MACRO(n)</code> が入っていないとき）、<strong>他の画面の入力欄に MACRO(n) を入れる</strong> のボタンが、太字と色つきで目立ちます。その状態で <strong>OK</strong> を押すと、「入れてから閉じますか?」と聞かれます。<strong>はい</strong> で入れて閉じ、<strong>いいえ</strong> で入れずに閉じ、<strong>キャンセル</strong> で閉じずに戻ります。タップダンスの画面の <code>TAPDANCE(n)</code> も同じです。</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="combo"></a></p>
 <h2 id="section-5">コンボ</h2>
 <p><strong>コンボ...</strong> で、2 つのキーの同時押しに、別のキーを割り当てます。</p>
@@ -199,6 +202,7 @@
 <li>コンボの対象のキーには、キーボード図で C の印が付きます。</li>
 <li>同時押しと見なす時間（ComboTerm）は、設定ダイアログの「タイミング」タブで変えられます。</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="tapdance"></a></p>
 <h2 id="section-6">タップダンス</h2>
 <p><strong>タップダンス...</strong> で、<strong>1回タップ</strong>、<strong>長押し</strong>、<strong>2回タップ</strong>、<strong>3回タップ</strong> に、それぞれ別の動作を割り当てます。各欄の右に、<strong>押して入力</strong>、<strong>選ぶ...</strong>、<strong>マクロ...</strong> のボタンがあります。作ったタップダンスは、キーに <code>TAPDANCE(n)</code> を割り当てて動かします。</p>
@@ -212,11 +216,12 @@
 <li>タップの間隔と長押しの判定の時間（TapDanceTerm）は、設定ダイアログの「タイミング」タブで変えられます。</li>
 <li>タップダンスの画面でも、一覧の行のダブルクリック（または <strong>キーの割り当て画面の入力欄に TAPDANCE(n) を入れる</strong> のボタン）で、キー割り当ての画面のキーコード欄に <code>TAPDANCE(n)</code> が入ります。<code>TAPDANCE(n)</code> は、キーに割り当てる動作なので、入れ先は、キー割り当ての画面のキーコード欄だけです。</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="key-override"></a></p>
 <h2 id="section-7">キー置換</h2>
 <p><strong>キー置換...</strong> で、修飾キーとキーの組み合わせを、別のキーに置き換えます。<strong>修飾キー</strong>、<strong>キー</strong>、<strong>置き換え先</strong> の 3 つを入れます。修飾キーは、<code>MOD_LCTL|MOD_LSFT</code> のように複数書けます。欄の右の <strong>Shift</strong>、<strong>Alt</strong>、<strong>Ctrl</strong>、<strong>Win</strong> のチェックでも入れられます（チェックと欄は連動します。チェックを付けると左側の修飾キーが入り、外すと左右とも消えます）。全部が押されているときに置き換わります（左右は区別しません）。</p>
 <p><img src="../img/ja/keyoverride-editor.png" alt="キー置換の編集" /></p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>例</th>
@@ -236,7 +241,7 @@
 <td>Shift+2 が @ になる</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <ul>
 <li><strong>キー</strong> は、レイヤーで切り替えたあとに出るキーで比べます。3 つの欄を全部空にすると、その番号は未使用になります。</li>
 <li>置き換えている間、条件の修飾キーは、一時的に離されます。置き換え先に <code>LSFT(KC_X)</code> のように書けば、その修飾キーは掛かります。</li>
@@ -268,7 +273,7 @@
 <li><p><strong>＋ 追加</strong> でレイヤー 3 を作ります（全部のキーが ▽ のままで構いません）。</p>
 </li>
 <li><p><strong>キー置換...</strong> を開き、次の 2 つを作ります。どちらも <strong>効くレイヤー</strong> は 3 だけにチェックを付けます。<strong>OK</strong> を押します。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>修飾キー</th>
@@ -291,7 +296,7 @@
 <td>3</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </li>
 <li><p><strong>設定...</strong> の <strong>アプリ別レイヤー</strong> タブで、exe が <code>EXCEL.EXE</code> のとき、レイヤー 3 を有効にする規則を足します（<a href="11-helper-apprules.html">11. ヘルパー動作とアプリ別レイヤー</a>）。</p>
 </li>
@@ -317,6 +322,8 @@
 <blockquote>
 <p>文字列や待ち(delay)、マウス操作を含む手順を、同じように Ctrl+F1 で出したいときは、ヘルパー動作のトリガーを使います（<a href="11-helper-apprules.html">11. ヘルパー動作とアプリ別レイヤー</a>）。ただし、トレイが動いている必要があります。</p>
 </blockquote>
+
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 
 <div class="pager"><a href="08-key-assign.html">← 8. キーの割り当て</a><a href="10-ime-nicola.html">10. IME連動とNICOLA →</a></div>
 </main>

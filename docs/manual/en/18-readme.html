@@ -7,8 +7,9 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 <div class="layout">
-<nav class="toc">
+<nav class="toc" aria-label="Chapters">
 <a class="brand" href="index.html">kasane Help</a>
 <ol>
 <li><a href="index.html">Introduction</a></li>
@@ -29,22 +30,22 @@
 <li><a href="15-backup-migrate.html">15. Backup and Migration</a></li>
 <li><a href="16-reference.html">16. Troubleshooting and Known Limitations</a></li>
 <li><a href="17-keymaptool.html">17. KeymapTool and Samples</a></li>
-<li class="current"><a href="18-readme.html">18. README and Background</a></li>
+<li class="current"><a href="18-readme.html" aria-current="page">18. README and Background</a></li>
 <li><a href="19-terms.html">19. Terms of Use</a></li>
 <li><a href="20-third-party.html">20. Third-Party Notices</a></li>
 </ol>
 
 </nav>
-<main>
-<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/18-readme.html">日本語</a></div>
+<main id="content" tabindex="-1">
+<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/18-readme.html" lang="ja" hreflang="ja">日本語</a></div>
 <h1 id="readme-and-background">18. README and Background</h1>
-<nav class="pagetoc"><p class="pagetoc-title">On this page</p>
+<nav class="pagetoc" id="pagetoc" aria-label="On this page"><p class="pagetoc-title">On this page</p>
 <ul>
 <li><a href="#history">Version history</a><ul><li><a href="#section">2026-12-04 1.03</a></li><li><a href="#section-1">2026-11-17 1.02</a></li><li><a href="#section-2">2026-11-10 1.01</a></li><li><a href="#section-3">2026-11-01 1.00</a></li></ul></li>
 </ul></nav>
 
 <p>The kasane README is directly under the installation folder. It explains how to use the installer, the system requirements, and the installation steps. When you click a link, it opens in the Windows default app (such as Notepad).</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>File</th>
@@ -61,7 +62,7 @@
 <td>The README in Japanese</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The installation steps are also in <a href="01-install.html">1. Installation</a> of this help, with screenshots.</p>
 <p><a id="history"></a></p>
 <h2 id="version-history">Version history</h2>
@@ -167,6 +168,8 @@
 </ul>
 <h3 id="section-3">2026-11-01 1.00</h3>
 <p>First release.</p>
+
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 
 <div class="pager"><a href="17-keymaptool.html">← 17. KeymapTool and Samples</a><a href="19-terms.html">19. Terms of Use →</a></div>
 </main>

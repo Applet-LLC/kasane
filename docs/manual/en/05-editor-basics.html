@@ -7,8 +7,9 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 <div class="layout">
-<nav class="toc">
+<nav class="toc" aria-label="Chapters">
 <a class="brand" href="index.html">kasane Help</a>
 <ol>
 <li><a href="index.html">Introduction</a></li>
@@ -16,7 +17,7 @@
 <li><a href="02-uninstall.html">2. Uninstallation</a></li>
 <li><a href="03-license.html">3. License Activation</a></li>
 <li><a href="04-tray.html">4. Tray</a></li>
-<li class="current"><a href="05-editor-basics.html">5. Editor Basics</a></li>
+<li class="current"><a href="05-editor-basics.html" aria-current="page">5. Editor Basics</a></li>
 <li><a href="06-calibration.html">6. Calibration</a></li>
 <li><a href="07-emergency.html">7. Emergency Release</a></li>
 <li><a href="08-key-assign.html">8. Assigning Keys</a></li>
@@ -35,10 +36,10 @@
 </ol>
 
 </nav>
-<main>
-<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/05-editor-basics.html">日本語</a></div>
+<main id="content" tabindex="-1">
+<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/05-editor-basics.html" lang="ja" hreflang="ja">日本語</a></div>
 <h1 id="editor-basics">5. Editor Basics</h1>
-<nav class="pagetoc"><p class="pagetoc-title">On this page</p>
+<nav class="pagetoc" id="pagetoc" aria-label="On this page"><p class="pagetoc-title">On this page</p>
 <ul>
 <li><a href="#starting-the-editor">Starting the editor</a><ul><li><a href="#read-only-mode">Read-only mode</a></li><li><a href="#the-shared-settings-bar">The shared settings bar</a></li></ul></li>
 <li><a href="#editor-parts">The parts of the window</a><ul><li><a href="#title-bar">Title bar</a></li><li><a href="#status-indicators">The status marks in the status bar</a></li></ul></li>
@@ -68,10 +69,11 @@
 <p>If you select a keyboard other than the main one among keyboards whose sharing scope is &quot;Share across all keyboards&quot; or &quot;Share across the same model&quot;, a bar saying &quot;These settings are shared with &quot;(name of the main keyboard)&quot;.&quot; appears at the top of the window. The keyboard view shows the main keyboard's settings, and you cannot change the settings on this keyboard. Press <strong>Open &quot;(name of the main keyboard)&quot;</strong> on the bar to switch to the main keyboard, or press <strong>Make this the main keyboard</strong> (see &quot;Shared settings and the main keyboard&quot; in <a href="13-settings.html#scope-main">13. Settings Dialog</a>).</p>
 <p><img src="../img/en/editor-shared-banner.png" alt="The shared settings bar" /></p>
 <p><img src="../img/en/editor-main-admin.png" alt="The main window opened as administrator" /></p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="editor-parts"></a></p>
 <h2 id="the-parts-of-the-window">The parts of the window</h2>
 <p><img src="../img/en/editor-main-labeled.png" alt="The parts of the main window" /></p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>No.</th>
@@ -111,14 +113,14 @@
 <td>On the left, the status marks (driver state, not applied, read-only, editing); on the right, the result of an operation</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="title-bar">Title bar</h3>
 <p>The product name and the version are shown (for example, <code>kasane 1.03</code>). A <code>*</code> is added when there are unsaved changes.</p>
 <p><a id="status-indicators"></a></p>
 <h3 id="the-status-marks-in-the-status-bar">The status marks in the status bar</h3>
 <p>At the left of the status bar at the very bottom of the window, marks made of a colored dot and a short word are lined up. Hold the mouse over one to see a detailed explanation. When &quot;remapping happens even though it is OFF&quot; or &quot;I set it up but it has no effect&quot;, look here first.</p>
 <p><img src="../img/en/editor-statusbar.png" alt="The status marks in the status bar" /></p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Mark</th>
@@ -168,9 +170,10 @@
 <td>A macro or combo editing screen, or the key assignment screen, is open. While it is open, you cannot switch keyboards or layouts, import, or add or remove layers</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>To the right of the marks, the result of an operation is shown. The symbol at the start shows the kind. ℹ is information (it fades after a few seconds), ⚠ is a warning, and ✖ is an error. Warnings and errors stay until the next message appears.</p>
 <p>When an input has a mistake, ✖ is put at the start of the sentence and the border of the key code box turns red. In editing screens such as macros, ⚠ is put on the row with the numbered mistake.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="select-keyboard"></a></p>
 <h2 id="choosing-the-keyboard-to-configure">Choosing the keyboard to configure</h2>
 <p>From the <strong>Keyboard</strong> list, choose the keyboard you want to configure. Each row is shown in this order (items that do not exist are left out).</p>
@@ -183,9 +186,10 @@
 <li>One keyboard may appear on two or more rows of the list (rows whose hardware IDs differ only at the end). kasane treats each row as a separate keyboard, so set up your remaps on each row (&quot;Known limitations&quot; in <a href="16-reference.html">16. Troubleshooting and Known Limitations</a>).</li>
 <li>If the list shows only &quot;(Driver not connected: edit and export only)&quot;, the driver is not running or the license is not active. See <a href="16-reference.html">16. Troubleshooting and Known Limitations</a>.</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="checking-the-layout">Checking the layout</h2>
 <p>Check that <strong>Layout</strong> matches your keyboard.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Layout</th>
@@ -210,7 +214,7 @@
 <td>A numeric keypad alone (17 keys)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The first time, <code>JP109</code> or <code>US104</code> is selected to match the Windows display language. If it is wrong, change it. When you change it, a confirmation says that the assignments will be reset; press <strong>OK</strong>.</p>
 <p><a id="kle-import"></a></p>
 <h3 id="adding-a-layout-from-kle">Adding a layout from KLE</h3>
@@ -223,9 +227,10 @@
 </ol>
 <p><img src="../img/en/editor-kle.png" alt="KLE import" /></p>
 <p>You cannot use the same name as a bundled layout. If you save again with the same name, it is overwritten.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="swapping-keys">Swapping keys</h2>
 <p>As an example, set up the following swap.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Keyboard</th>
@@ -242,7 +247,7 @@
 <td>Caps Lock and left Ctrl</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>After checking that <strong>Layer</strong> is <code>0</code>, do the following for JIS.</p>
 <ol>
 <li>Click the <strong>Eisu (Caps Lock)</strong> key in the keyboard diagram.</li>
@@ -257,7 +262,7 @@
 <p><a id="keyboard-view"></a></p>
 <h3 id="reading-the-keyboard-diagram">Reading the keyboard diagram</h3>
 <p>The small characters at the upper left of a key are the key's legend, and the large characters in the center are the action currently assigned to the key. A key you have not changed is the same as its legend.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Color or mark</th>
@@ -310,7 +315,7 @@
 <td>A helper trigger key. Shown when the key that this key sends has a trigger (the <strong>Helper actions</strong> tab of Settings). Hold the mouse over it to see the trigger's contents</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>How the central character is decided, the symbols for keys with modifiers (such as <code>^C</code> and <code>⇧1</code>), and a list of the display for each key code are in <a href="08-key-assign.html#keycap-text">8. Assigning Keys</a>.</p>
 <p>The marks are lined up in the order M, D, C, R, H, T. Press <strong>Legend</strong> at the bottom of the window to see samples of the colors and marks. When you hold the mouse over a key, its contents are shown (for example, &quot;Key override 3: while holding MOD_LSFT → KC_Z&quot;).</p>
 <p><img src="../img/en/editor-legend.png" alt="The legend popup" /></p>
@@ -335,9 +340,10 @@ override 1 &quot;Ctrl-1&quot;: Ctrl+1  -&gt; Macro 0           : MOD_LCTL + KC_1
 <li>With <strong>Copy</strong> you can send it to the clipboard, and with <strong>Save...</strong> you can write it to a text file (UTF-8). You cannot edit in this window.</li>
 </ul>
 <p>You can also write it out from the command line, from saved settings (<code>kasane.exe --dump-text &lt;UniqId&gt; &lt;output&gt;</code>; see <a href="16-reference.html">16. Troubleshooting and Known Limitations</a>).</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="layers">Layers</h2>
 <p>Press <strong>+ Add</strong> to add a layer. If you assign <code>MO(1)</code> or the like to some key on layer 0, the assignments of layer 1 are used only while you hold that key. Right-click the layer list to see this menu.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Item</th>
@@ -358,12 +364,14 @@ override 1 &quot;Ctrl-1&quot;: Ctrl+1  -&gt; Macro 0           : MOD_LCTL + KC_1
 <td>Gives it an easy-to-recognize name (used only in the display and in exported files)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="applying">Applying</h2>
 <p>Press <strong>Apply to keyboard (ON)</strong> at the bottom of the window. When the status bar says &quot;Applied (ON). …&quot;, you are done. From that moment, the swap is in effect.</p>
 <p>The settings are stored in the driver, so basic key remapping, other than what is done by the helper, stays in effect even after you restart the PC. You do not need to keep kasane running.</p>
 <p><img src="../img/en/editor-applied.png" alt="Applied" /></p>
 <p>When &quot;Cannot apply&quot; appears, fix the reason shown and press it again. At that point, nothing about the keyboard's settings has changed.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="checking-that-it-works">Checking that it works</h2>
 <p>Open Notepad and check.</p>
 <p><strong>JIS (swapping Eisu and left Ctrl)</strong></p>
@@ -378,8 +386,9 @@ override 1 &quot;Ctrl-1&quot;: Ctrl+1  -&gt; Macro 0           : MOD_LCTL + KC_1
 <li>When you press left Ctrl, CapsLock is toggled. The lamp turns on and off.</li>
 </ul>
 <p>In both cases, right Ctrl and the other keys work as before.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="undoing">Undoing</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>What you want to do</th>
@@ -404,11 +413,13 @@ override 1 &quot;Ctrl-1&quot;: Ctrl+1  -&gt; Macro 0           : MOD_LCTL + KC_1
 <td>See <a href="02-uninstall.html">2. Uninstallation</a></td>
 </tr>
 </tbody>
-</table>
+</table></div>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="opening-help">Opening help</h2>
 <p>Press <strong>Help</strong> at the bottom of the window, or press F1, and this help opens in your browser. You can also open the same help from <strong>Help</strong> in the tray menu (<a href="04-tray.html">4. Tray</a>).</p>
 <p>Many screens have a <strong>?</strong> button at the lower left (or lower right). When you press it (or press F1), the section of this help that matches that screen (or the current tab or mode, if there is one) opens.</p>
 <p>This help is in the <code>manual</code> folder of the installation folder. Which browser opens is decided by the Windows setting (default apps). When the display language is English, the English help opens.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="saving-and-the-confirmation-when-you-close">Saving, and the confirmation when you close</h2>
 <p>The editor has no Save button. The settings you edited are saved automatically when you close kasane, when you switch to another keyboard, and when you press <strong>Apply to keyboard (ON)</strong> (for where they are saved, see <a href="15-backup-migrate.html">15. Backup and Migration</a>).</p>
 <p>When there are settings that are saved but not yet reflected on the keyboard, a confirmation appears when you close.</p>
@@ -421,6 +432,7 @@ override 1 &quot;Ctrl-1&quot;: Ctrl+1  -&gt; Macro 0           : MOD_LCTL + KC_1
 <p>The confirmation when started as administrator:</p>
 <p><img src="../img/en/editor-close-confirm-admin.png" alt="The confirmation when closing (administrator)" /></p>
 <p>When the saved settings cannot be read, or the layout cannot be found, kasane opens without using the saved settings. In this state it does not save automatically, and when you close or the like, it asks &quot;If you save, the saved settings will be replaced with this content. Save?&quot; This is so that you do not lose your original settings.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="limits-while-an-editing-window-is-open">Limits while an editing window is open</h2>
 <p>The editing windows for macros, combos, tap dances, key overrides, and key assignment are separate windows. You can keep any number of them open at the same time.</p>
 <p>While an editing window is open, you cannot do the following, so that the contents of the main window and the project do not get out of step. When you close all the editing windows, you can use them again.</p>
@@ -431,6 +443,8 @@ override 1 &quot;Ctrl-1&quot;: Ctrl+1  -&gt; Macro 0           : MOD_LCTL + KC_1
 <li>Adding and removing layers</li>
 </ul>
 <p>If an editing window is open when you try to close kasane, a confirmation appears.</p>
+
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 
 <div class="pager"><a href="04-tray.html">← 4. Tray</a><a href="06-calibration.html">6. Calibration →</a></div>
 </main>

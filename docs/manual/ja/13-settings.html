@@ -7,8 +7,9 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#content">本文へ移動</a>
 <div class="layout">
-<nav class="toc">
+<nav class="toc" aria-label="章の一覧">
 <a class="brand" href="index.html">かさね ヘルプ</a>
 <ol>
 <li><a href="index.html">はじめに</a></li>
@@ -24,7 +25,7 @@
 <li><a href="10-ime-nicola.html">10. IME連動とNICOLA</a></li>
 <li><a href="11-helper-apprules.html">11. ヘルパー動作とアプリ別レイヤー</a></li>
 <li><a href="12-recipes.html">12. キーリマップ設定の例</a></li>
-<li class="current"><a href="13-settings.html">13. 設定ダイアログ</a></li>
+<li class="current"><a href="13-settings.html" aria-current="page">13. 設定ダイアログ</a></li>
 <li><a href="14-import-export.html">14. インポート／エクスポート</a></li>
 <li><a href="15-backup-migrate.html">15. バックアップと移行</a></li>
 <li><a href="16-reference.html">16. トラブル対応、既知の制限など</a></li>
@@ -35,10 +36,10 @@
 </ol>
 
 </nav>
-<main>
-<div class="pagehead">かさね1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../en/13-settings.html">English</a></div>
+<main id="content" tabindex="-1">
+<div class="pagehead">かさね1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../en/13-settings.html" lang="en" hreflang="en">English</a></div>
 <h1 id="section">13. 設定ダイアログ</h1>
-<nav class="pagetoc"><p class="pagetoc-title">この章の内容</p>
+<nav class="pagetoc" id="pagetoc" aria-label="この章の内容"><p class="pagetoc-title">この章の内容</p>
 <ul>
 <li><a href="#general">全般</a><ul><li><a href="#section-2">トレイ</a></li><li><a href="#section-3">画面の色</a></li><li><a href="#section-4">表示言語</a></li></ul></li>
 <li><a href="#features">機能</a></li>
@@ -53,7 +54,7 @@
 
 <p>エディタの画面下の <strong>設定...</strong> で、タブ形式の設定ダイアログが開きます。</p>
 <p><img src="../img/ja/settings-general.png" alt="設定ダイアログ" /></p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>タブ</th>
@@ -133,9 +134,9 @@
 <td>この章</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>下の <strong>OK</strong> と <strong>キャンセル</strong> で閉じます。タブごとに、設定が反映されるタイミングが違います。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>タブ</th>
@@ -172,7 +173,7 @@
 <td>タブの中の <strong>保存する</strong> を押したとき（<strong>OK</strong> や <strong>キャンセル</strong> とは関係しない）</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><a id="general"></a></p>
 <h2 id="section-1">全般</h2>
 <p><img src="../img/ja/settings-general.png" alt="全般" /></p>
@@ -193,6 +194,7 @@
 <p><strong>言語</strong> で、kasane とトレイの表示言語を、<strong>自動認識(既定)</strong>、<strong>日本語</strong>、<strong>English</strong> から選びます。自動認識は、Windows の表示言語に合わせます。変更は、kasane とトレイの再起動後に効きます。保存すると、kasane の再起動を勧める確認が出ます。トレイは、数秒後に自動で再起動します。</p>
 <p>ヘルプも、この言語に合わせて開きます。<strong>English</strong> を選ぶと、英語版のヘルプが開きます。</p>
 <p><img src="../img/ja/settings-language-restart.png" alt="表示言語を変えたときの確認" /></p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="features"></a></p>
 <h2 id="section-5">機能</h2>
 <p>マクロ、コンボ、タップダンス、キー置換を、使わなければ OFF にできます。画面には、キーボードの現在の値（「マクロ ON / コンボ ON / …」）も出ます。</p>
@@ -203,11 +205,12 @@
 <li>レイヤーとキーの置き換え、Mod-Tap と Layer-Tap、修飾キー付きのキーは、OFF にできません。常に使えます。</li>
 <li>チェックに一度も触れていなければ、適用してもキーボードの設定は変わりません。コマンド版（<code>--set-features</code>）で変えた値が、そのまま残ります。</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="timing"></a></p>
 <h2 id="section-6">タイミング</h2>
 <p>長押し、同時押し、連続タップの判定時間などを変えます。</p>
 <p><img src="../img/ja/settings-timing.png" alt="タイミング" /></p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>項目</th>
@@ -240,13 +243,14 @@
 <td><code>TT(n)</code> を固定するのに必要なタップの回数（0 は既定の 5 回）</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>単位はミリ秒で、0〜10000 の整数で入れます。0 にすると、既定値を使います。画面の上には、「キーボードの現在の値」も出ます。速く打つと Mod-Tap が意図せず長押し扱いになるときは、2 つ目か 3 つ目の判定方式を試してください。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="priority"></a></p>
 <h2 id="section-7">優先キーボード</h2>
 <p>特定のキーボードを使っている間、ほかのキーボードの入力を止めます。ノート PC の内蔵キーボードの上に外付けキーボードを置いて使うとき、内蔵キーボードのキーが押されて文字が入るのを防げます。登録していないキーボードを挿されても入力できないようにする（許可リスト）こともできます。</p>
 <p>ドライバ全体で 1 つの設定で、リマップの ON と OFF、ライセンスの状態、トレイが動いているかどうかに関係なく働きます。止めたキーボードの入力は、どのアプリにも届きません。画面上のキーボード（スクリーンキーボード）は止まりません。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>方式</th>
@@ -271,7 +275,7 @@
 <td>どのキーボードも止めません。登録したキーボードは残ります</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>「使用中」は、つないでから 1 回でもキーを押したキーボードのことです。つないだだけのキーボードや、キーボードの機能も持つマウスや受信機があっても、ほかのキーボードは止まりません。外付けキーボードをつなぎ直したときは、外付けキーボードのキーを 1 回押すまで、内蔵キーボードも入力できます。</p>
 <p><img src="../img/ja/settings-priority-admin.png" alt="優先キーボード（管理者として開いたとき）" /></p>
 <p><img src="../img/ja/settings-priority.png" alt="優先キーボード（閲覧専用モード）" /></p>
@@ -297,7 +301,7 @@
 <h3 id="section-11">エクスポートとインポート</h3>
 <p>優先キーボードの設定は、全体一括のエクスポートで <strong>復旧用の設定を含める</strong> を選んだときに、ファイルに入ります（<a href="14-import-export.html#export">14. インポート／エクスポート</a>）。登録したキーボードの ID はそのパソコンのものなので、同じパソコンへ戻すときに使ってください。</p>
 <p>読み込むと、方式、登録したキーボード、有効か無効かが、そのまま戻ります。ただし、許可リストを有効にしていた設定は、戻したとたんにどのキーボードも入力できなくなるおそれがあるので、次のように扱います。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>読み込み方</th>
@@ -314,8 +318,9 @@
 <td>許可リストを無効にして書き込みます。インストールのあと、入力できるキーボードを確かめてから、このタブで <strong>有効にする</strong> にチェックを付けて保存してください</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>エディタのインポートでは、管理者権限で開いているときだけ読み込まれます。ほかのパソコンで読み込んだ場合、優先順位で登録したキーボードはそのパソコンのキーボードと一致しないので、どのキーボードも止まりません。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="scope"></a></p>
 <h2 id="section-12">共有範囲</h2>
 <p>キーボードは、接続先（USB ポートなど）ごとに、別のキーボードとして扱われます。エディタで作った設定（<code>project.json</code>）と、トレイの設定は、ポートを替えると引き継がれません（エクスポートとインポートで移せます）。</p>
@@ -323,7 +328,7 @@
 <p><img src="../img/ja/settings-scope-admin.png" alt="共有範囲（管理者として開いたとき）" /></p>
 <p>管理者でないときは、閲覧専用モードのため、<strong>変更する</strong> が押せません。</p>
 <p><img src="../img/ja/settings-scope.png" alt="共有範囲（閲覧専用モード）" /></p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>選択</th>
@@ -344,14 +349,14 @@
 <td>すべてのキーボードで、1 つの設定を使う</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>選んで、<strong>変更する</strong> を押すと反映されます。画面の下に、現在の範囲と、キーボードの識別子（InstanceKey、ModelKey）が出ます。閲覧専用モードのときは、変更できません。</p>
 <p>フリー版のライセンスでは、「すべてのキーボードで共有」だけを選べます。ほかの 2 つは選べず、画面にその理由が出ます。エディタで <strong>キーボードに適用</strong> を押すと、接続中のすべてのキーボードが「すべてのキーボードで共有」になり、同じ設定が入ります。後から挿したキーボードも、自動でこの範囲になります（<a href="03-license.html">3. ライセンスの認証</a>の「フリー版」）。共有範囲の記録が無いキーボードには、エディタが「すべてのキーボードで共有」を記録します。サブスクか Pro のキーに替えたあとも、そのキーボードは同じ設定で動きます。</p>
 <p><a id="scope-list"></a></p>
 <h3 id="section-13">接続中のキーボードの一覧</h3>
 <p>画面の下の一覧には、接続中のキーボードが、共有範囲ごとのグループに分かれて出ます。同じグループのキーボードは、1 つの設定を使います。</p>
 <p><img src="../img/ja/settings-scope-list.png" alt="共有範囲タブの、接続中のキーボードの一覧" /></p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>グループ</th>
@@ -376,7 +381,7 @@
 <td>共有範囲が「この1台だけ」のキーボード。1 台ずつ別の設定</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>各行の角括弧には、次の印が出ます。</p>
 <ul>
 <li>メイン: そのグループの設定を入れるキーボード（<a href="#scope-main">共有の設定とメインのキーボード</a>）。「この1台だけ」のグループには、ありません。</li>
@@ -386,7 +391,7 @@
 <p>行にマウスを載せると、ハードウェア ID と、InstanceKey、ModelKey が出ます。一覧は、見るだけです。共有範囲を変えるには、エディタでキーボードを選んで、上の <strong>変更する</strong> を押します。</p>
 <p>一覧は、タブを開いたときと、<strong>変更する</strong> を押したあとに、読み直します。ダイアログを開いている間に、キーボードを抜き差ししたときは、<strong>一覧を更新</strong> を押します。フリー版では、全キーボードが、「すべてのキーボードで共有」のグループに並びます。</p>
 <p>画面に出る 2 つの識別子は、8 桁の 16 進数で、キーボードの情報から次のように作られます。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>識別子</th>
@@ -406,7 +411,7 @@
 <td>同じ型番なら同じ値で、ポートを変えても変わりません。改訂番号（<code>REV_xxxx</code>）が違うと、別の型番として扱われます</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>どちらも 16 ビットの計算結果から作る値なので、別のキーボードと一致することがまれにあります。</p>
 <ul>
 <li>「すべてのキーボードで共有」は、配列の違うキーボード（JIS とテンキーなど）を混ぜると、意図しない割り当てになります。接続中に型番の違うキーボードがあると、確認が出ます。</li>
@@ -430,6 +435,7 @@
 <p><strong>OFF</strong> も、同じ範囲の接続中のキーボード全部にかかります。ドライバは、ON と OFF も共有の設定の中に 1 つだけ持つためです。再開は、メインで <strong>キーボードに適用(ON)</strong> を押します。</p>
 <p>メインがまだ決まっていない範囲で適用すると、ほかのキーボードの設定を置き換えるかを確かめる画面が出ます。<strong>OK</strong> を押すと、このキーボードがメインになります。</p>
 <p><img src="../img/ja/apply-replace-shared-confirm.png" alt="適用するときの確認" /></p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="data-dir"></a></p>
 <h2 id="section-15">保存先</h2>
 <p>設定ファイル（キーボードごとの設定、トレイの設定、ログ）を保存しているフォルダと、環境変数 <code>KASANE</code> の値を表示します。</p>
@@ -442,6 +448,7 @@
 <h3 id="section-16">取り込み前の設定に戻す</h3>
 <p>インストール時の設定ファイルの取り込みで置き換わった型番は、このタブの下部に一覧で出ます。<strong>取り込み前の設定に戻す</strong> は、退避した設定と、今の設定を入れ替えます。もう一度押すと、元に戻ります。</p>
 <p>ドライバのレジストリを書くので、<strong>管理者として再起動</strong> したときだけ押せます。反映は、キーボードを接続し直したあと（またはパソコンの再起動後）です。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="i8042"></a></p>
 <h2 id="i8042prt">i8042prt</h2>
 <p>PS/2（ACPI）キーボードのレイアウトは、レジストリ <code>HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\i8042prt\Parameters</code> の値でしか指定できません。HID キーボードでは、これらの値が残っていると、個別の指定が無効になります。</p>
@@ -457,17 +464,21 @@
 </ul>
 <p>無効（既定）のときは、何もしません。<strong>このキーボードでは以下の設定とする</strong> にチェックを付けると、選んでいるキーボードの型番のプロファイルとして、下の値が使われます。<strong>国・配列プリセット</strong> から選ぶか、<strong>タイプ</strong>、<strong>サブタイプ</strong>、<code>OverrideKeyboardIdentifier</code>、<code>LayerDriver JPN</code>、<code>LayerDriver KOR</code>（レイアウト DLL 名。例: <code>kbd106.dll</code>）を、手で入れます。ほかに登録された型番があるときは、一覧に出ます。無効の間はプロファイルを設定できませんが、保存済みの内容は残り、有効にしたときに使われます。ドライバ全体の設定で、<strong>保存する</strong> を押すとすぐに保存されます。書き換えは、次にキーボードを接続したとき（再接続、または再起動）から行われます。</p>
 <p>画面の上部には、選んでいるキーボードの <code>DeviceId</code> と、型番を表す <code>ModelKey</code> が出ます。プロファイルは <code>ModelKey</code> ごとに保存されるので、同じ型番のキーボードで共有されます。2 つの識別子については、前の「共有範囲」の節を参照してください。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="desktop"></a></p>
 <h2 id="section-17">デスクトップ</h2>
 <p>デスクトップのアイコンの表示方法（通常表示、詳細表示、小さなアイコン表示、リスト表示、タイル表示）を変えます。キーのリマップとは関係がなく、のどかの設定にあった機能を引き継いだものです。</p>
 <p><img src="../img/ja/settings-desktop.png" alt="デスクトップ" /></p>
 <p><strong>変えない(既定)</strong> のままなら、何もしません。選んだ表示方法は、<strong>OK</strong> で保存したときと、トレイの起動時に反映されます。OS やデスクトップの状態によっては、選んだ表示方法にならないことがあります。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="about"></a></p>
 <h2 id="section-18">バージョン情報</h2>
 <p>製品名、バージョン、ビルド日時、実行しているファイルの場所、Web サイトのほか、今動いているライセンスの版（フリー版、評価版、サブスク、Pro）が表示されます。評価版では、残りの日数も出ます。ライセンス管理サービスに接続できないときは、「確認できません」と出ます。</p>
 <p><strong>License Manager を開く</strong> を押すと、License Manager が開きます。ライセンスの状態を見たり、別のキーを入れたりできます（<a href="03-license.html">3. ライセンスの認証</a>）。</p>
 <p>メイン画面のタイトルバーのバージョン表示と、トレイの <strong>バージョン情報</strong> からも開けます。</p>
 <p><img src="../img/ja/settings-about.png" alt="バージョン情報" /></p>
+
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 
 <div class="pager"><a href="12-recipes.html">← 12. キーリマップ設定の例</a><a href="14-import-export.html">14. インポート／エクスポート →</a></div>
 </main>

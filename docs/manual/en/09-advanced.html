@@ -7,8 +7,9 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 <div class="layout">
-<nav class="toc">
+<nav class="toc" aria-label="Chapters">
 <a class="brand" href="index.html">kasane Help</a>
 <ol>
 <li><a href="index.html">Introduction</a></li>
@@ -20,7 +21,7 @@
 <li><a href="06-calibration.html">6. Calibration</a></li>
 <li><a href="07-emergency.html">7. Emergency Release</a></li>
 <li><a href="08-key-assign.html">8. Assigning Keys</a></li>
-<li class="current"><a href="09-advanced.html">9. Macros, Combos, Tap Dances and Key Overrides</a></li>
+<li class="current"><a href="09-advanced.html" aria-current="page">9. Macros, Combos, Tap Dances and Key Overrides</a></li>
 <li><a href="10-ime-nicola.html">10. IME Linking and NICOLA</a></li>
 <li><a href="11-helper-apprules.html">11. Helper Actions and Per-App Layers</a></li>
 <li><a href="12-recipes.html">12. Key Remapping Examples</a></li>
@@ -35,10 +36,10 @@
 </ol>
 
 </nav>
-<main>
-<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/09-advanced.html">日本語</a></div>
+<main id="content" tabindex="-1">
+<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/09-advanced.html" lang="ja" hreflang="ja">日本語</a></div>
 <h1 id="macros-combos-tap-dances-and-key-overrides">9. Macros, Combos, Tap Dances and Key Overrides</h1>
-<nav class="pagetoc"><p class="pagetoc-title">On this page</p>
+<nav class="pagetoc" id="pagetoc" aria-label="On this page"><p class="pagetoc-title">On this page</p>
 <ul>
 <li><a href="#editors-common">Operations common to the editing windows</a><ul><li><a href="#list-ops">Deleting, duplicating, and reordering</a></li><li><a href="#disabling-a-definition">Disabling a definition</a></li></ul></li>
 <li><a href="#macro">Macros</a><ul><li><a href="#putting-in-macron">Putting in MACRO(n)</a></li></ul></li>
@@ -48,7 +49,7 @@
 </ul></nav>
 
 <p>With <strong>Macros...</strong>, <strong>Combos...</strong>, <strong>Tap dances...</strong>, and <strong>Key overrides...</strong> at the bottom of the editor window, you make more complex actions. These four kinds of actions are processed by the driver, so they work even when the tray is not running.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Feature</th>
@@ -73,14 +74,14 @@
 <td>Replaces a combination of modifiers and a key with another key or action. Up to 128 (0 to 127)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>In the &quot;Features&quot; tab of the settings dialog, you can turn off features you do not use (<a href="13-settings.html">13. Settings Dialog</a>). Even if you turn one off, the contents of the definitions are not deleted.</p>
 <p>You can also start from a key in the keyboard diagram. With <strong>Combo</strong>, <strong>Key override</strong>, and <strong>Macro / Tap dance</strong> in the key assignment window, or with the key's right-click menu, you can open the definitions that involve that key, or make a definition that includes that key (<a href="08-key-assign.html#combo-keyoverride">8. Assigning Keys</a>).</p>
 <p><a id="editors-common"></a></p>
 <h2 id="operations-common-to-the-editing-windows">Operations common to the editing windows</h2>
 <p>All four editing windows can be kept open at the same time. The windows open slightly offset from each other. If you try to open the same window again, the one that is open comes to the front.</p>
 <p>The buttons at the bottom of a window are, from the left, as follows.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Button</th>
@@ -101,14 +102,14 @@
 <td>Closes without reflecting. Esc does the same</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>If you close without pressing <strong>Apply</strong> or <strong>OK</strong>, the edits in that window are discarded. To send the changes to the keyboard, press <strong>Apply to keyboard (ON)</strong> in the editor afterward.</p>
 <p>The list on the left shows the definitions in the form <code>number: name — contents</code>. In the <strong>Name (optional)</strong> box at the top of the right side, you can give an easy-to-recognize name. The name is used only in the display and in exported files, and has nothing to do with how it works. You can put just a name on a number whose contents are empty. A number with only a name stays unused, and is not applied to the keyboard until you put contents in it.</p>
 <p>Press <strong>×</strong> at the right of a key code box to empty that box.</p>
 <p><a id="list-ops"></a></p>
 <h3 id="deleting-duplicating-and-reordering">Deleting, duplicating, and reordering</h3>
 <p>The buttons below the list act on the number shown on the right. None of them go into the project until you press <strong>Apply</strong> or <strong>OK</strong>.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Button</th>
@@ -129,14 +130,14 @@
 <td>Swaps with the previous or next number. Combos and key overrides only</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <ul>
 <li>Macros and tap dances are assigned to keys by number as <code>MACRO(n)</code> and <code>TAPDANCE(n)</code>, so their numbers cannot be moved. Even if you delete one, the later numbers are not closed up. The reorder buttons do not appear either.</li>
 <li>Combos and key overrides are not used by number from anywhere else, so when you delete one, the later numbers move up by one. Key overrides are matched starting from the smallest number, so you can change which takes priority by reordering.</li>
 <li>A duplicated combo uses the same keys as the original, so it is disabled. Change the keys, then clear the <strong>Disable</strong> check.</li>
 </ul>
 <p>When you delete a macro or tap dance, if there are places that use that number, a list appears in the confirmation. What is checked is all layers of the keymap, the outputs of combos, each box of tap dances, and the replacements of key overrides. If you leave <strong>Also remove it where it is used</strong> (on by default) as it is, they are removed as follows.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Where it is used</th>
@@ -157,7 +158,7 @@
 <td>That definition is disabled (its contents are kept)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>If you clear the check, the places that use it stay as they are, and pressing that key does nothing. Deleting a helper action uses the same confirmation (<a href="11-helper-apprules.html">11. Helper Actions and Per-App Layers</a>).</p>
 <h3 id="disabling-a-definition">Disabling a definition</h3>
 <p>When you want to keep what you wrote but not apply it to the keyboard, check <strong>Disable</strong> on the right. The row in the list shows <code>[Off]</code>. If you clear the check, it is applied again.</p>
@@ -170,6 +171,7 @@
 <li>The buttons at the bottom of the editor also show the number of disabled ones (<code>Macros(2・1 off)...</code>). Disabled combos and key overrides do not get the <strong>C</strong> and <strong>R</strong> marks in the keyboard diagram.</li>
 <li>The disabled setting stays in the settings file and in exported files. If you read the settings back from the driver, definitions that were disabled do not come back (because they are not in the driver).</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="macro"></a></p>
 <h2 id="macros">Macros</h2>
 <p>With <strong>Macros...</strong>, you make a sequence of keys to type in order. A macro you made runs when you assign <code>MACRO(n)</code> to a key.</p>
@@ -187,6 +189,7 @@
 <li>Another way: keep the macro window open, click once in the input box you want to fill in another window, and double-click a row of the list in the macro window. The button <strong>Insert MACRO(n) into the field in the other window</strong> does the same. It goes into the input box you clicked last.</li>
 <li>There are two aids so that you do not forget to put it in. When you changed the macro's contents and have not put it in yet (you clicked the target input box, and that box does not contain <code>MACRO(n)</code>), the <strong>Insert MACRO(n) into the field in the other window</strong> button stands out in bold and in color. If you press <strong>OK</strong> in that state, you are asked whether to put it in before closing. <strong>Yes</strong> puts it in and closes, <strong>No</strong> closes without putting it in, and <strong>Cancel</strong> goes back without closing. The same goes for <code>TAPDANCE(n)</code> in the tap dance window.</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="combo"></a></p>
 <h2 id="combos">Combos</h2>
 <p>With <strong>Combos...</strong>, you assign another key to a simultaneous press of two keys.</p>
@@ -199,6 +202,7 @@
 <li>The keys that are the target of a combo get a C mark in the keyboard diagram.</li>
 <li>The time within which presses count as simultaneous (ComboTerm) can be changed in the &quot;Timing&quot; tab of the settings dialog.</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="tapdance"></a></p>
 <h2 id="tap-dances">Tap dances</h2>
 <p>With <strong>Tap dances...</strong>, you assign a different action to each of <strong>Single tap</strong>, <strong>Hold</strong>, <strong>Double tap</strong>, and <strong>Triple tap</strong>. Each box has the buttons <strong>Press to enter</strong>, <strong>Pick...</strong>, and <strong>Macro...</strong> at its right. A tap dance you made runs when you assign <code>TAPDANCE(n)</code> to a key.</p>
@@ -212,11 +216,12 @@
 <li>The tap interval and the time for detecting a hold (TapDanceTerm) can be changed in the &quot;Timing&quot; tab of the settings dialog.</li>
 <li>In the tap dance window too, double-clicking a row of the list (or the button <strong>Insert TAPDANCE(n) into the key assignment field</strong>) puts <code>TAPDANCE(n)</code> into the key code box of the key assignment window. <code>TAPDANCE(n)</code> is an action you assign to a key, so the only place to put it is the key code box of the key assignment window.</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="key-override"></a></p>
 <h2 id="key-overrides">Key overrides</h2>
 <p>With <strong>Key overrides...</strong>, you replace a combination of modifiers and a key with another key. You enter three things: <strong>Modifiers</strong>, <strong>Key</strong>, and <strong>Replace with</strong>. For the modifiers, you can write several, like <code>MOD_LCTL|MOD_LSFT</code>. You can also enter them with the <strong>Shift</strong>, <strong>Alt</strong>, <strong>Ctrl</strong>, and <strong>Win</strong> check boxes at the right of the box (the check boxes and the box are linked: checking adds the left-side modifier, and clearing removes both the left and the right). The replacement happens when all of them are held (left and right are not distinguished).</p>
 <p><img src="../img/en/keyoverride-editor.png" alt="Editing a key override" /></p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Example</th>
@@ -236,7 +241,7 @@
 <td>Shift+2 gives @</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <ul>
 <li><strong>Key</strong> is compared using the key that comes out after layer switching. If you empty all three boxes, that number becomes unused.</li>
 <li>While the replacement is in effect, the condition's modifiers are temporarily released. If you write something like <code>LSFT(KC_X)</code> as the replacement, that modifier is applied.</li>
@@ -268,7 +273,7 @@
 <li><p>Make layer 3 with <strong>+ Add</strong> (all keys can stay ▽).</p>
 </li>
 <li><p>Open <strong>Key overrides...</strong> and make the next two. For both, check only layer 3 in <strong>Active layers</strong>. Press <strong>OK</strong>.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Modifiers</th>
@@ -291,7 +296,7 @@
 <td>3</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </li>
 <li><p>On the <strong>Per-app layers</strong> tab of <strong>Settings...</strong>, add a rule that turns layer 3 on when the exe is <code>EXCEL.EXE</code> (<a href="11-helper-apprules.html">11. Helper actions and per-app layers</a>).</p>
 </li>
@@ -316,6 +321,8 @@
 <blockquote>
 <p>If you want to run a procedure that includes strings, waits (delays), or mouse operations with Ctrl+F1 in the same way, use a helper action trigger (<a href="11-helper-apprules.html">11. Helper Actions and Per-App Layers</a>). However, the tray must be running.</p>
 </blockquote>
+
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 
 <div class="pager"><a href="08-key-assign.html">← 8. Assigning Keys</a><a href="10-ime-nicola.html">10. IME Linking and NICOLA →</a></div>
 </main>

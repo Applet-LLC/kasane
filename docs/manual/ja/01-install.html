@@ -7,12 +7,13 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#content">本文へ移動</a>
 <div class="layout">
-<nav class="toc">
+<nav class="toc" aria-label="章の一覧">
 <a class="brand" href="index.html">かさね ヘルプ</a>
 <ol>
 <li><a href="index.html">はじめに</a></li>
-<li class="current"><a href="01-install.html">1. インストール</a></li>
+<li class="current"><a href="01-install.html" aria-current="page">1. インストール</a></li>
 <li><a href="02-uninstall.html">2. アンインストール</a></li>
 <li><a href="03-license.html">3. ライセンスの認証</a></li>
 <li><a href="04-tray.html">4. トレイ</a></li>
@@ -35,10 +36,10 @@
 </ol>
 
 </nav>
-<main>
-<div class="pagehead">かさね1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../en/01-install.html">English</a></div>
+<main id="content" tabindex="-1">
+<div class="pagehead">かさね1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../en/01-install.html" lang="en" hreflang="en">English</a></div>
 <h1 id="section">1. インストール</h1>
-<nav class="pagetoc"><p class="pagetoc-title">この章の内容</p>
+<nav class="pagetoc" id="pagetoc" aria-label="この章の内容"><p class="pagetoc-title">この章の内容</p>
 <ul>
 <li><a href="#section-1">準備するもの</a></li>
 <li><a href="#section-2">手順</a><ul><li><a href="#install-kasane.exe">1. Install-kasane.exe を実行する</a></li><li><a href="#section-3">2. セットアップウィザードに従う</a></li><li><a href="#section-6">3. インストールを実行する</a></li><li><a href="#section-7">4. 再起動する</a></li><li><a href="#section-8">5. ライセンスを認証して、もう一度再起動する</a></li></ul></li>
@@ -52,7 +53,7 @@
 <p>kasane のインストーラーは、キーボードドライバ（kbdlayer）、ライセンス管理サービス、エディタ（kasane）、トレイ（常駐アプリ）をまとめて入れます。インストール先は <code>C:\Program Files\applet\kasane</code> に固定されていて、変更できません。</p>
 <p>インストーラーは 1 種類です。フリー版、評価版、サブスク、Pro（買い切り）の各ライセンスキーは、インストールが終わり再起動後、License Manager から入力します（<a href="03-license.html">3. ライセンスの認証</a>）。</p>
 <p>ライセンスキーは、次のページから入手できます。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>版</th>
@@ -77,7 +78,7 @@
 <td><a href="https://applet.gumroad.com/l/icbqj">https://applet.gumroad.com/l/icbqj</a></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <blockquote>
 <p>Pro 1.02 以前の上には、上書きインストールできません。インストーラーの確認で止まり、失敗します。現在の版をアンインストールしてから、この版を入れてください。手順は、この章の「<a href="#upgrade-from-pro">Pro 1.02 以前からのバージョンアップ</a>」にあります。</p>
 </blockquote>
@@ -88,7 +89,7 @@
 <li>ダウンロードした <code>kasane.zip</code>。Gumroad のライブラリから、いつでも再ダウンロードできます</li>
 </ul>
 <p>zip を展開すると、次のファイルが入っています。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>ファイル</th>
@@ -121,8 +122,9 @@
 <td>第三者のソフトウェアの一覧と、ライセンスの全文</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><code>Install-kasane.exe</code> と <code>.msi</code> は、同じフォルダに置いたまま実行してください。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-2">手順</h2>
 <h3 id="install-kasane.exe">1. Install-kasane.exe を実行する</h3>
 <p><code>Install-kasane.exe</code> を実行します。Windows の言語が日本語なら日本語で、それ以外なら英語で表示されます。右上のリンクで切り替えられます。</p>
@@ -178,8 +180,9 @@
 <p>再起動後にログインすると、License Manager が一度だけ自動で開きます。トレイのアイコンも、タスクトレイに表示されます。再起動の前は、ドライバが停止したままなので、リマップは効きません。</p>
 <h3 id="section-8">5. ライセンスを認証して、もう一度再起動する</h3>
 <p>License Manager でライセンスキーを入力し、アクティベートします（<a href="03-license.html">3. ライセンスの認証</a>）。そのあと、もう一度再起動するか、キーボードを接続し直すと、使えるようになります。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-9">入るもの</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>項目</th>
@@ -204,10 +207,12 @@
 <td>キーボードクラスフィルタドライバ <code>kbdlayer</code>（再起動後に有効）</td>
 </tr>
 </tbody>
-</table>
+</table></div>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-10">上書きインストール</h2>
 <p>新しい版は、そのまま上書きインストールできます。アンインストールは要りません。ドライバの設定もライセンスも、引き継がれます。ただし、Pro 1.02 以前からは上書きインストールできません（次の「<a href="#upgrade-from-pro">Pro 1.02 以前からのバージョンアップ</a>」を参照）。</p>
 <p>上書き、アンインストール、修復の前には、インストーラーがトレイを自動で止めます。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="upgrade-from-pro"></a></p>
 <h2 id="pro-1.02">Pro 1.02 以前からのバージョンアップ</h2>
 <p>Pro 1.02 以前の上に、この版を上書きインストールすることはできません。インストーラーの確認で止まり、失敗します。次の手順で、現在の版をアンインストールしてから、この版を入れてください。設定は、書き出しておいたファイルで引き継げます。</p>
@@ -225,9 +230,10 @@
 <li>ライセンスを認証したあと、キーボードを接続し直すか、Windows を再起動すると、リマップが使えるようになります。</li>
 </ol>
 <p>取り込みでドライバへ戻る設定は、この章の「設定ファイルの取り込み」を見てください。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-11">サイレントインストール</h2>
 <p><code>msiexec</code> で、画面を出さずにインストールできます。設定フォルダと設定ファイルの取り込みは、次のプロパティで渡します。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>プロパティ</th>
@@ -252,13 +258,14 @@
 <td><code>IMPORT_SETTINGS_FILE=C:\work\settings.kasane.json</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <pre><code>msiexec /i KasaneSetup-ja-JP.msi /qn KASANE_DIR=D:\kasane IMPORT_SETTINGS=1 IMPORT_SETTINGS_FILE=C:\work\settings.kasane.json
 </code></pre>
 <p>管理者保護が有効なときは、サイレントインストールでも、ログオンしているユーザーごとに、自動起動のタスクが作られます。誰もログオンしていないとき（たとえば、配布ツールがログオン前に実行したとき）は、タスクを作れないので、自動起動は Run キーのままになります。この場合、ログオンのたびに UAC の確認が出ます。使うユーザーがログオンした状態で、もう一度インストーラーを実行（修復）してください。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="troubleshooting"></a></p>
 <h2 id="section-12">うまくいかないとき</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>症状</th>
@@ -279,9 +286,11 @@
 <td><code>%TEMP%\MSI*.LOG</code>、<code>%ProgramData%\kbdlayer-license\debug.log</code> を確認してください</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="section-13">エラー 1722 の原因</h3>
 <p>エラー 1722 は、インストーラーが途中で呼んだプログラムが失敗したことを表します。kasane では、直前にアンインストールして、ドライバの削除が再起動待ちになっているときに起きます。インストールは取りやめになり、パソコンは変更されません。コンピューターを再起動してから、もう一度インストールしてください。</p>
+
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 
 <div class="pager"><a href="index.html">← はじめに</a><a href="02-uninstall.html">2. アンインストール →</a></div>
 </main>

@@ -63,9 +63,9 @@ public sealed class DeleteConfirmWindow : Window
         if (note != null)
             stack.Children.Add(new TextBlock { Text = note, TextWrapping = TextWrapping.Wrap, Foreground = AppTheme.Palette.SubText, Margin = new Thickness(0, 8, 0, 0) });
 
-        var delete = new Button { Name = "DeleteButton", Content = Loc.T("削除", "Delete"), Width = 90, IsDefault = true };
+        var delete = new Button { Name = "DeleteButton", Content = Loc.T("削除", "Delete"), MinWidth = 90, IsDefault = true };
         delete.Click += (_, _) => DialogResult = true;
-        var cancel = new Button { Name = "CancelButton", Content = Loc.T("キャンセル", "Cancel"), Width = 90, IsCancel = true, Margin = new Thickness(6, 0, 0, 0) };
+        var cancel = new Button { Name = "CancelButton", Content = Loc.T("キャンセル", "Cancel"), MinWidth = 90, IsCancel = true, Margin = new Thickness(6, 0, 0, 0) };
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };
         buttons.Children.Add(delete);
         buttons.Children.Add(cancel);

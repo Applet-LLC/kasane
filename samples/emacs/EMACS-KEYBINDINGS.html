@@ -35,11 +35,12 @@
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font: 16px/1.8 "Yu Gothic UI", "Meiryo UI", "Hiragino Sans", system-ui, sans-serif;
+  font: 1rem/1.8 "Yu Gothic UI", "Meiryo UI", "Hiragino Sans", system-ui, sans-serif;
 }
 a { color: var(--accent); }
 .layout { display: flex; max-width: 1120px; margin: 0 auto; }
@@ -49,21 +50,22 @@ nav.toc {
   border-right: 1px solid var(--line);
   position: sticky; top: 0; align-self: flex-start;
   max-height: 100vh; overflow-y: auto;
-  font-size: 14px; line-height: 1.6;
+  font-size: 0.875rem; line-height: 1.6;
 }
-nav.toc .brand { font-weight: 700; font-size: 16px; margin-bottom: 12px; display: block; color: var(--fg); text-decoration: none; }
+nav.toc .brand { font-weight: 700; font-size: 1rem; margin-bottom: 12px; display: block; color: var(--fg); text-decoration: none; }
 nav.toc ol { list-style: none; margin: 0; padding: 0; }
 nav.toc li a { display: block; padding: 3px 8px; border-radius: 4px; color: var(--fg); text-decoration: none; }
 nav.toc li a:hover { background: var(--panel); }
-nav.toc li.current a { background: var(--panel); color: var(--accent); font-weight: 700; }
+nav.toc li.current a, nav.toc a[aria-current] { background: var(--panel); color: var(--accent); font-weight: 700; border-left: 4px solid var(--accent); padding-left: 4px; }
 main { flex: 1 1 auto; min-width: 0; padding: 24px 32px 64px; }
-h1 { font-size: 28px; line-height: 1.4; margin: 0 0 16px; }
-h2 { font-size: 22px; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
-h3 { font-size: 18px; margin: 28px 0 8px; }
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 16px; }
+h2 { font-size: 1.375rem; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.125rem; margin: 28px 0 8px; }
 img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; }
 figure { margin: 16px 0; }
-figcaption { color: var(--sub); font-size: 14px; margin-top: 4px; }
-table { border-collapse: collapse; margin: 16px 0; display: block; overflow-x: auto; }
+figcaption { color: var(--sub); font-size: 0.875rem; margin-top: 4px; }
+table { border-collapse: collapse; margin: 0; }
+.table-wrap { margin: 16px 0; overflow-x: auto; }
 th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
 th { background: var(--panel); }
 code { background: var(--code-bg); padding: 1px 5px; border-radius: 3px; font: 0.92em Consolas, "Cascadia Mono", monospace; }
@@ -79,7 +81,7 @@ blockquote p { margin: 4px 0; }
   nav.toc { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); padding: 16px; }
   main { padding: 16px; }
 }
-.pagehead { text-align: right; color: var(--sub); font-size: 13px; line-height: 1.5; margin: 0 0 16px; }
+.pagehead { text-align: right; color: var(--sub); font-size: 0.8125rem; line-height: 1.5; margin: 0 0 16px; }
 .pagehead a { color: var(--sub); }
 .title-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 16px; }
 .title-row h1 { margin: 0; }
@@ -87,7 +89,7 @@ blockquote p { margin: 4px 0; }
 .banner { margin: 0 0 24px; }
 .banner img { display: block; width: 100%; }
 /* この章の内容（ページ先頭の、小見出しへのリンクの一覧） */
-nav.pagetoc { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 16px; margin: 0 0 24px; font-size: 14px; line-height: 1.6; }
+nav.pagetoc { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 16px; margin: 0 0 24px; font-size: 0.875rem; line-height: 1.6; }
 nav.pagetoc .pagetoc-title { margin: 0 0 4px; font-weight: 700; color: var(--sub); }
 nav.pagetoc ul { margin: 0; padding-left: 18px; }
 nav.pagetoc > ul { columns: 2; column-gap: 32px; padding-left: 18px; }
@@ -97,32 +99,59 @@ nav.pagetoc li.pagetoc-nohead { list-style: none; }
 nav.pagetoc a { text-decoration: none; }
 nav.pagetoc a:hover { text-decoration: underline; }
 @media (max-width: 800px) { nav.pagetoc > ul { columns: 1; } }
+/* 本文へのスキップリンク（フォーカスされたときだけ見える） */
+.skip { position: absolute; left: 8px; top: -100px; z-index: 10; background: var(--bg); color: var(--accent); border: 2px solid var(--accent); padding: 6px 12px; border-radius: 4px; }
+.skip:focus { top: 8px; }
+main:focus { outline: none; }
+/* 各節の末尾の「この章の内容へ」 */
+.backtotop { text-align: right; font-size: 0.875rem; margin: 8px 0 0; }
+/* 強制カラー（Windows の高コントラスト）では背景色が消えるので、枠や線で示す */
+@media (forced-colors: active) {
+  nav.toc li.current a, nav.toc a[aria-current] { border: 2px solid Highlight; forced-color-adjust: none; color: Highlight; background: Canvas; }
+  blockquote, .todo { border: 2px solid CanvasText; }
+  nav.pagetoc, .table-wrap:focus-visible { border: 1px solid CanvasText; }
+}
 /* 印刷（画面の表示には効かない）。章の一覧・ページ送り・右上の表示を出さず、本文を用紙の幅いっぱいに使う。
    ダークモードの画面から印刷しても、白地に黒の文字にする。図・表・見出しの直後で、なるべくページを分けない。 */
 @media print {
   @page { size: A4; margin: 15mm 14mm; }
   :root { --bg: #ffffff; --fg: #000000; --sub: #444c56; --line: #b8c0c8; --panel: #f3f5f7; --accent: #0b4f94; --note-bg: #fff8e1; --note-line: #c9a200; --warn-bg: #fdecea; --warn-line: #c0392b; --code-bg: #eff1f3; }
   body { background: #ffffff; color: #000000; font-size: 10.5pt; }
-  nav.toc, .pager, .pagehead, .banner { display: none; }
+  nav.toc, .pager, .pagehead, .banner, .skip, .backtotop { display: none; }
   .layout { display: block; max-width: none; }
   main { padding: 0; }
   a { color: var(--accent); text-decoration: none; }
   h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
   img, figure, tr, blockquote, pre, nav.pagetoc { break-inside: avoid; page-break-inside: avoid; }
-  table { display: table; overflow: visible; }
+  .table-wrap { overflow: visible; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
 </style>
 </head>
 <body>
+<a class="skip" href="#content">本文へ移動</a>
 <div class="layout">
-<main>
+<main id="content" tabindex="-1">
 <h1 id="emacs">Emacs 風のキー操作の設定例</h1>
+<nav class="pagetoc" id="pagetoc" aria-label="この章の内容"><p class="pagetoc-title">この章の内容</p>
+<ul>
+<li><a href="#section">入っているもの</a></li>
+<li><a href="#section-1">割り当てるキー</a><ul><li><a href="#section-2">選択範囲を広げるには</a></li></ul></li>
+<li><a href="#c-x">C-x で始まる操作</a></li>
+<li><a href="#c-q">C-q（次のキーをそのまま送る）</a></li>
+<li><a href="#ctrlspace">マークモード（Ctrl+Space）</a></li>
+<li><a href="#section-3">書き込み方</a><ul><li><a href="#section-4">コマンドラインから</a></li><li><a href="#section-5">エディタから</a></li></ul></li>
+<li><a href="#section-6">注意点</a></li>
+<li><a href="#ctrlk-emacs">Ctrl+K を Emacs と同じ動きにする</a></li>
+<li><a href="#excel">Excel でシートを切り替える</a><ul><li><a href="#section-7">書き込み方</a></li><li><a href="#section-8">仕組み</a></li><li><a href="#section-9">注意点</a></li></ul></li>
+<li><a href="#section-10">入っていないもの</a><ul><li><a href="#emacs-1">マークモードの、Emacs との違い</a></li><li><a href="#c-x-1">C-x のそのほかの操作</a></li><li><a href="#section-11">そのほか</a></li></ul></li>
+</ul></nav>
+
 <p>インストール先の <code>samples\emacs\</code> に、Emacs の基本的なカーソル移動と編集、C-x で始まる操作、C-q（次のキーをそのまま送る）、Ctrl+Space のマークモードを、Windows の一般のアプリで使えるようにする設定が入っています。基本の設定は、レイヤー 3 枚、マクロ 36 件、キー置換 35 件です。トレイには依存しません。トレイが動いていなくても効きます。</p>
 <p>動作は、内蔵キーボードで、Windows に届くキーの並びを見て確かめています（移動・編集の代表の操作、C-x の次の 1 キー、C-q の次の 1 キー、マークモード）。移動・編集の 32 件は、メモ帳でも確認しました。C-x の操作、C-q、マークモードの、アプリ上の実際の動きは、確かめていません。アプリによっては、期待どおりに動かないことがあります。</p>
 <h2 id="section">入っているもの</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>ファイル</th>
@@ -143,10 +172,11 @@ nav.pagetoc a:hover { text-decoration: underline; }
 <td>上のファイルを読んで、KeymapTool でキーボードに書き込むスクリプト</td>
 </tr>
 </tbody>
-</table>
+</table></div>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-1">割り当てるキー</h2>
 <p>Ctrl は左右どちらでも、Alt も左右どちらでも働きます。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>押すキー</th>
@@ -241,7 +271,7 @@ nav.pagetoc a:hover { text-decoration: underline; }
 <td>動かしながら選択範囲を広げる</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="section-2">選択範囲を広げるには</h3>
 <p>Ctrl+Shift の組み合わせは、マークモードに入らずに、選択範囲を広げる方法です。Ctrl と Shift を押したまま、移動のキーを押すたびに、選択範囲が 1 つ分ずつ広がります。始点を置く操作は要りません。今いる位置が始点です。</p>
 <p>例: 行の途中から、行末までを選ぶ。</p>
@@ -257,9 +287,10 @@ nav.pagetoc a:hover { text-decoration: underline; }
 <li>選択をやめるときは、Shift なしの移動（Ctrl+F など）を使います。Ctrl+G は Esc を送るだけなので、アプリによっては選択が解除されません。</li>
 <li>単語単位で選ぶ操作（M-S-f など）は、入っていません。</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="c-x">C-x で始まる操作</h2>
 <p>Ctrl+X を押したあと、次に押す 1 キーだけが、別の割り当てになります。Ctrl を押したままでも、離してからでも、同じです（C-x C-s でも、C-x s でも、保存になります）。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>押すキー</th>
@@ -304,12 +335,13 @@ nav.pagetoc a:hover { text-decoration: underline; }
 <td>元に戻す</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <ul>
 <li>上の表にないキーを C-x のあとに押すと、そのキーは普通に働きます（Ctrl を押していれば、Ctrl 付きのままです）。C-x の効果は、次の 1 キーで終わります。</li>
 <li>C-x を続けて 2 回押すと、待ちは 1 回分のままです。</li>
 <li>Windows の Ctrl+X（切り取り）は、C-x の前置きに変わります。切り取りは、C-w を使います。</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="c-q">C-q（次のキーをそのまま送る）</h2>
 <p>Ctrl+Q を押したあと、次に押す 1 キーだけは、Emacs 風の置き換えを受けずに、Ctrl 付きのキーとしてそのまま届きます。のどかの <code>key C-Q = &amp;Prefix(KeymapDefault)</code> と同じ使い方です。たとえば C-q C-f は、→ ではなく、アプリへ Ctrl+F をそのまま送ります。</p>
 <ul>
@@ -317,9 +349,10 @@ nav.pagetoc a:hover { text-decoration: underline; }
 <li>C-q の効果は、次の 1 キーで終わります。もう一度 C-f を押せば、→ になります。</li>
 <li>仕組みは C-x と同じで、レイヤー 2 の各キーに、<code>LCTL(KC_F)</code> のような修飾付きキーを出すマクロを割り当てています。レイヤーに修飾付きキーを直接置くと、その出力が別の置き換えに当たってしまうためです。</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="ctrlspace">マークモード（Ctrl+Space）</h2>
 <p>Ctrl+Space で、マークモードに入ります。入っている間は、移動のキー（←↑→↓、Home、End、PageUp、PageDown）に Shift が付き、移動のたびに選択範囲が広がります。Ctrl+F や Alt+F のように、移動のキーを出す割り当てにも、そのまま Shift が付きます。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>マークモードの間に押すキー</th>
@@ -348,7 +381,7 @@ nav.pagetoc a:hover { text-decoration: underline; }
 <td>Shift 付きの同じキー</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>マークモードは、移動のキーと修飾キー以外のキーを押すと、終わります。そのキーを送ったあとで終わるので、C-w（切り取り）や Alt+W（コピー）は、これまでどおり働いたあとにマークモードが終わります。</p>
 <ul>
 <li><strong>終わるとき</strong>: C-w、Alt+W、Ctrl+G（Esc を送って終わります）、Enter、文字入力、BackSpace など。前面のウィンドウが変わったときも終わります（トレイが動いているとき）。</li>
@@ -356,6 +389,7 @@ nav.pagetoc a:hover { text-decoration: underline; }
 <li><strong>マウスで選択範囲を変えても、マークモードは終わりません。</strong> 終わらせるには、移動以外のキーを 1 つ押します。</li>
 <li>範囲の始点は、移動を始めたときのカーソルの位置です。Ctrl+Space を押しても、見た目は変わりません。</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-3">書き込み方</h2>
 <h3 id="section-4">コマンドラインから</h3>
 <p>管理者権限の PowerShell で、<code>samples/emacs</code> のフォルダに移動して実行します。<code>&lt;ID&gt;</code> は、<code>KeymapTool --list</code> で表示される 8 桁の 16 進数です。</p>
@@ -380,6 +414,7 @@ PowerShell -ExecutionPolicy RemoteSigned .\apply-emacs.ps1 -Id &lt;ID&gt;
 </ul>
 <h3 id="section-5">エディタから</h3>
 <p><strong>インポート／エクスポート...</strong> の <strong>インポート</strong> タブで、<strong>Emacs の設定例...</strong> を押します（インストールに同梱の <code>samples\emacs\emacs.kasane.json</code> が読み込まれます。ダウンロードしたファイルを使うときは、<strong>ファイルを選ぶ...</strong> で <code>emacs.kasane.json</code> を選びます）。読み込む項目は「レイヤー」「マクロ」「キー置換」の 3 つにし、読み込み方に <strong>置き換え</strong> を選びます。キーボードの割り当てを確認してから読み込み、<strong>キーボードに適用(ON)</strong> を押します。この方法なら、設定が <code>project.json</code> に残るので、画面で内容を直せます。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-6">注意点</h2>
 <ul>
 <li><strong>キーボードのレイヤーマップを、置き換えます。</strong> この設定は、A〜Z と Space の 27 キーだけのレイヤー 3 枚（0 が通常、1 が C-x、2 が C-q）を書き込みます。すでにレイヤーマップを設定しているキーボードでは、それが消えます。ほかのキーは、何も割り当てず、そのまま通ります。先にバックアップを取ってください。</li>
@@ -389,6 +424,7 @@ PowerShell -ExecutionPolicy RemoteSigned .\apply-emacs.ps1 -Id &lt;ID&gt;
 <li><strong>Ctrl+K は、アプリによって動きが違います。</strong> 既定の設定では、Shift+End のあと Ctrl+X を送るだけです。行末で押したとき、メモ帳などは何も切り取りません。VS Code など、選択がないと行全体を切り取るアプリでは、行ごと消えます。Emacs のように、行末で改行を消す動きにはなりません。<code>-KillLine</code> を付けると、メモ帳などの一般的なアプリでは、Emacs と同じ動きになります（次の節）。</li>
 <li>割り当てはキーの位置（スキャンコード）で決まります。Alt+Shift+, と Alt+Shift+. は、どちらの配列でも、「&lt;」と「&gt;」を打つキーです。</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="ctrlk-emacs">Ctrl+K を Emacs と同じ動きにする</h2>
 <p><code>apply-emacs.ps1</code> に <code>-KillLine</code> を付けると、Ctrl+K が、トレイのヘルパー動作 <code>KillLine</code> になります（のどかの <code>&amp;EmacsEditKillLine</code> と同じ作りです）。キーボードの <code>helper.json</code> に、動作を Id 100 で足します。ほかの動作は変えません。<code>-Remove</code> で、この動作も消えます。</p>
 <p>動きは、次のとおりです。</p>
@@ -404,9 +440,10 @@ PowerShell -ExecutionPolicy RemoteSigned .\apply-emacs.ps1 -Id &lt;ID&gt;
 <li><strong>VS Code などでは、そのままでは合いません。</strong> 選択がないと行全体を切り取るアプリや、改行の扱いが違うアプリでは、動きがずれます。メモ帳などの一般的なアプリで確かめています。アプリごとに動きを変える対応は、これからです。</li>
 <li>最初に使ったときから、トレイが、実際のキー入力を見張ります（Ctrl+K 以外のキーが押されたかを知るためです）。キーの内容は記録しません。</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="excel">Excel でシートを切り替える</h2>
 <p><code>emacs-excel.kasane.json</code> は、Emacs 風の設定はそのままに、Excel が前面のときだけ、次の 2 つを足します。ほかのアプリでは、<code>emacs.kasane.json</code> と同じです。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>押すキー</th>
@@ -426,7 +463,7 @@ PowerShell -ExecutionPolicy RemoteSigned .\apply-emacs.ps1 -Id &lt;ID&gt;
 <td>次のシート</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>トレイが動いている必要があります。</strong> トレイが止まっていると、Excel でも Ctrl+L / Ctrl+; はそのまま届きます（ほかの Emacs 風の操作は、トレイなしでも効きます）。</p>
 <h3 id="section-7">書き込み方</h3>
 <p>コマンドラインからは、<code>-Excel</code> を付けます。<code>-KillLine</code> と一緒にも使えます。</p>
@@ -457,6 +494,7 @@ PowerShell -ExecutionPolicy RemoteSigned .\apply-emacs.ps1 -Id &lt;ID&gt;
 <li>割り当てはキーの位置（スキャンコード）で決まります。「;」は、US 配列でも JIS 配列でも、L の右のキーです。</li>
 <li>動作は、まだ実機で確かめていません。</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-10">入っていないもの</h2>
 <h3 id="emacs-1">マークモードの、Emacs との違い</h3>
 <p>Emacs のように、マークの位置を持つわけではないので、次の点が違います。</p>
@@ -469,6 +507,8 @@ PowerShell -ExecutionPolicy RemoteSigned .\apply-emacs.ps1 -Id &lt;ID&gt;
 <p>C-x C-c（終了）、ウィンドウの分割や切り替え（C-x 0、1、2、3、o）、矩形（C-x r …）、C-x C-x は入っていません。C-x のあとのキーは、レイヤー 1 に、<code>MACRO(n)</code> として足せます（<code>LCTL(KC_S)</code> のような修飾付きキーをレイヤー 1 に置くと、その出力が、Ctrl+S の置き換え（検索）に当たってしまうためです）。</p>
 <h3 id="section-11">そのほか</h3>
 <p>キルリング（切り取りの履歴を C-y のあとに M-y でたどる操作）、矩形選択、C-u の繰り返し指定、のどかの <code>&amp;Emacs*</code> 関数は、再現できません。</p>
+
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 
 </main>
 </div>

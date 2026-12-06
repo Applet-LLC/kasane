@@ -19,6 +19,7 @@
     <StartupObject>Kasane.App</StartupObject>
     <Platforms>AnyCPU;x64</Platforms>
     <ApplicationIcon>Resources\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
 
   <ItemGroup>

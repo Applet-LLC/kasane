@@ -5,7 +5,19 @@
       ボタンとコンボボックスは、同じ余白・同じ最小の高さ・上下中央にそろえる（横に並べたとき、OK／キャンセルやコンボボックスと高さが
       食い違わないようにする）。以前は、Margin を個別に書いたボタンだけが上下の余白を失い、縦に引き伸ばされて高さが違っていた。
     -->
+    <!-- キーボードフォーカスの枠（2026-12-06、アクセシビリティ計画 1-1b）: 2px の実線。背景に対して 3:1 以上になる色（ライトは文字色、ダークは明るい色）。 -->
+    <SolidColorBrush x:Key="Theme.FocusBrush" Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}" />
+    <Style x:Key="Theme.FocusVisual">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Rectangle Margin="-2" Stroke="{DynamicResource Theme.FocusBrush}" StrokeThickness="2" RadiusX="3" RadiusY="3" IsHitTestVisible="False" SnapsToDevicePixels="True" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
     <Style TargetType="Button">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Theme.FocusVisual}" />
         <Setter Property="Padding" Value="10,3" />
         <Setter Property="Margin" Value="2" />
         <Setter Property="MinHeight" Value="26" />
@@ -13,11 +25,17 @@
         <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
     <Style TargetType="ComboBox">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Theme.FocusVisual}" />
         <Setter Property="Margin" Value="2" />
         <Setter Property="MinHeight" Value="26" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
+    <Style TargetType="CheckBox"><Setter Property="FocusVisualStyle" Value="{StaticResource Theme.FocusVisual}" /></Style>
+    <Style TargetType="RadioButton"><Setter Property="FocusVisualStyle" Value="{StaticResource Theme.FocusVisual}" /></Style>
+    <Style TargetType="ListBoxItem"><Setter Property="FocusVisualStyle" Value="{StaticResource Theme.FocusVisual}" /></Style>
+    <Style TargetType="TabItem"><Setter Property="FocusVisualStyle" Value="{StaticResource Theme.FocusVisual}" /></Style>
+    <Style TargetType="ListViewItem"><Setter Property="FocusVisualStyle" Value="{StaticResource Theme.FocusVisual}" /></Style>
     <!-- バナー（閲覧専用モードの案内）の色。ダークでは Dark.xaml が上書きする。 -->
     <SolidColorBrush x:Key="Theme.TextDim" Color="DimGray" />
     <SolidColorBrush x:Key="Theme.BannerBackground" Color="#FFF4CE" />

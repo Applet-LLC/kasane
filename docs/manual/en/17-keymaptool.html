@@ -7,8 +7,9 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 <div class="layout">
-<nav class="toc">
+<nav class="toc" aria-label="Chapters">
 <a class="brand" href="index.html">kasane Help</a>
 <ol>
 <li><a href="index.html">Introduction</a></li>
@@ -28,17 +29,17 @@
 <li><a href="14-import-export.html">14. Import and Export</a></li>
 <li><a href="15-backup-migrate.html">15. Backup and Migration</a></li>
 <li><a href="16-reference.html">16. Troubleshooting and Known Limitations</a></li>
-<li class="current"><a href="17-keymaptool.html">17. KeymapTool and Samples</a></li>
+<li class="current"><a href="17-keymaptool.html" aria-current="page">17. KeymapTool and Samples</a></li>
 <li><a href="18-readme.html">18. README and Background</a></li>
 <li><a href="19-terms.html">19. Terms of Use</a></li>
 <li><a href="20-third-party.html">20. Third-Party Notices</a></li>
 </ol>
 
 </nav>
-<main>
-<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/17-keymaptool.html">日本語</a></div>
+<main id="content" tabindex="-1">
+<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/17-keymaptool.html" lang="ja" hreflang="ja">日本語</a></div>
 <h1 id="keymaptool-and-samples">17. KeymapTool and Samples</h1>
-<nav class="pagetoc"><p class="pagetoc-title">On this page</p>
+<nav class="pagetoc" id="pagetoc" aria-label="On this page"><p class="pagetoc-title">On this page</p>
 <ul>
 <li><a href="#tutorial">Tutorial</a></li>
 <li><a href="#sample-keymaps">Sample keymaps</a></li>
@@ -47,7 +48,7 @@
 <p>KeymapTool (<code>KeymapTool.exe</code>) is a tool for configuring the keyboard from the command line. You can do calibration, writing a keymap, and switching ON and OFF from the console. If you work on screen, start reading from <a href="05-editor-basics.html">5. Editor Basics</a>.</p>
 <p>The installation folder holds a tutorial and sample keymaps for use with KeymapTool. This chapter is a guide to them. When you click a link, the file opens in the Windows default app.</p>
 <h2 id="tutorial">Tutorial</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>File</th>
@@ -60,12 +61,13 @@
 <td>Steps, done with commands, from installation through calibration, writing a key swap, and checking that it works. It covers both JIS and US keyboards. It also covers a numpad alone, thumb-shift (NICOLA), IME linking, limiting a key override to the layers it works on (<code>layers=</code>), checking the license state (<code>--license-status</code>), and setting the priority keyboard (<code>--priority-status</code>, <code>--priority-set</code>, and so on). (The tutorial is in Japanese)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The tutorial is kept in the <code>docs</code> folder of the installation folder.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="sample-keymaps">Sample keymaps</h2>
 <p>They are in the <code>samples</code> folder of the installation folder. <a href="../../samples/README.md">samples/README.md</a> explains how to use each file and what to check.</p>
 <p>Start with these four. They are used in the steps of <a href="../../docs/TUTORIAL-CLI.md">TUTORIAL-CLI.md</a>.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>File</th>
@@ -90,9 +92,9 @@
 <td>On a numpad-only keyboard, always sends digits regardless of NumLock</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>These are samples for checking each feature.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>File</th>
@@ -149,8 +151,10 @@
 <td>A keymap for a numpad alone (17 keys)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>If you want to set up helper actions on screen, see <a href="11-helper-apprules.html">11. Helper Actions and Per-App Layers</a>.</p>
+
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 
 <div class="pager"><a href="16-reference.html">← 16. Troubleshooting and Known Limitations</a><a href="18-readme.html">18. README and Background →</a></div>
 </main>

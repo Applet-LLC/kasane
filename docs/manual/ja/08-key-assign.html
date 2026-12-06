@@ -7,8 +7,9 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#content">本文へ移動</a>
 <div class="layout">
-<nav class="toc">
+<nav class="toc" aria-label="章の一覧">
 <a class="brand" href="index.html">かさね ヘルプ</a>
 <ol>
 <li><a href="index.html">はじめに</a></li>
@@ -19,7 +20,7 @@
 <li><a href="05-editor-basics.html">5. エディタの基本画面</a></li>
 <li><a href="06-calibration.html">6. キャリブレーション</a></li>
 <li><a href="07-emergency.html">7. 緊急解除</a></li>
-<li class="current"><a href="08-key-assign.html">8. キーの割り当て</a></li>
+<li class="current"><a href="08-key-assign.html" aria-current="page">8. キーの割り当て</a></li>
 <li><a href="09-advanced.html">9. マクロ・コンボ・タップダンス・キー置換</a></li>
 <li><a href="10-ime-nicola.html">10. IME連動とNICOLA</a></li>
 <li><a href="11-helper-apprules.html">11. ヘルパー動作とアプリ別レイヤー</a></li>
@@ -35,10 +36,10 @@
 </ol>
 
 </nav>
-<main>
-<div class="pagehead">かさね1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../en/08-key-assign.html">English</a></div>
+<main id="content" tabindex="-1">
+<div class="pagehead">かさね1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../en/08-key-assign.html" lang="en" hreflang="en">English</a></div>
 <h1 id="section">8. キーの割り当て</h1>
-<nav class="pagetoc"><p class="pagetoc-title">この章の内容</p>
+<nav class="pagetoc" id="pagetoc" aria-label="この章の内容"><p class="pagetoc-title">この章の内容</p>
 <ul>
 <li><a href="#categories">カテゴリ</a><ul><li><a href="#section-2">電源キー</a></li></ul></li>
 <li><a href="#section-3">修飾キーを付けたキー</a></li>
@@ -56,7 +57,7 @@
 <p>エディタのキーボード図でキーをクリックすると、「キーの割り当て」の画面が開きます。ここで、そのキーに割り当てる動作を選びます。</p>
 <p><img src="../img/ja/assign-main.png" alt="キーの割り当て" /></p>
 <p>画面は、次の部分でできています。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>部分</th>
@@ -93,12 +94,12 @@
 <td>割り当てて閉じる、割り当てずに閉じる</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>別のキーをクリックすると、開いている画面が前面に出ます。キーの割り当ての画面は、マクロなどの編集画面を開いたまま使えます。</p>
 <p>レイヤー操作、Mod-Tap、Layer-Tap、マクロ、タップダンス、ヘルパー動作を割り当てたキーをクリックすると、そのカテゴリを選んだ状態で開きます。欄には、今の設定（たとえば <code>LT(3,KC_ENTER)</code> なら、レイヤー 3 とタップのキー <code>KC_ENTER</code>）が入っています。一部だけ直すときも、最初から選び直す必要はありません。</p>
 <p><a id="categories"></a></p>
 <h2 id="section-1">カテゴリ</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>カテゴリ</th>
@@ -175,30 +176,34 @@
 <td>このキーを条件にするキー置換を開く、またはこのキーでキー置換を作る（このキーの割り当ては変わらない）</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>F13〜F24 や、NLS のキー、ブラウザーのキーなど、使っているキーボードに物理キーがないものも、出力としては割り当てられます。たとえば、US 配列のキーに「変換」を割り当てられます。</p>
 <p>NLS の <strong>IMEオン</strong> と <strong>IMEオフ</strong>（<code>KC_LNG1</code>、<code>KC_LNG2</code>）は、押すたびに入れ替わる半角/全角と違い、IME を ON か OFF のどちらかにします。Mac の「かな」「英数」キーと同じ使い方です。日本語キーボードの配列で使えます。QMK の名前（<code>KC_LANG1</code>、<code>KC_LANG2</code>、<code>KC_HAEN</code>、<code>KC_HANJ</code>）でも書けます。</p>
 <p>一覧にないキーは、キーコード欄に <code>SC_XXXX</code> と直接書けます。<code>XXXX</code> は 16 進 4 桁のスキャンコードです（上位 2 桁は <code>00</code>、<code>E0</code>、<code>E1</code> のいずれか。下位 2 桁は <code>00</code> 以外）。たとえば、ブラウザーの「戻る」は <code>SC_E06A</code> です。</p>
 <h3 id="section-2">電源キー</h3>
 <p>スリープ、電源、ウェイクアップのキーは、割り当てるときに確認が出ます。押すとパソコンがスリープやシャットダウンすることがあるためです。キートップにも ⚠ が付きます。</p>
 <p><img src="../img/ja/assign-power.png" alt="電源キーの確認" /></p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-3">修飾キーを付けたキー</h2>
 <p>Ctrl+C のようなショートカットを割り当てるときの方法です。画面の下の修飾キーのチェックボックスにチェックを付けてから、キーを選びます。たとえば、左 Ctrl にチェックを付けて <code>C</code> を選ぶと、<code>LCTL(KC_C)</code>（Ctrl+C）になります。キーボード図の上では <code>^C</code> のように表示されます（記号の意味は、<a href="#keycap-text">キートップの表示</a>を見てください）。</p>
 <p>キーコード欄に、<code>LCTL(LSFT(KC_T))</code> のように直接書いてもかまいません。</p>
 <p>押したまま次のキーを押しても、足した修飾キーは次のキーには掛かりません。たとえば、「!」を打つキーの直後の「a」は、「a」のままです。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="capture"></a></p>
 <h2 id="section-4">押して入力</h2>
 <p><strong>押して入力</strong> を押したあとに、入力したいキーを押すと、そのキーのキーコードが入ります。Esc で取り消せます。</p>
 <p>左右の修飾キーや、テンキーの Enter、日本語のキー（無変換、変換など）は、区別して入ります。Win キーや Alt+Tab のように、Windows が先に処理するキーは取れません。その場合は、<strong>キーボード図</strong> か一覧から選んでください。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="keyboard-view-pick"></a></p>
 <h2 id="section-5">キーボード図から選ぶ</h2>
 <p>左の一覧の末尾の <strong>キーボード図</strong> を選ぶと、キーボードの絵から選べます。修飾キーにチェックを付けると、<code>LCTL(KC_C)</code> のような形になります。</p>
 <p><img src="../img/ja/assign-softkeyboard.png" alt="キーボード図" /></p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="layer-actions"></a></p>
 <h2 id="section-6">レイヤー操作</h2>
 <p><strong>レイヤー操作</strong> を選ぶと、<strong>種類</strong> と <strong>レイヤー</strong> を選ぶ欄が出ます。選んだら、<strong>キーコード欄に入れる</strong> を押すと、<code>MO(1)</code> のような形でキーコード欄に入ります。</p>
 <p><img src="../img/ja/assign-layer.png" alt="レイヤー操作" /></p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>動作</th>
@@ -239,7 +244,7 @@
 <td>次に押すキー 1 回だけ、修飾キーを掛ける</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <ul>
 <li><code>LM</code>、<code>OSM</code> の修飾キーは、画面下のチェックボックスで選びます。</li>
 <li><code>TT(n)</code> の固定に必要なタップ回数は、既定で 5 回です。回数は、設定ダイアログの「タイミング」タブで変えられます（<a href="13-settings.html">13. 設定ダイアログ</a>）。</li>
@@ -249,10 +254,11 @@
 </ul>
 <h3 id="section-7">レイヤーを追加する</h3>
 <p>エディタの <strong>＋ 追加</strong> でレイヤーを増やします。レイヤー 1 以降は、最初はすべてのキーが ▽（透過）です。▽ は、下のレイヤーと同じ動作を使う、という意味です。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="mod-tap"></a></p>
 <h2 id="mod-tap-layer-tap">Mod-Tap と Layer-Tap</h2>
 <p>短く押したときと、長押ししたときで、動作を変えます。左の一覧の <strong>Mod-Tap (MT)</strong> と <strong>Layer-Tap (LT)</strong> で設定します。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>動作</th>
@@ -272,7 +278,7 @@
 <td>レイヤー n を有効にする</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><img src="../img/ja/assign-modtap.png" alt="Mod-Tap" /></p>
 <p><strong>タップのキー</strong> の欄には、最初から、クリックしたキーの今のキーコードが入っています。A のキーなら <code>KC_A</code> なので、修飾キーかレイヤーを選ぶだけで、「短く押すと A」のキーになります。今の割り当てが普通のキーでないとき（▽ や <code>LCTL(KC_C)</code> など）は、キーの刻印のキーコードが入ります。</p>
 <ul>
@@ -280,6 +286,7 @@
 <li>短く押した直後に、もう一度押し続けると、短く押したときのキーのリピートになります。スペースの連打や長押しができます。</li>
 <li>判定の時間や方式は、設定ダイアログの「タイミング」タブで変えられます。速く打つと、Mod-Tap が意図せず長押しになるときは、判定方式を変えてみてください。</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="macro-tapdance-helper"></a></p>
 <h2 id="section-8">マクロ、タップダンス、ヘルパー動作</h2>
 <ul>
@@ -295,10 +302,11 @@
 </ul>
 </li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="combo-keyoverride"></a></p>
 <h2 id="section-9">コンボとキー置換</h2>
 <p>左の一覧の末尾の <strong>コンボ</strong> と <strong>キー置換</strong> では、このキーに関わるコンボとキー置換を、それぞれの画面で開いたり作ったりします。このキーの割り当ては変わらないので、この 2 つを選んでいる間は <strong>OK</strong> を押せません。割り当てを変えるときは、ほかのカテゴリを選んでください。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>カテゴリ</th>
@@ -318,7 +326,7 @@
 <td><strong>このキーでキー置換を作る...</strong> で、空いている番号に、このキーを <strong>キー</strong> にしたキー置換を作る。修飾キーと置き換え先を書き、キー置換の画面で <strong>OK</strong> を押すと決まる</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <ul>
 <li>1 つのキーは、1 つのコンボにしか使えません。このキーがすでに有効なコンボに使われているときは、<strong>このキーでコンボを作る...</strong> は押せません。</li>
 <li>キー置換の条件は、このレイヤーでこのキーが出すキーです。▽ のキーは、下のレイヤーの割り当てで決まります。<code>LALT(KC_ZKHK)</code> のような修飾付きのキーなら、<code>KC_ZKHK</code> が条件になります。<code>MO(1)</code> のようにキーを出さない割り当てでは、キー置換を作れません。</li>
@@ -328,6 +336,7 @@
 <li>作ったコンボやキー置換は、それぞれの画面で <strong>OK</strong> か <strong>適用</strong> を押すまで、設定に入りません。キャンセルすれば、何も変わりません。</li>
 </ul>
 <p>キーボード図のキーを右クリックしても、同じことができます。メニューには、このキーに関わるものがあれば「コンボ3 を開く...」のような項目が、無ければ <strong>このキーでコンボを作る...</strong> などが出ます。<strong>このキーでタップダンスを作る...</strong> は、タップダンスの画面と一緒に、このキーの割り当て画面も開きます。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="keycap-text"></a></p>
 <h2 id="section-10">キートップの表示</h2>
 <p>キーボード図の中央に出る文字は、キーコードから、次の順で決めています。</p>
@@ -340,7 +349,7 @@
 </ol>
 <p><strong>同じスキャンコードのキーは、同じ表示になることがあります。</strong> 修飾キーを付けたキーでは、キーの表示を、スキャンコードから引き直して決めます。そのため、半角/全角（<code>KC_ZKHK</code>）は、<code>`</code>（<code>KC_GRAVE</code>）と同じスキャンコードなので、<code>LALT(KC_ZKHK)</code>（Alt+半/全）は、<code>⌥半/全</code> ではなく <code>⌥`</code> と出ます。出力されるキーは同じなので、動作には影響しません。修飾キーを付けない <code>KC_ZKHK</code> は、<code>半/全</code> と出ます。</p>
 <p>表示は、表示言語に合わせて変わるものがあります。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>キーコード</th>
@@ -485,11 +494,12 @@
 <td>同じ</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><code>KC_RO</code> は、日本語キーボードの「ろ」キーの刻印（<code>_</code> と <code>\</code>）に合わせて、<code>_</code> と出ます。半角の <code>\</code> は、フォントによって <code>¥</code> に見え、<code>KC_JYEN</code> と区別できないためです。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-11">キーワード一覧</h2>
 <p>割り当ての欄や、マクロ、コンボなどに書く短い名前の一覧です。多くは QMK Firmware と同じ名前です。<code>n</code> はレイヤー番号、<code>kc</code> はキーコードです。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>キーワード</th>
@@ -554,7 +564,8 @@
 <td>スキャンコードを 16 進数で直接指定する（名前のないキー用）</td>
 </tr>
 </tbody>
-</table>
+</table></div>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="f13">例: F13 やブラウザーの「戻る」を割り当てる</h2>
 <ol>
 <li>割り当てたいキーをクリックします。</li>
@@ -562,6 +573,8 @@
 <li><strong>OK</strong> を押して、<strong>キーボードに適用(ON)</strong> を押します。</li>
 </ol>
 <p>F13〜F24 は、ほかのツールや、ヘルパー動作のトリガーに使うと便利です。ただし、F24 は kasane が内部で使うことがあります（<a href="11-helper-apprules.html">11. ヘルパー動作とアプリ別レイヤー</a>）。</p>
+
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 
 <div class="pager"><a href="07-emergency.html">← 7. 緊急解除</a><a href="09-advanced.html">9. マクロ・コンボ・タップダンス・キー置換 →</a></div>
 </main>

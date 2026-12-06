@@ -7,14 +7,15 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#content">本文へ移動</a>
 <div class="layout">
-<nav class="toc">
+<nav class="toc" aria-label="章の一覧">
 <a class="brand" href="index.html">かさね ヘルプ</a>
 <ol>
 <li><a href="index.html">はじめに</a></li>
 <li><a href="01-install.html">1. インストール</a></li>
 <li><a href="02-uninstall.html">2. アンインストール</a></li>
-<li class="current"><a href="03-license.html">3. ライセンスの認証</a></li>
+<li class="current"><a href="03-license.html" aria-current="page">3. ライセンスの認証</a></li>
 <li><a href="04-tray.html">4. トレイ</a></li>
 <li><a href="05-editor-basics.html">5. エディタの基本画面</a></li>
 <li><a href="06-calibration.html">6. キャリブレーション</a></li>
@@ -35,10 +36,10 @@
 </ol>
 
 </nav>
-<main>
-<div class="pagehead">かさね1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../en/03-license.html">English</a></div>
+<main id="content" tabindex="-1">
+<div class="pagehead">かさね1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../en/03-license.html" lang="en" hreflang="en">English</a></div>
 <h1 id="section">3. ライセンスの認証</h1>
-<nav class="pagetoc"><p class="pagetoc-title">この章の内容</p>
+<nav class="pagetoc" id="pagetoc" aria-label="この章の内容"><p class="pagetoc-title">この章の内容</p>
 <ul>
 <li><a href="#license-manager">License Manager を開く</a></li>
 <li><a href="#section-1">ライセンスキーを入力する</a><ul><li><a href="#section-2">別のキーに入れ替える</a></li></ul></li>
@@ -52,7 +53,7 @@
 </ul></nav>
 
 <p>kasane は、ライセンスキーを入れるとリマップが使えるようになります。キーは 4 種類あり、どれも同じインストーラーで入れた kasane に、License Manager から入力します。キーの種類で、使える範囲とライセンスの確認のしかたが変わります。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th></th>
@@ -92,13 +93,14 @@
 <td>ずっと使える</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2 id="license-manager">License Manager を開く</h2>
 <ul>
 <li>インストール後の再起動で、ログインすると一度だけ自動で開きます。</li>
 <li>後から開くときは、スタートメニューの <code>applet</code> フォルダにある <strong>kasane License Manager</strong> を選ぶか、トレイのアイコンを右クリックして <strong>ライセンス</strong> を選びます。</li>
 </ul>
 <p>右上のリストで、表示言語を日本語と English から選べます。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-1">ライセンスキーを入力する</h2>
 <p>ライセンスキーは、Gumroad で購入（または入手）したときのメールか、Gumroad のライブラリで確認できます。</p>
 <p><img src="../img/ja/license-input.png" alt="ライセンスキーの入力" /></p>
@@ -112,8 +114,9 @@
 <p>アクティベートのあと、もう一度再起動するか、キーボードを接続し直すと、リマップが使えるようになります。</p>
 <h3 id="section-2">別のキーに入れ替える</h3>
 <p>フリー版や評価版から、サブスクや Pro へ移るときは、<strong>別のキーを入れる</strong> を押して、新しいキーを入力し、<strong>アクティベート</strong> を押します。新しいキーの確認に失敗したときは、今のライセンスがそのまま残ります。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-3">画面の見方</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>項目</th>
@@ -150,13 +153,14 @@
 <td>「サービス接続: OK」と「ライセンスサーバー: OK(ライセンス有効)」など。アクティベートや再確認のあとに出る</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><img src="../img/ja/license-diagnostics.png" alt="接続の診断" /></p>
 <p>サブスクとフリー版では、ライセンスサービスが、起動時と約 24 時間ごとにライセンスサーバー（Applet LLC が運営）へ接続して、キーが有効かどうかを確認します。ライセンスサーバーは、Gumroad で確認した結果を返します。送られるのはライセンスキーと PC の識別子だけで、ライセンスサーバーには保存も記録もしません。直近の確認結果を使うので、ネットワークに接続できなくても、最大 7 日間はオフラインのまま使えます。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-4">フリー版</h2>
 <p>フリー版のキーでは、すべてのキーボードが同じ設定で動きます。</p>
 <p><img src="../img/ja/license-free.png" alt="フリー版の表示" /></p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th></th>
@@ -173,19 +177,22 @@
 <td>キーボードごとに別の設定を使うこと（<a href="13-settings.html">13. 設定ダイアログ</a>の「共有範囲」で、「同じ型番で共有」と「この1台だけ」を選べません）</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <ul>
 <li>エディタで <strong>キーボードに適用</strong> を押すと、接続中のすべてのキーボードに同じ設定が入ります。設定は、1 台のキーボード（メイン）で作ります。ほかのキーボードを選ぶと、メインの設定が読み取り専用で出ます（<a href="13-settings.html#scope-main">13. 設定ダイアログ</a>の「共有の設定とメインのキーボード」）。</li>
 <li>後から挿したキーボードも、挿した時点から同じ設定で動きます。</li>
 <li>サブスクなどからフリー版のキーに替えたときは、エディタで <strong>キーボードに適用</strong> を押し直すまで、接続中のキーボードの一部が Windows の標準の動作のままになることがあります。</li>
 <li>キーボードごとに設定を分けたくなったら、サブスクか Pro のキーを <strong>別のキーを入れる</strong> から入れます。キーを替えても、キーボードは「すべてのキーボードで共有」のまま、同じ設定で動きます。分けるときは、キーボードごとに共有範囲を変えます。</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="pro">Pro</h2>
 <p>Pro のキーは、アクティベートのときに 1 回だけライセンスサーバーで確認します。そのあとは確認をしないので、インターネットに接続しなくても使い続けられます。</p>
 <p>ライセンスは PC に結び付きます。Windows を入れ直したときや、別の PC で使うときは、キーをもう一度アクティベートします。アクティベートのたびに、そのキーの使用回数が 1 つ増えます。1 つのキーで確認できるのは 100 回までです。上限を超えたときは、新しいライセンスキーを入手してください。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-5">評価版</h2>
 <p>評価用のキーを入れると、評価版として 6 日間使えます。画面には「評価版(残り 5 日)」と、評価版の期限が出て、「6日間の評価版が有効になりました。」と表示されます。期限が過ぎると、リマップは使えなくなります。</p>
 <p><img src="../img/ja/license-trial.png" alt="評価版の表示" /></p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-6">ライセンスが切れたとき</h2>
 <p>ライセンスが無い状態では、キーのリマップ機能は動作しません。キーボードは Windows の標準の動作のままで、設定の編集・保存・エクスポート、ヘルプの閲覧はできます。</p>
 <p>ここでいう「ライセンスが無い」には、サブスクリプションが無効になった場合、評価版の期限が過ぎた場合、まだ一度もアクティベートしていない場合が含まれます。フリー版で「すべてのキーボードで共有」にしていないキーボードも、同じ状態になります。</p>
@@ -210,9 +217,10 @@
 <li>ヘルパー動作（HLP とトリガーを含みます）</li>
 </ul>
 <p>ライセンスが有効に戻ると、設定はドライバに残っているので、再起動するか、キーボードをつなぎ直すと、リマップが再び動きます。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-7">エラーが出たとき</h2>
 <p>画面の赤字のメッセージで、原因が分かります。</p>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>メッセージの種類</th>
@@ -241,12 +249,15 @@
 <td>ライセンスサービス（<code>kasaneLicenseSvc</code>）が動いていません。再起動するか、Windows のサービスの画面で起動します</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><img src="../img/ja/license-error.png" alt="エラーの表示" /></p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-8">ライセンスサーバーに接続できないとき</h2>
 <p>社内のネットワークやセキュリティソフトで、<code>https://kasane-license.applet-llc.workers.dev</code>（HTTPS、443 番）への通信が止められていないかを確認してください。この宛先には、アクティベートのときと、サブスクとフリー版の約 24 時間ごとの確認で接続します。</p>
 <p>サブスクとフリー版は、アクティベートのあとに通信が止まっても、最大 7 日間は使えます。Pro は、アクティベートのあとは通信しません。</p>
 <p>ログは <code>%ProgramData%\kbdlayer-license</code> の <code>debug.log</code> と <code>gui-debug.log</code> にあります。</p>
+
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 
 <div class="pager"><a href="02-uninstall.html">← 2. アンインストール</a><a href="04-tray.html">4. トレイ →</a></div>
 </main>

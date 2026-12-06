@@ -28,8 +28,14 @@ public partial class MainWindow
             AllowsTransparency = true,
             Child = BuildLegend(),
         };
-        _legendPopup.Closed += (_, _) => _legendClosedAt = DateTime.UtcNow;
+        _legendPopup.Closed += (_, _) => { _legendClosedAt = DateTime.UtcNow; if (IsActive) BtnLegend.Focus(); }; // 閉じたら、ボタンへ戻る
         _legendPopup.IsOpen = true;
+        // キーボードで開いたときは、ポップアップの中へフォーカスを移し（読み上げの対象になる）、Esc で閉じる。
+        if (_legendPopup.Child is Border legend)
+        {
+            legend.Dispatcher.BeginInvoke(new Action(() => legend.Focus()), System.Windows.Threading.DispatcherPriority.Input);
+            A11y.Announce(BtnLegend, Loc.T("凡例を開きました。Esc で閉じます", "Legend opened. Press Esc to close"));
+        }
     }
 
     private UIElement BuildLegend()
@@ -88,6 +94,12 @@ public partial class MainWindow
         // ポップアップはウィンドウの外に出るので、背景と文字の色を、テーマの資源から明示して取る。
         // （ポップアップは、ウィンドウの資源を引き継がないので、資源の参照ではなく、今の値を写す）
         // ライトのテーマには資源が無い（システムの色のまま）ので、そのときはシステムの色を使う。
+        frame.Focusable = true;
+        System.Windows.Automation.AutomationProperties.SetName(frame, Loc.T("凡例", "Legend"));
+        frame.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key == System.Windows.Input.Key.Escape && _legendPopup != null) { e.Handled = true; _legendPopup.IsOpen = false; }
+        };
         frame.Background = TryFindResource("Theme.WindowBackground") as Brush ?? SystemColors.WindowBrush;
         TextElement.SetForeground(rows, TryFindResource("Theme.Text") as Brush ?? SystemColors.ControlTextBrush);
         return frame;

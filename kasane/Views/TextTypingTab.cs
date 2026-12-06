@@ -58,7 +58,7 @@ internal sealed class TextTypingTab : HelperTabBase
         Stack.Children.Add(_layerList);
 
         var addRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 3, 0, 3) };
-        addRow.Children.Add(new TextBlock { Text = Loc.T("レイヤー", "Layer"), Width = 190, VerticalAlignment = VerticalAlignment.Center, ToolTip = layerTip });
+        addRow.Children.Add(new TextBlock { Text = Loc.T("レイヤー", "Layer"), MinWidth = 190, VerticalAlignment = VerticalAlignment.Center, ToolTip = layerTip });
         _layerBox.ToolTip = Loc.T("上書きを足すレイヤーを選んで、「追加」を押します。何度でも足せます", "Choose a layer to add an override for, then press Add. You can add as many as you like");
         _addLayer.ToolTip = _layerBox.ToolTip;
         _addLayer.Margin = new Thickness(6, 0, 0, 0);
@@ -166,9 +166,13 @@ internal sealed class TextTypingTab : HelperTabBase
     private static void AddRow(Panel parent, string label, UIElement input, string? unit, string tip)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 3, 0, 3) };
-        row.Children.Add(new TextBlock { Text = label, Width = 190, VerticalAlignment = VerticalAlignment.Center, ToolTip = tip });
+        var labelBlock = new TextBlock { Text = label, MinWidth = 190, VerticalAlignment = VerticalAlignment.Center, ToolTip = tip };
+        row.Children.Add(labelBlock);
         if (input is FrameworkElement fe) fe.ToolTip = tip;
         row.Children.Add(input);
+        A11y.BindLabel(labelBlock, input);
+        // 単位（ms など）と、入れられる範囲は、スクリーンリーダーには説明（HelpText）として読ませる。
+        if (unit != null) System.Windows.Automation.AutomationProperties.SetHelpText(input, unit);
         if (unit != null) row.Children.Add(new TextBlock { Text = unit, Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Foreground = AppTheme.Palette.SubText });
         parent.Children.Add(row);
     }
@@ -319,7 +323,9 @@ internal sealed class TextTypingTab : HelperTabBase
         if (int.TryParse(text, out int v)) { MarkValid(box); return v; }
         string label = Scope == HelperScope.Device ? Loc.T("このキーボード", "this keyboard") : Loc.T("共通", "shared");
         _invalid[box] = Loc.T($"{label}の文字入力の速さ: 「{text}」は数ではありません(ms を整数で入力します)", $"Typing speed ({label}): \"{text}\" is not a number (enter whole milliseconds)");
-        box.BorderBrush = Brushes.Red;
+        box.BorderBrush = AppTheme.Palette.ErrorText;
+        box.BorderThickness = new Thickness(2);
+        System.Windows.Automation.AutomationProperties.SetHelpText(box, _invalid[box]);
         return null;
     }
 
@@ -327,5 +333,7 @@ internal sealed class TextTypingTab : HelperTabBase
     {
         _invalid.Remove(box);
         box.ClearValue(Control.BorderBrushProperty);
+        box.ClearValue(Control.BorderThicknessProperty);
+        System.Windows.Automation.AutomationProperties.SetHelpText(box, "");
     }
 }

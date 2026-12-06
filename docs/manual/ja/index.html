@@ -7,11 +7,12 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#content">本文へ移動</a>
 <div class="layout">
-<nav class="toc">
+<nav class="toc" aria-label="章の一覧">
 <a class="brand" href="index.html">かさね ヘルプ</a>
 <ol>
-<li class="current"><a href="index.html">はじめに</a></li>
+<li class="current"><a href="index.html" aria-current="page">はじめに</a></li>
 <li><a href="01-install.html">1. インストール</a></li>
 <li><a href="02-uninstall.html">2. アンインストール</a></li>
 <li><a href="03-license.html">3. ライセンスの認証</a></li>
@@ -35,14 +36,14 @@
 </ol>
 
 </nav>
-<main>
-<div class="pagehead">かさね1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../en/index.html">English</a></div>
+<main id="content" tabindex="-1">
+<div class="pagehead">かさね1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../en/index.html" lang="en" hreflang="en">English</a></div>
 <div class="banner"><img src="../img/ja/editor-main-admin.png" alt="かさねのエディタの画面"></div>
 <div class="title-row">
 <h1 id="kasane">かさね ヘルプ</h1>
 <img src="../assets/about.png" alt="かさね">
 </div>
-<nav class="pagetoc"><p class="pagetoc-title">この章の内容</p>
+<nav class="pagetoc" id="pagetoc" aria-label="この章の内容"><p class="pagetoc-title">この章の内容</p>
 <ul>
 <li><a href="#section">動作環境</a></li>
 <li><a href="#section-1">はじめての方へ</a></li>
@@ -59,6 +60,7 @@
 <li>インストールのための管理者権限</li>
 <li>インターネット接続。アクティベートのときと、サブスクとフリー版では約24時間ごとに、ライセンス管理サービスがライセンスサーバー(Applet LLC が運営)へ接続し、ライセンスが有効かどうかを確認します。直近の確認結果を使うので、ネットワークに接続できなくても、最大7日間はオフラインのまま使えます。Pro は、アクティベートのあとは接続しません。</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-1">はじめての方へ</h2>
 <ol>
 <li><a href="01-install.html">インストール</a>して、再起動します。</li>
@@ -66,8 +68,9 @@
 <li><a href="05-editor-basics.html">エディタの基本画面</a>で、キーボードを選び、キーを入れ替えて、キーボードに適用します。</li>
 <li>困ったときのために、<a href="07-emergency.html">緊急解除</a>と<a href="02-uninstall.html">アンインストール</a>の手順を先に見ておくと安心です。</li>
 </ol>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-2">名称とファイル名</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>部品</th>
@@ -132,9 +135,10 @@
 <td><code>%LOCALAPPDATA%\applet\kasane</code>（環境変数 <code>KASANE</code> で変えられる）</td>
 </tr>
 </tbody>
-</table>
+</table></div>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-3">やりたいことから探す</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>やりたいこと</th>
@@ -243,9 +247,10 @@
 <td><a href="19-terms.html">19. 使用許諾</a>、<a href="20-third-party.html">20. サードパーティノーティス</a></td>
 </tr>
 </tbody>
-</table>
+</table></div>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-4">章の案内</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
 <th>章</th>
@@ -334,7 +339,9 @@
 <td>同梱しているソフトウェアのライセンス</td>
 </tr>
 </tbody>
-</table>
+</table></div>
+
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 
 <div class="pager"><span></span><a href="01-install.html">1. インストール →</a></div>
 </main>

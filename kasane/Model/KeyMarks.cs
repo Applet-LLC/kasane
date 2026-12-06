@@ -252,7 +252,13 @@ public static class KeyMarks
     /// ボタンの表示。定義が無ければ「マクロ...」、あれば「マクロ(2)...」。無効にした定義があれば「マクロ(2・無効1)...」
     /// （すべて無効なら「マクロ(無効1)...」）、機能がOFFなら「マクロ(2・OFF)...」。<paramref name="count"/> は無効を含む定義の数。
     /// </summary>
-    public static string ButtonText(string name, int count, bool featureOn, int disabled = 0)
+    public static string ButtonText(string name, int count, bool featureOn, int disabled = 0, char accessKey = default)
+    {
+        string text = ButtonTextCore(name, count, featureOn, disabled);
+        return accessKey == default ? text : Kasane.Views.AccessKeys.Label(text, accessKey);
+    }
+
+    private static string ButtonTextCore(string name, int count, bool featureOn, int disabled)
     {
         if (count == 0) return $"{name}...";
         var parts = new List<string>();

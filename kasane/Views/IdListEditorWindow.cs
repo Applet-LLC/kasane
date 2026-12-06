@@ -75,14 +75,14 @@ public abstract class IdListEditorWindow : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         ShowInTaskbar = false;
 
-        var apply = new Button { Name = "ApplyButton", Content = Loc.T("適用", "Apply"), Width = 90, Margin = new Thickness(0, 0, 24, 0) }; // OKとは少し間を空ける
+        var apply = new Button { Name = "ApplyButton", Content = Loc.T("適用", "Apply"), MinWidth = 90, Margin = new Thickness(0, 0, 24, 0) }; // OKとは少し間を空ける
         apply.Click += (_, _) => { if (Commit()) ShowValidation(Loc.T("適用しました。", "Applied."), isError: false); };
-        var ok = new Button { Name = "OkButton", Content = "OK", IsDefault = true, Width = 90 };
+        var ok = new Button { Name = "OkButton", Content = "OK", IsDefault = true, MinWidth = 90 };
         ok.Click += (_, _) => { if (Commit() && ConfirmPendingInsert()) Close(); };
         // 別の画面から戻ったとき、入れ先の欄の状態が変わっているので、「入れる」ボタンの強調を見直す。
         Activated += (_, _) => UpdateInsertHint();
         // 非モーダルなので、IsCancel（ShowDialog 用）ではなく、自分で閉じる。Esc も同じ。
-        var cancel = new Button { Name = "CancelButton", Content = Loc.T("キャンセル", "Cancel"), Width = 90, Margin = new Thickness(6, 0, 0, 0) };
+        var cancel = new Button { Name = "CancelButton", Content = Loc.T("キャンセル", "Cancel"), MinWidth = 90, Margin = new Thickness(6, 0, 0, 0) };
         cancel.Click += (_, _) => Close();
         PreviewKeyDown += (_, e) =>
         {
@@ -455,10 +455,7 @@ public abstract class IdListEditorWindow : Window
     protected void ShowValidation(string text, bool isError)
     {
         var kind = isError ? StatusKind.Error : StatusKind.Ok;
-        _validation.Foreground = StatusStyle.Brush(kind);
-        _validation.Text = text;
-        _validationIcon.Text = text.Length == 0 ? "" : StatusStyle.Icon(kind);
-        _validationIcon.Foreground = StatusStyle.Brush(kind);
+        StatusStyle.ShowMessage(_validationIcon, _validation, kind, text);
         // エラーのとき、右側に出している番号の行に ⚠ を付ける。検証が通ったとき（空の文を含む）は外す。
         if (_detailId >= 0 && _detailId < _count && (isError ? _errorRows.Add(_detailId) : _errorRows.Remove(_detailId)))
             if (_detailId < _list.Items.Count) _list.Items[_detailId] = ItemText(_detailId);
@@ -467,8 +464,10 @@ public abstract class IdListEditorWindow : Window
     protected static UIElement Row(string label, UIElement input)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 3, 0, 3) };
-        row.Children.Add(new TextBlock { Text = label, Width = 110, VerticalAlignment = VerticalAlignment.Center });
+        var labelBlock = new TextBlock { Text = label, MinWidth = 110, VerticalAlignment = VerticalAlignment.Center };
+        row.Children.Add(labelBlock);
         row.Children.Add(input);
+        A11y.BindLabel(labelBlock, input);
         return row;
     }
 

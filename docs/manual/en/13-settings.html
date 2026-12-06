@@ -7,8 +7,9 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 <div class="layout">
-<nav class="toc">
+<nav class="toc" aria-label="Chapters">
 <a class="brand" href="index.html">kasane Help</a>
 <ol>
 <li><a href="index.html">Introduction</a></li>
@@ -24,7 +25,7 @@
 <li><a href="10-ime-nicola.html">10. IME Linking and NICOLA</a></li>
 <li><a href="11-helper-apprules.html">11. Helper Actions and Per-App Layers</a></li>
 <li><a href="12-recipes.html">12. Key Remapping Examples</a></li>
-<li class="current"><a href="13-settings.html">13. Settings Dialog</a></li>
+<li class="current"><a href="13-settings.html" aria-current="page">13. Settings Dialog</a></li>
 <li><a href="14-import-export.html">14. Import and Export</a></li>
 <li><a href="15-backup-migrate.html">15. Backup and Migration</a></li>
 <li><a href="16-reference.html">16. Troubleshooting and Known Limitations</a></li>
@@ -35,10 +36,10 @@
 </ol>
 
 </nav>
-<main>
-<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/13-settings.html">日本語</a></div>
+<main id="content" tabindex="-1">
+<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/13-settings.html" lang="ja" hreflang="ja">日本語</a></div>
 <h1 id="settings-dialog">13. Settings Dialog</h1>
-<nav class="pagetoc"><p class="pagetoc-title">On this page</p>
+<nav class="pagetoc" id="pagetoc" aria-label="On this page"><p class="pagetoc-title">On this page</p>
 <ul>
 <li><a href="#general">General</a><ul><li><a href="#tray">Tray</a></li><li><a href="#colors">Colors</a></li><li><a href="#display-language">Display language</a></li></ul></li>
 <li><a href="#features">Features</a></li>
@@ -53,7 +54,7 @@
 
 <p>Press <strong>Settings...</strong> at the bottom of the editor window to open the settings dialog, which has tabs.</p>
 <p><img src="../img/en/settings-general.png" alt="The settings dialog" /></p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Tab</th>
@@ -133,9 +134,9 @@
 <td>This chapter</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Close the dialog with <strong>OK</strong> and <strong>Cancel</strong> at the bottom. The moment when a setting takes effect differs by tab.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Tab</th>
@@ -172,9 +173,9 @@
 <td>When you press <strong>Save</strong> in the tab (unrelated to <strong>OK</strong> and <strong>Cancel</strong>)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><a id="general"></a></p>
-<h2 id="general">General</h2>
+<h2 id="general-section">General</h2>
 <p><img src="../img/en/settings-general.png" alt="General" /></p>
 <h3 id="tray">Tray</h3>
 <ul>
@@ -193,8 +194,9 @@
 <p>With <strong>Language</strong>, you choose the display language of kasane and the tray from <strong>Auto (default)</strong>, <strong>Japanese</strong>, and <strong>English</strong>. Auto follows the Windows display language. The change takes effect after kasane and the tray are restarted. When you save, a confirmation recommends restarting kasane. The tray restarts automatically after a few seconds.</p>
 <p>The help also follows this language. When you choose English, the English help opens.</p>
 <p><img src="../img/en/settings-language-restart.png" alt="The confirmation after changing the display language" /></p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="features"></a></p>
-<h2 id="features">Features</h2>
+<h2 id="features-section">Features</h2>
 <p>You can turn macros, combos, tap dances, and key overrides OFF if you do not use them. The screen also shows the keyboard's current values (&quot;Macro ON / Combo ON / …&quot;).</p>
 <p><img src="../img/en/settings-features.png" alt="Features" /></p>
 <ul>
@@ -203,11 +205,12 @@
 <li>Layers and key replacement, Mod-Tap and Layer-Tap, and keys with modifiers cannot be turned OFF. They are always available.</li>
 <li>If you have never touched a check box, applying does not change the keyboard's settings. Values you changed with the command-line version (<code>--set-features</code>) remain as they are.</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="timing"></a></p>
-<h2 id="timing">Timing</h2>
+<h2 id="timing-section">Timing</h2>
 <p>You change the detection times for hold, simultaneous press, and consecutive taps, and similar settings.</p>
 <p><img src="../img/en/settings-timing.png" alt="Timing" /></p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Item</th>
@@ -240,13 +243,14 @@
 <td>The number of taps needed to lock <code>TT(n)</code> (0 is the default of 5)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The unit is milliseconds, and you enter an integer from 0 to 10000. With 0, the default value is used. The current values of the keyboard are also shown at the top of the screen. If Mod-Tap is unintentionally treated as a hold when you type fast, try the second or third mode.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="priority"></a></p>
 <h2 id="priority-keyboard">Priority keyboard</h2>
 <p>While a certain keyboard is in use, input from the other keyboards is stopped. When you put an external keyboard on top of a laptop's built-in keyboard, this keeps keys of the built-in keyboard from being pressed and typing characters. You can also make sure that a keyboard you have not registered can't type even when it is plugged in (allowlist).</p>
 <p>This is one setting for the whole driver. It works regardless of whether remapping is on or off, the license state, and whether the tray is running. Input from a stopped keyboard does not reach any app. The on-screen keyboard is never stopped.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Method</th>
@@ -271,7 +275,7 @@
 <td>No keyboard is stopped. The registered keyboards are kept</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>&quot;In use&quot; means a keyboard on which at least one key has been pressed since it was connected. A keyboard that is only connected, or a mouse or receiver that also has keyboard functions, does not stop the other keyboards. After you reconnect an external keyboard, the built-in keyboard can type until you press a key on the external keyboard once.</p>
 <p><img src="../img/en/settings-priority-admin.png" alt="Priority keyboard (opened as administrator)" /></p>
 <p><img src="../img/en/settings-priority.png" alt="Priority keyboard (read-only mode)" /></p>
@@ -297,7 +301,7 @@
 <h3 id="export-and-import">Export and import</h3>
 <p>The priority keyboard settings are included in the file when you export with the scope <strong>Everything</strong> and choose <strong>Include recovery settings</strong> (<a href="14-import-export.html#export">14. Import and Export</a>). The IDs of the registered keyboards belong to that PC, so use the file to restore to the same PC.</p>
 <p>When you import it, the method, the registered keyboards, and whether it is turned on are restored as they were. However, a setting with the allowlist turned on could leave no keyboard able to type the moment it is restored, so it is handled as follows.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>How it is imported</th>
@@ -314,8 +318,9 @@
 <td>It is written with the allowlist turned off. After installation, check which keyboards can type, then check <strong>Turn on</strong> in this tab and save</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>In the editor, it is imported only when the editor is opened as administrator. If you import it on another PC, the keyboards registered for priority order do not match the keyboards of that PC, so no keyboard is stopped.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="scope"></a></p>
 <h2 id="sharing-scope">Sharing scope</h2>
 <p>A keyboard is treated as a different keyboard for each place it is connected (such as the USB port). The settings you made in the editor (<code>project.json</code>) and the tray settings are not carried over when you change ports (you can move them with export and import).</p>
@@ -323,7 +328,7 @@
 <p><img src="../img/en/settings-scope-admin.png" alt="Sharing scope (opened as administrator)" /></p>
 <p>When you are not an administrator, you are in read-only mode and <strong>Change</strong> cannot be pressed.</p>
 <p><img src="../img/en/settings-scope.png" alt="Sharing scope (read-only mode)" /></p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Choice</th>
@@ -344,14 +349,14 @@
 <td>One setting is used for all keyboards</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Choose one and press <strong>Change</strong> to apply it. At the bottom of the screen, the current scope and the keyboard's identifiers (InstanceKey, ModelKey) are shown. In read-only mode, you cannot change it.</p>
 <p>With a Free license, only &quot;Share across all keyboards&quot; can be chosen. The other two cannot be selected, and the screen shows why. When you press <strong>Apply to keyboard</strong> in the editor, all connected keyboards are set to &quot;Share across all keyboards&quot; and get the same settings. A keyboard you plug in later is also put in this scope automatically (see &quot;Free edition&quot; in <a href="03-license.html">3. License Activation</a>). For a keyboard with no recorded sharing scope, the editor records &quot;Share across all keyboards&quot;. That keyboard keeps working with the same settings after you switch to a Subscription or Pro key.</p>
 <p><a id="scope-list"></a></p>
 <h3 id="the-list-of-connected-keyboards">The list of connected keyboards</h3>
 <p>The list at the bottom of the screen shows the connected keyboards, divided into groups by sharing scope. Keyboards in the same group use one setting.</p>
 <p><img src="../img/en/settings-scope-list.png" alt="The list of connected keyboards on the Sharing scope tab" /></p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Group</th>
@@ -376,7 +381,7 @@
 <td>Keyboards whose sharing scope is &quot;This keyboard only&quot;. Each has its own settings</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The square brackets on each row show these marks.</p>
 <ul>
 <li>main: the keyboard where the settings of that group are made (<a href="#scope-main">Shared settings and the main keyboard</a>). There is none in the &quot;This keyboard only&quot; group.</li>
@@ -386,7 +391,7 @@
 <p>When you hold the mouse over a row, the hardware ID, InstanceKey, and ModelKey are shown. The list is for viewing only. To change a sharing scope, select the keyboard in the editor and press <strong>Change</strong> above.</p>
 <p>The list is reloaded when you open the tab and after you press <strong>Change</strong>. If you plug or unplug a keyboard while the dialog is open, press <strong>Refresh list</strong>. In the Free edition, all keyboards are listed in the &quot;Share across all keyboards&quot; group.</p>
 <p>The two identifiers shown on the screen are 8-digit hexadecimal numbers, made from the keyboard's information as follows.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Identifier</th>
@@ -406,7 +411,7 @@
 <td>The same value for the same model, and it does not change when you change ports. A different revision number (<code>REV_xxxx</code>) is treated as a different model</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Both are made from a 16-bit calculation result, so they occasionally match those of another keyboard.</p>
 <ul>
 <li>&quot;Share across all keyboards&quot; gives unintended assignments if you mix keyboards with different layouts (such as JIS and a numeric keypad). If a keyboard of a different model is connected, a confirmation appears.</li>
@@ -430,6 +435,7 @@
 <p><strong>OFF</strong> also applies to all connected keyboards in the same scope, because the driver keeps ON and OFF as one value in the shared settings. To turn them back on, press <strong>Apply to keyboard (ON)</strong> on the main keyboard.</p>
 <p>If you apply in a scope that has no main keyboard yet, you are asked whether to replace the settings of the other keyboards. If you press <strong>OK</strong>, this keyboard becomes the main keyboard.</p>
 <p><img src="../img/en/apply-replace-shared-confirm.png" alt="Confirmation when applying" /></p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="data-dir"></a></p>
 <h2 id="data-folder">Data folder</h2>
 <p>This shows the folder where the settings files (the settings for each keyboard, the tray settings, and the logs) are stored, and the value of the environment variable <code>KASANE</code>.</p>
@@ -442,6 +448,7 @@
 <h3 id="restore-pre-import-settings">Restore pre-import settings</h3>
 <p>Models whose settings were replaced by importing a settings file at installation are listed at the bottom of this tab. <strong>Restore pre-import settings</strong> swaps the kept settings with the current settings. Press it again to undo.</p>
 <p>It writes the driver's registry, so it can be pressed only after you use <strong>Restart as administrator</strong>. It takes effect after you reconnect the keyboard (or after you restart the PC).</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="i8042"></a></p>
 <h2 id="i8042prt">i8042prt</h2>
 <p>The layout of a PS/2 (ACPI) keyboard can be specified only with values in the registry <code>HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\i8042prt\Parameters</code>. For HID keyboards, if these values remain, per-keyboard specification stops working.</p>
@@ -457,17 +464,21 @@
 </ul>
 <p>When disabled (the default), nothing is done. When you select <strong>Use the settings below for this keyboard</strong>, the values below are used as the profile for the model of the selected keyboard. Choose from <strong>Region/layout preset</strong>, or enter <strong>Type</strong>, <strong>Subtype</strong>, <code>OverrideKeyboardIdentifier</code>, <code>LayerDriver JPN</code>, and <code>LayerDriver KOR</code> (the layout DLL name, for example <code>kbd106.dll</code>) by hand. When other models are registered, they appear in the list. While disabled, you cannot set a profile, but what was saved remains and is used when you enable it. This is a driver-wide setting, and it is saved immediately when you press <strong>Save</strong>. The rewriting is done from the next time a keyboard is connected (reconnecting, or restarting).</p>
 <p>At the top of the screen, the <code>DeviceId</code> of the selected keyboard and the <code>ModelKey</code>, which represents its model, are shown. Profiles are stored per <code>ModelKey</code>, so they are shared by keyboards of the same model. For the two identifiers, see the earlier section &quot;Sharing scope&quot;.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="desktop"></a></p>
-<h2 id="desktop">Desktop</h2>
+<h2 id="desktop-section">Desktop</h2>
 <p>This changes how desktop icons are shown (Icons, Details, Small icons, List, Tiles). It has nothing to do with key remapping; it carries over a feature that was in the nodoka settings.</p>
 <p><img src="../img/en/settings-desktop.png" alt="Desktop" /></p>
 <p>If you leave it at <strong>Don't change (default)</strong>, nothing is done. The view you choose is applied when you save with <strong>OK</strong> and when the tray starts. Depending on the OS and the state of the desktop, the view you chose may not be applied.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="about"></a></p>
-<h2 id="about">About</h2>
+<h2 id="about-section">About</h2>
 <p>The product name, the version, the build date and time, the location of the running file, and the website are shown, together with the license edition that is running now (Free, Trial, Subscription, or Pro). For Trial, the days left are shown too. If the license service cannot be reached, &quot;could not check&quot; is shown.</p>
 <p>Press <strong>Open License Manager</strong> to open License Manager. There you can see the license state or enter another key (<a href="03-license.html">3. License Activation</a>).</p>
 <p>You can also open it from the version display in the title bar of the main window, and from <strong>About</strong> in the tray.</p>
 <p><img src="../img/en/settings-about.png" alt="About" /></p>
+
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 
 <div class="pager"><a href="12-recipes.html">← 12. Key Remapping Examples</a><a href="14-import-export.html">14. Import and Export →</a></div>
 </main>

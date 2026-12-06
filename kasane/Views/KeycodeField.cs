@@ -27,7 +27,7 @@ public static class KeycodeField
             Content = Loc.T("押して入力", "Press to enter"),
             Margin = new Thickness(6, 0, 0, 0),
             Padding = new Thickness(8, 1, 8, 1),
-            Focusable = false, // キー操作でボタンが反応して、取り込んだキーが重ならないように
+            // Tab で届く（2026-12-06）。取り込み中のキーは KeycodeCapture が先に横取りするので、ボタンには届かない（Esc で中止）。
             ToolTip = Loc.T("次に押したキーを入れます(Esc で取消)。Win キーなどは「選ぶ...」で選びます",
                             "Enters the next key you press (Esc cancels). Pick keys such as Win with \"Pick...\""),
         };
@@ -41,6 +41,8 @@ public static class KeycodeField
             if (session.IsActive) { session.Cancel(); return; }
             capture.Content = append ? Loc.T("キーを押す(Esc で終了)", "Press keys (Esc to finish)") : Loc.T("キーを押してください…", "Press a key...");
             session.Start();
+            A11y.Announce(capture, append ? Loc.T("キーを押してください。続けて入力できます。Esc で終了", "Press keys. You can enter several. Esc to finish")
+                                          : Loc.T("キーを押してください。Esc で中止", "Press a key. Esc to cancel"));
         };
         box.Unloaded += (_, _) => session.Cancel();
         box.Loaded += (_, _) =>
@@ -76,9 +78,10 @@ public static class KeycodeField
             Width = 26,
             Padding = new Thickness(0), // テーマの既定の余白（左右 10）のままだと、幅 26 では字が隠れる（2026-11-07 の実機確認 X1）
             Margin = new Thickness(2, 0, 0, 0),
-            Focusable = false,
             ToolTip = Loc.T("欄を空にします。", "Clears the field."),
         };
+        System.Windows.Automation.AutomationProperties.SetName(clear, Loc.T("消去", "Clear"));
+        System.Windows.Automation.AutomationProperties.SetItemType(clear, A11y.FieldActionType); // Row が、欄のラベルを足す（例:「出力キー: 消去」）
         clear.Click += (_, _) =>
         {
             session.Cancel();

@@ -85,7 +85,6 @@ public static class StepInsertBar
             Name = box.Name + "Capture",
             Content = Loc.T("キーを押して挿入", "Press a key to insert"),
             Padding = new Thickness(8, 1, 8, 1),
-            Focusable = false, // キー操作でボタンが反応して、取り込んだキーが重ならないように
             ToolTip = Loc.T("押したキーを入れます(Esc で取消)。Win キーなどは「選んで挿入...」で選びます", "Inserts the key you press (Esc cancels). Pick keys such as Win with \"Pick and insert...\""),
         };
         KeycodeCapture? session = null;
@@ -97,6 +96,7 @@ public static class StepInsertBar
             if (session.IsActive) { session.Cancel(); return; }
             capture.Content = Loc.T("キーを押してください…", "Press a key…");
             session.Start();
+            A11y.Announce(capture, Loc.T("キーを押してください。Esc で中止", "Press a key. Esc to cancel"));
         };
         box.Unloaded += (_, _) => session.Cancel();
         box.Loaded += (_, _) =>

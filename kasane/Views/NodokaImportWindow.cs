@@ -56,7 +56,7 @@ public sealed class NodokaImportWindow : Window
 
         var pathRow = new StackPanel { Orientation = Orientation.Horizontal };
         pathRow.Children.Add(_path);
-        var pick = new Button { Name = "NodokaPickButton", Content = Loc.T("ファイルを選ぶ...", "Browse..."), Width = 120, Margin = new Thickness(8, 4, 0, 0) };
+        var pick = new Button { Name = "NodokaPickButton", Content = Loc.T("ファイルを選ぶ...", "Browse..."), MinWidth = 120, Margin = new Thickness(8, 4, 0, 0) };
         pick.Click += (_, _) => PickFile();
         pathRow.Children.Add(pick);
         top.Children.Add(new TextBlock { Text = Loc.T("設定ファイル:", "Settings file:"), Margin = new Thickness(0, 8, 0, 0) });
@@ -72,7 +72,7 @@ public sealed class NodokaImportWindow : Window
         _accept.Click += (_, _) => Accept();
         buttons.Children.Add(_convert);
         buttons.Children.Add(_accept);
-        var cancel = new Button { Name = "NodokaCancelButton", Content = Loc.T("キャンセル", "Cancel"), IsCancel = true, Width = 90, Margin = new Thickness(0, 8, 0, 0) };
+        var cancel = new Button { Name = "NodokaCancelButton", Content = Loc.T("キャンセル", "Cancel"), IsCancel = true, MinWidth = 90, Margin = new Thickness(0, 8, 0, 0) };
         buttons.Children.Add(cancel);
         var help = HelpButton.Create(HelpTopics.NodokaImport);
         help.Margin = new Thickness(12, 8, 0, 0);

@@ -26,15 +26,15 @@ public sealed class WindowPickerWindow : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         ShowInTaskbar = false;
 
-        var refresh = new Button { Name = "RefreshButton", Content = Loc.T("一覧を更新", "Refresh"), Width = 100, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0) };
+        var refresh = new Button { Name = "RefreshButton", Content = Loc.T("一覧を更新", "Refresh"), MinWidth = 100, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0) };
         refresh.Click += (_, _) => Reload();
         _list.ToolTip = Loc.T("選ぶと、exe のファイル名が照合条件に入ります。管理者として動くアプリも選べます", "Choosing one enters its exe file name as the match condition. Apps running as administrator can be chosen too");
 
-        var ok = new Button { Name = "OkButton", Content = Loc.T("選ぶ", "Select"), IsDefault = true, Width = 90 };
+        var ok = new Button { Name = "OkButton", Content = Loc.T("選ぶ", "Select"), IsDefault = true, MinWidth = 90 };
         ok.Click += (_, _) => Accept();
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, 0, 0) };
         buttons.Children.Add(ok);
-        buttons.Children.Add(new Button { Name = "CancelButton", Content = Loc.T("キャンセル", "Cancel"), IsCancel = true, Width = 90 });
+        buttons.Children.Add(new Button { Name = "CancelButton", Content = Loc.T("キャンセル", "Cancel"), IsCancel = true, MinWidth = 90 });
 
         var top = new StackPanel();
         top.Children.Add(refresh);

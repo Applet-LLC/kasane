@@ -7,8 +7,9 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 <div class="layout">
-<nav class="toc">
+<nav class="toc" aria-label="Chapters">
 <a class="brand" href="index.html">kasane Help</a>
 <ol>
 <li><a href="index.html">Introduction</a></li>
@@ -19,7 +20,7 @@
 <li><a href="05-editor-basics.html">5. Editor Basics</a></li>
 <li><a href="06-calibration.html">6. Calibration</a></li>
 <li><a href="07-emergency.html">7. Emergency Release</a></li>
-<li class="current"><a href="08-key-assign.html">8. Assigning Keys</a></li>
+<li class="current"><a href="08-key-assign.html" aria-current="page">8. Assigning Keys</a></li>
 <li><a href="09-advanced.html">9. Macros, Combos, Tap Dances and Key Overrides</a></li>
 <li><a href="10-ime-nicola.html">10. IME Linking and NICOLA</a></li>
 <li><a href="11-helper-apprules.html">11. Helper Actions and Per-App Layers</a></li>
@@ -35,10 +36,10 @@
 </ol>
 
 </nav>
-<main>
-<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/08-key-assign.html">日本語</a></div>
+<main id="content" tabindex="-1">
+<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/08-key-assign.html" lang="ja" hreflang="ja">日本語</a></div>
 <h1 id="assigning-keys">8. Assigning Keys</h1>
-<nav class="pagetoc"><p class="pagetoc-title">On this page</p>
+<nav class="pagetoc" id="pagetoc" aria-label="On this page"><p class="pagetoc-title">On this page</p>
 <ul>
 <li><a href="#categories">Categories</a><ul><li><a href="#power-keys">Power keys</a></li></ul></li>
 <li><a href="#keys-with-modifiers">Keys with modifiers</a></li>
@@ -56,7 +57,7 @@
 <p>When you click a key in the editor's keyboard diagram, the &quot;Assign key&quot; window opens. Here you choose the action to assign to that key.</p>
 <p><img src="../img/en/assign-main.png" alt="Key assignment" /></p>
 <p>The window is made of these parts.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Part</th>
@@ -93,12 +94,12 @@
 <td>Assigns and closes, or closes without assigning</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>If you click another key, the window that is already open comes to the front. The key assignment window can be used while editing windows such as macros stay open.</p>
 <p>If you click a key that has a layer action, Mod-Tap, Layer-Tap, macro, tap dance, or helper action assigned, the window opens with that category selected. The boxes hold the current setting (for example, for <code>LT(3,KC_ENTER)</code>, layer 3 and the tap key <code>KC_ENTER</code>). To fix only part of it, you do not need to choose everything again from the start.</p>
 <p><a id="categories"></a></p>
-<h2 id="categories">Categories</h2>
-<table>
+<h2 id="categories-section">Categories</h2>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Category</th>
@@ -175,30 +176,34 @@
 <td>Opens a key override that uses this key as its condition, or makes one with this key (this key's assignment does not change)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Keys that your keyboard has no physical key for, such as F13 to F24, NLS keys, and browser keys, can still be assigned as outputs. For example, you can assign &quot;Henkan&quot; to a key on a US layout.</p>
 <p>The NLS <strong>IME on</strong> and <strong>IME off</strong> (<code>KC_LNG1</code>, <code>KC_LNG2</code>) put the IME in the ON or the OFF state, unlike Hankaku/Zenkaku, which toggles each time you press it. They are used like the Mac &quot;Kana&quot; and &quot;Eisu&quot; keys. They can be used on a Japanese keyboard layout. You can also write them with the QMK names (<code>KC_LANG1</code>, <code>KC_LANG2</code>, <code>KC_HAEN</code>, <code>KC_HANJ</code>).</p>
 <p>For a key that is not in the list, you can write <code>SC_XXXX</code> directly in the key code box. <code>XXXX</code> is a 4-digit hexadecimal scan code (the upper 2 digits are one of <code>00</code>, <code>E0</code>, and <code>E1</code>; the lower 2 digits are not <code>00</code>). For example, the browser &quot;Back&quot; key is <code>SC_E06A</code>.</p>
 <h3 id="power-keys">Power keys</h3>
 <p>When you assign the sleep, power, or wake-up key, a confirmation appears, because pressing it may put the PC to sleep or shut it down. A ⚠ is also shown on the keycap.</p>
 <p><img src="../img/en/assign-power.png" alt="Power key confirmation" /></p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="keys-with-modifiers">Keys with modifiers</h2>
 <p>This is how to assign a shortcut such as Ctrl+C. Check the modifier check boxes at the bottom of the window first, then choose the key. For example, check left Ctrl and choose <code>C</code>, and you get <code>LCTL(KC_C)</code> (Ctrl+C). In the keyboard diagram, it is shown like <code>^C</code> (for what the symbols mean, see <a href="#keycap-text">Key cap display</a>).</p>
 <p>You can also write it directly in the key code box, like <code>LCTL(LSFT(KC_T))</code>.</p>
 <p>Even if you hold the key and press the next key, the added modifier is not applied to the next key. For example, the &quot;a&quot; right after the key that types &quot;!&quot; stays &quot;a&quot;.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="capture"></a></p>
 <h2 id="press-to-enter">Press to enter</h2>
 <p>After you press <strong>Press to enter</strong>, press the key you want to enter, and that key's key code goes in. Esc cancels.</p>
 <p>Left and right modifier keys, the numpad Enter, and Japanese keys (Muhenkan, Henkan, and so on) are entered distinguished from each other. Keys that Windows handles first, such as the Win key and Alt+Tab, cannot be captured. In that case, choose from <strong>Keyboard view</strong> or from the list.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="keyboard-view-pick"></a></p>
 <h2 id="choosing-from-the-keyboard-diagram">Choosing from the keyboard diagram</h2>
 <p>If you choose <strong>Keyboard view</strong> at the end of the list on the left, you can choose from a picture of the keyboard. If you check a modifier, it takes the form of <code>LCTL(KC_C)</code>.</p>
 <p><img src="../img/en/assign-softkeyboard.png" alt="Keyboard view" /></p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="layer-actions"></a></p>
-<h2 id="layer-actions">Layer actions</h2>
+<h2 id="layer-actions-section">Layer actions</h2>
 <p>When you choose <strong>Layer actions</strong>, boxes for <strong>Type</strong> and <strong>Layer</strong> appear. After choosing, press <strong>Insert into key code</strong>, and it goes into the key code box in a form like <code>MO(1)</code>.</p>
 <p><img src="../img/en/assign-layer.png" alt="Layer actions" /></p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Action</th>
@@ -239,7 +244,7 @@
 <td>Applies a modifier to just the next key you press</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <ul>
 <li>Choose the modifier for <code>LM</code> and <code>OSM</code> with the check boxes at the bottom of the window.</li>
 <li>The number of taps needed to lock <code>TT(n)</code> is 5 by default. You can change it in the &quot;Timing&quot; tab of the settings dialog (<a href="13-settings.html">13. Settings Dialog</a>).</li>
@@ -249,10 +254,11 @@
 </ul>
 <h3 id="adding-a-layer">Adding a layer</h3>
 <p>Add layers with <strong>+ Add</strong> in the editor. On layer 1 and above, all keys are ▽ (transparent) at first. ▽ means to use the same action as the layer below.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="mod-tap"></a></p>
 <h2 id="mod-tap-and-layer-tap">Mod-Tap and Layer-Tap</h2>
 <p>These change the action between a short press and a long press. Set them with <strong>Mod-Tap (MT)</strong> and <strong>Layer-Tap (LT)</strong> in the list on the left.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Action</th>
@@ -272,7 +278,7 @@
 <td>Enables layer n</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><img src="../img/en/assign-modtap.png" alt="Mod-Tap" /></p>
 <p>The <strong>Tap key</strong> box already holds the current key code of the key you clicked. For the A key, that is <code>KC_A</code>, so you only choose a modifier or a layer, and you get a key that gives &quot;A on a short press&quot;. When the current assignment is not a plain key (such as ▽ or <code>LCTL(KC_C)</code>), the key code of the key's legend is entered.</p>
 <ul>
@@ -280,6 +286,7 @@
 <li>If you press again and keep holding right after a short press, the key of the short press repeats. You can hit the space bar repeatedly, or hold it.</li>
 <li>You can change the detection time and mode in the &quot;Timing&quot; tab of the settings dialog. If Mod-Tap is unintentionally treated as a hold when you type fast, try changing the mode.</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="macro-tapdance-helper"></a></p>
 <h2 id="macros-tap-dances-and-helper-actions">Macros, tap dances, and helper actions</h2>
 <ul>
@@ -295,10 +302,11 @@
 </ul>
 </li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="combo-keyoverride"></a></p>
 <h2 id="combos-and-key-overrides">Combos and key overrides</h2>
 <p>With <strong>Combo</strong> and <strong>Key override</strong> at the end of the list on the left, you open or make the combos and key overrides that involve this key, each in its own window. This key's assignment does not change, so <strong>OK</strong> cannot be pressed while you have these two selected. To change the assignment, choose another category.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Category</th>
@@ -318,7 +326,7 @@
 <td><strong>Create a key override with this key...</strong> makes a key override in an unused number, with this key as <strong>Key</strong>. Write the modifiers and the replacement, and press <strong>OK</strong> in the key override window to confirm</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <ul>
 <li>One key can be used in only one combo. When this key is already used in an enabled combo, <strong>Create a combo with this key...</strong> cannot be pressed.</li>
 <li>The condition of a key override is the key that this key sends on this layer. A ▽ key is decided by the assignment of the layer below. For a key with modifiers such as <code>LALT(KC_ZKHK)</code>, the condition is <code>KC_ZKHK</code>. For an assignment that sends no key, such as <code>MO(1)</code>, you cannot make a key override.</li>
@@ -328,6 +336,7 @@
 <li>A combo or key override you made does not go into the settings until you press <strong>OK</strong> or <strong>Apply</strong> in its own window. If you cancel, nothing changes.</li>
 </ul>
 <p>You can do the same by right-clicking a key in the keyboard diagram. The menu shows items like &quot;Open combo 3...&quot; if there is something involving this key, and <strong>Create a combo with this key...</strong> and the like if there is not. <strong>Create a tap dance with this key...</strong> opens this key's assignment window together with the tap dance window.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="keycap-text"></a></p>
 <h2 id="key-cap-display">Key cap display</h2>
 <p>The character in the center of a key in the keyboard diagram is decided from the key code in this order.</p>
@@ -340,7 +349,7 @@
 </ol>
 <p><strong>Keys that share a scan code can be shown the same.</strong> For a key with modifiers, the key's display is looked up again from its scan code. Hankaku/Zenkaku (<code>KC_ZKHK</code>) has the same scan code as <code>`</code> (<code>KC_GRAVE</code>), so <code>LALT(KC_ZKHK)</code> (Alt+Han/Zen) is shown as <code>⌥`</code> and not <code>⌥Han/Zen</code>. The key that is sent is the same, so the behavior is not affected. <code>KC_ZKHK</code> without modifiers is shown as <code>Han/Zen</code>.</p>
 <p>Some displays change with the display language.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Key code</th>
@@ -485,11 +494,12 @@
 <td>Same</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><code>KC_RO</code> is shown as <code>_</code>, to match the legend on the Ro key of a Japanese keyboard (<code>_</code> and <code>\</code>). A half-width <code>\</code> looks like <code>¥</code> in some fonts and cannot be told apart from <code>KC_JYEN</code>.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="keyword-list">Keyword list</h2>
 <p>This is a list of the short names you write in assignment boxes, macros, combos, and so on. Most are the same names as in QMK Firmware. <code>n</code> is a layer number and <code>kc</code> is a key code.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Keyword</th>
@@ -554,7 +564,8 @@
 <td>Specifies a scan code directly in hexadecimal (for keys without a name)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="example-assigning-f13-or-the-browser-back-key">Example: assigning F13 or the browser &quot;Back&quot; key</h2>
 <ol>
 <li>Click the key you want to assign.</li>
@@ -562,6 +573,8 @@
 <li>Press <strong>OK</strong>, and then press <strong>Apply to keyboard (ON)</strong>.</li>
 </ol>
 <p>F13 to F24 are handy to use with other tools, and as triggers for helper actions. However, F24 may be used internally by kasane (<a href="11-helper-apprules.html">11. Helper Actions and Per-App Layers</a>).</p>
+
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 
 <div class="pager"><a href="07-emergency.html">← 7. Emergency Release</a><a href="09-advanced.html">9. Macros, Combos, Tap Dances and Key Overrides →</a></div>
 </main>

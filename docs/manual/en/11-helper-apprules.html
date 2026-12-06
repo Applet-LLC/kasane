@@ -7,8 +7,9 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 <div class="layout">
-<nav class="toc">
+<nav class="toc" aria-label="Chapters">
 <a class="brand" href="index.html">kasane Help</a>
 <ol>
 <li><a href="index.html">Introduction</a></li>
@@ -22,7 +23,7 @@
 <li><a href="08-key-assign.html">8. Assigning Keys</a></li>
 <li><a href="09-advanced.html">9. Macros, Combos, Tap Dances and Key Overrides</a></li>
 <li><a href="10-ime-nicola.html">10. IME Linking and NICOLA</a></li>
-<li class="current"><a href="11-helper-apprules.html">11. Helper Actions and Per-App Layers</a></li>
+<li class="current"><a href="11-helper-apprules.html" aria-current="page">11. Helper Actions and Per-App Layers</a></li>
 <li><a href="12-recipes.html">12. Key Remapping Examples</a></li>
 <li><a href="13-settings.html">13. Settings Dialog</a></li>
 <li><a href="14-import-export.html">14. Import and Export</a></li>
@@ -35,10 +36,10 @@
 </ol>
 
 </nav>
-<main>
-<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/11-helper-apprules.html">日本語</a></div>
+<main id="content" tabindex="-1">
+<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/11-helper-apprules.html" lang="ja" hreflang="ja">日本語</a></div>
 <h1 id="helper-actions-and-per-app-layers">11. Helper Actions and Per-App Layers</h1>
-<nav class="pagetoc"><p class="pagetoc-title">On this page</p>
+<nav class="pagetoc" id="pagetoc" aria-label="On this page"><p class="pagetoc-title">On this page</p>
 <ul>
 <li><a href="#two-ways-to-use-helper-actions">Two ways to use helper actions</a></li>
 <li><a href="#example-launching-notepad-with-a-key">Example: launching Notepad with a key</a></li>
@@ -58,7 +59,7 @@
 </ul>
 <p>Both need the tray to be running. Saving the settings does not need administrator rights. When you save with <strong>OK</strong> in the settings dialog, the tray reads them again within a few seconds.</p>
 <h2 id="two-ways-to-use-helper-actions">Two ways to use helper actions</h2>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Method</th>
@@ -78,8 +79,9 @@
 <td>Not needed</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>When the tray is stopped, a <code>HLP(Id)</code> key sends nothing. A trigger key passes through as an ordinary key.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="example-launching-notepad-with-a-key">Example: launching Notepad with a key</h2>
 <ol>
 <li>In the editor, click the key you want to launch Notepad with.</li>
@@ -90,11 +92,12 @@
 </ol>
 <p><img src="../img/en/helper-assign.png" alt="Assigning a helper action" /></p>
 <p>When you press <strong>Helper...</strong> at the bottom of the editor window, the settings dialog opens with the &quot;Helper actions&quot; tab shown.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="helper-tab"></a></p>
 <h2 id="the-helper-actions-tab">The &quot;Helper actions&quot; tab</h2>
 <p>You manage actions and triggers in lists. Choose the target from <strong>This keyboard</strong> and <strong>All keyboards (shared)</strong>.</p>
 <p><img src="../img/en/helper-tab.png" alt="The Helper actions tab" /></p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Scope</th>
@@ -114,7 +117,7 @@
 <td>To run it on every keyboard</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>When looking for an action, the per-keyboard settings come first and the shared settings after. The Id of an action is 0 to 65535, and should be a number that does not overlap between this keyboard's and the shared ones.</p>
 <p>With <strong>Up</strong> and <strong>Down</strong> below the list of actions, you can change the order of the list. The Id does not change, so <code>HLP(Id)</code> assignments stay as they are.</p>
 <p>When you <strong>Delete</strong> an action, the key assignments and key overrides that use that <code>HLP(Id)</code> are listed in the confirmation. If you leave <strong>Also remove it where it is used</strong> (on by default) as it is, then when you press <strong>OK</strong> in the settings dialog, the key assignments go back to ▽ (transparent), and key overrides whose replacement is that action are disabled (the same as &quot;Deleting, duplicating, and reordering&quot; in <a href="09-advanced.html">9. Macros, Combos, Tap Dances and Key Overrides</a>).</p>
@@ -124,7 +127,7 @@
 </ul>
 <p><a id="helper-kinds"></a></p>
 <h3 id="kinds-of-actions">Kinds of actions</h3>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Kind</th>
@@ -165,12 +168,12 @@
 <td>Emacs C-k. Cuts to the end of the line, and chains what you press in succession onto the clipboard</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><img src="../img/en/helper-text.png" alt="Type text" /></p>
 <p><a id="helper-datetime"></a></p>
 <h3 id="typing-the-date-or-time">Typing the date or time</h3>
 <p>In the string of Type text, you can write the placeholders below. They become the date or time at the moment you press the key. You can also write them in a <code>text</code> step of the sequence action.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Placeholder</th>
@@ -203,7 +206,7 @@
 <td><code>am</code> <code>pm</code>, or <code>AM</code> <code>PM</code>. Always typed in English letters, whatever the language setting</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The four standard forms follow the Windows Region settings, including formats you have changed there.</p>
 <p>For example, <code>{now:yyyy-MM-dd (ddd) h:mm}{ampm}</code> types something like <code>2026-11-18 (Wed) 9:00am</code>. The weekday follows the language of the Windows Region format, not the display language of kasane.</p>
 <p>If a format is a single character, add <code>%</code>, as in <code>{now:%h}</code>. Any <code>{</code> or <code>}</code> that does not match one of the forms above is typed as it is. To type the text <code>{date}</code> itself, write <code>{{date}</code>. A placeholder with an invalid format is not replaced and is typed as written.</p>
@@ -213,7 +216,7 @@
 <p>The Type text action and the <code>Text</code> step of a sequence type one character at a time, with a gap between characters. Without the gap, some apps, such as the new Notepad, dropped characters or turned them into other characters. The <code>key</code> and <code>vk</code> steps of a sequence do not get this gap.</p>
 <p>You can change the gap and related values on the <strong>Typing speed</strong> tab of the settings dialog.</p>
 <p><img src="../img/en/settings-typing.png" alt="Typing speed" /></p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Item</th>
@@ -243,12 +246,12 @@
 <td>0 to 3000 ms. After typing, waits once before an IME operation (switching or restoring the IME)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>With the default gap, typing takes time. In Notepad, 22 characters took about 1 second, 68 characters about 3 seconds, and 137 characters about 6 seconds (measured without jitter). Jitter makes each gap longer by half the range on average. Even with the gap, Notepad occasionally drops a character (about 1 in 10 runs with 22 characters). Edge and Word process input quickly, so a shorter gap often works there.</p>
 <h4 id="wait-before-ime-operations">Wait before IME operations</h4>
 <p><strong>Wait before IME operations</strong> is the time to wait until the app has finished processing the typed characters. If the IME is operated right after the characters are sent, the IME takes characters still queued in the app, and problems such as <code>-</code> turning into <code>ー</code> occur.</p>
 <p>When kasane waits, and for how long:</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Situation</th>
@@ -273,7 +276,7 @@
 <td>Does not wait</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The wait <strong>right after</strong> switching the IME cannot be set. After switching, kasane confirms that the IME state has changed (up to 200 ms) and then starts typing. The first character is sent right after that confirmation. The <strong>Interval between characters</strong> starts from the second character.</p>
 <p>If characters get garbled, try one of these:</p>
 <ul>
@@ -282,7 +285,7 @@
 </ul>
 <h4 id="the-value-used-for-a-blank-box">The value used for a blank box</h4>
 <p><strong>Target</strong> at the top of the tab chooses between settings for this keyboard only and settings shared by all keyboards. A number box left blank uses the value of another setting. Which value is used depends on where the box is. Look at the table from left to right, and the first one with a value written is used.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Where the box is</th>
@@ -307,10 +310,10 @@
 <td>The top value in the shared settings → the kasane default</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The value used for a blank box is shown faintly inside it. To its right, the range and the kasane default appear (for example, <code>ms (0–300: default 30)</code>).</p>
 <h4 id="the-jitter-choice-add-and-none">The Jitter choice (Add and None)</h4>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>State</th>
@@ -327,7 +330,7 @@
 <td>The one you chose</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Even after you touch it, choosing the same option as the one used when blank puts it back to untouched.</p>
 <h4 id="changing-it-per-app">Changing it per app</h4>
 <p><strong>Per-layer overrides</strong> at the bottom of the tab changes the values for a layer number. They are used while that layer is on. Choose a layer in <strong>Layer</strong> and press <strong>Add</strong> to put it in the list. Select a layer in the list to write its values in the boxes below. You can add as many as you like without pressing <strong>OK</strong> and reopening the dialog. Select a layer in the list and press <strong>Clear this layer's override</strong> to remove it. A layer with no values written is not saved with <strong>OK</strong>. To change them per app, assign a layer to the app with <a href="#app-rules">per-app layers</a>, and write the override for that layer. For example, if you assign layer 8 to Notepad, set layer 8's gap to 30 ms, and set the overall default to 5 ms, only Notepad types slowly. It works the same for layers turned on by the IME link or by hand.</p>
@@ -355,7 +358,7 @@ ime off abort        If it fails, stop the rest of this action
 </code></pre>
 <p><img src="../img/en/helper-sequence.png" alt="Editing the steps of an operation" /></p>
 <p>With the buttons above the box, you can insert lines (they go in after the line with the cursor).</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Button</th>
@@ -384,13 +387,13 @@ ime off abort        If it fails, stop the rest of this action
 <td>Choose a line for a virtual key meant for the Japanese IME, such as IME ON, IME OFF, Hankaku/Zenkaku, Henkan, and Muhenkan</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>A sequence can have up to 2000 steps. Waits are up to 10 seconds each, and up to 60 seconds in total for one action. To hold the mouse button only while a key is pressed (dragging), write <code>mouse left down</code> in the sequence, and <code>mouse left up</code> in the sequence for the release.</p>
 <p><a id="helper-ime"></a></p>
 <h3 id="ime-onoff">IME on/off</h3>
 <p>When a Japanese IME is ON, the keys you send with <code>key</code> become targets of kana input and conversion. Put <code>ime off</code> before a sequence where you want the intended characters to come out. It reads the current state of the IME, and does nothing if it is already OFF. It turns it OFF only when it is ON.</p>
 <p>You choose how it is switched with <strong>How to switch the IME</strong> in the <strong>IME link</strong> tab of the settings dialog.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Choice</th>
@@ -419,13 +422,13 @@ ime off abort        If it fails, stop the rest of this action
 <td>Changes it with IMM32 without sending keys</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The IME on / IME off keys and Henkan / Muhenkan are keys that specify ON or OFF directly. They can also be sent to apps whose current state cannot be read. If the IME does not change after sending the key, it is changed with IMM32.</p>
 <blockquote>
 <p>If you choose Henkan / Muhenkan without assigning them in Microsoft IME, Henkan works as reconversion. Text you already typed becomes a target of conversion, and the text may change to the converting state. If the IME does not go OFF with Muhenkan, kasane assumes there is no assignment and stops sending Henkan / Muhenkan (one line is left in the log). After you assign them, change <strong>How to switch the IME</strong> to something else and press OK, then set it to <strong>Henkan / Muhenkan</strong> again and press OK, or restart the tray. However, the first time <code>ime on</code> runs, it still cannot tell.</p>
 </blockquote>
 <p><strong>How to send IME keys</strong> on the same tab chooses the path for the keys that switch the IME (Alt+Hankaku/Zenkaku, IME on / IME off, Henkan / Muhenkan).</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Choice</th>
@@ -446,7 +449,7 @@ ime off abort        If it fails, stop the rest of this action
 <td>Always with SendInput. The driver is not used</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Strings (Text) are always sent with SendInput. IME keys sent through the driver and characters sent with SendInput reach the app by different paths, so their order is not guaranteed. In tests with the tray running as administrator (Notepad, Edge, and Word, 10 runs each), no problems from changed order were found even with the wait set to 0 ms. If characters get garbled, try putting IME keys on the same path as characters: set <strong>How to switch the IME</strong> to <strong>IME on / IME off keys</strong> (or <strong>Henkan / Muhenkan</strong>) and <strong>How to send IME keys</strong> to <strong>SendInput</strong>. IMM32 changes the IME at once without sending a key, so this combination uses it only when the key did not change the IME. With <code>kasane-tray.exe</code> (default), which has UI access, SendInput keys reach windows running as administrator, whether they are sent from the normal tray or from a tray running as administrator (a test on 2026-11-21). With <code>kasane-tray-nua.exe</code>, which does not have UI access, SendInput keys do not reach windows running as administrator. If you switch the IME in administrator windows with that edition, keep <strong>How to switch the IME</strong> on Automatic (IMM32 switches it).</p>
 <p>How the current state is read follows <strong>How to get the IME state</strong> in the same tab (<a href="10-ime-nicola.html">IME Linking and NICOLA</a>).</p>
 <p>When switching fails, the reason is left in the log (<code>tray.log</code>) and the sequence continues. If you add <code>abort</code>, as in <code>ime off abort</code>, the rest of that action is stopped. When it switches too, one line is left in the log saying which method was used.</p>
@@ -477,6 +480,7 @@ vk LSHIFT+F1         Join modifiers with +
 <li>We have confirmed it with Microsoft IME. We have not confirmed other IMEs such as Google Japanese Input.</li>
 </ul>
 <p>In every case, even if switching the IME fails, the sequence or the string itself continues to run (when you add <code>abort</code>, the rest of that action is stopped).</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="example-sending-a-string-from-ctrlf1-with-a-trigger">Example: sending a string from Ctrl+F1 with a trigger</h2>
 <p>With &quot;modifier + key&quot;, you run a sequence you decided. Applying is not needed.</p>
 <ol>
@@ -504,6 +508,7 @@ vk LSHIFT+F1         Join modifiers with +
 <li>If you choose F16 in a trigger that includes Win, a slide-to-shut-down screen may appear in some environments. When you use Win, choose another key, such as F13 to F15 or F17 to F24.</li>
 <li>For a sequence whose trigger modifiers include Alt or Win, input that presses and releases F24 once is sent to the app before and after the run. If an app or tool has a shortcut assigned to F24, it will fire. Triggers with only Ctrl and Shift do not use F24. If you do not want this, do not include Alt and Win in the trigger, or check <strong>Send held modifier keys while running</strong>.</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="pausing-and-resuming-with-a-key">Pausing and resuming with a key</h2>
 <p>You can do the same as <strong>Pause</strong> in the tray menu with one key.</p>
 <ol>
@@ -512,6 +517,7 @@ vk LSHIFT+F1         Join modifiers with +
 </ol>
 <p>A trigger works even while paused, so you can resume with the same key. If you assigned it to a key with <code>HLP(Id)</code>, keyboard remapping stops while paused, so you cannot resume with the same key.</p>
 <p>While paused, only toggling pause works.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="cut-to-end-of-line-emacs-c-k">Cut to end of line (Emacs C-k)</h2>
 <p>If you set the type to &quot;Cut to end of line&quot;, you can make a key that behaves like Emacs C-k. There are no items to set.</p>
 <ol>
@@ -535,6 +541,7 @@ vk LSHIFT+F1         Join modifiers with +
 <li>We have confirmed it in common apps such as Notepad. In apps such as VS Code, which cut the whole line when nothing is selected, the behavior does not match. Support for changing the behavior per app is still to come.</li>
 </ul>
 <p>How to put this action into the Emacs-style setup examples is in &quot;Making Ctrl+K behave like Emacs&quot; in <code>samples\emacs\EMACS-KEYBINDINGS.en-US.md</code> (in the installation folder).</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="app-rules"></a></p>
 <h2 id="per-app-layers">Per-app layers</h2>
 <p>Depending on the foreground app, this enables app-managed layers automatically, or turns remapping OFF for that keyboard (for games and the like). You set it in the <strong>Per-app layers</strong> tab of the settings dialog.</p>
@@ -550,7 +557,7 @@ vk LSHIFT+F1         Join modifiers with +
 <p><img src="../img/en/apprules-editor.png" alt="Foreground app rule" /></p>
 <p><img src="../img/en/apprules-picker.png" alt="Choose from running apps" /></p>
 <p>Rules are checked from the top, and the first one that matches is used. The rules of <strong>This keyboard</strong> are checked before the rules of <strong>All keyboards (shared)</strong>. You can change the order with <strong>Up</strong> and <strong>Down</strong>. If none matches, the &quot;default&quot; rule is used.</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Condition</th>
@@ -575,9 +582,10 @@ vk LSHIFT+F1         Join modifiers with +
 <td>A regular expression against the same string as nodoka's <code>window</code> (exe full path:class:…:focus class, or exe full path:title:…). If you check <strong>Nodoka conditions: either one is enough</strong>, it matches when either the class or the title matches (otherwise, both)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>A rule with <strong>Default rule</strong> checked is used when no rule matches. The conditions you specify match when all of them match. Empty items are not looked at. A rule with no conditions specified is not used. The layers you enable overlap with other layers, such as IME linking, separately.</p>
 <p>Even if the tray crashes, a keyboard whose remapping was turned OFF goes back ON at the next start. While paused, this OFF switching is not done.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="when-it-works-and-its-limits">When it works, and its limits</h2>
 <ul>
 <li>When a window running as administrator is in front: <code>kasane-tray.exe</code>, which starts automatically at sign-in, runs with UI access rights, so both key input and sent input arrive. They do not arrive in these cases.
@@ -592,6 +600,7 @@ vk LSHIFT+F1         Join modifiers with +
 <li>Relative mouse movement (<code>move</code>) is affected by Windows pointer acceleration. Use <code>moveto</code> when you want to decide the position.</li>
 <li>A <code>HLP(Id)</code> press older than 5 seconds is discarded. This is so that keys from while the tray was stopped do not fire all together later.</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="when-it-does-not-work">When it does not work</h2>
 <ol>
 <li>Check that the tray is running, by the icon in the notification area.</li>
@@ -599,6 +608,8 @@ vk LSHIFT+F1         Join modifiers with +
 <li>For a <code>HLP(Id)</code> key, check that you pressed <strong>Apply to keyboard (ON)</strong>.</li>
 <li>Check whether <code>tray.log</code> in the settings folder shows a load failure.</li>
 </ol>
+
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 
 <div class="pager"><a href="10-ime-nicola.html">← 10. IME Linking and NICOLA</a><a href="12-recipes.html">12. Key Remapping Examples →</a></div>
 </main>

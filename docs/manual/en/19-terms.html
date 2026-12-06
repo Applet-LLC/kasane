@@ -7,8 +7,9 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 <div class="layout">
-<nav class="toc">
+<nav class="toc" aria-label="Chapters">
 <a class="brand" href="index.html">kasane Help</a>
 <ol>
 <li><a href="index.html">Introduction</a></li>
@@ -30,16 +31,16 @@
 <li><a href="16-reference.html">16. Troubleshooting and Known Limitations</a></li>
 <li><a href="17-keymaptool.html">17. KeymapTool and Samples</a></li>
 <li><a href="18-readme.html">18. README and Background</a></li>
-<li class="current"><a href="19-terms.html">19. Terms of Use</a></li>
+<li class="current"><a href="19-terms.html" aria-current="page">19. Terms of Use</a></li>
 <li><a href="20-third-party.html">20. Third-Party Notices</a></li>
 </ol>
 
 </nav>
-<main>
-<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/19-terms.html">日本語</a></div>
+<main id="content" tabindex="-1">
+<div class="pagehead">kasane 1.03 2026-12-04&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/19-terms.html" lang="ja" hreflang="ja">日本語</a></div>
 <h1 id="terms-of-use">19. Terms of Use</h1>
 <p>The kasane license agreement is directly under the installation folder. It has the same content as the one shown on the installer screens. When you click a link, the text file (UTF-8) opens in the Windows default app (such as Notepad).</p>
-<table>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
 <tr>
 <th>File</th>
@@ -56,7 +57,7 @@
 <td>The license agreement in Japanese</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The same content in RTF format (<code>License.en-US.rtf</code> and <code>License.ja-JP.rtf</code>) is also in the same folder.</p>
 <p>The licenses of software by other authors that kasane includes are in <a href="20-third-party.html">20. Third-Party Notices</a>.</p>
 
