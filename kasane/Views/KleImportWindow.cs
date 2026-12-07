@@ -405,7 +405,7 @@ public sealed class KleImportWindow : Window
         }
         string path = LayoutFolders.UserFilePath(name);
         if (File.Exists(path) &&
-            MessageBox.Show(this, Loc.T($"「{name}」は、すでにあります。上書きしますか。", $"\"{name}\" already exists. Overwrite it?"), Title, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
+            ChoiceBox.Show(this, Loc.T($"「{name}」は、すでにあります。上書きしますか。", $"\"{name}\" already exists. Overwrite it?"), Title, StatusKind.Warn, Loc.T("上書きする", "Overwrite"), Loc.T("戻る", "Go back"), null, MessageBoxResult.No) != MessageBoxResult.Yes)
             return;
 
         try
