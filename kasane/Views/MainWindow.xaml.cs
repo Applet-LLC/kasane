@@ -431,7 +431,7 @@ public partial class MainWindow : Window
     {
         if (_project == null || _project.Layers.Count <= 1) return;
         int last = _project.Layers.Count - 1;
-        if (MessageBox.Show(this, Loc.T($"レイヤー{last}を削除しますか？", $"Delete layer {last}?"), DialogCaption, MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
+        if (MessageBox.Show(this, Loc.T($"レイヤー{last}を削除しますか？", $"Delete layer {last}?"), DialogCaption, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return; // 取り返しがつかないので、Enter では消さない(既定は「いいえ」)
         _project.Layers.RemoveAt(last);
         ProjectService.NormalizeLayerNames(_project); // 消したレイヤーの名前も捨てる
         _layer = Math.Min(_layer, last - 1);
