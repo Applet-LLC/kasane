@@ -995,15 +995,14 @@ public sealed class SettingsDialog : Window
         catch (KbdLayerException) { return true; } // 一覧を取れなければ確認を省く（変更自体の失敗は別に表示される）
         var models = devices.Where(d => d.UniqId != 0).Select(d => d.HardwareId).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         if (models.Count <= 1) return true;
-        var r = MessageBox.Show(this,
+        return ChoiceBox.Confirm(this,
             Loc.T(($"型番の違うキーボードが{models.Count}種類接続されています。\n\n" +
                    "「すべてのキーボードで共有」にすると、配列の違うキーボード(JISとテンキーなど)では、意図しないキーに割り当てられることがあります。\n\n" +
                    "共有にしてよいですか。"),
                   ($"{models.Count} different keyboard models are connected.\n\n" +
                    "If you choose \"Share across all keyboards\", keyboards with different layouts (such as JIS and a numeric keypad) may get assignments to unintended keys.\n\n" +
                    "Share anyway?")),
-            Title, MessageBoxButton.OKCancel, MessageBoxImage.Warning);
-        return r == MessageBoxResult.OK;
+            Title, StatusKind.Warn, Loc.T("共有にする", "Share"));
     }
 
     // ------------------------------------------------------------------

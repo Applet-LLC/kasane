@@ -1,3 +1,4 @@
+using Kasane.Model;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -26,6 +27,10 @@ public sealed class ChoiceBox : Window
         box.ShowDialog();
         return box._result;
     }
+
+    /// <summary>取り返しのつかない操作の確認。「続ける」側の文字を渡す。Enter と Esc は「戻る」（続けるには、ボタンを選んで押す）。続けるなら true。</summary>
+    public static bool Confirm(Window? owner, string message, string title, StatusKind kind, string goLabel) =>
+        Show(owner, message, title, kind, goLabel, Loc.T("戻る", "Go back"), null, MessageBoxResult.No) == MessageBoxResult.Yes;
 
     private ChoiceBox(string message, string title, StatusKind kind, string yes, string? no, string? cancel, MessageBoxResult defaultResult)
     {

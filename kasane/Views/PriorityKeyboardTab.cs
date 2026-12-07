@@ -329,7 +329,7 @@ internal sealed class PriorityKeyboardTab
 
     private bool ConfirmAllowlist()
     {
-        var r = MessageBox.Show(_owner,
+        return ChoiceBox.Confirm(_owner,
             Loc.T(("許可リストを有効にすると、登録していないキーボードは、挿しても入力できなくなります。\n\n" +
                    "・許可したキーボードを外すと、入力できるキーボードが無くなることがあります。そのときは、画面上のキーボードか、許可したキーボードで緊急解除の組み合わせを押してください。\n" +
                    "・VID/PID などの ID は、悪意のあるデバイスでも似せられます。完全な対策ではありません。\n\n" +
@@ -338,8 +338,7 @@ internal sealed class PriorityKeyboardTab
                    "- If you unplug the allowed keyboards, no keyboard may be able to type. In that case, use the on-screen keyboard, or press the emergency release combination on an allowed keyboard.\n" +
                    "- IDs such as VID/PID can be imitated by a malicious device. This is not a complete protection.\n\n" +
                    "Turn it on?")),
-            _owner.Title, MessageBoxButton.OKCancel, MessageBoxImage.Warning);
-        return r == MessageBoxResult.OK;
+            _owner.Title, StatusKind.Warn, Loc.T("有効にする", "Turn on"));
     }
 
     private void ShowStatus(string text, bool isError)

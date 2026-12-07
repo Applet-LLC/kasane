@@ -203,11 +203,11 @@ public partial class MainWindow
         if (key == null || _state.MainFor(key) == uniqId) return true;
         int others = OtherKeyboardsSharing(uniqId, key).Count;
         if (others == 0) return true;
-        return MessageBox.Show(this,
+        return ChoiceBox.Confirm(this,
             // メッセージボックスは幅が狭く、長い行は語の途中で折り返すので、行を短く分ける。
             Loc.T($"共有している {others} 台のキーボードの設定を、\nこのキーボードの設定で置き換えます。\nこのキーボードがメインになります。続けますか？",
                   $"The settings of {others} keyboard(s) sharing these settings\nwill be replaced with this keyboard's settings.\nThis keyboard becomes the main keyboard. Continue?"),
-            DialogCaption, MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK;
+            DialogCaption, StatusKind.Warn, Loc.T("置き換える", "Replace"));
     }
 
     /// <summary>OFF を、同じ保存先の接続中のキーボード全部にかける（ドライバは ON/OFF も保存先に 1 つしか持たない）。戻りは OFF にした台数。</summary>

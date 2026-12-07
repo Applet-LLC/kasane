@@ -348,11 +348,11 @@ public partial class MainWindow : Window
 
     private void ChangeLayout(KeyboardLayout layout, bool bundled)
     {
-        var r = MessageBox.Show(this,
+        bool goOn = ChoiceBox.Confirm(this,
             Loc.T("レイアウトを変えると、キーの割り当て・実測値・コンボはリセットされます(マクロ・タップダンス・キー置換と、設定ダイアログの内容は残ります)。続けますか？",
                   "Changing the layout resets key assignments, measured values, and combos (macros, tap dances, key overrides, and the Settings dialog contents are kept). Continue?"),
-            DialogCaption, MessageBoxButton.OKCancel, MessageBoxImage.Question);
-        if (r != MessageBoxResult.OK)
+            DialogCaption, StatusKind.Warn, Loc.T("リセットして続ける", "Reset and continue"));
+        if (!goOn)
         {
             _suppressEvents = true;
             CmbLayout.SelectedItem = _layout?.Name;

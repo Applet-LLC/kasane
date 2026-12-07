@@ -527,7 +527,7 @@ public sealed class ImportExportWindow : Window
 
         string driverText = _canWriteDriver ? Loc.T("ドライバの保存内容も消します", "The driver's saved settings will also be cleared") : Loc.T("画面の設定だけを消します(ドライバの設定は残ります)", "Only the on-screen settings will be cleared (the driver's settings remain)");
         string sharedWarning = SharedScopeWarning(targets);
-        var ask = MessageBox.Show(this,
+        bool goReset = ChoiceBox.Confirm(this,
             Loc.T(
                 $"{targets.Count}台のキーボードの、次の項目を初期状態に戻します。\n\n  " + string.Join("\n  ", o.Names()) +
                 $"\n\n{driverText}。今の設定は、実行の前に自動でバックアップします。\n画面で編集していて、まだ保存していない変更は失われます。" +
@@ -535,8 +535,8 @@ public sealed class ImportExportWindow : Window
                 $"The following items will be reset to their defaults on {targets.Count} keyboard(s).\n\n  " + string.Join("\n  ", o.Names()) +
                 $"\n\n{driverText}. Your current settings are backed up automatically before this runs.\nUnsaved changes you are editing on screen will be lost." +
                 (sharedWarning.Length > 0 ? "\n\n" + sharedWarning : "") + "\n\nContinue?"),
-            Title, MessageBoxButton.OKCancel, MessageBoxImage.Warning);
-        if (ask != MessageBoxResult.OK) return;
+            Title, StatusKind.Warn, Loc.T("初期状態に戻す", "Reset"));
+        if (!goReset) return;
 
         var report = new PortableReport();
         var cleared = ClearService.Clear(targets, o, _canWriteDriver ? _client : null, includeTrayHelper: _clAll.IsChecked == true, null, report);
@@ -933,11 +933,11 @@ public sealed class ImportExportWindow : Window
 
         if (writeHelper && res.Helper != null)
         {
-            var ask = MessageBox.Show(this,
+            bool goHelper = ChoiceBox.Confirm(this,
                 Loc.T("ヘルパー設定は、「読み込む」とすぐに helper.json へ書き込まれます(「適用」や保存を待ちません)。\n続けますか？",
                     "Helper settings are written to helper.json as soon as you import them (without waiting for Apply or Save).\nContinue?"),
-                Title, MessageBoxButton.OKCancel, MessageBoxImage.Question);
-            if (ask != MessageBoxResult.OK) return;
+                Title, StatusKind.Warn, Loc.T("読み込む", "Import"));
+            if (!goHelper) return;
             try { res.Helper.Save(HelperConfig.DevicePath(_uniqId)); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -973,19 +973,19 @@ public sealed class ImportExportWindow : Window
             return;
         }
         if (!ConfirmSavedForAll(Loc.T("全体一括の読み込み", "Importing everything"))) return;
-        if (o.Recovery && MessageBox.Show(this,
+        if (o.Recovery && !ChoiceBox.Confirm(this,
                 Loc.T("復旧用の設定(トレイの設定、緊急解除、i8042prt、共有範囲、レイアウト)も読み込みます。\n緊急解除・i8042prt・共有範囲は、ドライバ全体の設定で、今の内容が置き換わります(管理者権限のときだけ)。続けますか？",
                       "The recovery settings (tray settings, emergency release, i8042prt, sharing scopes, layouts) will also be imported.\nEmergency release, i8042prt and sharing scopes are driver-wide settings, and the current values will be replaced (administrator rights only). Continue?"),
-                Title, MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
-        var ask = MessageBox.Show(this,
+                Title, StatusKind.Warn, Loc.T("読み込む", "Import"))) return;
+        bool goImport = ChoiceBox.Confirm(this,
             Loc.T(
                 "選んだキーボードの保存先の設定を、ファイルの内容で" + (o.Mode == ImportMode.Replace ? "置き換えます" : "追加します") + "。\n" +
                 "読み込む前に、今の設定を自動でバックアップします。続けますか？",
                 o.Mode == ImportMode.Replace
                     ? "The saved settings of the selected keyboards will be replaced with the contents of the file.\nYour current settings are backed up automatically before importing. Continue?"
                     : "The contents of the file will be added to the saved settings of the selected keyboards.\nYour current settings are backed up automatically before importing. Continue?"),
-            Title, MessageBoxButton.OKCancel, MessageBoxImage.Question);
-        if (ask != MessageBoxResult.OK) return;
+            Title, StatusKind.Warn, Loc.T("読み込む", "Import"));
+        if (!goImport) return;
 
         var report = new PortableReport();
         var changed = PortableService.ImportAll(_file!, maps, o, null, report);
