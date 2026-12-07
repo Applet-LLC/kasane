@@ -110,6 +110,8 @@ public partial class CalibrationWindow : Window
 
         _ready = true;
         SetMode(CalibrationMode.InputCheck);
+        // 開いたときのフォーカスは「計測を開始」に置く（計測の前に、ほかの操作へ行かせない。2026-12-07 の試験 A1）。
+        Loaded += (_, _) => Dispatcher.BeginInvoke(new Action(() => { if (_userPaused) BtnStart.Focus(); }), System.Windows.Threading.DispatcherPriority.Input);
     }
 
     // ------------------------------------------------------------------

@@ -26,6 +26,13 @@ function Find-TrayIcon {
             }
         }
     }
+    # Windows 11 (e.g. build 26300): an icon shown on the taskbar is a button (SystemTray.NormalButton) under the taskbar window, not in an overflow window.
+    $tray = $root.FindFirst('Children', (New-Object System.Windows.Automation.PropertyCondition($UIA::ClassNameProperty, "Shell_TrayWnd")))
+    if ($tray) {
+        foreach ($e in $tray.FindAll('Descendants', (New-Object System.Windows.Automation.PropertyCondition($UIA::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)))) {
+            if ($e.Current.Name -like "かさね*" -and -not $e.Current.IsOffscreen) { return $e }
+        }
+    }
 }
 
 function Get-TrayIcon {

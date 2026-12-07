@@ -29,6 +29,7 @@ try {
     $start = Find-ChildByAutomationId $cal "BtnStart"
     Chk "calibration: the Start button exists and is keyboard-focusable" ($start.Current.IsKeyboardFocusable)
     Chk "calibration: the note says measuring has not started" ((Find-ChildByAutomationId $cal "TxtNote").Current.Name -match "始まっていません|not started")
+    Chk "calibration: the keyboard focus is on the Start button when it opens (got '$(Focused-Id)')" ((Focused-Id) -eq "BtnStart")
     # 開始前は、Tab が使える（キーを奪っていない）。Esc で閉じられる。
     [System.Windows.Forms.SendKeys]::SendWait("{TAB}")
     Start-Sleep -Milliseconds 300
@@ -47,14 +48,23 @@ try {
     Start-Sleep -Milliseconds 500
     Chk "calibration: the Start button goes away once measuring" (-not (Has $cal "BtnStart"))
     Invoke-Element (Find-ChildByAutomationId $cal "BtnCancel")
-    Start-Sleep -Milliseconds 600
+    Start-Sleep -Milliseconds 2000
 
     # --- 押して特定（読み取り専用・キーボードなしのときは、ボタンが使えない） ---
     $identify = Find-ChildByAutomationId $main "BtnIdentify"
     if ($identify.Current.IsEnabled) {
         $before = Get-AllTopWindowHandles $proc.Id
         Invoke-Element $identify
-        $idw = Find-NewTopWindow $proc.Id $before -timeoutMs 6000
+        # ツールチップ（Popup）を新しいウィンドウと取り違えない。
+        $idw = $null
+        for ($k = 0; $k -lt 30 -and -not $idw; $k++) {
+            Start-Sleep -Milliseconds 300
+            foreach ($h in (Get-AllTopWindowHandles $proc.Id)) {
+                if ($before -contains $h) { continue }
+                $cand = [System.Windows.Automation.AutomationElement]::FromHandle([IntPtr][int64]$h)
+                if ($cand.Current.ClassName -ne "Popup") { $idw = $cand; break }
+            }
+        }
         Start-Sleep -Milliseconds 700
         $st = Find-ChildByAutomationId $idw "StartButton"
         Chk "identify: the Start button exists, is enabled, and has focus" ($st.Current.IsEnabled -and (Focused-Id) -eq "StartButton")
