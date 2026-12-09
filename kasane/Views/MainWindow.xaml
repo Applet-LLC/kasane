@@ -11,7 +11,7 @@
         <Border x:Name="ReadOnlyBanner" DockPanel.Dock="Top" Visibility="Collapsed"
                 Background="{DynamicResource Theme.BannerBackground}" BorderBrush="{DynamicResource Theme.BannerBorder}" BorderThickness="0,0,0,1" Padding="8,6">
             <DockPanel>
-                <Button x:Name="BtnRestartAsAdmin" DockPanel.Dock="Right" Content="管理者として再起動" Click="BtnRestartAsAdmin_Click" />
+                <Button x:Name="BtnRestartAsAdmin" Padding="6,3" DockPanel.Dock="Right" Content="管理者として再起動" Click="BtnRestartAsAdmin_Click" />
                 <TextBlock x:Name="TxtReadOnlyMessage" VerticalAlignment="Center" TextWrapping="Wrap"
                            Text="閲覧専用モードです。キーボードに適用するには、管理者として再起動してください" />
             </DockPanel>
@@ -21,8 +21,8 @@
         <Border x:Name="SharedMainBanner" DockPanel.Dock="Top" Visibility="Collapsed"
                 Background="{DynamicResource Theme.BannerBackground}" BorderBrush="{DynamicResource Theme.BannerBorder}" BorderThickness="0,0,0,1" Padding="8,6">
             <DockPanel>
-                <Button x:Name="BtnMakeMain" DockPanel.Dock="Right" Content="このキーボードをメインにする" Click="BtnMakeMain_Click" Margin="6,0,0,0" />
-                <Button x:Name="BtnOpenMain" DockPanel.Dock="Right" Content="メインを開く" Click="BtnOpenMain_Click" />
+                <Button x:Name="BtnMakeMain" Padding="6,3" DockPanel.Dock="Right" Content="このキーボードをメインにする" Click="BtnMakeMain_Click" Margin="6,0,0,0" />
+                <Button x:Name="BtnOpenMain" Padding="6,3" DockPanel.Dock="Right" Content="メインを開く" Click="BtnOpenMain_Click" />
                 <TextBlock x:Name="TxtSharedMainMessage" VerticalAlignment="Center" TextWrapping="Wrap" />
             </DockPanel>
         </Border>
@@ -33,15 +33,15 @@
             <ComboBox x:Name="CmbDevice" AutomationProperties.LabeledBy="{Binding ElementName=TxtKeyboardLabel}" MinWidth="320" Width="620" DisplayMemberPath="DisplayName"
                       SelectionChanged="CmbDevice_SelectionChanged"
                       ToolTip="UniqId・付けた名前・Windows 上の名前・ハードウェア ID の順です" />
-            <Button x:Name="BtnRenameKeyboard" Content="名前を付ける..." Click="BtnRenameKeyboard_Click"
+            <Button x:Name="BtnRenameKeyboard" Padding="6,3" Content="名前を付ける..." Click="BtnRenameKeyboard_Click"
                     ToolTip="このキーボードの表示名を付けます" />
-            <Button x:Name="BtnIdentify" Content="押して特定..." Click="BtnIdentify_Click"
+            <Button x:Name="BtnIdentify" Padding="6,3" Content="押して特定..." Click="BtnIdentify_Click"
                     ToolTip="キーを1つ押して、どのキーボードかを選びます" />
-            <Button x:Name="BtnRefreshDevices" Content="一覧を更新" Click="BtnRefreshDevices_Click"
+            <Button x:Name="BtnRefreshDevices" Padding="6,3" Content="一覧を更新" Click="BtnRefreshDevices_Click"
                     ToolTip="キーボードの一覧を読み直します" />
             <TextBlock x:Name="TxtLayoutLabel" Text="レイアウト:" VerticalAlignment="Center" Margin="20,0,4,0" />
             <ComboBox x:Name="CmbLayout" AutomationProperties.LabeledBy="{Binding ElementName=TxtLayoutLabel}" Width="110" SelectionChanged="CmbLayout_SelectionChanged" />
-            <Button x:Name="BtnAddKle" Content="KLEから追加..." Click="BtnLoadKle_Click"
+            <Button x:Name="BtnAddKle" Padding="6,3" Content="KLEから追加..." Click="BtnLoadKle_Click"
                     ToolTip="keyboard-layout-editor.com の配列(JSON)を取り込みます" />
         </WrapPanel>
 
@@ -55,8 +55,8 @@
                     </ItemsPanelTemplate>
                 </ListBox.ItemsPanel>
             </ListBox>
-            <Button x:Name="BtnAddLayer" Content="＋ 追加" Click="BtnAddLayer_Click" />
-            <Button x:Name="BtnRemoveLayer" Content="− 最後を削除" Click="BtnRemoveLayer_Click" />
+            <Button x:Name="BtnAddLayer" Padding="6,3" Content="＋ 追加" Click="BtnAddLayer_Click" />
+            <Button x:Name="BtnRemoveLayer" Padding="6,3" Content="− 最後を削除" Click="BtnRemoveLayer_Click" />
         </WrapPanel>
 
         <StatusBar DockPanel.Dock="Bottom">
