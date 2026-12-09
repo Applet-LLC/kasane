@@ -78,26 +78,26 @@
         </StatusBar>
 
         <WrapPanel DockPanel.Dock="Bottom" Margin="8,4,8,8">
-            <Button x:Name="BtnCalibrateAll" Content="キャリブレーション..." ToolTip="キーの入力確認とキャリブレーション" Click="BtnCalibrateAll_Click" />
-            <Button x:Name="BtnHelper" Content="ヘルパー..." Click="BtnHelper_Click"
+            <Button x:Name="BtnCalibrateAll" Padding="6,3" Content="キャリブレーション..." ToolTip="キーの入力確認とキャリブレーション" Click="BtnCalibrateAll_Click" />
+            <Button x:Name="BtnHelper" Padding="6,3" Content="ヘルパー..." Click="BtnHelper_Click"
                     ToolTip="キーでプログラム起動・文字列入力・アプリ別レイヤー" />
-            <Button x:Name="BtnMacros" Content="マクロ..." Click="BtnMacros_Click" />
-            <Button x:Name="BtnCombos" Content="コンボ..." Click="BtnCombos_Click" />
-            <Button x:Name="BtnTapDances" Content="タップダンス..." Click="BtnTapDances_Click" />
-            <Button x:Name="BtnKeyOverrides" Content="キー置換..." Click="BtnKeyOverrides_Click" />
-            <Button x:Name="BtnRemapText" Content="割り当ての一覧..." Click="BtnRemapText_Click"
+            <Button x:Name="BtnMacros" Padding="6,3" Content="マクロ..." Click="BtnMacros_Click" />
+            <Button x:Name="BtnCombos" Padding="6,3" Content="コンボ..." Click="BtnCombos_Click" />
+            <Button x:Name="BtnTapDances" Padding="6,3" Content="タップダンス..." Click="BtnTapDances_Click" />
+            <Button x:Name="BtnKeyOverrides" Padding="6,3" Content="キー置換..." Click="BtnKeyOverrides_Click" />
+            <Button x:Name="BtnRemapText" Padding="6,3" Content="割り当ての一覧..." Click="BtnRemapText_Click"
                     ToolTip="割り当てを 1 行ずつ文字で表示します" />
-            <Button x:Name="BtnSettings" Content="設定..." Click="BtnSettings_Click"
+            <Button x:Name="BtnSettings" Padding="6,3" Content="設定..." Click="BtnSettings_Click"
                     ToolTip="機能のON/OFF・タイミング・NICOLA・緊急解除・共有範囲" />
             <Separator Width="24" Background="Transparent" />
-            <Button x:Name="BtnImportExport" Content="インポート／エクスポート..." Click="BtnImportExport_Click"
+            <Button x:Name="BtnImportExport" Padding="6,3" Content="インポート／エクスポート..." Click="BtnImportExport_Click"
                     ToolTip="設定をファイル(*.kasane.json)に書き出す・読み込む。選んだ項目を初期化する" />
-            <Button x:Name="BtnLegend" Content="凡例" Click="BtnLegend_Click" ToolTip="キーボード図の色と印の意味" />
-            <Button x:Name="BtnHelp" Content="ヘルプ" Click="BtnHelp_Click"
+            <Button x:Name="BtnLegend" Padding="6,3" Content="凡例" Click="BtnLegend_Click" ToolTip="キーボード図の色と印の意味" />
+            <Button x:Name="BtnHelp" Padding="6,3" Content="ヘルプ" Click="BtnHelp_Click"
                     ToolTip="マニュアルを開きます(F1)" />
             <Separator Width="24" Background="Transparent" />
-            <Button x:Name="BtnApply" Content="キーボードに適用(ON)" FontWeight="Bold" Click="BtnApply_Click" />
-            <Button x:Name="BtnOff" Content="OFF" Click="BtnOff_Click" ToolTip="リマップをやめて、キーをそのまま送ります" />
+            <Button x:Name="BtnApply" Padding="6,3" Content="キーボードに適用(ON)" FontWeight="Bold" Click="BtnApply_Click" />
+            <Button x:Name="BtnOff" Padding="6,3" Content="OFF" Click="BtnOff_Click" ToolTip="リマップをやめて、キーをそのまま送ります" />
         </WrapPanel>
 
 

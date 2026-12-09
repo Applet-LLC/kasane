@@ -65,7 +65,9 @@ public static class UiScale
         Changed?.Invoke();
     }
 
-    public static int ClampPercent(int percent) => Math.Clamp(percent, (int)Math.Round(MinUserZoom * 100), (int)Math.Round(MaxUserZoom * 100));
+    /// <summary>保存されていた値が 10 刻みでない・範囲外のときは、最も近い 10 刻みの値にし、50〜300 に収める。</summary>
+    public static int ClampPercent(int percent) =>
+        Math.Clamp((int)Math.Round(percent / 10.0, MidpointRounding.AwayFromZero) * 10, (int)Math.Round(MinUserZoom * 100), (int)Math.Round(MaxUserZoom * 100));
 
     // 変えた倍率を tray.json に残す（読めない・書けないときは、今回だけの倍率にする）。
     private static void Persist()
