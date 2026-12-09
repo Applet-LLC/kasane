@@ -107,6 +107,19 @@ In the settings, you can also switch tabs with Ctrl+Tab and Ctrl+Shift+Tab. In a
 
 In the confirmation screens for resetting assignments, initializing, deleting a layer, and replacing by an import, the default button is **Go back**. Pressing Enter or Esc goes back without changing anything. To go ahead, Tab to the button that carries it out and press Enter or Space.
 
+### Keys for the tray icon
+
+You can also operate the tray icon with only the keyboard. These are standard Windows operations, not something kasane built itself. The kasane tray is registered as an ordinary notification area icon, so it is reached the same way as the icons of other apps. Win+B does not jump straight to the kasane icon.
+
+| Key | What happens |
+|---|---|
+| Windows key+B | Moves focus to the notification area. It starts on the first icon. From there, press Right Arrow or Left Arrow to reach the kasane icon. If it is hidden, press Enter on the first item, "Show hidden icons", to open it, and move inside |
+| Enter | Does what a left click on the focused icon does. For kasane, the editor opens |
+| Shift+F10 or the Menu key | Opens the tray menu. Choose with the arrow keys and press Enter. You can also press the underlined letter of an item (Settings/Editor, Pause, and so on) |
+| Esc | Closes the menu or the notification area |
+
+The name of the icon includes the current state, such as `kasane 1.04 - Running (4)` or `kasane 1.04 - Paused`. A screen reader reads it each time focus moves to the icon.
+
 ### With a screen reader
 
 Changes of state (applied, saved, invalid input, and so on) are announced to the screen reader. Each key in the key map has its assignment, its marks, and whether it is unapplied, as its name and description.

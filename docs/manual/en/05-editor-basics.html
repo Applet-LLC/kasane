@@ -43,7 +43,7 @@
 <ul>
 <li><a href="#starting-the-editor">Starting the editor</a><ul><li><a href="#read-only-mode">Read-only mode</a></li><li><a href="#the-shared-settings-bar">The shared settings bar</a></li></ul></li>
 <li><a href="#editor-parts">The parts of the window</a><ul><li><a href="#title-bar">Title bar</a></li><li><a href="#status-indicators">The status marks in the status bar</a></li></ul></li>
-<li><a href="#keyboard-operation">Using the editor with only the keyboard</a><ul><li><a href="#keys-in-the-main-window">Keys in the main window</a></li><li><a href="#keys-in-the-screens-you-open">Keys in the screens you open</a></li><li><a href="#with-a-screen-reader">With a screen reader</a></li></ul></li>
+<li><a href="#keyboard-operation">Using the editor with only the keyboard</a><ul><li><a href="#keys-in-the-main-window">Keys in the main window</a></li><li><a href="#keys-in-the-screens-you-open">Keys in the screens you open</a></li><li><a href="#keys-for-the-tray-icon">Keys for the tray icon</a></li><li><a href="#with-a-screen-reader">With a screen reader</a></li></ul></li>
 <li><a href="#select-keyboard">Choosing the keyboard to configure</a></li>
 <li><a href="#checking-the-layout">Checking the layout</a><ul><li><a href="#kle-import">Adding a layout from KLE</a></li></ul></li>
 <li><a href="#swapping-keys">Swapping keys</a><ul><li><a href="#keyboard-view">Reading the keyboard diagram</a></li><li><a href="#remap-text">The assignment list (text)</a></li></ul></li>
@@ -261,6 +261,35 @@
 </table></div>
 <p>In the settings, you can also switch tabs with Ctrl+Tab and Ctrl+Shift+Tab. In a field that reads the next key you press, such as <strong>Press to enter</strong> in key assignment, Esc cancels.</p>
 <p>In the confirmation screens for resetting assignments, initializing, deleting a layer, and replacing by an import, the default button is <strong>Go back</strong>. Pressing Enter or Esc goes back without changing anything. To go ahead, Tab to the button that carries it out and press Enter or Space.</p>
+<h3 id="keys-for-the-tray-icon">Keys for the tray icon</h3>
+<p>You can also operate the tray icon with only the keyboard. These are standard Windows operations, not something kasane built itself. The kasane tray is registered as an ordinary notification area icon, so it is reached the same way as the icons of other apps. Win+B does not jump straight to the kasane icon.</p>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows key+B</td>
+<td>Moves focus to the notification area. It starts on the first icon. From there, press Right Arrow or Left Arrow to reach the kasane icon. If it is hidden, press Enter on the first item, &quot;Show hidden icons&quot;, to open it, and move inside</td>
+</tr>
+<tr>
+<td>Enter</td>
+<td>Does what a left click on the focused icon does. For kasane, the editor opens</td>
+</tr>
+<tr>
+<td>Shift+F10 or the Menu key</td>
+<td>Opens the tray menu. Choose with the arrow keys and press Enter. You can also press the underlined letter of an item (Settings/Editor, Pause, and so on)</td>
+</tr>
+<tr>
+<td>Esc</td>
+<td>Closes the menu or the notification area</td>
+</tr>
+</tbody>
+</table></div>
+<p>The name of the icon includes the current state, such as <code>kasane 1.04 - Running (4)</code> or <code>kasane 1.04 - Paused</code>. A screen reader reads it each time focus moves to the icon.</p>
 <h3 id="with-a-screen-reader">With a screen reader</h3>
 <p>Changes of state (applied, saved, invalid input, and so on) are announced to the screen reader. Each key in the key map has its assignment, its marks, and whether it is unapplied, as its name and description.</p>
 <p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
