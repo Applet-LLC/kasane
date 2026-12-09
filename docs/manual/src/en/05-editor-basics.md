@@ -103,7 +103,7 @@ The following keys are common to the settings, key assignment, macro editing, an
 | Esc | Closes the screen. Changes you have not saved are not applied |
 | F1 | Opens the help for that screen (tab). It is the same as the **?** button at the lower left |
 
-In the settings, you can also switch tabs with Ctrl+Tab and Ctrl+Shift+Tab. In a field that reads the next key you press, such as **Enter a key** in key assignment, Esc cancels.
+In the settings, you can also switch tabs with Ctrl+Tab and Ctrl+Shift+Tab. In a field that reads the next key you press, such as **Press to enter** in key assignment, Esc cancels.
 
 In the confirmation screens for resetting assignments, initializing, deleting a layer, and replacing by an import, the default button is **Go back**. Pressing Enter or Esc goes back without changing anything. To go ahead, Tab to the button that carries it out and press Enter or Space.
 

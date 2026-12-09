@@ -43,20 +43,20 @@
 <ul>
 <li><a href="#section-1">起動する</a><ul><li><a href="#section-2">閲覧専用モード</a></li><li><a href="#section-3">共有の設定の帯</a></li></ul></li>
 <li><a href="#editor-parts">画面の各部</a><ul><li><a href="#section-5">タイトルバー</a></li><li><a href="#status-indicators">ステータス欄の状態の印</a></li></ul></li>
+<li><a href="#keyboard-operation">キーボードだけで操作する</a><ul><li><a href="#section-8">メイン画面のキー</a></li><li><a href="#section-9">開いた画面のキー</a></li><li><a href="#section-10">スクリーンリーダーで使うとき</a></li></ul></li>
 <li><a href="#select-keyboard">設定するキーボードを選ぶ</a></li>
-<li><a href="#section-8">レイアウトを確認する</a><ul><li><a href="#kle-import">KLE から配列を追加する</a></li></ul></li>
-<li><a href="#section-9">キーを入れ替える</a><ul><li><a href="#keyboard-view">キーボード図の見方</a></li><li><a href="#remap-text">割り当ての一覧（文字）</a></li></ul></li>
-<li><a href="#section-12">レイヤー</a></li>
-<li><a href="#section-13">適用する</a></li>
-<li><a href="#section-14">動作を確かめる</a></li>
-<li><a href="#section-15">元に戻す</a></li>
-<li><a href="#section-16">ヘルプを開く</a></li>
-<li><a href="#section-17">保存と閉じるときの確認</a></li>
-<li><a href="#section-18">編集画面を開いている間の制限</a></li>
-<li><a href="#keyboard-operation">キーボードだけで操作する</a></li>
+<li><a href="#section-12">レイアウトを確認する</a><ul><li><a href="#kle-import">KLE から配列を追加する</a></li></ul></li>
+<li><a href="#section-13">キーを入れ替える</a><ul><li><a href="#keyboard-view">キーボード図の見方</a></li><li><a href="#remap-text">割り当ての一覧（文字）</a></li></ul></li>
+<li><a href="#section-16">レイヤー</a></li>
+<li><a href="#section-17">適用する</a></li>
+<li><a href="#section-18">動作を確かめる</a></li>
+<li><a href="#section-19">元に戻す</a></li>
+<li><a href="#section-20">ヘルプを開く</a></li>
+<li><a href="#section-21">保存と閉じるときの確認</a></li>
+<li><a href="#section-22">編集画面を開いている間の制限</a></li>
 </ul></nav>
 
-<p>kasane（エディタ）は、キーボードのキーに割り当てる動作を編集して、キーボードに適用するアプリです。この章では、メイン画面の各部と、キーを入れ替えて動作を確かめるまでの基本の流れを説明します。キーの割り当ての画面や、マクロなどの編集は、後の章で説明します。</p>
+<p>kasane（エディタ）は、キーボードのキーに割り当てる動作を編集して、キーボードに適用するアプリです。この章では、メイン画面の各部と、キーを入れ替えて動作を確かめるまでの基本の流れを説明します。キーの割り当ての画面や、マクロなどの編集は、後の章で説明します。マウスを使わない操作は、<a href="#keyboard-operation">キーボードだけで操作する</a>にまとめています。</p>
 <h2 id="section-1">起動する</h2>
 <p>スタートメニューの <code>applet</code> フォルダにある <strong>かさね</strong> を左クリックして起動します。最初から管理者権限で起動したいときは、右クリックして、<strong>管理者として実行</strong> で起動します。トレイのアイコンを左クリックしても開けます。</p>
 <p>前回選んでいたキーボードが接続されていれば、そのキーボードで開きます。接続されていなければ、一覧の先頭のキーボードで開きます。</p>
@@ -176,8 +176,96 @@
 <p>印の右には、操作の結果が出ます。先頭の印は、種類を表します。ℹ は情報（数秒で薄くなります）、⚠ は注意、✖ はエラーで、注意とエラーは、次のメッセージが出るまで、そのまま残ります。</p>
 <p>入力に誤りがあるときは、文の頭に ✖ が付き、キーコードの欄の枠が赤くなります。マクロなどの編集画面では、誤りのある番号の行に ⚠ が付きます。</p>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
+<p><a id="keyboard-operation"></a></p>
+<h2 id="section-7">キーボードだけで操作する</h2>
+<p>マウスを使わなくても、エディタのすべての操作ができます。画面の読み上げ（スクリーンリーダー）を使っている場合も、同じキーです。</p>
+<h3 id="section-8">メイン画面のキー</h3>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
+<thead>
+<tr>
+<th>キー</th>
+<th>動き</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tab / Shift+Tab</td>
+<td>次、前の部品へ移ります。キー図は、全体で 1 回の Tab で通り過ぎます</td>
+</tr>
+<tr>
+<td>F6 / Shift+F6</td>
+<td>領域（キーボードとレイアウトの行、レイヤーの一覧、キー図、下部のボタンの列）の間を、順に、または逆順に移ります</td>
+</tr>
+<tr>
+<td>矢印キー</td>
+<td>キー図の中で、キーを移ります。Home / End は行の端、Ctrl+Home / Ctrl+End は全体の端です。レイヤーの一覧では、レイヤーを選びます</td>
+</tr>
+<tr>
+<td>Enter / Space</td>
+<td>キー図で選んでいるキーの、割り当て画面を開きます。ボタンでは、そのボタンを押します</td>
+</tr>
+<tr>
+<td>Shift+F10 または アプリケーションキー</td>
+<td>今いる場所の、右クリックのメニューを開きます。キー図ではそのキーのメニュー、レイヤーの一覧ではレイヤーのメニュー、何もないところでは <strong>バージョン情報...</strong> などのメニューです</td>
+</tr>
+<tr>
+<td>Ctrl+PageUp / Ctrl+PageDown</td>
+<td>前、次のレイヤーに切り替えます</td>
+</tr>
+<tr>
+<td>Ctrl+S</td>
+<td>保存します</td>
+</tr>
+<tr>
+<td>Ctrl+Enter</td>
+<td>キーボードに適用します</td>
+</tr>
+<tr>
+<td>Ctrl+プラス / Ctrl+マイナス / Ctrl+0</td>
+<td>キー図を拡大、縮小、元の大きさに戻します（Ctrl+マウスのホイールでも変わります。大きさは覚えられ、設定の「全般」でも選べます）</td>
+</tr>
+<tr>
+<td>F1</td>
+<td>今の画面の説明を、ヘルプで開きます</td>
+</tr>
+</tbody>
+</table></div>
+<p>ボタンの文字にある下線の文字（例: 設定(S)...）は、Alt を押しながらその文字を押す、アクセスキーです。</p>
+<h3 id="section-9">開いた画面のキー</h3>
+<p>設定、キーの割り当て、マクロなどの編集画面でも、次のキーが共通です。</p>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
+<thead>
+<tr>
+<th>キー</th>
+<th>動き</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tab / Shift+Tab</td>
+<td>次、前の部品へ移ります</td>
+</tr>
+<tr>
+<td>Enter</td>
+<td>既定のボタン（<strong>OK</strong> など）を押します</td>
+</tr>
+<tr>
+<td>Esc</td>
+<td>画面を閉じます。保存していない変更は、反映されません</td>
+</tr>
+<tr>
+<td>F1</td>
+<td>その画面（タブ）の説明を、ヘルプで開きます。左下の <strong>?</strong> ボタンと同じです</td>
+</tr>
+</tbody>
+</table></div>
+<p>設定の画面のタブは、Ctrl+Tab と Ctrl+Shift+Tab でも切り替えられます。キーの割り当て画面の <strong>押して入力</strong> のように、次に押したキーを読み取る欄では、Esc で取りやめます。</p>
+<p>割り当てのリセット、初期化、レイヤーの削除、取り込みで置き換えるときなどの確認の画面では、既定のボタンが <strong>戻る</strong> です。Enter か Esc を押すと、何も変えずに戻ります。実行するときは、実行のボタンまで Tab で移って、Enter か Space を押します。</p>
+<h3 id="section-10">スクリーンリーダーで使うとき</h3>
+<p>適用した、保存した、入力が正しくないなどの状態の変化は、スクリーンリーダーに通知されます。キー図の各キーには、割り当て、印、未適用かどうかが、名前と説明として付いています。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="select-keyboard"></a></p>
-<h2 id="section-7">設定するキーボードを選ぶ</h2>
+<h2 id="section-11">設定するキーボードを選ぶ</h2>
 <p><strong>キーボード</strong> の一覧から、設定したいキーボードを選びます。各行は、次の順に表示されます（ないものは省かれます）。</p>
 <p><code>UniqId</code>（8 桁）、つけた名前、Windows 上の名前（デバイスマネージャーの名前や製品名）、ハードウェア ID</p>
 <p><img src="../img/ja/editor-keyboard-list.png" alt="キーボードの一覧" /></p>
@@ -189,7 +277,7 @@
 <li>一覧に「(ドライバ未接続: 編集とエクスポートのみ)」しかないときは、ドライバが動いていないか、ライセンスが有効になっていません。<a href="16-reference.html">16. トラブル対応、既知の制限など</a>を見てください。</li>
 </ul>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
-<h2 id="section-8">レイアウトを確認する</h2>
+<h2 id="section-12">レイアウトを確認する</h2>
 <p><strong>レイアウト</strong> が、お使いのキーボードと合っているかを確かめます。</p>
 <div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
@@ -230,7 +318,7 @@
 <p><img src="../img/ja/editor-kle.png" alt="KLE の取り込み" /></p>
 <p>同梱のレイアウトと同じ名前は使えません。同じ名前で保存し直すと、上書きされます。</p>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
-<h2 id="section-9">キーを入れ替える</h2>
+<h2 id="section-13">キーを入れ替える</h2>
 <p>例として、次の入れ替えを設定します。</p>
 <div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
@@ -262,7 +350,7 @@
 <p><img src="../img/ja/editor-swapped.png" alt="入れ替えたキー" /></p>
 <p>間違えたときは、そのキーを右クリックして、<strong>このレイヤーの割り当てを戻す</strong> を選びます。</p>
 <p><a id="keyboard-view"></a></p>
-<h3 id="section-10">キーボード図の見方</h3>
+<h3 id="section-14">キーボード図の見方</h3>
 <p>キーの左上の小さな文字がキーの刻印、中央の大きな文字が、そのキーに今割り当てられている動作です。何も変更していないキーは、刻印と同じです。</p>
 <div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
@@ -323,7 +411,7 @@
 <p><img src="../img/ja/editor-legend.png" alt="凡例のポップアップ" /></p>
 <p>画面下の <strong>マクロ...</strong>、<strong>コンボ...</strong>、<strong>タップダンス...</strong>、<strong>キー置換...</strong> には、定義の数が出ます（例: <code>マクロ(2)...</code>）。設定ダイアログで機能を OFF にしていると、<code>(2・OFF)</code> のように出ます。定義はあっても、動きません。</p>
 <p><a id="remap-text"></a></p>
-<h3 id="section-11">割り当ての一覧（文字）</h3>
+<h3 id="section-15">割り当ての一覧（文字）</h3>
 <p>画面下の <strong>割り当ての一覧...</strong> を押すと、変えた割り当てを 1 行ずつ文字で見られます。キーボード図では見落としやすい、上のレイヤーのキーや、コンボ・キー置換・マクロの中身も、まとめて確かめられます。</p>
 <pre><code>## レイヤー0
 key Caps -&gt; Alt+半/全 : LALT(KC_ZKHK)
@@ -343,7 +431,7 @@ override 1「Ctrl-1」: Ctrl+1  -&gt; マクロ0          : MOD_LCTL + KC_1 -&gt
 </ul>
 <p>保存済みの設定から、コマンドで書き出すこともできます（<code>kasane.exe --dump-text &lt;UniqId&gt; &lt;出力先&gt;</code>。<a href="16-reference.html">16. トラブル対応、既知の制限など</a>）。</p>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
-<h2 id="section-12">レイヤー</h2>
+<h2 id="section-16">レイヤー</h2>
 <p><strong>＋ 追加</strong> でレイヤーを増やします。レイヤー 0 のどれかのキーに <code>MO(1)</code> などを割り当てると、そのキーを押している間だけ、レイヤー 1 の割り当てになります。レイヤーの一覧を右クリックすると、次のメニューが出ます。</p>
 <div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
@@ -368,13 +456,13 @@ override 1「Ctrl-1」: Ctrl+1  -&gt; マクロ0          : MOD_LCTL + KC_1 -&gt
 </tbody>
 </table></div>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
-<h2 id="section-13">適用する</h2>
+<h2 id="section-17">適用する</h2>
 <p>画面下の <strong>キーボードに適用(ON)</strong> を押します。ステータス欄に「適用しました(ON)。…」と出れば完了です。この瞬間から、入れ替えが効きます。</p>
 <p>設定はドライバに保存されるので、ヘルパーによる機能実現しているもの以外の基本的なキーリマップは、パソコンを再起動しても有効なままです。kasane を起動しておく必要もありません。</p>
 <p><img src="../img/ja/editor-applied.png" alt="適用の完了" /></p>
 <p>「適用できません」と出たときは、表示された理由を直してから、もう一度押します。このとき、キーボードの設定は何も変わっていません。</p>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
-<h2 id="section-14">動作を確かめる</h2>
+<h2 id="section-18">動作を確かめる</h2>
 <p>メモ帳を開いて確かめます。</p>
 <p><strong>JIS（英数と左 Ctrl の入れ替え）</strong></p>
 <ul>
@@ -389,7 +477,7 @@ override 1「Ctrl-1」: Ctrl+1  -&gt; マクロ0          : MOD_LCTL + KC_1 -&gt
 </ul>
 <p>どちらも、右 Ctrl とその他のキーは、今までどおり動きます。</p>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
-<h2 id="section-15">元に戻す</h2>
+<h2 id="section-19">元に戻す</h2>
 <div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
@@ -417,12 +505,12 @@ override 1「Ctrl-1」: Ctrl+1  -&gt; マクロ0          : MOD_LCTL + KC_1 -&gt
 </tbody>
 </table></div>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
-<h2 id="section-16">ヘルプを開く</h2>
+<h2 id="section-20">ヘルプを開く</h2>
 <p>画面下の <strong>ヘルプ</strong> を押すか、F1 キーを押すと、このヘルプが、ブラウザーで開きます。トレイのメニューの <strong>ヘルプ</strong> からも、同じヘルプを開けます（<a href="04-tray.html">4. トレイ</a>）。</p>
 <p>多くの画面には、左下（または右下）に <strong>?</strong> ボタンがあります。押す（または F1 キーを押す）と、その画面（タブやモードがあれば、今のもの）に合う、このヘルプの節が開きます。</p>
 <p>このヘルプは、インストール先の <code>manual</code> フォルダにあります。開くブラウザーは、Windows の設定（既定のアプリ）で決まります。表示言語を英語にすると、英語版のヘルプが開きます。</p>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
-<h2 id="section-17">保存と閉じるときの確認</h2>
+<h2 id="section-21">保存と閉じるときの確認</h2>
 <p>エディタに保存ボタンはありません。編集した設定は、kasane を閉じるとき、別のキーボードに切り替えるとき、<strong>キーボードに適用(ON)</strong> を押したときに、自動で保存されます（保存先は<a href="15-backup-migrate.html">15. バックアップと移行</a>）。</p>
 <p>保存したが、キーボードに反映していない設定があると、閉じるときに確認が出ます。</p>
 <ul>
@@ -435,7 +523,7 @@ override 1「Ctrl-1」: Ctrl+1  -&gt; マクロ0          : MOD_LCTL + KC_1 -&gt
 <p><img src="../img/ja/editor-close-confirm-admin.png" alt="閉じるときの確認（管理者のとき）" /></p>
 <p>保存済みの設定が読めないときや、そのレイアウトが見つからないときは、保存済みの設定を使わずに開きます。この状態では自動で保存せず、閉じるときなどに、「保存すると、保存済みの設定がこの内容で置き換わります。保存しますか？」と確認します。元の設定を失わないためです。</p>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
-<h2 id="section-18">編集画面を開いている間の制限</h2>
+<h2 id="section-22">編集画面を開いている間の制限</h2>
 <p>マクロ、コンボ、タップダンス、キー置換、キーの割り当ての編集画面は、別のウィンドウです。いくつでも同時に開いたまま使えます。</p>
 <p>編集画面が開いている間は、画面の内容とプロジェクトがずれないよう、次の操作ができません。編集画面をすべて閉じると、使えます。</p>
 <ul>
@@ -445,63 +533,6 @@ override 1「Ctrl-1」: Ctrl+1  -&gt; マクロ0          : MOD_LCTL + KC_1 -&gt
 <li>レイヤーの追加と削除</li>
 </ul>
 <p>kasane を閉じようとしたときに編集画面が開いていれば、確認が出ます。</p>
-<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
-<p><a id="keyboard-operation"></a></p>
-<h2 id="section-19">キーボードだけで操作する</h2>
-<p>マウスを使わなくても、エディタを操作できます。</p>
-<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
-<thead>
-<tr>
-<th>操作</th>
-<th>動き</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Tab / Shift+Tab</td>
-<td>次、前の部品へ移ります。キー図は、全体で 1 回の Tab で通り過ぎます</td>
-</tr>
-<tr>
-<td>矢印キー</td>
-<td>キー図の中で、キーを移ります。Home / End は行の端、Ctrl+Home / Ctrl+End は全体の端です</td>
-</tr>
-<tr>
-<td>Enter / Space</td>
-<td>選んでいるキーの割り当て画面を開きます</td>
-</tr>
-<tr>
-<td>Shift+F10 または アプリケーションキー</td>
-<td>選んでいるキーの、右クリックのメニューを開きます</td>
-</tr>
-<tr>
-<td>Ctrl+S</td>
-<td>保存します</td>
-</tr>
-<tr>
-<td>Ctrl+Enter</td>
-<td>キーボードに適用します</td>
-</tr>
-<tr>
-<td>Ctrl+PageUp / Ctrl+PageDown</td>
-<td>レイヤーを切り替えます</td>
-</tr>
-<tr>
-<td>F6 / Shift+F6</td>
-<td>キー図、レイヤーの一覧、ボタンの列の間を移ります</td>
-</tr>
-<tr>
-<td>Ctrl+プラス / Ctrl+マイナス / Ctrl+0</td>
-<td>キー図を拡大、縮小、元の大きさに戻します（Ctrl+マウスのホイールでも変わります。大きさは覚えられ、設定の「全般」でも選べます）</td>
-</tr>
-<tr>
-<td>F1</td>
-<td>今の画面の説明を開きます</td>
-</tr>
-</tbody>
-</table></div>
-<p>ボタンの文字にある下線の文字（例: 設定(S)...）は、Alt を押しながらその文字を押す、アクセスキーです。</p>
-<p>画面の状態の変化（適用した、保存した、入力が正しくないなど）は、スクリーンリーダーにも通知されます。キー図の各キーには、割り当て、印、未適用かどうかが、名前と説明として付いています。</p>
-<p>画面の色は、設定の <strong>全般</strong> で、ライト、ダーク、システムに合わせる、から選べます。Windows のコントラストテーマ（ハイコントラスト）を使っているときは、その色に従います。文字は、Windows の「テキストを大きくする」に合わせて大きくなります。</p>
 
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 
