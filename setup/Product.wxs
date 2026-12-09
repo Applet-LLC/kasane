@@ -106,7 +106,7 @@
     <!-- WiX既定の装飾画像（このプロダクトに無関係な汎用画像）を、ウィザード各画面のバナー帯右上で
          app.ico のアートワークに差し替える。Assets\banner.bmp は493x58 24bpp（WiXのバナー標準
          サイズ）で、app.icoを右上44x44に配置し背景はダイアログと同じ白一色で生成したもの。
-         手描きではないので、app.icoを差し替えたら再生成すること。 -->
+         app.icoを差し替えたら tools/icon/make-installer-banner.py で再生成すること。 -->
     <WixVariable Id="WixUIBannerBmp" Value="$(var.MSBuildProjectDirectory)\Assets\banner.bmp" />
 
     <Icon Id="ICO_App" SourceFile="$(var.MSBuildProjectDirectory)\..\kasane\Resources\app.ico" />
