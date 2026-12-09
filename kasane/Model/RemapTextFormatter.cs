@@ -18,13 +18,22 @@ public static class RemapTextFormatter
     /// <param name="global">全キーボード共通のヘルパー設定（無ければ null）。</param>
     /// <param name="keyboardLabel">見出しに出すキーボードの名前（無ければ UniqId）。</param>
     /// <param name="at">見出しに出す日時（null なら出さない。単体テストで結果を固定するため）。</param>
+    /// <summary>見出しに出す、かさね（エディタ）とドライバのバージョン。実機で出力するときに、<see cref="Format"/> の versionLine へ渡す。</summary>
+    public static string VersionLine()
+    {
+        string editor = ComponentVersions.VersionNumber(AppComponent.Editor, AppComponent.Editor) ?? "?";
+        string driver = ComponentVersions.VersionNumber(AppComponent.Driver, AppComponent.Editor) ?? Loc.T("不明(見つかりません)", "unknown (not found)");
+        return Loc.T($"# バージョン: かさね {editor} / ドライバ {driver}", $"# Version: kasane {editor} / driver {driver}");
+    }
+
     public static string Format(KeymapProject project, KeyboardLayout layout, HelperConfig? device = null, HelperConfig? global = null,
-                                string? keyboardLabel = null, DateTime? at = null)
+                                string? keyboardLabel = null, DateTime? at = null, string? versionLine = null)
     {
         var sb = new StringBuilder();
         void Line(string s = "") => sb.Append(s).Append("\r\n");
 
         Line(Loc.T("# かさね 割り当ての一覧", "# kasane assignment list") + (at is { } t ? $" ({t:yyyy-MM-dd HH:mm})" : ""));
+        if (versionLine != null) Line(versionLine);
         Line(Loc.T($"# キーボード: {keyboardLabel ?? $"{project.UniqId:X8}"} / レイアウト: {project.LayoutName}",
                    $"# Keyboard: {keyboardLabel ?? $"{project.UniqId:X8}"} / Layout: {project.LayoutName}"));
         // 説明は、既定の画面の幅で横にはみ出さないよう、2 行に分ける（2026-11-08 の実機確認）。

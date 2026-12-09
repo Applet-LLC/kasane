@@ -139,6 +139,10 @@
     <Property Id="IMPORT_FILE_OK" Secure="yes" />
     <Property Id="IMPORT_FILE_ARG" Secure="yes" />
 
+    <!-- 使用中のファイルが見つかったときの画面（MsiRMFilesInUse）で、既定を「アプリケーションを終了しない（再起動が必要）」にする。
+         「終了してから再起動する」を選んでも、終了できないまま、同じ画面がまた出ることがあるため（2026-12-10）。 -->
+    <Property Id="RestartManagerOption" Value="Restart" />
+
     <UIRef Id="WixUI_FeatureTree" />
     <!-- これが無いとWindows 10以降ではProgressDlgが未置換のActionTextテンプレート
          （"Copying new files File: [1], Directory: [9], Size: [6]"）をそのまま表示する

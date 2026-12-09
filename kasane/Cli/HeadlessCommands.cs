@@ -124,7 +124,7 @@ public static class HeadlessCommands
                 if (helper.DeviceLoadError == null) device = helper.Device;
                 global = helper.Global;
             }
-            string text = RemapTextFormatter.Format(project, layout, device, global, RemapTextFormatter.KeyboardLabel(project), DateTime.Now);
+            string text = RemapTextFormatter.Format(project, layout, device, global, RemapTextFormatter.KeyboardLabel(project), DateTime.Now, RemapTextFormatter.VersionLine());
             if (string.IsNullOrWhiteSpace(outPath)) output.Write(text);
             else File.WriteAllText(outPath.Trim().Trim('"'), text, new UTF8Encoding(true));
             return 0;

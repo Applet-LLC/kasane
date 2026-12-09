@@ -50,6 +50,23 @@ public static class ComponentVersions
         }
     }
 
+    /// <summary>部品のバージョン番号だけ（例: 「1.04」）。ファイルが見つからない・読めないときは null。自分自身は、今動いているアプリのバージョン。</summary>
+    public static string? VersionNumber(AppComponent component, AppComponent self)
+    {
+        if (component == self) return AppInfo.VersionText;
+        string? path = FindFile(component);
+        if (path == null) return null;
+        try
+        {
+            var info = FileVersionInfo.GetVersionInfo(path);
+            return AppInfo.FormatVersion(new Version(info.FileMajorPart, info.FileMinorPart));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
     public static string Title(AppComponent component) => component switch
     {
         AppComponent.Editor => Loc.T("かさね エディタ(kasane.exe)", "kasane Editor (kasane.exe)"),

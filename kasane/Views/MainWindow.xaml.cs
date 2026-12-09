@@ -906,7 +906,7 @@ public partial class MainWindow : Window
         if (_project == null || _layout == null) return "";
         var helper = new HelperSettingsModel(_project.UniqId, TrayConfig.Load());
         return RemapTextFormatter.Format(_project, _layout, helper.HasDevice && helper.DeviceLoadError == null ? helper.Device : null, helper.Global,
-                                         RemapTextFormatter.KeyboardLabel(_project), DateTime.Now);
+                                         RemapTextFormatter.KeyboardLabel(_project), DateTime.Now, RemapTextFormatter.VersionLine());
     }
 
     // 設定の「ヘルパー動作」タブを選んだ状態で、設定画面を開く。
