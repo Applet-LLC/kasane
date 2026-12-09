@@ -288,7 +288,7 @@ You can operate the editor without a mouse.
 | Ctrl+Enter | Applies to the keyboard |
 | Ctrl+PageUp / Ctrl+PageDown | Switches the layer |
 | F6 / Shift+F6 | Moves between the key map, the layer list, and the row of buttons |
-| Ctrl+Plus / Ctrl+Minus / Ctrl+0 | Zooms the key map in, out, or back to its normal size (the mouse wheel works too) |
+| Ctrl+Plus / Ctrl+Minus / Ctrl+0 | Zooms the key map in, out, or back to its normal size (Ctrl+mouse wheel works too. The size is remembered, and you can also choose it in Settings, General) |
 | F1 | Opens the help for the current screen |
 
 An underlined letter in a button label (for example Settings(S)...) is an access key: hold Alt and press that letter.

@@ -19,7 +19,7 @@ Press **Settings...** at the bottom of the editor window to open the settings di
 | Data folder | The settings folder, restoring pre-import settings | This chapter |
 | i8042prt | The layout of PS/2 keyboards | This chapter |
 | Desktop | How desktop icons are shown | This chapter |
-| About | The version, the build date and time, and the license edition | This chapter |
+| About | The versions of the editor, the tray, and the driver, and the license edition | This chapter |
 
 Close the dialog with **OK** and **Cancel** at the bottom. The moment when a setting takes effect differs by tab.
 
@@ -42,6 +42,12 @@ Close the dialog with **OK** and **Cancel** at the bottom. The moment when a set
 
 - **Remap only while the tray is running**: when ON, remapping goes OFF when the tray exits, on sign-out, on shutdown, and when the screen is locked, and goes back ON when the tray starts and when the screen is unlocked (ON by default). For details, see [4. Tray](04-tray.html).
 - **Show the layer number on the tray icon**: the number of the current layer is shown at the lower right of the icon. It is not shown when only the base layer is active. It hides most of the icon, so clear the check if you do not want it.
+
+### Keyboard view
+
+With **Display size**, you can choose the size of the keyboard diagram from 50% to 300%, in steps of 10% (100% by default). The same size is used for the key map in the main window, the keyboard diagram in key assignment, and the keyboard diagram in calibration. When you save with **OK**, it also applies at once to the main window that is open.
+
+A size you change in the main window with Ctrl+Plus, Ctrl+Minus, Ctrl+0, or Ctrl+mouse wheel is kept here too. The next time you start, it starts at the same size. If you use "Text size" in Windows, this size is multiplied by that scale.
 
 ### Colors
 
@@ -287,10 +293,10 @@ If you leave it at **Don't change (default)**, nothing is done. The view you cho
 <a id="about"></a>
 ## About
 
-The product name, the version, the build date and time, the location of the running file, and the website are shown, together with the license edition that is running now (Free, Trial, Subscription, or Pro). For Trial, the days left are shown too. If the license service cannot be reached, "could not check" is shown.
+The product name, the website, and the version and location of each of the editor, the tray, and the driver are shown, together with the license edition that is running now (Free, Trial, Subscription, or Pro). For Trial, the days left are shown too. If the license service cannot be reached, "could not check" is shown.
 
 Press **Open License Manager** to open License Manager. There you can see the license state or enter another key ([3. License Activation](03-license.html)).
 
-You can also open it from the version display in the title bar of the main window, and from **About** in the tray.
+You can also open it from **About...** in the menu you get by pressing Shift+F10 on an empty part of the main window, and from **About** in the tray. From either place, the editor, the tray, and the driver are all listed. The driver version is that of the installed `kbdlayer.sys`. A component that cannot be found is shown as "not found". **Copy version info** copies all three at once.
 
 ![About](../img/ja/settings-about.png)

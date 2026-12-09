@@ -46,7 +46,7 @@ When starting takes time, such as the first time, a small notice saying "Startin
 | License | Opens License Manager |
 | Fix data folder access… | Shown only when the settings folder cannot be written to. When you choose it, a single authentication prompt appears, and then the folder can be written to ([When you use administrator protection](#admin-protection)) |
 | Help | Opens the help. The browser is the Windows default browser |
-| About | The version, the build date and time, the license edition, and the website. It also has a button that opens License Manager |
+| About | The versions of the editor, the tray, and the driver, the license edition, and the website. It also has a button that opens License Manager |
 | Exit | Exits the tray |
 
 ### Pause
