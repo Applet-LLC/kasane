@@ -14,27 +14,32 @@ internal static class AboutPanel
     public static UIElement Build(Window owner)
     {
         var panel = new StackPanel { Margin = new Thickness(8, 8, 0, 0) };
-        string versionText = Loc.T($"バージョン {AppInfo.VersionText}", $"Version {AppInfo.VersionText}");
-        string buildText = Loc.T($"ビルド日時 {AppInfo.BuildTimeText}", $"Build time {AppInfo.BuildTimeText}");
-
         panel.Children.Add(Field("AboutName", Loc.T("名前", "Name"), AppInfo.DisplayName, 26, FontWeights.Bold, new Thickness(0)));
-        panel.Children.Add(Field("AboutVersion", Loc.T("バージョン", "Version"), versionText, 15, FontWeights.Normal, new Thickness(0, 6, 0, 0)));
-        panel.Children.Add(Field("AboutBuildTime", Loc.T("ビルド日時", "Build time"), buildText, 12, FontWeights.Normal, new Thickness(0, 4, 0, 0)));
-        // 実行しているファイルの、インストール先を含むフルパス（長くても折り返して、選んでコピーできる）。
-        var path = Field("AboutPath", Loc.T("実行ファイルの場所", "Executable location"), AppInfo.ExePath, 12, FontWeights.Normal, new Thickness(0, 6, 0, 0));
-        path.Foreground = AppTheme.Palette.SubText;
-        path.TextWrapping = TextWrapping.Wrap;
-        panel.Children.Add(path);
+        // エディタ・トレイ・ドライバのバージョン。どちらから開いても、3 つとも出す（自分自身はビルド日時まで、ほかはファイルの更新日時）。
+        foreach (var c in ComponentVersions.All(AppComponent.Editor))
+        {
+            string id = "About" + c.Component;
+            var heading = new TextBlock { Text = c.Title, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 12, 0, 0) };
+            A11y.SetDecorative(heading); // 次の欄の名前と同じなので、重ねて読ませない
+            panel.Children.Add(heading);
+            panel.Children.Add(Field(id, c.Title, c.Summary, 13, FontWeights.Normal, new Thickness(0, 2, 0, 0)));
+            if (c.Path != null)
+            {
+                var path = Field(id + "Path", Loc.T($"{c.Title}の場所", $"{c.Title} location"), c.Path, 12, FontWeights.Normal, new Thickness(0, 2, 0, 0));
+                path.Foreground = AppTheme.Palette.SubText;
+                panel.Children.Add(path);
+            }
+        }
 
         var copyStatus = new TextBlock { Name = "AboutCopyStatus", Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap };
         var copy = new Button
         {
             Name = "AboutCopyButton", Content = AccessKeys.Label(Loc.T("バージョン情報をコピー", "Copy version info"), 'C'),
-            Padding = new Thickness(8, 2, 8, 2), ToolTip = Loc.T("名前・バージョン・ビルド日時・場所を、クリップボードへ入れます", "Puts the name, version, build time, and location on the clipboard"),
+            Padding = new Thickness(8, 2, 8, 2), ToolTip = Loc.T("エディタ・トレイ・ドライバのバージョンと場所を、クリップボードへ入れます", "Puts the versions and locations of the editor, tray, and driver on the clipboard"),
         };
         copy.Click += (_, _) =>
         {
-            string text = $"{AppInfo.DisplayName}\n{versionText}\n{buildText}\n{AppInfo.ExePath}";
+            string text = ComponentVersions.CopyText(AppComponent.Editor);
             string? error = Kasane.Interop.ClipboardText.Set(text, new System.Windows.Interop.WindowInteropHelper(owner).Handle);
             StatusStyle.ShowMessage(null, copyStatus, error == null ? StatusKind.Ok : StatusKind.Error,
                 error == null ? Loc.T("コピーしました。", "Copied.") : Loc.T($"コピーできませんでした: {error}", $"Couldn't copy: {error}"));

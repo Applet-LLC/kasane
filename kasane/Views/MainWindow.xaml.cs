@@ -1244,8 +1244,6 @@ public partial class MainWindow : Window
         return menu;
     }
 
-    private void BtnAbout_Click(object sender, RoutedEventArgs e) => new AboutWindow { Owner = this }.ShowDialog();
-
     private void UpdateButtons()
     {
         BtnApply.IsEnabled = CanWrite && !ViewingShared;

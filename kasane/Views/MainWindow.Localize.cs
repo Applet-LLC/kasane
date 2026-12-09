@@ -29,8 +29,6 @@ public partial class MainWindow
         BtnRefreshDevices.Content = AccessKeys.Label(Loc.T("一覧を更新", "Refresh list"), 'L');
         BtnHelp.Content = AccessKeys.Label(Loc.T("ヘルプ", "Help"), 'E');
         BtnHelp.ToolTip = Loc.T("マニュアルを開きます(F1)", "Opens the manual (F1)");
-        BtnAbout.Content = AccessKeys.Label(Loc.T("バージョン情報...", "About..."), 'V');
-        BtnAbout.ToolTip = Loc.T("バージョンとライセンスの情報を開きます", "Opens the version and license information");
         BtnLegend.Content = AccessKeys.Label(Loc.T("凡例", "Legend"), 'G');
         BtnLegend.ToolTip = Loc.T("キーボード図の色と印の意味", "What the colors and marks in the keyboard view mean");
         BtnRefreshDevices.ToolTip = Loc.T("キーボードの一覧を読み直します", "Reloads the keyboard list");

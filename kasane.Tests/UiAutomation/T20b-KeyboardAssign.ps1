@@ -24,10 +24,6 @@ try {
     $main = Find-TopWindowByProcess $proc.Id -timeoutMs 12000
     Set-ForegroundWindowFor $main
 
-    # 「バージョン情報...」が、ボタンとして Tab で届く
-    $about = Find-ChildByAutomationId $main "BtnAbout"
-    Chk "main: the About button is keyboard-focusable" ($about.Current.IsKeyboardFocusable)
-
     # キー図 → Enter → 割り当て画面
     (Find-ChildByAutomationId $main "Key_2").SetFocus()
     Start-Sleep -Milliseconds 300

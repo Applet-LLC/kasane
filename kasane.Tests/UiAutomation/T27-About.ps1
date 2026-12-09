@@ -16,14 +16,29 @@ try {
     Start-Sleep -Milliseconds 6000
     $main = Find-TopWindowByProcess $proc.Id -timeoutMs 12000
     Set-ForegroundWindowFor $main
+    # 「バージョン情報...」は、画面の何もないところのメニュー（Shift+F10 / メニューキー）にある。ボタンは無い。
+    (Find-ChildByAutomationId $main "BtnHelp").SetFocus(); Start-Sleep -Milliseconds 300
+    [System.Windows.Forms.SendKeys]::SendWait("+{F10}"); Start-Sleep -Milliseconds 800
+    $menuItem = $null
+    foreach ($h in (Get-AllTopWindowHandles $proc.Id)) {
+        $el = [System.Windows.Automation.AutomationElement]::FromHandle([IntPtr][int64]$h)
+        $m = $el.FindFirst([System.Windows.Automation.TreeScope]::Descendants, (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty, "MenuAbout")))
+        if ($m) { $menuItem = $m; break }
+    }
+    Chk "the About item is in the context menu (Shift+F10)" ($null -ne $menuItem)
+    $aboutBtn = $null
+    try { $aboutBtn = Find-ChildByAutomationId $main "BtnAbout" -timeoutMs 500 } catch { $aboutBtn = $null }
+    Chk "there is no About button on the top bar" ($null -eq $aboutBtn)
     $before = Get-AllTopWindowHandles $proc.Id
-    Invoke-Element (Find-ChildByAutomationId $main "BtnAbout")
+    $menuItem.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     $w = Find-NewTopWindow $proc.Id $before -timeoutMs 8000
     Start-Sleep -Milliseconds 900
     $wHandle = $w.Current.NativeWindowHandle.ToString()
-    $ver = Find-ChildByAutomationId $w "AboutVersion"
-    Chk "the version is a selectable field with a name ('$($ver.Current.Name)') and a value ('$(Get-ElementValue $ver)')" ($ver.Current.IsKeyboardFocusable -and $ver.Current.Name -match "バージョン" -and (Get-ElementValue $ver) -match "\d")
-    Chk "name and build time are fields too" ((Find-ChildByAutomationId $w "AboutName").Current.IsKeyboardFocusable -and (Find-ChildByAutomationId $w "AboutBuildTime").Current.IsKeyboardFocusable)
+    foreach ($id in "AboutEditor", "AboutTray", "AboutDriver") {
+        $f = Find-ChildByAutomationId $w $id
+        Chk "$id is a selectable field with a name ('$($f.Current.Name)') and a value ('$(Get-ElementValue $f)')" ($f.Current.IsKeyboardFocusable -and $f.Current.Name -ne "" -and (Get-ElementValue $f) -match "バージョン|見つかりません")
+    }
+    Chk "the editor line has this build's version" ((Get-ElementValue (Find-ChildByAutomationId $w "AboutEditor")) -match "1\.\d\d")
     $types = @("ControlType.Button", "ControlType.Edit")
     $bad = @()
     foreach ($el in $w.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)) {
@@ -35,7 +50,7 @@ try {
     Set-Clipboard -Value "before"
     Invoke-Element (Find-ChildByAutomationId $w "AboutCopyButton"); Start-Sleep -Milliseconds 600
     $clip = Get-Clipboard -Raw
-    Chk "the copy button puts the version info on the clipboard" ($clip -match "バージョン" -and $clip -match "kasane.exe|かさね")
+    Chk "the copy button puts the version info on the clipboard" ($clip -match "kasane.exe" -and $clip -match "kasane-tray.exe" -and $clip -match "kbdlayer.sys")
     Chk "a status says it was copied" ((Find-ChildByAutomationId $w "AboutCopyStatus").Current.Name -match "コピーしました")
     $w.SetFocus(); Start-Sleep -Milliseconds 200
     [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Milliseconds 700

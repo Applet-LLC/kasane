@@ -48,19 +48,23 @@ internal sealed class AboutForm : Form
             AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Margin = Padding.Empty,
         };
         content.Controls.Add(new Label { Name = "AboutName", Text = AppInfo.DisplayName, Font = new Font(Font.FontFamily, 18f, FontStyle.Bold), AutoSize = true, Margin = new Padding(0, 0, 0, 6) });
-        content.Controls.Add(new Label { Name = "AboutVersion", Text = Loc.T($"バージョン {AppInfo.VersionText}", $"Version {AppInfo.VersionText}"), AutoSize = true, Margin = new Padding(2, 0, 0, 4) });
-        content.Controls.Add(new Label { Name = "AboutBuildTime", Text = Loc.T($"ビルド日時 {AppInfo.BuildTimeText}", $"Build time {AppInfo.BuildTimeText}"), AutoSize = true, Margin = new Padding(2, 0, 0, 4) });
-        // 実行しているファイルの、インストール先を含むフルパス（長くても折り返して、選んでコピーできる）。
-        // 幅は画面の拡大率に合わせ、高さは文字の量から決める（固定の高さだと、大きい文字で切れる）。選べて、読み上げでも名前が分かるように枠と名前を付ける。
+        // エディタ・トレイ・ドライバのバージョン。どちらから開いても、3 つとも出す（自分自身はビルド日時まで、ほかはファイルの更新日時）。
+        // 場所の欄は、幅は画面の拡大率に合わせ、高さは文字の量から決める（固定の高さだと、大きい文字で切れる）。選べて、読み上げでも名前が分かるように枠と名前を付ける。
         int pathWidth = LogicalToDeviceUnits(560);
-        var pathBox = new TextBox
+        foreach (var c in ComponentVersions.All(AppComponent.Tray))
         {
-            Name = "AboutPath", Text = AppInfo.ExePath, ReadOnly = true, BorderStyle = BorderStyle.FixedSingle, BackColor = BackColor,
-            ForeColor = SystemColors.GrayText, Multiline = true, ScrollBars = ScrollBars.None, Margin = new Padding(2, 0, 0, 8),
-            AccessibleName = Loc.T("実行ファイルの場所", "Executable location"),
-        };
-        pathBox.Size = new Size(pathWidth, TextRenderer.MeasureText(pathBox.Text, Font, new Size(pathWidth - 8, 0), TextFormatFlags.WordBreak).Height + 10);
-        content.Controls.Add(pathBox);
+            string id = "About" + c.Component;
+            content.Controls.Add(new Label { Name = id, Text = c.Title + Environment.NewLine + c.Summary, AutoSize = true, Margin = new Padding(2, 8, 0, 2) });
+            if (c.Path == null) continue;
+            var pathBox = new TextBox
+            {
+                Name = id + "Path", Text = c.Path, ReadOnly = true, BorderStyle = BorderStyle.FixedSingle, BackColor = BackColor,
+                ForeColor = SystemColors.GrayText, Multiline = true, ScrollBars = ScrollBars.None, Margin = new Padding(2, 0, 0, 4),
+                AccessibleName = Loc.T($"{c.Title}の場所", $"{c.Title} location"),
+            };
+            pathBox.Size = new Size(pathWidth, TextRenderer.MeasureText(pathBox.Text, Font, new Size(pathWidth - 8, 0), TextFormatFlags.WordBreak).Height + 10);
+            content.Controls.Add(pathBox);
+        }
         var link = new LinkLabel { Name = "AboutWebsite", Text = AppInfo.Website, AutoSize = true, Margin = new Padding(2, 0, 0, 4) };
         link.LinkClicked += (_, _) => OpenWebsite();
         content.Controls.Add(link);
@@ -73,10 +77,7 @@ internal sealed class AboutForm : Form
         {
             try
             {
-                Clipboard.SetText(string.Join(Environment.NewLine, AppInfo.DisplayName,
-                    Loc.T($"バージョン {AppInfo.VersionText}", $"Version {AppInfo.VersionText}"),
-                    Loc.T($"ビルド日時 {AppInfo.BuildTimeText}", $"Build time {AppInfo.BuildTimeText}"),
-                    AppInfo.ExePath));
+                Clipboard.SetText(ComponentVersions.CopyText(AppComponent.Tray));
                 copyStatus.Text = Loc.T("コピーしました。", "Copied.");
             }
             catch (System.Runtime.InteropServices.ExternalException)

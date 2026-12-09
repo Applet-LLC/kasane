@@ -95,8 +95,6 @@
             <Button x:Name="BtnLegend" Content="凡例" Click="BtnLegend_Click" ToolTip="キーボード図の色と印の意味" />
             <Button x:Name="BtnHelp" Content="ヘルプ" Click="BtnHelp_Click"
                     ToolTip="マニュアルを開きます(F1)" />
-            <Button x:Name="BtnAbout" Content="バージョン情報..." Click="BtnAbout_Click"
-                    ToolTip="バージョンとライセンスの情報を開きます" />
             <Separator Width="24" Background="Transparent" />
             <Button x:Name="BtnApply" Content="キーボードに適用(ON)" FontWeight="Bold" Click="BtnApply_Click" />
             <Button x:Name="BtnOff" Content="OFF" Click="BtnOff_Click" ToolTip="リマップをやめて、キーをそのまま送ります" />
