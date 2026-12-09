@@ -1,6 +1,6 @@
 # 5. Editor Basics
 
-kasane (the editor) is the app where you edit what each key on your keyboard does, and apply it to the keyboard. This chapter explains the parts of the main window, and the basic flow from swapping keys to checking that they work. The key assignment screen, and editing macros and the like, are explained in later chapters.
+kasane (the editor) is the app where you edit what each key on your keyboard does, and apply it to the keyboard. This chapter explains the parts of the main window, and the basic flow from swapping keys to checking that they work. The key assignment screen, and editing macros and the like, are explained in later chapters. The operations that do not use a mouse are collected in [Using the editor with only the keyboard](#keyboard-operation).
 
 ## Starting the editor
 
@@ -69,6 +69,47 @@ At the left of the status bar at the very bottom of the window, marks made of a 
 To the right of the marks, the result of an operation is shown. The symbol at the start shows the kind. ℹ is information (it fades after a few seconds), ⚠ is a warning, and ✖ is an error. Warnings and errors stay until the next message appears.
 
 When an input has a mistake, ✖ is put at the start of the sentence and the border of the key code box turns red. In editing screens such as macros, ⚠ is put on the row with the numbered mistake.
+
+<a id="keyboard-operation"></a>
+## Using the editor with only the keyboard
+
+You can do everything in the editor without a mouse. The keys are the same when you use a screen reader.
+
+### Keys in the main window
+
+| Key | What happens |
+|---|---|
+| Tab / Shift+Tab | Moves to the next or previous control. The key map is passed with a single Tab |
+| F6 / Shift+F6 | Moves between the areas (the keyboard and layout row, the layer list, the key map, and the row of buttons at the bottom), forward or backward |
+| Arrow keys | Move between keys inside the key map. Home / End go to the edge of the row, and Ctrl+Home / Ctrl+End to the edge of the whole map. In the layer list, they choose the layer |
+| Enter / Space | In the key map, opens the assign dialog for the selected key. On a button, presses it |
+| Shift+F10 or the Menu key | Opens the right-click menu for where you are. In the key map it is the menu of that key, in the layer list the menu of the layer, and on an empty part of the window a menu that includes **About...** |
+| Ctrl+PageUp / Ctrl+PageDown | Switches to the previous or next layer |
+| Ctrl+S | Saves |
+| Ctrl+Enter | Applies to the keyboard |
+| Ctrl+Plus / Ctrl+Minus / Ctrl+0 | Zooms the key map in, out, or back to its normal size (Ctrl+mouse wheel works too. The size is remembered, and you can also choose it in Settings, General) |
+| F1 | Opens the help for the current screen |
+
+An underlined letter in a button (for example Settings(S)...) is an access key: hold Alt and press that letter.
+
+### Keys in the screens you open
+
+The following keys are common to the settings, key assignment, macro editing, and the other screens.
+
+| Key | What happens |
+|---|---|
+| Tab / Shift+Tab | Moves to the next or previous control |
+| Enter | Presses the default button (such as **OK**) |
+| Esc | Closes the screen. Changes you have not saved are not applied |
+| F1 | Opens the help for that screen (tab). It is the same as the **?** button at the lower left |
+
+In the settings, you can also switch tabs with Ctrl+Tab and Ctrl+Shift+Tab. In a field that reads the next key you press, such as **Enter a key** in key assignment, Esc cancels.
+
+In the confirmation screens for resetting assignments, initializing, deleting a layer, and replacing by an import, the default button is **Go back**. Pressing Enter or Esc goes back without changing anything. To go ahead, Tab to the button that carries it out and press Enter or Space.
+
+### With a screen reader
+
+Changes of state (applied, saved, invalid input, and so on) are announced to the screen reader. Each key in the key map has its assignment, its marks, and whether it is unapplied, as its name and description.
 
 <a id="select-keyboard"></a>
 ## Choosing the keyboard to configure
@@ -272,27 +313,3 @@ While an editing window is open, you cannot do the following, so that the conten
 - Adding and removing layers
 
 If an editing window is open when you try to close kasane, a confirmation appears.
-
-<a id="keyboard-operation"></a>
-## Using the editor with only the keyboard
-
-You can operate the editor without a mouse.
-
-| Action | What happens |
-|---|---|
-| Tab / Shift+Tab | Moves to the next or previous control. The key map is passed with a single Tab |
-| Arrow keys | Move between keys inside the key map. Home / End go to the edge of the row, and Ctrl+Home / Ctrl+End to the edge of the whole map |
-| Enter / Space | Opens the assign dialog for the selected key |
-| Shift+F10 or the Menu key | Opens the right-click menu of the selected key |
-| Ctrl+S | Saves |
-| Ctrl+Enter | Applies to the keyboard |
-| Ctrl+PageUp / Ctrl+PageDown | Switches the layer |
-| F6 / Shift+F6 | Moves between the key map, the layer list, and the row of buttons |
-| Ctrl+Plus / Ctrl+Minus / Ctrl+0 | Zooms the key map in, out, or back to its normal size (Ctrl+mouse wheel works too. The size is remembered, and you can also choose it in Settings, General) |
-| F1 | Opens the help for the current screen |
-
-An underlined letter in a button label (for example Settings(S)...) is an access key: hold Alt and press that letter.
-
-Changes of state (applied, saved, invalid input, and so on) are also announced to screen readers. Each key in the key map has its assignment, its marks, and whether it is unapplied, as its name and description.
-
-You can choose light, dark, or follow-the-system colors in **General** of the settings. When a Windows contrast theme (high contrast) is on, kasane follows its colors. Text gets larger along with Windows "Make text bigger".
