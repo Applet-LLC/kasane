@@ -54,8 +54,6 @@ public partial class MainWindow
     // キー図の拡大率を反映する（Windows の文字サイズ × 利用者の倍率）。Ctrl+マウスホイールでも変えられる。
     private void ApplyZoom(bool announce)
     {
-        double z = UiScale.Zoom;
-        KbdCanvas.LayoutTransform = Math.Abs(z - 1) < 0.001 ? System.Windows.Media.Transform.Identity : new System.Windows.Media.ScaleTransform(z, z);
         if (announce) A11y.Announce(this, Loc.T($"キーボード図の倍率 {UiScale.Percent}", $"Keyboard view zoom {UiScale.Percent}"));
     }
 

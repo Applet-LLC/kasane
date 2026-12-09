@@ -51,7 +51,7 @@ public partial class MainWindow : Window
         Action zoomChanged = () => ApplyZoom(announce: true);
         UiScale.Changed += zoomChanged;
         Closed += (_, _) => UiScale.Changed -= zoomChanged;
-        Loaded += (_, _) => ApplyZoom(announce: false);
+        UiScale.Attach(KbdCanvas);
         KbdCanvas.KeyRightClicked += Keyboard_KeyRightClicked;
         LstLayers.ContextMenu = BuildLayerMenu();
         MacroDirectory.Provider = CurrentMacros; // 他の画面の「マクロ...」の選択肢

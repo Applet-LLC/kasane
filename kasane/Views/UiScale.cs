@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using Kasane.Model;
 using Microsoft.Win32;
 
 namespace Kasane.Views;
@@ -33,6 +34,7 @@ public static class UiScale
     {
         if (_hooked) return;
         _hooked = true;
+        _userZoom = ClampPercent(TrayConfig.Load().KeyboardScalePercent) / 100.0; // 前回の倍率を引き継ぐ
         SystemEvents.UserPreferenceChanged += (_, e) =>
         {
             if (e.Category != UserPreferenceCategory.Accessibility && e.Category != UserPreferenceCategory.Window) return;
@@ -50,7 +52,42 @@ public static class UiScale
         next = Math.Clamp(next, MinUserZoom, MaxUserZoom);
         if (Math.Abs(next - _userZoom) < 0.0001) return;
         _userZoom = next;
+        Persist();
         Changed?.Invoke();
+    }
+
+    /// <summary>設定画面から倍率（%）を決める。保存は設定画面が行う。</summary>
+    public static void SetUserPercent(int percent)
+    {
+        double next = ClampPercent(percent) / 100.0;
+        if (Math.Abs(next - _userZoom) < 0.0001) return;
+        _userZoom = next;
+        Changed?.Invoke();
+    }
+
+    public static int ClampPercent(int percent) => Math.Clamp(percent, (int)Math.Round(MinUserZoom * 100), (int)Math.Round(MaxUserZoom * 100));
+
+    // 変えた倍率を tray.json に残す（読めない・書けないときは、今回だけの倍率にする）。
+    private static void Persist()
+    {
+        try
+        {
+            var config = TrayConfig.Load();
+            config.KeyboardScalePercent = (int)Math.Round(_userZoom * 100);
+            config.Save();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+        }
+    }
+
+    /// <summary>キーボード図に、倍率を掛ける。倍率が変わったら追従する（要素が外れたら追従をやめる）。</summary>
+    public static void Attach(FrameworkElement canvas)
+    {
+        void Apply() => canvas.LayoutTransform = Math.Abs(Zoom - 1) < 0.001 ? System.Windows.Media.Transform.Identity : new System.Windows.Media.ScaleTransform(Zoom, Zoom);
+        Apply();
+        canvas.Loaded += (_, _) => { Apply(); Changed += Apply; };
+        canvas.Unloaded += (_, _) => Changed -= Apply;
     }
 
     /// <summary>画面に出す倍率の文字（例: 「125%」）。</summary>

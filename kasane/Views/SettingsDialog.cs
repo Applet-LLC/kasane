@@ -163,6 +163,7 @@ public sealed class SettingsDialog : Window
     }
 
     private CheckBox _remapOnlyWhileTray = null!;
+    private ComboBox _keyboardScaleBox = null!;
 
     /// <summary>全般: このPCの利用者の設定（tray.json。トレイが数秒ごとに読む）。OK で保存する。</summary>
     private UIElement BuildGeneralTab()
@@ -200,6 +201,13 @@ public sealed class SettingsDialog : Window
             Margin = new Thickness(0, 0, 0, 8),
         };
         panel.Children.Add(_notifyStateByBalloon);
+
+        panel.Children.Add(new TextBlock { Text = Loc.T("キーボード図", "Keyboard view"), FontWeight = FontWeights.Bold, Margin = new Thickness(0, 12, 0, 4) });
+        _keyboardScaleBox = new ComboBox { Name = "KeyboardScaleBox", Width = 160 };
+        for (int p = 50; p <= 300; p += 10) _keyboardScaleBox.Items.Add(p == 100 ? Loc.T("100%(既定)", "100% (default)") : $"{p}%");
+        _keyboardScaleBox.SelectedIndex = (UiScale.ClampPercent(_trayConfig.KeyboardScalePercent) - 50 + 5) / 10;
+        Row(panel, Loc.T("表示の大きさ", "Display size"), _keyboardScaleBox,
+            Loc.T("エディタ・キー割り当て・キャリブレーションのキーボード図の大きさです。エディタでは Ctrl+マウスホイールでも変えられます", "Size of the keyboard view in the editor, key assignment and calibration. In the editor you can also change it with Ctrl+mouse wheel"), labelWidth: 120);
 
         // 色のモード（ライト／ダーク）。既定はライト。OK で、開いている画面と、これから開く画面すべてに効く。
         panel.Children.Add(new TextBlock { Text = Loc.T("画面の色", "Colors"), FontWeight = FontWeights.Bold, Margin = new Thickness(0, 12, 0, 4) });
@@ -1439,7 +1447,9 @@ public sealed class SettingsDialog : Window
         bool colorChanged = colorMode != _trayConfig.ColorModeName;
         string language = ((UiLanguage)Math.Max(0, _languageBox.SelectedIndex)).ToString();
         bool languageChanged = language != _trayConfig.UiLanguageName;
-        if (languageChanged || colorChanged || imeSwitchChanged || imeKeyPathChanged || imeSource != _trayConfig.ImeSource || imeLink != _trayConfig.ImeLink || showLayer != _trayConfig.ShowLayerOnIcon || notifyBalloon != _trayConfig.NotifyStateByBalloon || remapOnlyWhileTray != _trayConfig.RemapOnlyWhileTrayRuns
+        int keyboardScale = 50 + Math.Max(0, _keyboardScaleBox.SelectedIndex) * 10;
+        bool scaleChanged = keyboardScale != UiScale.ClampPercent(_trayConfig.KeyboardScalePercent);
+        if (scaleChanged || languageChanged || colorChanged || imeSwitchChanged || imeKeyPathChanged || imeSource != _trayConfig.ImeSource || imeLink != _trayConfig.ImeLink || showLayer != _trayConfig.ShowLayerOnIcon || notifyBalloon != _trayConfig.NotifyStateByBalloon || remapOnlyWhileTray != _trayConfig.RemapOnlyWhileTrayRuns
             || desktopView != _trayConfig.DesktopViewMode)
         {
             try
@@ -1448,6 +1458,7 @@ public sealed class SettingsDialog : Window
                 _trayConfig.ImeSource = imeSource;
                 if (imeSwitchChanged) _trayConfig.ImeSwitchName = imeSwitch == ImeSwitch.Auto ? null : imeSwitch.ToString(); // 既定は書かない
                 if (imeKeyPathChanged) _trayConfig.ImeKeyPathName = imeKeyPath == ImeKeyPath.Auto ? null : imeKeyPath.ToString();
+                _trayConfig.KeyboardScalePercent = keyboardScale;
                 _trayConfig.ColorModeName = colorMode;
                 _trayConfig.UiLanguageName = language;
                 _trayConfig.ImeLink = imeLink;
@@ -1461,6 +1472,7 @@ public sealed class SettingsDialog : Window
                 Fail("TabImeLayer", Loc.T($"トレイの設定を保存できませんでした: {ex.Message}", $"Couldn't save the tray settings: {ex.Message}"));
                 return false;
             }
+            if (scaleChanged) UiScale.SetUserPercent(keyboardScale);
             if (colorChanged) AppTheme.Apply(_trayConfig.ColorModeValue); // 保存できたら、すぐ全画面に効かせる
             if (languageChanged) LanguageChanged = true;
         }

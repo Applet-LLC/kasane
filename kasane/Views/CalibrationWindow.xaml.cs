@@ -84,6 +84,8 @@ public partial class CalibrationWindow : Window
         _hook.KeySwallowed += (sc, isDown) => Dispatcher.BeginInvoke(() => OnHookKey(sc, isDown));
         _escGuard = new EscapeGuard(this);
         _hook.AbortRequested += () => Dispatcher.BeginInvoke(AbortByUser);
+        UiScale.Initialize();
+        UiScale.Attach(KbdCanvas);
         KbdCanvas.KeyClicked += OnKeyClicked;
 
         if (canCalibrate)

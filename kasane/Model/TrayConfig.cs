@@ -81,6 +81,12 @@ public sealed class TrayConfig
     public bool NotifyStateByBalloon { get; set; } = false;
 
     /// <summary>
+    /// キーボード図の表示倍率（%。既定は 100。50〜300。2026-12-09）。エディタのキー図、キー割り当てのキーボード図、キャリブレーションのキーボード図に、同じ値を使う。
+    /// Ctrl+マウスホイール・Ctrl+＋／－／0 で変えた値もここに残る。設定の「全般」タブで選べる。
+    /// </summary>
+    public int KeyboardScalePercent { get; set; } = 100;
+
+    /// <summary>
     /// トレイが動いている間だけ、リマップを有効にする（既定はON。2026-10-13）。ドライバは永続化された設定で、ログオン画面や起動直後でも
     /// リマップを続けるので、このモードでは、トレイの終了・ログオフ・シャットダウン、セッションが非アクティブな間（ロック・ユーザー切り替え）に
     /// キーボードのリマップをOFFにし、トレイが動いてセッションがアクティブになったらONに戻す（kasane-tray の AutoOffController）。

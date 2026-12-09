@@ -66,6 +66,8 @@ public sealed class SoftKeyboardPanel : StackPanel
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
         });
 
+        UiScale.Initialize();
+        UiScale.Attach(_canvas); // エディタ・キャリブレーションと同じ倍率
         _canvas.KeyClicked += slot =>
         {
             if (slot.DefaultKeycode == null) return;
