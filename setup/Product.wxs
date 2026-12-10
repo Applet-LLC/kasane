@@ -139,9 +139,11 @@
     <Property Id="IMPORT_FILE_OK" Secure="yes" />
     <Property Id="IMPORT_FILE_ARG" Secure="yes" />
 
-    <!-- 使用中のファイルが見つかったときの画面（MsiRMFilesInUse）で、既定を「アプリケーションを終了しない（再起動が必要）」にする。
-         「終了してから再起動する」を選んでも、終了できないまま、同じ画面がまた出ることがあるため（2026-12-10）。 -->
-    <Property Id="RestartManagerOption" Value="Restart" />
+    <!-- 使用中のファイルが見つかったときの画面（MsiRMFilesInUse）の既定を、「アプリケーションを終了しない（再起動が必要）」にする。
+         「終了してから再起動する」を選んでも、終了できないまま、同じ画面がまた出ることがあるため（2026-12-10）。
+         この画面のラジオボタンは WixUIRMOption（UseRM = 終了して再起動、DontUseRM = 終了しない）で、WiX の標準の定義が既定値 UseRM を
+         持っている。同じ名前の Property を足すとリンクが重複するので、画面を出す前に UI の中で上書きする。 -->
+    <SetProperty Id="WixUIRMOption" Value="DontUseRM" Sequence="ui" Before="CostFinalize" />
 
     <UIRef Id="WixUI_FeatureTree" />
     <!-- これが無いとWindows 10以降ではProgressDlgが未置換のActionTextテンプレート
