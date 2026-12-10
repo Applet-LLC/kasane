@@ -42,6 +42,7 @@ public partial class CalibrationWindow : Window
     // 押下と解放の両方が確実に届く）。そうでない／失敗したときは、LL フック（右 Shift や日本語キーの解放を取りこぼすことがある）。
     // LL フックは、どちらの場合も「キーを Windows に渡さない」ために設置する。
     private KeyStreamSession? _keys;
+    private readonly SessionLockWatcher _lockWatcher = new();
     private volatile bool _driverKeys;
     private CancellationTokenSource? _loopCts;
     private CalibrationMode _mode = CalibrationMode.InputCheck;
@@ -110,6 +111,7 @@ public partial class CalibrationWindow : Window
             ModeSingleKey.ToolTip = ModeAllKeys.ToolTip = why;
         }
 
+        _lockWatcher.Locked += () => Dispatcher.BeginInvoke(OnSessionLocked);
         _ready = true;
         SetMode(CalibrationMode.InputCheck);
         // 開いたときのフォーカスは「計測を開始」に置く（計測の前に、ほかの操作へ行かせない。2026-12-07 の試験 A1）。
@@ -142,7 +144,8 @@ public partial class CalibrationWindow : Window
         }
         KbdCanvas.Render(_layout, VisualFor);
         UpdateInstruction();
-        if (mode != CalibrationMode.InputCheck && _captureClient != null) StartLoop();
+        // 計測を始める前（一時停止中）と、窓が背面の間は、ドライバにキーの捕捉を頼まない（頼むと、そのキーボードのキーが飲まれる）。
+        if (mode != CalibrationMode.InputCheck && _captureClient != null && !_userPaused && IsActive) StartLoop();
     }
 
     private KeySlot? Current => _mode == CalibrationMode.AllKeys && _position < _layout.Slots.Count ? _layout.Slots[_position] : null;
@@ -424,19 +427,39 @@ public partial class CalibrationWindow : Window
         {
             _hook.Install();
             _active = true;
+            ResumeCaptureLoop();
             UpdateInstruction();
         }
         catch (Exception ex)
         {
             TxtNote.Text = Loc.T($"キー入力の取得を開始できませんでした({ex.Message})。押したキーはWindowsにも届きます。", $"Couldn't start capturing key input ({ex.Message}). Keys you press will also reach Windows.");
             _active = true;
+            ResumeCaptureLoop();
         }
+    }
+
+    // 個別・全体の計測では、前面にあって計測中の間だけ、ドライバにキーの捕捉を頼む。
+    private void ResumeCaptureLoop()
+    {
+        if (_mode != CalibrationMode.InputCheck && _captureClient != null && _loopCts == null) StartLoop();
+    }
+
+    // ロック・ユーザーの切り替え・切断。ロック中のキー（パスワードなど）と解放は、この画面には届かない。
+    // 捕捉と見張りを止め、押している状態と、入力確認で付けた印を捨てる（解除後に、どのキーを押したかが残らないように）。
+    // 解除後は、窓が前面に戻った時点（Window_Activated）で、計測中だったなら再開する。
+    private void OnSessionLocked()
+    {
+        if (!_ready) return;
+        Window_Deactivated(this, EventArgs.Empty);
+        foreach (int i in _model.ResetChecked()) RefreshKey(_layout.Slots[i]);
+        TxtLast.Text = "";
     }
 
     private void Window_Deactivated(object? sender, EventArgs e)
     {
         _active = false;
         _hook.Uninstall();
+        StopLoop(); // ドライバへの捕捉の依頼を取り下げる（背面・ロック中にキーを飲まない）
         // 非アクティブの間は解放が見えないので、押している状態を解く。
         foreach (int i in _model.ReleaseAll()) RefreshKey(_layout.Slots[i]);
         if (_userPaused) { ShowIdleNote(); return; }
@@ -473,6 +496,7 @@ public partial class CalibrationWindow : Window
         _userPaused = true;
         _active = false;
         _hook.Uninstall();
+        StopLoop();
         foreach (int i in _model.ReleaseAll()) RefreshKey(_layout.Slots[i]);
         ShowIdleNote();
         BtnStart.Focus();
@@ -488,6 +512,7 @@ public partial class CalibrationWindow : Window
 
     private void Window_Closed(object? sender, EventArgs e)
     {
+        _lockWatcher.Dispose();
         _keys?.Dispose();
         StopCapture();
         _hook.Dispose();

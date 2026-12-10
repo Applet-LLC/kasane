@@ -17,6 +17,7 @@ public sealed class HelperHost : IDisposable
     private readonly ActionRunner _runner;
     private readonly HelperEventService _events;
     private readonly KeyHookService _hook;
+    private readonly Kasane.Interop.SessionLockWatcher _lockWatcher = new();
     private volatile TriggerTable _table = TriggerTable.Empty;
     private bool _disposed;
 
@@ -33,6 +34,7 @@ public sealed class HelperHost : IDisposable
         _runner.PhysicalKeys = () => _hook.PhysicalKeys;
         _runner.SelfSentKey = scan => _hook.PassThroughSelfSent(scan);
         _ime.StateChanged += OnStateChanged;
+        _lockWatcher.Locked += _hook.ResetOnLock;
 
         _table = TriggerTable.Build(_ime.Store.Current);
         LogTableErrors();
@@ -80,6 +82,7 @@ public sealed class HelperHost : IDisposable
         if (_disposed) return;
         _disposed = true;
         _ime.StateChanged -= OnStateChanged;
+        _lockWatcher.Dispose();
         _hook.Dispose();    // 先に入口を止める
         _events.Dispose();
         _runner.Dispose();

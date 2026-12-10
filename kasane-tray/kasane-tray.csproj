@@ -34,6 +34,7 @@
     <Compile Include="..\kasane\Interop\KbdLayerClient.ClearMark.cs" Link="Shared\KbdLayerClient.ClearMark.cs" />
     <Compile Include="..\kasane\Interop\KbdLayerClient.Priority.cs" Link="Shared\KbdLayerClient.Priority.cs" />
     <Compile Include="..\kasane\Interop\NativeMethods.cs" Link="Shared\NativeMethods.cs" />
+    <Compile Include="..\kasane\Interop\SessionLockWatcher.cs" Link="Shared\SessionLockWatcher.cs" />
     <Compile Include="..\kasane\Keycodes\KeycodeTable.cs" Link="Shared\KeycodeTable.cs" />
     <Compile Include="..\kasane\Keycodes\VkTable.cs" Link="Shared\VkTable.cs" />
     <Compile Include="..\kasane\Model\TrayConfig.cs" Link="Shared\TrayConfig.cs" />

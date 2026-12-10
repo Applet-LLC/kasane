@@ -31,6 +31,7 @@ public sealed class EmergencyCheckWindow : Window
     private bool _measuring;
     private readonly Button _start;
     private readonly EscapeGuard _escGuard;
+    private readonly SessionLockWatcher _lockWatcher = new();
 
     public bool Succeeded => _succeeded;
 
@@ -110,6 +111,7 @@ public sealed class EmergencyCheckWindow : Window
             if (!_driverKeys) OnKey(sc, isDown); // ドライバから受けているときは、フックは「渡さない」ためだけ
         });
         _escGuard = new EscapeGuard(this);
+        _lockWatcher.Locked += () => Dispatcher.BeginInvoke(OnSessionLocked);
         _hook.AbortRequested += () => Dispatcher.BeginInvoke(AbortByUser);
         Loaded += (_, _) => _start.Focus();
     }
@@ -147,6 +149,15 @@ public sealed class EmergencyCheckWindow : Window
     }
 
     // Esc の長押し: 計測をやめて（フックを外し、ドライバからの受け取りも止める）、「開始」へ戻る。
+    // ロックされた。ロック中のキーは届かないので、計測を止めて、押している状態を捨てる（解放が見えないまま残さない）。
+    private void OnSessionLocked()
+    {
+        if (!_measuring) return;
+        string text = Loc.T("画面がロックされたので、計測を止めました。もう一度試すには「計測を開始」を押してください。", "Measuring stopped because the screen was locked. Press Start to try again.");
+        AbortByUser();
+        _result.Text = text;
+    }
+
     private void AbortByUser()
     {
         if (!_measuring) return;
@@ -184,6 +195,7 @@ public sealed class EmergencyCheckWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        _lockWatcher.Dispose();
         _stream?.Dispose();
         _hook.Dispose();
         base.OnClosed(e);

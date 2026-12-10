@@ -20,6 +20,7 @@ public sealed class KeyHookService : IDisposable
 {
     private const int HC_ACTION = 0;
     private const uint WM_APP_RECONCILE = 0x8001; // WM_APP + 1
+    private const uint WM_APP_RESET = 0x8002; // WM_APP + 2（ロック）
     private const uint WM_QUIT = 0x0012;
     private const uint PM_NOREMOVE = 0;
 
@@ -89,6 +90,15 @@ public sealed class KeyHookService : IDisposable
         if (_threadId != 0) PostThreadMessage(_threadId, WM_APP_RECONCILE, UIntPtr.Zero, IntPtr.Zero);
     }
 
+    /// <summary>
+    /// ロックされた（どのスレッドからでもよい）。ロック中のキーはフックに届かないので、飲み込んで解放を待っているキーと、
+    /// 押している修飾キーの追跡を捨てる（残すと、解除後の最初の押下が飲み込まれる）。
+    /// </summary>
+    public void ResetOnLock()
+    {
+        if (_threadId != 0) PostThreadMessage(_threadId, WM_APP_RESET, UIntPtr.Zero, IntPtr.Zero);
+    }
+
     private void Loop()
     {
         _threadId = GetCurrentThreadId();
@@ -98,6 +108,7 @@ public sealed class KeyHookService : IDisposable
         while (!_stop && GetMessage(out var msg, IntPtr.Zero, 0, 0) > 0)
         {
             if (msg.message == WM_APP_RECONCILE) Reconcile();
+            else if (msg.message == WM_APP_RESET) ResetAfterLock();
         }
         Uninstall();
     }
@@ -110,6 +121,15 @@ public sealed class KeyHookService : IDisposable
         catch (Exception ex) { TrayLog.Write("KeyHook.Reconcile: " + ex); want = false; }
         if (want && _hook == IntPtr.Zero) Install();
         else if (!want && _hook != IntPtr.Zero) Uninstall();
+    }
+
+    // 解放が届かなくなった押下を捨てる。押したままにする動作（NeedsRelease）は、解放を送って閉じる。
+    private void ResetAfterLock()
+    {
+        foreach (var pressed in _swallowed.Values)
+            if (ActionExecutor.NeedsRelease(pressed.Body)) _dispatch(pressed with { IsBreak = true, IsRepeat = false, SuppressKeys = 0, Done = null });
+        _swallowed.Clear();
+        _physKeys = ReadPhysicalKeys();
     }
 
     private void Install()
