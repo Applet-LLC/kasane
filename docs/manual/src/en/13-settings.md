@@ -42,12 +42,40 @@ Close the dialog with **OK** and **Cancel** at the bottom. The moment when a set
 
 - **Remap only while the tray is running**: when ON, remapping goes OFF when the tray exits, on sign-out, on shutdown, and when the screen is locked, and goes back ON when the tray starts and when the screen is unlocked (ON by default). For details, see [4. Tray](04-tray.html).
 - **Show the layer number on the tray icon**: the number of the current layer is shown at the lower right of the icon. It is not shown when only the base layer is active. It hides most of the icon, so clear the check if you do not want it.
+- **Notify state changes with a balloon**: also announces a layer change, pausing, resuming, and so on with a balloon (OFF by default). What is announced, and what is shown whatever this setting is, are written in [State notifications](#notify-balloon) below.
 
 ### Keyboard view
 
 With **Display size**, you can choose the size of the keyboard diagram from 50% to 300%, in steps of 10% (100% by default). The same size is used for the key map in the main window, the keyboard diagram in key assignment, and the keyboard diagram in calibration. When you save with **OK**, it also applies at once to the main window that is open.
 
 A size you change in the main window with Ctrl+Plus, Ctrl+Minus, Ctrl+0, or Ctrl+mouse wheel is kept here too. The next time you start, it starts at the same size. If you use "Text size" in Windows, this size is multiplied by that scale.
+
+<a id="notify-balloon"></a>
+### State notifications (balloons and screen readers)
+
+**Notify state changes with a balloon** makes the tray also announce a change of its state with a balloon (a notification) at the lower right of the screen (OFF by default).
+
+**State changes announced with a balloon** (only while this setting is ON)
+
+- When the layer changes ("Switched to layer 1"), and when it goes back to the base layer
+- When remapping is paused, and when it is resumed
+- When the tray connects to the driver, and when it can no longer connect
+- When no keyboards are being remapped any more (remapping stopped, for example by an emergency release)
+
+The first state right after the tray starts is not announced.
+
+**What is shown with a balloon whatever this setting is**
+
+- When the editor, License Manager, or the help could not be opened
+- When the settings folder cannot be written to (when the tray starts). Click the balloon to fix the permissions
+- The result of fixing the permissions of the settings folder (it is now writable, or it could not be fixed)
+- When pausing or resuming failed
+
+Failures, and things you need to act on again, would be a problem to miss, so they are shown even if you turn this setting OFF.
+
+**Notifications to a screen reader (such as Narrator)** convey every one of the state changes above, whatever this setting is. Clearing the check does not stop the reading. If you do not use a screen reader, you do not need to think about this.
+
+Balloons may not appear depending on the Windows notification settings (Focus, and per-app notifications).
 
 ### Colors
 

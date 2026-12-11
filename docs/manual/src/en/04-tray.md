@@ -112,7 +112,7 @@ When the tray ends abnormally (a crash, a forced exit, a power loss, and so on),
 
 ## Status notifications
 
-The tray tells you about failures with a balloon (notification).
+The tray tells you about failures with a balloon (notification). For changes of state such as a layer change, pausing, and resuming, turn **Notify state changes with a balloon** in **General** of the settings ON, and they are announced with a balloon too. A screen reader is told about every state change, whatever this setting is. For details, see [13. The Settings Dialog](13-settings.html#notify-balloon).
 
 ## Autostart and the two executables
 
