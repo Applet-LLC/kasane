@@ -29,7 +29,8 @@ internal sealed class StartingNotice : Form
         ControlBox = false;
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.CenterScreen;
-        TopMost = true;
+        // TopMost にしない（2026-12-12）。トレイは uiAccess で動くので、TopMost の窓は専用の階層に移る。子コントロールは、
+        // 別の階層の窓の下で作ると SetParent が失敗（エラー 87）し、準備中の表示が出ないうえに、起動の失敗に見えてしまっていた。
         Text = Kasane.Model.AppInfo.DisplayName;
         Name = "StartingNotice";
         AutoSize = true;
@@ -78,9 +79,21 @@ internal sealed class StartingNotice : Form
     public static void ShowFor(Process process, string message)
     {
         if (_current != null) { process.Dispose(); return; }
-        var notice = new StartingNotice(process, message);
-        _current = notice;
-        notice.Show();
+        StartingNotice? notice = null;
+        try
+        {
+            notice = new StartingNotice(process, message);
+            _current = notice;
+            notice.Show();
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            // 準備中の表示が出せなくても、エディタは起動している。表示だけ諦める（失敗として知らせない）。
+            TrayLog.Write("StartingNotice: " + ex.Message);
+            try { notice?.Close(); } catch (Exception) { /* 閉じられなくても続ける */ }
+            if (notice == null) process.Dispose();
+            _current = null;
+        }
     }
 
     private void CloseIfReady()

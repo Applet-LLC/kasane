@@ -66,19 +66,21 @@ public static class AppLauncher
             finally { p.Dispose(); }
         }
 
+        Process? started;
         try
         {
-            var started = Process.Start(new ProcessStartInfo(exePath) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(exePath)! });
-            if (started != null)
-            {
-                if (onStarted != null) onStarted(started);
-                else started.Dispose();
-            }
-            return null;
+            started = Process.Start(new ProcessStartInfo(exePath) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(exePath)! });
         }
         catch (Win32Exception ex)
         {
             return Kasane.Model.Loc.T($"{displayName}を起動できませんでした: {ex.Message}", $"Could not start {displayName}: {ex.Message}");
         }
+        // 起動できたあとの処理（準備中の表示）の失敗を、起動の失敗として知らせない。
+        if (started != null)
+        {
+            if (onStarted != null) onStarted(started);
+            else started.Dispose();
+        }
+        return null;
     }
 }
