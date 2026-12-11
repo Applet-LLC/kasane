@@ -46,6 +46,14 @@ When you choose **This keyboard** as the scope, you can choose **JSON for Keymap
 
 Macros, combos, tap dances, and key overrides are not included (set them separately with `--set-macro` and the like of `KeymapTool`). For backups and for handing settings to another PC, use the default `*.kasane.json`.
 
+### Kanata and Karabiner-Elements formats
+
+When the scope is **This keyboard**, you can also choose **Kanata settings (*.kbd)** and **Karabiner-Elements rules (*.json)** as the format. **Export...** opens a conversion window. Check the list of items that could not be exported or were approximated, and the content to be written, then press **Save...**. For how things are converted, see [Importing Kanata and Karabiner-Elements settings](#kanata-karabiner).
+
+- Kanata: only keys assigned on some layer are listed in `defsrc`, and `process-unmapped-keys yes` is added. Complex actions are collected in `defalias`.
+- Karabiner-Elements: a complex_modifications rule file is created. Put it in `~/.config/karabiner/assets/complex_modifications/` on the Mac, and enable it from **Complex Modifications** → **Add predefined rule** in Karabiner-Elements. The Mac's current settings (`karabiner.json`) are not changed. Choose how to map the modifier keys (Win → command, or Ctrl → command) in the conversion window.
+- Helper actions (`HLP`), marks, per-app layer rules, the IME link, and NICOLA cannot be exported. In the Kanata format, the items that could not be exported are left as comments at the top of the file.
+
 <a id="import"></a>
 ## Import
 
@@ -170,6 +178,63 @@ The following are not converted and are reported with `file name:line`. Only tha
 - `mod M0 = X` without a "!" keeps the key's own action in nodoka, but in kasane it works as a layer key.
 - `&Prefix` is `OSL` (just the next one key).
 - A helper action while holding modifiers is a keyboard hook trigger. It does not reach the app, and the tray must be running.
+
+<a id="kanata-karabiner"></a>
+## Importing Kanata and Karabiner-Elements settings
+
+You can convert the settings of other key remappers into kasane settings and import them.
+
+- Kanata: a settings file (`.kbd`)
+- Karabiner-Elements (Mac): `karabiner.json`, or a complex_modifications rule file (JSON with `title` and `rules`)
+
+Because they work differently, features that kasane does not have cannot be imported. As with nodoka, check the conversion results before importing.
+
+1. On the **Import** tab, press **Import Kanata Settings...** or **Import Karabiner-Elements Settings...**.
+2. Choose the settings file with **Browse...**. For Karabiner-Elements, choose the **Profile** (for `karabiner.json`; the default is the selected one) and **How to map the Mac modifier keys**.
+   - command → Win, control → Ctrl: as the keys are named (the default).
+   - command → Ctrl, control → Win: swapped. Choose this to use the Mac's Cmd+C as Ctrl+C on Windows.
+3. Press **Convert**. The results are split into "converted", "approximated", and "not converted". Kanata results show `file:line`, and Karabiner-Elements results show the place in the JSON (such as `rules[0].manipulators[1]`).
+4. **Import this** returns you to the import window. Choose the items and destination, and import. The default is **Add**.
+
+### How Kanata settings are converted
+
+| Kanata | kasane |
+|---|---|
+| `defsrc` and `deflayer` | The first `deflayer` is layer 0; the rest become layers 1, 2, … in the order written |
+| `_` / `XX` | Transparent / `KC_NO` |
+| `C-a`, `S-1`, etc. | `LCTL(KC_A)`, `LSFT(KC_1)`, etc. |
+| `(tap-hold … a lctl)` | `MT(MOD_LCTL, KC_A)` |
+| `(tap-hold … spc (layer-while-held nav))` | `LT(layer, KC_SPC)` |
+| `(layer-while-held x)` / `(layer-toggle x)` | `MO(layer)` |
+| `(layer-switch x)` | `DF(layer)` |
+| `(one-shot … lsft)` | `OSM(MOD_LSFT)` (the timeout is not used) |
+| `(multi lctl c)` | `LCTL(KC_C)` |
+| `(macro …)` | A macro (delays are not used) |
+| `(tap-dance …)` | A tap dance (up to 3 taps) |
+| Two-key entries in `defchordsv2` | Combos |
+| `defoverrides` | Key overrides |
+| `(cmd …)` / `(unicode …)` | Helper actions (launch / type text) |
+| `defalias` / `defvar` / `include` | Expanded and read. For `platform`, only the Windows entries are read |
+
+`fork`, `switch`, `sequence`, mouse actions, `defchords` (the older form), chords of three or more keys, and so on are not converted and are reported. Differences between tap-hold variants (such as `tap-hold-press`) are not reproduced; the decision follows the method under **Timing** in the settings dialog.
+
+### How Karabiner-Elements settings are converted
+
+| Karabiner-Elements | kasane |
+|---|---|
+| `simple_modifications` | Assignments on layer 0 (if complex_modifications has the same key, that one takes priority) |
+| `from.key_code` → `to` | An assignment on layer 0. If `to` has several keys, a macro |
+| `to` is a modifier and `to_if_alone` is a key | `MT` |
+| `to_if_alone` and `to_if_held_down` | `MT`, or a tap dance (single tap and single hold) |
+| Setting a variable to 1 only while held (`set_variable` and `to_after_key_up`) | `MO(layer)`. With `to_if_alone`, `LT` |
+| A `variable_if` condition | An assignment on that variable's layer (variables get layers 1, 2, … in the order they appear) |
+| `from.modifiers.mandatory` | Key overrides |
+| `from.simultaneous` (two keys) | Combos |
+| `sticky_modifier` | `OSM` |
+| `shell_command` | A helper action (it is a macOS command, so it will not work as is; fix it) |
+| Eisu / Kana (`japanese_eisuu` / `japanese_kana`) | IME off / IME on (`KC_LANG2` / `KC_LANG1`) |
+
+App conditions (`frontmost_application_if`) are not converted, because Mac apps cannot be mapped to Windows apps. Use the bundle identifiers shown in the report to recreate them with [per-app layers](11-helper-apprules.html#app-rules). `device_if`, `input_source_if`, mouse buttons, `to_delayed_action`, and `fn_function_keys` are not converted either. In Karabiner-Elements the manipulator higher up wins, so when the same key on the same layer has two, the earlier one is used.
 
 <a id="reset"></a>
 ## Reset

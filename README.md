@@ -33,8 +33,9 @@ kasane は、Windows のキーボードの割り当てを変えるツールで�
 
 インストールから全機能の使い方までは、ヘルプにまとめています。ヘルプは日本語版と英語版があります。
 
-- [ヘルプの目次](docs/manual/src/ja/index.md)
-- [ヘルプの目次（英語版）](docs/manual/src/en/index.md)
+- リリース中のヘルプ
+  - [ヘルプの目次](https://appletllc.com/web/kasane-doc/ja/index.html)
+  - [ヘルプの目次（英語版）](https://appletllc.com/web/kasane-doc/en/index.html)
 - [チュートリアル（GUI）](docs/TUTORIAL-GUI.md)
 
 ## 構成

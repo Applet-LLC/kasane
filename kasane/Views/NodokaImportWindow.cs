@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using Kasane.Import;
 using Kasane.Import.Nodoka;
 using Kasane.Model;
 using Kasane.Model.Portable;
@@ -23,9 +24,8 @@ public sealed class NodokaImportWindow : Window
     private readonly Button _convert = new() { Name = "NodokaConvertButton", Content = Loc.T("変換する", "Convert"), MinWidth = 100, Padding = new Thickness(8, 2, 8, 2), IsDefault = true, Margin = new Thickness(0, 8, 8, 0) };
     private readonly Button _accept = new() { Name = "NodokaAcceptButton", Content = Loc.T("この内容で取り込む", "Import this"), MinWidth = 150, Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(0, 8, 8, 0), IsEnabled = false };
     private readonly TextBlock _summary = new() { Name = "NodokaSummary", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 4) };
-    private readonly ComboBox _filter = new() { Name = "NodokaFilter", MinWidth = 160 };
-    private readonly ListBox _list = new() { Name = "NodokaLines", FontFamily = new FontFamily("Consolas"), MinHeight = 200 };
-    private NodokaConversion? _conversion;
+    private readonly ConversionReportView _report = new("Nodoka");
+    private ImportConversion? _conversion;
 
     /// <summary>変換結果（「この内容で取り込む」を押したときだけ）。</summary>
     public PortableFile? Result { get; private set; }
@@ -86,22 +86,11 @@ public sealed class NodokaImportWindow : Window
         HelpButton.AttachF1(this, () => HelpTopics.NodokaImport);
         top.Children.Add(buttons);
         top.Children.Add(_summary);
-
-        var filterRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 4) };
-        var filterLabel = new TextBlock { Text = Loc.T("表示:", "Show:"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
-        A11y.BindLabel(filterLabel, _filter);
-        filterRow.Children.Add(filterLabel);
-        System.Windows.Automation.AutomationProperties.SetName(_list, Loc.T("変換の結果", "Conversion results"));
         A11y.SetLive(_summary);
-        foreach (var item in new[] { Loc.T("すべて", "All"), Loc.T("変換できないもの", "Not converted"), Loc.T("近似したもの", "Approximated"), Loc.T("変換できたもの", "Converted"), Loc.T("情報", "Info") }) _filter.Items.Add(item);
-        _filter.SelectedIndex = 1;
-        _filter.SelectionChanged += (_, _) => RefreshList();
-        filterRow.Children.Add(_filter);
-        top.Children.Add(filterRow);
 
         DockPanel.SetDock(top, Dock.Top);
         root.Children.Add(top);
-        root.Children.Add(_list);
+        root.Children.Add(_report);
         Content = root;
 
         _profiles.SelectionChanged += (_, _) =>
@@ -167,57 +156,17 @@ public sealed class NodokaImportWindow : Window
             _conversion = null;
             _summary.Text = Loc.T($"変換できませんでした: {ex.Message}", $"Could not convert: {ex.Message}");
             _accept.IsEnabled = false;
+            _report.Show(null);
             return;
         }
         SourceLabel = Path.GetFileName(path);
-        int ok = _conversion.Count(ConvLevel.Converted), approx = _conversion.Count(ConvLevel.Approximated);
-        int skipped = _conversion.Count(ConvLevel.Skipped) + _conversion.Count(ConvLevel.Error);
         var kb = _conversion.File.Keyboards;
-        _summary.Text = Loc.T(
-            ($"変換できた {ok} 件、近似 {approx} 件、変換できない {skipped} 件。" +
-                        (kb.Count > 0 ? $"(レイヤー{kb[0].Layers?.Count ?? 0}枚、マクロ{kb[0].Macros?.Count ?? 0}、コンボ{kb[0].Combos?.Count ?? 0}、" +
-                                         $"タップダンス{kb[0].TapDances?.Count ?? 0}、キー置換{kb[0].KeyOverrides?.Count ?? 0}、" +
-                                         $"ヘルパー動作{kb[0].Helper?.Actions.Count ?? 0})" : "") +
-                        (kb.Count > 1 ? $" キーボードごとの設定が {kb.Count - 1} 台分あります。" : "")),
-            ($"{ok} converted, {approx} approximated, {skipped} not converted." +
-                        (kb.Count > 0 ? $" ({kb[0].Layers?.Count ?? 0} layers, {kb[0].Macros?.Count ?? 0} macros, {kb[0].Combos?.Count ?? 0} combos, " +
-                                         $"{kb[0].TapDances?.Count ?? 0} tap dances, {kb[0].KeyOverrides?.Count ?? 0} key overrides, " +
-                                         $"{kb[0].Helper?.Actions.Count ?? 0} helper actions)" : "") +
-                        (kb.Count > 1 ? $" There are per-keyboard settings for {kb.Count - 1} keyboard(s)." : "")));
-        _accept.IsEnabled = !_conversion.Lines.Any(l => l.Level == ConvLevel.Error) && kb.Count > 0;
-        _filter.SelectedIndex = skipped > 0 ? 1 : 0;
-        RefreshList();
+        _summary.Text = ConversionReportView.Counts(_conversion) +
+                        (kb.Count > 0 ? Loc.T("", " ") + ConversionReportView.Contents(kb[0]) : "") +
+                        (kb.Count > 1 ? Loc.T($" キーボードごとの設定が {kb.Count - 1} 台分あります。", $" There are per-keyboard settings for {kb.Count - 1} keyboard(s).") : "");
+        _accept.IsEnabled = !_conversion.HasError && kb.Count > 0;
+        _report.Show(_conversion);
         A11y.Announce(_summary, _summary.Text);
-    }
-
-    private void RefreshList()
-    {
-        _list.Items.Clear();
-        if (_conversion == null) return;
-        foreach (var l in _conversion.Lines)
-        {
-            bool show = _filter.SelectedIndex switch
-            {
-                1 => l.Level is ConvLevel.Skipped or ConvLevel.Error,
-                2 => l.Level == ConvLevel.Approximated,
-                3 => l.Level == ConvLevel.Converted,
-                4 => l.Level == ConvLevel.Info,
-                _ => true,
-            };
-            if (!show) continue;
-            string mark = l.Level switch
-            {
-                ConvLevel.Converted => Loc.T("[変換]", "[Converted]"),
-                ConvLevel.Approximated => Loc.T("[近似]", "[Approx]"),
-                ConvLevel.Skipped => Loc.T("[未対応]", "[Unsupported]"),
-                ConvLevel.Error => Loc.T("[エラー]", "[Error]"),
-                _ => Loc.T("[情報]", "[Info]"),
-            };
-            // 絶対パスで始まると理由が右へ隠れるので、ファイル名だけを見せる。
-            string where = l.Src != null ? $"{Path.GetFileName(l.Src.File)}:{l.Src.Line}: " : "";
-            _list.Items.Add($"{mark} {where}{l.Text}");
-        }
-        if (_list.Items.Count == 0) _list.Items.Add(Loc.T("(該当する項目はありません)", "(No matching items)"));
     }
 
     private void Accept()

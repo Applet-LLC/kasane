@@ -129,20 +129,18 @@ public static class NodokaImporter
     /// 設定ファイルを読んで変換する。<paramref name="files"/> が null なら、実ファイルから include を探す。
     /// ファイルが読めなければ、報告にエラーを入れた空の結果を返す。
     /// </summary>
-    public static NodokaConversion ImportFile(string path, IEnumerable<string> symbols, INodokaFiles? files = null)
+    public static ImportConversion ImportFile(string path, IEnumerable<string> symbols, INodokaFiles? files = null)
     {
         string text;
         try { text = NodokaText.Decode(File.ReadAllBytes(path)); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            var failed = new NodokaConversion { File = new Kasane.Model.Portable.PortableFile() };
-            failed.Lines.Add(new ConvLine(ConvLevel.Error, null, Kasane.Model.Loc.T($"{path} を読めません: {ex.Message}", $"Cannot read {path}: {ex.Message}")));
-            return failed;
+            return ImportConversion.Failed(Kasane.Model.Loc.T($"{path} を読めません: {ex.Message}", $"Cannot read {path}: {ex.Message}"));
         }
         return ImportText(path, text, symbols, files ?? new NodokaDiskFiles(path));
     }
 
-    public static NodokaConversion ImportText(string path, string text, IEnumerable<string> symbols, INodokaFiles files)
+    public static ImportConversion ImportText(string path, string text, IEnumerable<string> symbols, INodokaFiles files)
     {
         var parser = new NodokaParser(files, symbols);
         var setting = parser.Load(path, text);

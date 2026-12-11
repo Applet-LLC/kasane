@@ -41,9 +41,10 @@
 <h1 id="import-and-export">14. Import and Export</h1>
 <nav class="pagetoc" id="pagetoc" aria-label="On this page"><p class="pagetoc-title">On this page</p>
 <ul>
-<li><a href="#export">Export</a><ul><li><a href="#json-for-keymaptool">JSON for KeymapTool</a></li></ul></li>
+<li><a href="#export">Export</a><ul><li><a href="#json-for-keymaptool">JSON for KeymapTool</a></li><li><a href="#kanata-and-karabiner-elements-formats">Kanata and Karabiner-Elements formats</a></li></ul></li>
 <li><a href="#import">Import</a><ul><li><a href="#import-layer">Importing a one-layer file</a></li><li><a href="#import-offset">Choosing the first layer to import into</a></li><li><a href="#importing-the-emacs-example">Importing the Emacs example</a></li></ul></li>
 <li><a href="#nodoka">Importing nodoka settings</a><ul><li><a href="#how-it-is-converted">How it is converted</a></li><li><a href="#what-cannot-be-converted">What cannot be converted</a></li><li><a href="#what-behaves-a-little-differently-from-nodoka">What behaves a little differently from nodoka</a></li></ul></li>
+<li><a href="#kanata-karabiner">Importing Kanata and Karabiner-Elements settings</a><ul><li><a href="#how-kanata-settings-are-converted">How Kanata settings are converted</a></li><li><a href="#how-karabiner-elements-settings-are-converted">How Karabiner-Elements settings are converted</a></li></ul></li>
 <li><a href="#reset">Reset</a></li>
 <li><a href="#restoring-from-the-backup-made-before-an-import">Restoring from the backup made before an import</a></li>
 </ul></nav>
@@ -95,6 +96,13 @@
 <h3 id="json-for-keymaptool">JSON for KeymapTool</h3>
 <p>When you choose <strong>This keyboard</strong> as the scope, you can choose <strong>JSON for KeymapTool</strong> as the format. It writes <code>keymap.json</code> and <code>profile.json</code> to the folder you choose. These are input files for the command-line <code>KeymapTool --apply-simple</code>. Use this format only when you want to manage settings from the command line.</p>
 <p>Macros, combos, tap dances, and key overrides are not included (set them separately with <code>--set-macro</code> and the like of <code>KeymapTool</code>). For backups and for handing settings to another PC, use the default <code>*.kasane.json</code>.</p>
+<h3 id="kanata-and-karabiner-elements-formats">Kanata and Karabiner-Elements formats</h3>
+<p>When the scope is <strong>This keyboard</strong>, you can also choose <strong>Kanata settings (*.kbd)</strong> and <strong>Karabiner-Elements rules (*.json)</strong> as the format. <strong>Export...</strong> opens a conversion window. Check the list of items that could not be exported or were approximated, and the content to be written, then press <strong>Save...</strong>. For how things are converted, see <a href="#kanata-karabiner">Importing Kanata and Karabiner-Elements settings</a>.</p>
+<ul>
+<li>Kanata: only keys assigned on some layer are listed in <code>defsrc</code>, and <code>process-unmapped-keys yes</code> is added. Complex actions are collected in <code>defalias</code>.</li>
+<li>Karabiner-Elements: a complex_modifications rule file is created. Put it in <code>~/.config/karabiner/assets/complex_modifications/</code> on the Mac, and enable it from <strong>Complex Modifications</strong> → <strong>Add predefined rule</strong> in Karabiner-Elements. The Mac's current settings (<code>karabiner.json</code>) are not changed. Choose how to map the modifier keys (Win → command, or Ctrl → command) in the conversion window.</li>
+<li>Helper actions (<code>HLP</code>), marks, per-app layer rules, the IME link, and NICOLA cannot be exported. In the Kanata format, the items that could not be exported are left as comments at the top of the file.</li>
+</ul>
 <p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="import"></a></p>
 <h2 id="import-section">Import</h2>
@@ -275,6 +283,154 @@
 <li><code>&amp;Prefix</code> is <code>OSL</code> (just the next one key).</li>
 <li>A helper action while holding modifiers is a keyboard hook trigger. It does not reach the app, and the tray must be running.</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
+<p><a id="kanata-karabiner"></a></p>
+<h2 id="importing-kanata-and-karabiner-elements-settings">Importing Kanata and Karabiner-Elements settings</h2>
+<p>You can convert the settings of other key remappers into kasane settings and import them.</p>
+<ul>
+<li>Kanata: a settings file (<code>.kbd</code>)</li>
+<li>Karabiner-Elements (Mac): <code>karabiner.json</code>, or a complex_modifications rule file (JSON with <code>title</code> and <code>rules</code>)</li>
+</ul>
+<p>Because they work differently, features that kasane does not have cannot be imported. As with nodoka, check the conversion results before importing.</p>
+<ol>
+<li>On the <strong>Import</strong> tab, press <strong>Import Kanata Settings...</strong> or <strong>Import Karabiner-Elements Settings...</strong>.</li>
+<li>Choose the settings file with <strong>Browse...</strong>. For Karabiner-Elements, choose the <strong>Profile</strong> (for <code>karabiner.json</code>; the default is the selected one) and <strong>How to map the Mac modifier keys</strong>.
+<ul>
+<li>command → Win, control → Ctrl: as the keys are named (the default).</li>
+<li>command → Ctrl, control → Win: swapped. Choose this to use the Mac's Cmd+C as Ctrl+C on Windows.</li>
+</ul>
+</li>
+<li>Press <strong>Convert</strong>. The results are split into &quot;converted&quot;, &quot;approximated&quot;, and &quot;not converted&quot;. Kanata results show <code>file:line</code>, and Karabiner-Elements results show the place in the JSON (such as <code>rules[0].manipulators[1]</code>).</li>
+<li><strong>Import this</strong> returns you to the import window. Choose the items and destination, and import. The default is <strong>Add</strong>.</li>
+</ol>
+<h3 id="how-kanata-settings-are-converted">How Kanata settings are converted</h3>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Kanata</th>
+<th>kasane</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>defsrc</code> and <code>deflayer</code></td>
+<td>The first <code>deflayer</code> is layer 0; the rest become layers 1, 2, … in the order written</td>
+</tr>
+<tr>
+<td><code>_</code> / <code>XX</code></td>
+<td>Transparent / <code>KC_NO</code></td>
+</tr>
+<tr>
+<td><code>C-a</code>, <code>S-1</code>, etc.</td>
+<td><code>LCTL(KC_A)</code>, <code>LSFT(KC_1)</code>, etc.</td>
+</tr>
+<tr>
+<td><code>(tap-hold … a lctl)</code></td>
+<td><code>MT(MOD_LCTL, KC_A)</code></td>
+</tr>
+<tr>
+<td><code>(tap-hold … spc (layer-while-held nav))</code></td>
+<td><code>LT(layer, KC_SPC)</code></td>
+</tr>
+<tr>
+<td><code>(layer-while-held x)</code> / <code>(layer-toggle x)</code></td>
+<td><code>MO(layer)</code></td>
+</tr>
+<tr>
+<td><code>(layer-switch x)</code></td>
+<td><code>DF(layer)</code></td>
+</tr>
+<tr>
+<td><code>(one-shot … lsft)</code></td>
+<td><code>OSM(MOD_LSFT)</code> (the timeout is not used)</td>
+</tr>
+<tr>
+<td><code>(multi lctl c)</code></td>
+<td><code>LCTL(KC_C)</code></td>
+</tr>
+<tr>
+<td><code>(macro …)</code></td>
+<td>A macro (delays are not used)</td>
+</tr>
+<tr>
+<td><code>(tap-dance …)</code></td>
+<td>A tap dance (up to 3 taps)</td>
+</tr>
+<tr>
+<td>Two-key entries in <code>defchordsv2</code></td>
+<td>Combos</td>
+</tr>
+<tr>
+<td><code>defoverrides</code></td>
+<td>Key overrides</td>
+</tr>
+<tr>
+<td><code>(cmd …)</code> / <code>(unicode …)</code></td>
+<td>Helper actions (launch / type text)</td>
+</tr>
+<tr>
+<td><code>defalias</code> / <code>defvar</code> / <code>include</code></td>
+<td>Expanded and read. For <code>platform</code>, only the Windows entries are read</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>fork</code>, <code>switch</code>, <code>sequence</code>, mouse actions, <code>defchords</code> (the older form), chords of three or more keys, and so on are not converted and are reported. Differences between tap-hold variants (such as <code>tap-hold-press</code>) are not reproduced; the decision follows the method under <strong>Timing</strong> in the settings dialog.</p>
+<h3 id="how-karabiner-elements-settings-are-converted">How Karabiner-Elements settings are converted</h3>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Karabiner-Elements</th>
+<th>kasane</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>simple_modifications</code></td>
+<td>Assignments on layer 0 (if complex_modifications has the same key, that one takes priority)</td>
+</tr>
+<tr>
+<td><code>from.key_code</code> → <code>to</code></td>
+<td>An assignment on layer 0. If <code>to</code> has several keys, a macro</td>
+</tr>
+<tr>
+<td><code>to</code> is a modifier and <code>to_if_alone</code> is a key</td>
+<td><code>MT</code></td>
+</tr>
+<tr>
+<td><code>to_if_alone</code> and <code>to_if_held_down</code></td>
+<td><code>MT</code>, or a tap dance (single tap and single hold)</td>
+</tr>
+<tr>
+<td>Setting a variable to 1 only while held (<code>set_variable</code> and <code>to_after_key_up</code>)</td>
+<td><code>MO(layer)</code>. With <code>to_if_alone</code>, <code>LT</code></td>
+</tr>
+<tr>
+<td>A <code>variable_if</code> condition</td>
+<td>An assignment on that variable's layer (variables get layers 1, 2, … in the order they appear)</td>
+</tr>
+<tr>
+<td><code>from.modifiers.mandatory</code></td>
+<td>Key overrides</td>
+</tr>
+<tr>
+<td><code>from.simultaneous</code> (two keys)</td>
+<td>Combos</td>
+</tr>
+<tr>
+<td><code>sticky_modifier</code></td>
+<td><code>OSM</code></td>
+</tr>
+<tr>
+<td><code>shell_command</code></td>
+<td>A helper action (it is a macOS command, so it will not work as is; fix it)</td>
+</tr>
+<tr>
+<td>Eisu / Kana (<code>japanese_eisuu</code> / <code>japanese_kana</code>)</td>
+<td>IME off / IME on (<code>KC_LANG2</code> / <code>KC_LANG1</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>App conditions (<code>frontmost_application_if</code>) are not converted, because Mac apps cannot be mapped to Windows apps. Use the bundle identifiers shown in the report to recreate them with <a href="11-helper-apprules.html#app-rules">per-app layers</a>. <code>device_if</code>, <code>input_source_if</code>, mouse buttons, <code>to_delayed_action</code>, and <code>fn_function_keys</code> are not converted either. In Karabiner-Elements the manipulator higher up wins, so when the same key on the same layer has two, the earlier one is used.</p>
 <p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="reset"></a></p>
 <h2 id="reset-section">Reset</h2>

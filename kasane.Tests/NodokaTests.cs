@@ -1,4 +1,5 @@
 using System.Text;
+using Kasane.Import;
 using Kasane.Import.Nodoka;
 using Kasane.Keycodes;
 using Kasane.Model;
@@ -44,10 +45,10 @@ def key LButton = E1-0x01
             _files.TryGetValue(name, out var t) ? (name, t) : null;
     }
 
-    private static NodokaConversion Run(string text, Dictionary<string, string>? files = null, params string[] symbols) =>
+    private static ImportConversion Run(string text, Dictionary<string, string>? files = null, params string[] symbols) =>
         NodokaImporter.ImportText("main.nodoka", text, symbols, new MemFiles(files));
 
-    private static Dictionary<string, string> Layer(NodokaConversion c, int layer, int keyboard = 0) => c.File.Keyboards[keyboard].Layers![layer].Keys;
+    private static Dictionary<string, string> Layer(ImportConversion c, int layer, int keyboard = 0) => c.File.Keyboards[keyboard].Layers![layer].Keys;
 
     private static string Tok(ushort sc) => KeycodeTable.KeyToken(sc);
 

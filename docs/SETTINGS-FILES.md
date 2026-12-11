@@ -38,6 +38,7 @@ kasane の設定が、どこに・何として保存されているか、バッ�
 注意:
 - 利用者のレイアウトの置き場は `<設定フォルダ>\Layouts`（環境変数 `KASANE` があればその下）。`KASANE` を指定する前に保存したもの（`%LOCALAPPDATA%\applet\kasane\Layouts`）も読み込む（同じ名前は設定フォルダが優先。保存先は設定フォルダ）。同梱の3種（`kle-jp109`・`kle-us104`・`kle-10key`）は、インストール先の `Layouts\` から直接読むので、コピーはされない。
 - `project.json` の `LayoutPath` に、同梱以外のレイアウトのフルパスが入ることがある。別のPCでは、そのパスが無いので開けない。持ち出すときは、レイアウトファイルも一緒に移す。
+- 各ファイルの項目と、キーコードの書き方は [CONFIG-REFERENCE.md](CONFIG-REFERENCE.md)（helper.json は [HELPER.md](HELPER.md)）。
 - ファイルは UTF-8（BOM なし）の JSON。手で編集できるが、壊れていると読めない（`helper.json` は、壊れたファイルを黙って上書きしない設計。`project.json` の扱いは未確認）。
 
 ## 3. ドライバのレジストリ

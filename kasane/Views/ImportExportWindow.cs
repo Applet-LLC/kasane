@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using Kasane.Import;
 using Kasane.Interop;
 using Kasane.Layout;
 using Kasane.Model;
@@ -46,6 +47,8 @@ public sealed class ImportExportWindow : Window
     private readonly CheckBox _exMeasured = new() { Name = "ExportMeasuredCheck", Content = Loc.T("実測したスキャンコードを含める", "Include measured scan codes"), ToolTip = Loc.T("同じキーボードへ戻すとき用", "For restoring to the same keyboard"), Margin = new Thickness(0, 2, 0, 0) };
     private readonly RadioButton _exFormatKasane = new() { Name = "ExportFormatKasane", Content = Loc.T("kasane の設定ファイル (*.kasane.json)", "kasane settings file (*.kasane.json)"), ToolTip = Loc.T("レイヤー・マクロ・コンボなど、すべて", "Layers, macros, combos and everything else"), GroupName = "ExFormat", IsChecked = true, Margin = new Thickness(0, 2, 0, 2) };
     private readonly RadioButton _exFormatKeymapTool = new() { Name = "ExportFormatKeymapTool", Content = Loc.T("KeymapTool 用 JSON", "JSON for KeymapTool"), ToolTip = Loc.T("keymap.json と profile.json。レイヤーとキャリブレーションだけを書き出します(コマンド版の --apply-simple 用)", "keymap.json and profile.json. Only layers and calibration (for the command-line --apply-simple)"), GroupName = "ExFormat", Margin = new Thickness(0, 2, 0, 2) };
+    private readonly RadioButton _exFormatKanata = new() { Name = "ExportFormatKanata", Content = Loc.T("Kanata の設定 (*.kbd)", "Kanata settings (*.kbd)"), ToolTip = Loc.T("ほかのキーリマップソフト Kanata 用。書き出せないもの(ヘルパー動作など)は、書き出す前に一覧で確かめられます", "For the key remapper Kanata. Items that cannot be exported (such as helper actions) are listed before you save"), GroupName = "ExFormat", Margin = new Thickness(0, 2, 0, 2) };
+    private readonly RadioButton _exFormatKarabiner = new() { Name = "ExportFormatKarabiner", Content = Loc.T("Karabiner-Elements のルール (*.json)", "Karabiner-Elements rules (*.json)"), ToolTip = Loc.T("Mac のキーリマップソフト Karabiner-Elements の complex_modifications 用。書き出せないものは、書き出す前に一覧で確かめられます", "For complex_modifications of the Mac key remapper Karabiner-Elements. Items that cannot be exported are listed before you save"), GroupName = "ExFormat", Margin = new Thickness(0, 2, 0, 2) };
     private readonly TextBox _exReport = ReportBox("ExportReport");
     private readonly Button _exOpen = new() { Name = "ExportOpenFolderButton", Content = Loc.T("出力先をエクスプローラーで開く", "Open output folder"), Width = 190, Margin = new Thickness(8, 10, 0, 0) };
     private readonly TextBlock _exDest = new()
@@ -262,6 +265,8 @@ public sealed class ImportExportWindow : Window
         p.Children.Add(new TextBlock { Text = Loc.T("形式", "Format"), FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 2) });
         p.Children.Add(_exFormatKasane);
         p.Children.Add(_exFormatKeymapTool);
+        p.Children.Add(_exFormatKanata);
+        p.Children.Add(_exFormatKarabiner);
         p.Children.Add(new TextBlock { Text = Loc.T("含める項目", "Include"), FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 0) });
         p.Children.Add(_exHelper);
         p.Children.Add(_exMeasured);
@@ -271,7 +276,7 @@ public sealed class ImportExportWindow : Window
         _exLayerCombo.IsEnabled = _exLayer.IsChecked == true; // レイヤー1枚のときだけ選べる
         _exLayer.Checked += (_, _) => _exLayerCombo.IsEnabled = true;
         _exLayer.Unchecked += (_, _) => _exLayerCombo.IsEnabled = false;
-        foreach (var r in new[] { _exAll, _exKeyboard, _exLayer, _exFormatKasane, _exFormatKeymapTool }) { r.Checked += (_, _) => UpdateExportFormat(); r.Unchecked += (_, _) => UpdateExportFormat(); }
+        foreach (var r in new[] { _exAll, _exKeyboard, _exLayer, _exFormatKasane, _exFormatKeymapTool, _exFormatKanata, _exFormatKarabiner }) { r.Checked += (_, _) => UpdateExportFormat(); r.Unchecked += (_, _) => UpdateExportFormat(); }
         UpdateExportFormat();
 
         var go = new Button { Name = "ExportDoButton", Content = Loc.T("書き出す...", "Export..."), MinWidth = 110, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 10, 0, 0) };
@@ -291,7 +296,7 @@ public sealed class ImportExportWindow : Window
     private void UpdateExportFormat()
     {
         bool keyboard = _exKeyboard.IsChecked == true;
-        _exFormatKasane.IsEnabled = _exFormatKeymapTool.IsEnabled = keyboard;
+        _exFormatKasane.IsEnabled = _exFormatKeymapTool.IsEnabled = _exFormatKanata.IsEnabled = _exFormatKarabiner.IsEnabled = keyboard;
         bool kasane = !keyboard || _exFormatKasane.IsChecked == true;
         _exHelper.IsEnabled = _exMeasured.IsEnabled = kasane;
         _exRecovery.IsEnabled = _exAll.IsChecked == true;
@@ -334,6 +339,31 @@ public sealed class ImportExportWindow : Window
 
     private bool ExportAsKeymapTool => _exKeyboard.IsChecked == true && _exFormatKeymapTool.IsChecked == true;
 
+    private ExternalFormat? ExportAsExternal =>
+        _exKeyboard.IsChecked != true ? null
+        : _exFormatKanata.IsChecked == true ? ExternalFormat.Kanata
+        : _exFormatKarabiner.IsChecked == true ? ExternalFormat.Karabiner
+        : null;
+
+    // Kanata・Karabiner-Elements の形式で書き出す。今の画面の設定（保存前の変更も含む）を交換モデルにしてから変換し、
+    // 書き出せないもの・近似したものを、保存する前に別の画面で見せる。
+    private void DoExportExternal(ExternalFormat format)
+    {
+        var report = new PortableReport();
+        var device = LoadDeviceHelper(out _);
+        var kb = PortableExporter.ExportKeyboard(_project, _layout, device, new ExportOptions { IncludeHelper = true }, report);
+        string? label = string.IsNullOrWhiteSpace(_project.KeyboardName) ? null : _project.KeyboardName;
+        string fileName = format == ExternalFormat.Kanata ? $"kasane-{_uniqId:X8}.kbd" : $"kasane-{_uniqId:X8}.json";
+        var dlg = new ExternalExportWindow(format, kb, label, fileName) { Owner = this };
+        if (dlg.ShowDialog() != true || dlg.SavedPath == null) return;
+        MarkExported(dlg.SavedPath);
+        var c = dlg.Conversion;
+        string header = Loc.T($"書き出しました: {dlg.SavedPath}", $"Exported: {dlg.SavedPath}") + (c != null ? "\n" + ConversionReportView.Counts(c) : "");
+        if (c != null)
+            foreach (var l in c.Lines.Where(l => l.Level is ConvLevel.Skipped or ConvLevel.Error)) report.Warn(l.Text);
+        ShowReport(_exReport, report, header);
+    }
+
     // KeymapTool 用 JSON（keymap.json と profile.json）を、選んだフォルダへ書き出す。
     private void DoExportKeymapTool()
     {
@@ -368,6 +398,7 @@ public sealed class ImportExportWindow : Window
     private void DoExport()
     {
         if (ExportAsKeymapTool) { DoExportKeymapTool(); return; }
+        if (ExportAsExternal is ExternalFormat external) { DoExportExternal(external); return; }
         var scope = ExportScope;
         var report = new PortableReport();
         var options = new ExportOptions { IncludeHelper = _exHelper.IsChecked == true, IncludeMeasured = _exMeasured.IsChecked == true };
@@ -592,6 +623,15 @@ public sealed class ImportExportWindow : Window
         pickRow.Children.Add(nodoka);
         pickRow.Children.Add(_imPath);
         p.Children.Add(pickRow);
+        // ほかのキーリマップソフト（Kanata・Karabiner-Elements）の設定。のどかのボタンの下の行に置く（2026-12-11）。
+        var externalRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
+        var kanata = new Button { Name = "ImportKanataButton", Content = Loc.T("Kanata の設定を取り込む...", "Import Kanata Settings..."), MinWidth = 190, Padding = new Thickness(6, 0, 6, 0) };
+        kanata.Click += (_, _) => PickExternal(ExternalFormat.Kanata);
+        var karabiner = new Button { Name = "ImportKarabinerButton", Content = Loc.T("Karabiner-Elements の設定を取り込む...", "Import Karabiner-Elements Settings..."), MinWidth = 190, Padding = new Thickness(6, 0, 6, 0), Margin = new Thickness(8, 0, 0, 0) };
+        karabiner.Click += (_, _) => PickExternal(ExternalFormat.Karabiner);
+        externalRow.Children.Add(kanata);
+        externalRow.Children.Add(karabiner);
+        p.Children.Add(externalRow);
         // Emacs の設定例は、決まったファイル（同梱）を読む。ファイルを選ぶボタンとは別の行に置く（2026-11-08、利用者の指摘）。
         var emacs = new Button { Name = "ImportEmacsButton", Content = Loc.T("Emacs の設定例...", "Emacs Example..."), MinWidth = 150, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0),
                                  ToolTip = Loc.T("同梱の Emacs 風の設定例を読み込みます", "Loads the bundled Emacs-style example") };
@@ -713,6 +753,16 @@ public sealed class ImportExportWindow : Window
         _imReport.Text = "";
         ShowLoaded(dlg.Result, Loc.T("(のどか)", "(Nodoka)") + dlg.SourceLabel);
         // のどかの設定は、今の設定に足す（「置き換え」だと、のどかに無い項目も消える）のを既定にする。
+        _imAppend.IsChecked = true;
+    }
+
+    // Kanata・Karabiner-Elements の設定も、のどかと同じく、変換の画面で結果を確かめてから、ここで項目と行き先を選んで取り込む。
+    private void PickExternal(ExternalFormat format)
+    {
+        var dlg = new ExternalImportWindow(format) { Owner = this };
+        if (dlg.ShowDialog() != true || dlg.Result == null) return;
+        _imReport.Text = "";
+        ShowLoaded(dlg.Result, $"({ExternalImportWindow.FormatName(format)})" + dlg.SourceLabel);
         _imAppend.IsChecked = true;
     }
 

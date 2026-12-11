@@ -6,21 +6,6 @@ using Kasane.Model.Portable;
 
 namespace Kasane.Import.Nodoka;
 
-public enum ConvLevel { Converted, Approximated, Skipped, Info, Error }
-
-public sealed record ConvLine(ConvLevel Level, SourceRef? Src, string Text)
-{
-    public override string ToString() => (Src != null ? Src + ": " : "") + Text;
-}
-
-/// <summary>変換の結果: kasane の交換ファイル（<see cref="File"/>）と、変換できたもの・近似・変換できないものの報告。</summary>
-public sealed class NodokaConversion
-{
-    public PortableFile File { get; init; } = new();
-    public List<ConvLine> Lines { get; } = new();
-    public int Count(ConvLevel level) => Lines.Count(l => l.Level == level);
-}
-
 /// <summary>
 /// のどかの設定（<see cref="NodokaSetting"/>）を、kasane の交換モデル（<see cref="PortableKeyboard"/>）とヘルパー設定に変換する。
 /// 変換の考え方は docs/IMPORT-NODOKA.md。のどかの規則は「キー × 修飾キーの状態 × キーマップ」の表なので、kasane の
@@ -29,7 +14,7 @@ public sealed class NodokaConversion
 /// </summary>
 public static class NodokaConverter
 {
-    public static NodokaConversion Convert(NodokaSetting setting, string sourceLabel)
+    public static ImportConversion Convert(NodokaSetting setting, string sourceLabel)
     {
         var lines = new List<ConvLine>();
         foreach (var d in setting.Diagnostics)
@@ -66,7 +51,7 @@ public static class NodokaConverter
         }
         if (file.Keyboards.Count > 1) file.Scope = nameof(PortableScope.All);
 
-        var conversion = new NodokaConversion { File = file };
+        var conversion = new ImportConversion { File = file };
         // 同じ行が、キーマップごとに（親の割り当てを引き継ぐため）何度も出ることがある。件数と一覧が合うよう、重複を除く。
         conversion.Lines.AddRange(lines.Distinct());
         return conversion;

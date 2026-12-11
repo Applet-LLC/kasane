@@ -62,11 +62,6 @@ public sealed class NodokaModifier
     public bool RequiresPressed(ModType t) => IsPressed(t) && !IsDontcare(t);
 }
 
-public sealed record SourceRef(string File, int Line)
-{
-    public override string ToString() => $"{File}:{Line}";
-}
-
 public sealed class NodokaKey
 {
     public List<string> Names { get; } = new();

@@ -93,7 +93,7 @@ function Add-PageAids([string]$body) {
         $pt = New-Object System.Text.StringBuilder
         $pageTocTitle = if ($isEnglish) { 'On this page' } else { 'この章の内容' }
         $pageTocLabel = if ($isEnglish) { 'On this page' } else { 'この章の内容' }
-        [void]$pt.AppendLine("<nav class=`"pagetoc`" id=`"pagetoc`" aria-label=`"$pageTocLabel`"><p class=`"pagetoc-title`">$pageTocTitle</p>")
+        [void]$pt.Append("<nav class=`"pagetoc`" id=`"pagetoc`" aria-label=`"$pageTocLabel`"><p class=`"pagetoc-title`">$pageTocTitle</p>").Append("`n")
         [void]$pt.Append('<ul>')
         $openSub = $false
         $hasItem = $false
@@ -114,7 +114,7 @@ function Add-PageAids([string]$body) {
         }
         if ($openSub) { [void]$pt.Append('</ul>') }
         if ($hasItem) { [void]$pt.Append('</li>') }
-        [void]$pt.AppendLine("`n</ul></nav>")
+        [void]$pt.Append("`n</ul></nav>").Append("`n")
 
         # 各節（2 つ目以降の h2 の前と、本文の末尾）に「この章の内容へ」を付ける。
         $backText = if ($isEnglish) { '↑ On this page' } else { '↑ この章の内容へ' }
@@ -182,14 +182,14 @@ for ($i = 0; $i -lt $chapters.Count; $i++) {
 
     # 目次
     $toc = New-Object System.Text.StringBuilder
-    [void]$toc.AppendLine('<ol>')
+    [void]$toc.Append('<ol>').Append("`n")
     foreach ($c in $chapters) {
         $cls = if ($c.Name -eq $ch.Name) { ' class="current"' } else { '' }
         $cur = if ($c.Name -eq $ch.Name) { ' aria-current="page"' } else { '' }
         $ja = if (-not $c.Built) { ' lang="ja" hreflang="ja"' } else { '' }
-        [void]$toc.AppendLine("<li$cls><a href=`"$(Get-ChapterHref $c)`"$cur$ja>$(Get-ChapterLabel $c)</a></li>")
+        [void]$toc.Append("<li$cls><a href=`"$(Get-ChapterHref $c)`"$cur$ja>$(Get-ChapterLabel $c)</a></li>").Append("`n")
     }
-    [void]$toc.AppendLine('</ol>')
+    [void]$toc.Append('</ol>').Append("`n")
 
     # 前後の章
     $prev = if ($i -gt 0) { "<a href=`"$(Get-ChapterHref $chapters[$i-1])`"$(Get-ChapterLang $chapters[$i-1])>← $(Get-ChapterLabel $chapters[$i-1])</a>" } else { '<span></span>' }
@@ -228,7 +228,7 @@ $body
 </body>
 </html>
 "@
-    Set-Content -Path (Join-Path $out "$($ch.Name).html") -Value $html -Encoding utf8NoBOM
+    Set-Content -Path (Join-Path $out "$($ch.Name).html") -Value ($html + "`n") -NoNewline -Encoding utf8NoBOM
 
     $bodies[$ch.Name] = $body
 }
@@ -279,7 +279,7 @@ $guideBody
 </body>
 </html>
 "@
-    Set-Content -LiteralPath $guideHtml -Value $guidePage -Encoding utf8NoBOM
+    Set-Content -LiteralPath $guideHtml -Value ($guidePage + "`n") -NoNewline -Encoding utf8NoBOM
     foreach ($m in [regex]::Matches($guideBody, '(?:href|src)="([^"#:]+)(?:#[^"]*)?"')) {
         $target = $m.Groups[1].Value
         # インストール先では ..\..\manual\ja\ がヘルプ。リポジトリでは docs/manual/ja/ にある。
