@@ -26,7 +26,7 @@
 <li><a href="11-helper-apprules.html">11. ヘルパー動作とアプリ別レイヤー</a></li>
 <li><a href="12-recipes.html">12. キーリマップ設定の例</a></li>
 <li><a href="13-settings.html">13. 設定ダイアログ</a></li>
-<li><a href="14-import-export.html">14. インポート／エクスポート</a></li>
+<li><a href="14-import-export.html">14. エクスポート／インポート</a></li>
 <li class="current"><a href="15-backup-migrate.html" aria-current="page">15. バックアップと移行</a></li>
 <li><a href="16-reference.html">16. トラブル対応、既知の制限など</a></li>
 <li><a href="17-keymaptool.html">17. KeymapTool とサンプル</a></li>
@@ -126,7 +126,7 @@
 <p><code>&lt;UniqId&gt;</code> は、キーボードごとの 8 桁の 16 進数です。同じキーボードでも、差し込む USB ポートを変えると変わります。ポートを元に戻せば、元の設定がそのまま使えます。</p>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-3">バックアップを取る</h2>
-<p><a href="14-import-export.html">14. インポート／エクスポート</a>の <strong>エクスポート</strong> で、範囲に <strong>全体一括</strong> を選びます。すべてのキーボードの設定とトレイの設定が、1 つの <code>*.kasane.json</code> に入ります。</p>
+<p><a href="14-import-export.html">14. エクスポート／インポート</a>の <strong>エクスポート</strong> で、範囲に <strong>全体一括</strong> を選びます。すべてのキーボードの設定とトレイの設定が、1 つの <code>*.kasane.json</code> に入ります。</p>
 <p>エクスポートの <strong>復旧用の設定を含める</strong> を選ぶと、同じパソコンへ戻すための次の設定も入ります。トレイの設定（色、言語、デスクトップのアイコンの表示方法など）、緊急解除の組み合わせ、i8042prt の設定、優先キーボードの設定、キーボードごとの共有範囲、自分で追加したレイアウトです。優先キーボードの許可リストは、読み込むときの扱いが違います（<a href="13-settings.html#priority-export">13. 設定ダイアログ</a>）。</p>
 <p>ライセンスは、エクスポートに入りません。復旧用の設定は、選んだときだけ入ります。</p>
 <p>同じ PC の同じキーボードに戻すだけなら、設定フォルダの <code>&lt;UniqId&gt;</code> フォルダ、<code>tray.json</code>、<code>Layouts\</code> をコピーする方法でも構いません。</p>
@@ -168,7 +168,7 @@
 </tr>
 <tr>
 <td>設定を初期化する</td>
-<td>インポート／エクスポートの「初期化」タブを使う</td>
+<td>エクスポート／インポートの「初期化」タブを使う</td>
 </tr>
 <tr>
 <td>管理者保護を使っている</td>
@@ -189,7 +189,7 @@
 
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 
-<div class="pager"><a href="14-import-export.html">← 14. インポート／エクスポート</a><a href="16-reference.html">16. トラブル対応、既知の制限など →</a></div>
+<div class="pager"><a href="14-import-export.html">← 14. エクスポート／インポート</a><a href="16-reference.html">16. トラブル対応、既知の制限など →</a></div>
 </main>
 </div>
 </body>

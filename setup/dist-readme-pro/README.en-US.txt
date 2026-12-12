@@ -76,7 +76,7 @@ taskbar (inside the "^" flyout when hidden).
   such as F13-F24 are under "Settings..." > "Helper actions" tab.
 - Per-app layers: switch layers, or stop the remapping, depending on the
   foreground app. This is under "Settings..." > "Per-app layers" tab.
-- Import / export: in kasane, "Import / Export..."
+- Export / import: in kasane, "Export / Import..."
   saves your settings to a file (*.kasane.json) and loads them back. You can
   move settings to another keyboard or another PC. A nodoka settings file can
   also be converted and imported.

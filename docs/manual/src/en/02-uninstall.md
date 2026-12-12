@@ -49,7 +49,7 @@ Restart your PC. Removal of the driver is completed when you restart.
 | Environment variable | `KASANE` (if you set it in the installer) |
 | Autostart | The tray's autostart entry (Run key). If you use administrator protection, also the Task Scheduler task `kasane-tray-<user name>` |
 
-The i8042prt settings are stored in the driver, not in the settings folder, so uninstalling deletes them. If you want to keep them, export everything before you uninstall, with **Include recovery settings** selected ([14. Import and Export](14-import-export.html)).
+The i8042prt settings are stored in the driver, not in the settings folder, so uninstalling deletes them. If you want to keep them, export everything before you uninstall, with **Include recovery settings** selected ([14. Export and Import](14-import-export.html)).
 
 ## What remains
 

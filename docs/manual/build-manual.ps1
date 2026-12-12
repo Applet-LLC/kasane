@@ -41,7 +41,7 @@ $chapters = @(
     @{ Name = '11-helper-apprules';   Title = '11. ヘルパー動作とアプリ別レイヤー';        En = '11. Helper Actions and Per-App Layers' }
     @{ Name = '12-recipes';           Title = '12. キーリマップ設定の例';                     En = '12. Key Remapping Examples' }
     @{ Name = '13-settings';          Title = '13. 設定ダイアログ';                         En = '13. Settings Dialog' }
-    @{ Name = '14-import-export';     Title = '14. インポート／エクスポート';               En = '14. Import and Export' }
+    @{ Name = '14-import-export';     Title = '14. エクスポート／インポート';               En = '14. Export and Import' }
     @{ Name = '15-backup-migrate';    Title = '15. バックアップと移行';                     En = '15. Backup and Migration' }
     @{ Name = '16-reference';         Title = '16. トラブル対応、既知の制限など';           En = '16. Troubleshooting and Known Limitations' }
     @{ Name = '17-keymaptool';        Title = '17. KeymapTool とサンプル';                  En = '17. KeymapTool and Samples' }

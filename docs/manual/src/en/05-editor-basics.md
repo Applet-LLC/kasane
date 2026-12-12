@@ -322,7 +322,7 @@ While an editing window is open, you cannot do the following, so that the conten
 
 - Switching keyboards and layouts
 - **Rename**, **Press to identify**, **Refresh list**, **Add from KLE**
-- Import / Export
+- Export / Import
 - Adding and removing layers
 
 If an editing window is open when you try to close kasane, a confirmation appears.

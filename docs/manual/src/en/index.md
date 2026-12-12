@@ -43,7 +43,7 @@ This help walks through every feature, from installation to uninstallation, with
 | What you want to do | Chapter |
 |---|---|
 | Install kasane and choose the settings folder | [1. Installation](01-install.html) |
-| Bring in earlier settings during installation | [1. Installation](01-install.html), [14. Import and Export](14-import-export.html) |
+| Bring in earlier settings during installation | [1. Installation](01-install.html), [14. Export and Import](14-import-export.html) |
 | Uninstall kasane | [2. Uninstallation](02-uninstall.html) |
 | Activate the license, use the trial or the Free edition, or switch to another key | [3. License Activation](03-license.html) |
 | Stop key remapping for a while | [4. Tray](04-tray.html) (Pause), [5. Editor Basics](05-editor-basics.html) (OFF) |
@@ -61,9 +61,9 @@ This help walks through every feature, from installation to uninstallation, with
 | Launch a program or type a string with a key | [11. Helper Actions and Per-App Layers](11-helper-apprules.html) |
 | Use a different key layout for each app, or pause kasane only while a game runs | [11. Helper Actions and Per-App Layers](11-helper-apprules.html) |
 | Change the colors or the display language | [13. Settings Dialog](13-settings.html) |
-| Back up settings, or move them to another PC | [14. Import and Export](14-import-export.html), [15. Backup and Migration](15-backup-migrate.html) |
+| Back up settings, or move them to another PC | [14. Export and Import](14-import-export.html), [15. Backup and Migration](15-backup-migrate.html) |
 | Configure from the command line, or use the sample keymaps | [17. KeymapTool and Samples](17-keymaptool.html) |
-| Use nodoka settings | [14. Import and Export](14-import-export.html) |
+| Use nodoka settings | [14. Export and Import](14-import-export.html) |
 | Something does not work, or you want to see the logs | [16. Troubleshooting and Known Limitations](16-reference.html) |
 | See what changed since 1.00 | [18. README and Background](18-readme.html) |
 | Check the terms of use and the licenses of bundled software | [19. Terms of Use](19-terms.html), [20. Third-Party Notices](20-third-party.html) |
@@ -85,7 +85,7 @@ This help walks through every feature, from installation to uninstallation, with
 | [11. Helper Actions and Per-App Layers](11-helper-apprules.html) | Launching programs, typing strings, switching by the foreground app |
 | [12. Key Remapping Examples](12-recipes.html) | Common setups, with steps |
 | [13. Settings Dialog](13-settings.html) | The tabs: General, Features, Timing, and more |
-| [14. Import and Export](14-import-export.html) | Exporting and importing settings, importing nodoka settings |
+| [14. Export and Import](14-import-export.html) | Exporting and importing settings, importing nodoka settings |
 | [15. Backup and Migration](15-backup-migrate.html) | Where settings are kept, moving to another PC |
 | [16. Troubleshooting and Known Limitations](16-reference.html) | Troubleshooting, known limitations, command line, environment variables, logs |
 | [17. KeymapTool and Samples](17-keymaptool.html) | Configuring from the command line, sample keymaps, how keyboard IDs are calculated |

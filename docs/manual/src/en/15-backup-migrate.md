@@ -31,7 +31,7 @@ If the environment variable `KASANE` has an absolute path, it is that folder. If
 
 ## Making a backup
 
-In **Export** of [14. Import and Export](14-import-export.html), choose **Everything** as the scope. The settings of all keyboards and the tray settings go into a single `*.kasane.json`.
+In **Export** of [14. Export and Import](14-import-export.html), choose **Everything** as the scope. The settings of all keyboards and the tray settings go into a single `*.kasane.json`.
 
 If you choose **Include recovery settings** in the export, these settings for restoring to the same PC are also included: the tray settings (colors, language, how desktop icons are shown, and so on), the emergency-release key combination, the i8042prt settings, the priority keyboard settings, the sharing scope of each keyboard, and layouts you added yourself. A priority keyboard allowlist is handled differently when imported ([13. Settings Dialog](13-settings.html#priority-export)).
 
@@ -57,7 +57,7 @@ You can also import at installation time ([1. Installation](01-install.html)).
 | Buying a new keyboard | Import the old keyboard's settings into the new keyboard. If the layout differs, check the report and do calibration again |
 | You changed the USB port | The editor settings and tray settings are not carried over. Put it back in the original port, or move them with export and import. The driver settings carry over if the sharing scope is "Share across the same model" |
 | Reinstalling | With an overwrite, the settings remain. Uninstalling deletes the driver settings. Export everything first |
-| Resetting settings | Use the "Reset" tab of Import / Export |
+| Resetting settings | Use the "Reset" tab of Export / Import |
 | Using administrator protection | The elevated editor runs as a different user, so the save location differs. Pin the settings folder with the environment variable `KASANE` |
 
 ## When you use administrator protection

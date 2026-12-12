@@ -1,8 +1,8 @@
-# 14. Import and Export
+# 14. Export and Import
 
 With **Export / Import...** at the bottom of the editor window, you can write settings out to a file (`*.kasane.json`) and read them back in. Use it for backups, for moving to another keyboard or another PC, and for resetting settings.
 
-![Import / Export](../img/ja/impexp-export.png)
+![Export / Import](../img/ja/impexp-export.png)
 
 The window has three tabs: **Export**, **Import**, and **Reset**.
 

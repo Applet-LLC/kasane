@@ -173,7 +173,7 @@ When you press the emergency release combination, the priority keyboard is turne
 <a id="priority-export"></a>
 ### Export and import
 
-The priority keyboard settings are included in the file when you export with the scope **Everything** and choose **Include recovery settings** ([14. Import and Export](14-import-export.html#export)). The IDs of the registered keyboards belong to that PC, so use the file to restore to the same PC.
+The priority keyboard settings are included in the file when you export with the scope **Everything** and choose **Include recovery settings** ([14. Export and Import](14-import-export.html#export)). The IDs of the registered keyboards belong to that PC, so use the file to restore to the same PC.
 
 When you import it, the method, the registered keyboards, and whether it is turned on are restored as they were. However, a setting with the allowlist turned on could leave no keyboard able to type the moment it is restored, so it is handled as follows.
 
