@@ -1,4 +1,4 @@
-# 18. README and Background
+# 19. README and Background
 
 The kasane README is directly under the installation folder. It explains how to use the installer, the system requirements, and the installation steps. When you click a link, it opens in the Windows default app (such as Notepad).
 

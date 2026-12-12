@@ -1,4 +1,4 @@
-# 17. KeymapTool とサンプル
+# 18. KeymapTool とサンプル
 
 KeymapTool（`KeymapTool.exe`）は、コマンドラインでキーボードを設定するツールです。キャリブレーション、キーマップの書き込み、ON と OFF の切り替えを、コンソールから行えます。画面で操作する場合は、[5. エディタの基本画面](05-editor-basics.html)から読んでください。
 

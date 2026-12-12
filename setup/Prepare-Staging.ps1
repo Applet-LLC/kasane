@@ -573,7 +573,7 @@ if (Test-Path -LiteralPath (Join-Path $manualSource "en\index.html")) {
 
 # 手順書: マニュアルに書いていないもの(KeymapTool の手順書)だけを、インストール先の docs\ に入れる
 # (MSI は KasaneSetup.wixproj の HarvestDirectory で収穫する)。マニュアルに書いてある内容の md は、二重管理になるので入れない。
-# マニュアルの 17-keymaptool.md が、ここに入れるファイルを指している。
+# マニュアルの 18-keymaptool.md が、ここに入れるファイルを指している。
 $docsStaging = Join-Path $stagingRoot "docs"
 if (Test-Path -LiteralPath $docsStaging) { Remove-Item -LiteralPath $docsStaging -Recurse -Force }
 New-Item -ItemType Directory -Path $docsStaging -Force | Out-Null

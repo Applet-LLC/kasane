@@ -1,4 +1,4 @@
-# 20. Third-Party Notices
+# 21. Third-Party Notices
 
 kasane includes things that come from software and data by other authors. Which ones are used, and under which licenses, is summarized in `THIRD-PARTY-NOTICES.txt`, directly under the installation folder. The full text of each license is in the `third-party` folder of the installation folder. When you click a link, it opens in the Windows default app.
 

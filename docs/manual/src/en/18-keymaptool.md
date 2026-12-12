@@ -1,4 +1,4 @@
-# 17. KeymapTool and Samples
+# 18. KeymapTool and Samples
 
 KeymapTool (`KeymapTool.exe`) is a tool for configuring the keyboard from the command line. You can do calibration, writing a keymap, and switching ON and OFF from the console. If you work on screen, start reading from [5. Editor Basics](05-editor-basics.html).
 

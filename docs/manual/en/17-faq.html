@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>17. FAQ - kasane Help</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="layout">
+<nav class="toc" aria-label="Chapters">
+<a class="brand" href="index.html">kasane Help</a>
+<ol>
+<li><a href="index.html">Introduction</a></li>
+<li><a href="01-install.html">1. Installation</a></li>
+<li><a href="02-uninstall.html">2. Uninstallation</a></li>
+<li><a href="03-license.html">3. License Activation</a></li>
+<li><a href="04-tray.html">4. Tray</a></li>
+<li><a href="05-editor-basics.html">5. Editor Basics</a></li>
+<li><a href="06-calibration.html">6. Calibration</a></li>
+<li><a href="07-emergency.html">7. Emergency Release</a></li>
+<li><a href="08-key-assign.html">8. Assigning Keys</a></li>
+<li><a href="09-advanced.html">9. Macros, Combos, Tap Dances and Key Overrides</a></li>
+<li><a href="10-ime-nicola.html">10. IME Linking and NICOLA</a></li>
+<li><a href="11-helper-apprules.html">11. Helper Actions and Per-App Layers</a></li>
+<li><a href="12-recipes.html">12. Key Remapping Examples</a></li>
+<li><a href="13-settings.html">13. Settings Dialog</a></li>
+<li><a href="14-import-export.html">14. Export and Import</a></li>
+<li><a href="15-backup-migrate.html">15. Backup and Migration</a></li>
+<li><a href="16-reference.html">16. Troubleshooting and Known Limitations</a></li>
+<li class="current"><a href="17-faq.html" aria-current="page">17. FAQ</a></li>
+<li><a href="18-keymaptool.html">18. KeymapTool and Samples</a></li>
+<li><a href="19-readme.html">19. README and Background</a></li>
+<li><a href="20-terms.html">20. Terms of Use</a></li>
+<li><a href="21-third-party.html">21. Third-Party Notices</a></li>
+</ol>
+
+</nav>
+<main id="content" tabindex="-1">
+<div class="pagehead">kasane 1.04 2026-12-07&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../ja/17-faq.html" lang="ja" hreflang="ja">日本語</a></div>
+<h1 id="faq">17. FAQ</h1>
+<nav class="pagetoc" id="pagetoc" aria-label="On this page"><p class="pagetoc-title">On this page</p>
+<ul>
+<li><a href="#ll-hook">How is kasane different from remapping tools that use a low-level keyboard hook?</a><ul><li><a href="#key-combinations-reserved-by-windows">Key combinations reserved by Windows</a></li><li><a href="#the-sign-in-screen-the-lock-screen-and-uac-prompts">The sign-in screen, the lock screen, and UAC prompts</a></li><li><a href="#windows-running-as-administrator">Windows running as administrator</a></li><li><a href="#apps-that-ignore-keys-put-in-by-programs">Apps that ignore keys put in by programs</a></li><li><a href="#different-remaps-for-each-keyboard">Different remaps for each keyboard</a></li><li><a href="#keys-that-are-hard-to-handle-with-a-hook">Keys that are hard to handle with a hook</a></li><li><a href="#what-kasane-cannot-do-either">What kasane cannot do either</a></li></ul></li>
+</ul></nav>
+
+<p><a id="ll-hook"></a></p>
+<h2 id="how-is-kasane-different-from-remapping-tools-that-use-a-low-level-keyboard-hook">How is kasane different from remapping tools that use a low-level keyboard hook?</h2>
+<p>Many key remapping tools use the Windows low-level keyboard hook (<code>WH_KEYBOARD_LL</code>). The hook runs after Windows has received the key input, inside the desktop of the signed-in user. The tool cancels the key that was pressed and puts in a replacement key with <code>SendInput</code>.</p>
+<p>kasane rewrites the scan codes that come from the keyboard in a keyboard driver (a filter driver below the keyboard class driver). Because it rewrites them before Windows receives them, Windows sees the keys that kasane sends as input from a real keyboard.</p>
+<p>Because of this difference, kasane can do the following remaps, which a low-level keyboard hook cannot.</p>
+<h3 id="key-combinations-reserved-by-windows">Key combinations reserved by Windows</h3>
+<ul>
+<li>A hook can neither block nor produce Ctrl+Alt+Del (the security screen). With kasane, you can, for example, turn Delete into another key so that pressing the physical Ctrl+Alt+Del keys does not bring up the security screen. You can also do the reverse and send Ctrl+Alt+Del from a single key.</li>
+<li>Win+L (lock) is not blocked even if a hook cancels Win. If kasane turns Win into another key, Win+L never happens in the first place.</li>
+<li>The same applies to other operations that Windows watches for by itself, such as Sticky Keys (press Shift five times), Filter Keys (hold the right Shift for 8 seconds), and high contrast (Left Alt+Left Shift+PrintScreen).</li>
+</ul>
+<p>If you turn these keys into other keys, you lose those operations. kasane asks for confirmation before applying (&quot;Warnings for reserved keys&quot; in <a href="08-key-assign.html#reserved-keys">8. Assigning Keys</a>).</p>
+<h3 id="the-sign-in-screen-the-lock-screen-and-uac-prompts">The sign-in screen, the lock screen, and UAC prompts</h3>
+<ul>
+<li>A hook does not reach a separate desktop (the secure desktop), such as the one for UAC prompts. kasane's remapping works there too.</li>
+<li>On the sign-in screen and the lock screen, you can type your password with Dvorak or with &quot;CapsLock as Ctrl&quot; still in effect. A hook-based tool does not run until you have signed in.</li>
+<li>The driver remembers the settings you applied to the keyboard, so remapping works right after startup, before the tray starts.</li>
+</ul>
+<p>However, with the default settings, remapping goes OFF on sign-out, on shutdown, and when the screen is locked. To remap on the sign-in screen and the lock screen as well, turn OFF <strong>Remap only while the tray is running</strong> in &quot;General&quot; of the settings dialog (&quot;Remapping linked to the tray&quot; in <a href="04-tray.html">4. Tray</a>).</p>
+<h3 id="windows-running-as-administrator">Windows running as administrator</h3>
+<p>Keys that a hook-based tool running with normal rights puts in with <code>SendInput</code> are stopped by UIPI (the Windows mechanism that protects windows with higher rights) and do not reach windows running as administrator. kasane's output is treated as input from the keyboard, so it reaches windows regardless of their rights.</p>
+<h3 id="apps-that-ignore-keys-put-in-by-programs">Apps that ignore keys put in by programs</h3>
+<p>Keys put in with <code>SendInput</code> carry a mark (<code>LLKHF_INJECTED</code>) that says a program put them in. Apps can look at this mark and ignore those keys. Anti-cheat systems in games, some remote-control software, and some virtual machine software may do this. kasane's output does not carry this mark.</p>
+<h3 id="different-remaps-for-each-keyboard">Different remaps for each keyboard</h3>
+<p>A hook cannot tell which keyboard the input came from. kasane attaches its driver to each keyboard, so each keyboard can have different settings.</p>
+<ul>
+<li>Change only the built-in keyboard of a laptop, and leave an external keyboard as it is</li>
+<li>Turn every key of a numeric keypad or a macro pad into a shortcut</li>
+<li>Stop the other keyboards while you use a specific keyboard (&quot;Priority keyboard&quot; in <a href="13-settings.html#priority">13. Settings Dialog</a>)</li>
+</ul>
+<p>You can also use the same settings on several keyboards (&quot;Sharing scope&quot; in <a href="13-settings.html#scope">13. Settings Dialog</a>).</p>
+<h3 id="keys-that-are-hard-to-handle-with-a-hook">Keys that are hard to handle with a hook</h3>
+<p>Seen through a hook, the right Shift appears as an extended key and is hard to tell apart from the left one, and keys such as Hankaku/Zenkaku, Katakana/Hiragana, and Eisu may not deliver their release, so they look as if they are held down. kasane's &quot;Input check&quot; in calibration also uses a hook when it is not running as administrator, and we have seen these problems on real hardware with it (<a href="06-calibration.html">6. Calibration</a>).</p>
+<p>So if you make these keys work only while held (as modifiers or layer keys), a hook-based tool is unreliable. kasane receives the press and release of each scan code as they are, so an assignment such as &quot;layer 1 while Muhenkan is held&quot; (Layer-Tap in <a href="08-key-assign.html#mod-tap">8. Assigning Keys</a>) works reliably.</p>
+<h3 id="what-kasane-cannot-do-either">What kasane cannot do either</h3>
+<ul>
+<li>On many keyboards, the Fn key is handled inside the keyboard (on a laptop, by its embedded controller) and never reaches Windows. kasane cannot change it either.</li>
+<li>BIOS and UEFI setup screens, and the BitLocker PIN entry before startup, come before Windows starts, so the driver is not running yet. Remapping does not work there.</li>
+</ul>
+
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
+
+<div class="pager"><a href="16-reference.html">← 16. Troubleshooting and Known Limitations</a><a href="18-keymaptool.html">18. KeymapTool and Samples →</a></div>
+</main>
+</div>
+</body>
+</html>

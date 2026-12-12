@@ -109,8 +109,8 @@ public static class HelpTopics
         [Import] = new("14-import-export.html", "import"),
         [NodokaImport] = new("14-import-export.html", "nodoka"),
         [Reset] = new("14-import-export.html", "reset"),
-        [Terms] = new("19-terms.html", null),
-        [ThirdParty] = new("20-third-party.html", null),
+        [Terms] = new("20-terms.html", null),
+        [ThirdParty] = new("21-third-party.html", null),
     };
 
     /// <summary>画面の名前の節（知らない名前なら、エディタの節）。</summary>

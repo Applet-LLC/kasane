@@ -70,7 +70,7 @@ Gumroad にログインできない、登録したメールアドレスを変え
 | `DriverManager.exe` | `install keyboard`, `uninstall keyboard`, `check-pending` | ドライバの導入、削除、削除待ちの確認。管理者権限が必要 |
 | `KeymapTool.exe` | `--apply-simple` ほか | コマンド版の設定ツール |
 
-コマンドで設定する方法は、[17. KeymapTool とサンプル](17-keymaptool.html)にあります。
+コマンドで設定する方法は、[18. KeymapTool とサンプル](18-keymaptool.html)にあります。
 
 ## ログとファイル
 

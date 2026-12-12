@@ -70,7 +70,7 @@ You do not use these in normal operation. They are for being called from the ins
 | `DriverManager.exe` | `install keyboard`, `uninstall keyboard`, `check-pending` | Installs and removes the driver, and checks for a pending removal. Administrator rights are required |
 | `KeymapTool.exe` | `--apply-simple` and others | The command-line configuration tool |
 
-How to configure from commands is in [17. KeymapTool and Samples](17-keymaptool.html).
+How to configure from commands is in [18. KeymapTool and Samples](18-keymaptool.html).
 
 ## Logs and files
 

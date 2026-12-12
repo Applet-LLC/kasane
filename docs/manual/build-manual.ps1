@@ -44,10 +44,11 @@ $chapters = @(
     @{ Name = '14-import-export';     Title = '14. エクスポート／インポート';               En = '14. Export and Import' }
     @{ Name = '15-backup-migrate';    Title = '15. バックアップと移行';                     En = '15. Backup and Migration' }
     @{ Name = '16-reference';         Title = '16. トラブル対応、既知の制限など';           En = '16. Troubleshooting and Known Limitations' }
-    @{ Name = '17-keymaptool';        Title = '17. KeymapTool とサンプル';                  En = '17. KeymapTool and Samples' }
-    @{ Name = '18-readme';            Title = '18. README、来歴';                           En = '18. README and Background' }
-    @{ Name = '19-terms';             Title = '19. 使用許諾';                               En = '19. Terms of Use' }
-    @{ Name = '20-third-party';       Title = '20. サードパーティノーティス';              En = '20. Third-Party Notices' }
+    @{ Name = '17-faq';               Title = '17. よくある質問';                           En = '17. FAQ' }
+    @{ Name = '18-keymaptool';        Title = '18. KeymapTool とサンプル';                  En = '18. KeymapTool and Samples' }
+    @{ Name = '19-readme';            Title = '19. README、来歴';                           En = '19. README and Background' }
+    @{ Name = '20-terms';             Title = '20. 使用許諾';                               En = '20. Terms of Use' }
+    @{ Name = '21-third-party';       Title = '21. サードパーティノーティス';              En = '21. Third-Party Notices' }
 )
 foreach ($c in $chapters) {
     $c.Display = if ($isEnglish) { $c.En } else { $c.Title }

@@ -33,7 +33,7 @@ This help walks through every feature, from installation to uninstallation, with
 | License manager (License Manager) | kasane-license | `kasane-license.exe` (`license-gui` folder) |
 | License service | kasaneLicenseSvc (display name: kasane License Service) | `kasane-license-svc.exe` (`license-svc` folder). License records are in `%ProgramData%\kbdlayer-license` |
 | Driver management tool | DriverManager | `DriverManager.exe` (directly under the installation folder) |
-| Command-line configuration tool | KeymapTool | `KeymapTool.exe` (directly under the installation folder). See [17. KeymapTool and Samples](17-keymaptool.html) |
+| Command-line configuration tool | KeymapTool | `KeymapTool.exe` (directly under the installation folder). See [18. KeymapTool and Samples](18-keymaptool.html) |
 | Installer | Install-kasane | `Install-kasane.exe`, `KasaneSetup-ja-JP.msi`, `KasaneSetup-en-US.msi` |
 | Help | | `manual\en\index.html` (directly under the installation folder; opened from **Help** in the editor and **Help** in the tray menu) |
 | Settings folder | | `%LOCALAPPDATA%\applet\kasane` (can be changed with the `KASANE` environment variable) |
@@ -62,11 +62,12 @@ This help walks through every feature, from installation to uninstallation, with
 | Use a different key layout for each app, or pause kasane only while a game runs | [11. Helper Actions and Per-App Layers](11-helper-apprules.html) |
 | Change the colors or the display language | [13. Settings Dialog](13-settings.html) |
 | Back up settings, or move them to another PC | [14. Export and Import](14-import-export.html), [15. Backup and Migration](15-backup-migrate.html) |
-| Configure from the command line, or use the sample keymaps | [17. KeymapTool and Samples](17-keymaptool.html) |
+| Configure from the command line, or use the sample keymaps | [18. KeymapTool and Samples](18-keymaptool.html) |
 | Use nodoka settings | [14. Export and Import](14-import-export.html) |
 | Something does not work, or you want to see the logs | [16. Troubleshooting and Known Limitations](16-reference.html) |
-| See what changed since 1.00 | [18. README and Background](18-readme.html) |
-| Check the terms of use and the licenses of bundled software | [19. Terms of Use](19-terms.html), [20. Third-Party Notices](20-third-party.html) |
+| See how kasane differs from other remapping tools | [17. FAQ](17-faq.html) |
+| See what changed since 1.00 | [19. README and Background](19-readme.html) |
+| Check the terms of use and the licenses of bundled software | [20. Terms of Use](20-terms.html), [21. Third-Party Notices](21-third-party.html) |
 
 ## Chapter guide
 
@@ -88,7 +89,8 @@ This help walks through every feature, from installation to uninstallation, with
 | [14. Export and Import](14-import-export.html) | Exporting and importing settings, importing nodoka settings |
 | [15. Backup and Migration](15-backup-migrate.html) | Where settings are kept, moving to another PC |
 | [16. Troubleshooting and Known Limitations](16-reference.html) | Troubleshooting, known limitations, command line, environment variables, logs |
-| [17. KeymapTool and Samples](17-keymaptool.html) | Configuring from the command line, sample keymaps, how keyboard IDs are calculated |
-| [18. README and Background](18-readme.html) | The README in the installation folder, and the changes in each version |
-| [19. Terms of Use](19-terms.html) | The license agreement in the installation folder |
-| [20. Third-Party Notices](20-third-party.html) | Licenses of the bundled software |
+| [17. FAQ](17-faq.html) | How kasane differs from remapping tools that use a low-level keyboard hook |
+| [18. KeymapTool and Samples](18-keymaptool.html) | Configuring from the command line, sample keymaps, how keyboard IDs are calculated |
+| [19. README and Background](19-readme.html) | The README in the installation folder, and the changes in each version |
+| [20. Terms of Use](20-terms.html) | The license agreement in the installation folder |
+| [21. Third-Party Notices](21-third-party.html) | Licenses of the bundled software |

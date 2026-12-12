@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>17. よくある質問 - かさね ヘルプ</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#content">本文へ移動</a>
+<div class="layout">
+<nav class="toc" aria-label="章の一覧">
+<a class="brand" href="index.html">かさね ヘルプ</a>
+<ol>
+<li><a href="index.html">はじめに</a></li>
+<li><a href="01-install.html">1. インストール</a></li>
+<li><a href="02-uninstall.html">2. アンインストール</a></li>
+<li><a href="03-license.html">3. ライセンスの認証</a></li>
+<li><a href="04-tray.html">4. トレイ</a></li>
+<li><a href="05-editor-basics.html">5. エディタの基本画面</a></li>
+<li><a href="06-calibration.html">6. キャリブレーション</a></li>
+<li><a href="07-emergency.html">7. 緊急解除</a></li>
+<li><a href="08-key-assign.html">8. キーの割り当て</a></li>
+<li><a href="09-advanced.html">9. マクロ・コンボ・タップダンス・キー置換</a></li>
+<li><a href="10-ime-nicola.html">10. IME連動とNICOLA</a></li>
+<li><a href="11-helper-apprules.html">11. ヘルパー動作とアプリ別レイヤー</a></li>
+<li><a href="12-recipes.html">12. キーリマップ設定の例</a></li>
+<li><a href="13-settings.html">13. 設定ダイアログ</a></li>
+<li><a href="14-import-export.html">14. エクスポート／インポート</a></li>
+<li><a href="15-backup-migrate.html">15. バックアップと移行</a></li>
+<li><a href="16-reference.html">16. トラブル対応、既知の制限など</a></li>
+<li class="current"><a href="17-faq.html" aria-current="page">17. よくある質問</a></li>
+<li><a href="18-keymaptool.html">18. KeymapTool とサンプル</a></li>
+<li><a href="19-readme.html">19. README、来歴</a></li>
+<li><a href="20-terms.html">20. 使用許諾</a></li>
+<li><a href="21-third-party.html">21. サードパーティノーティス</a></li>
+</ol>
+
+</nav>
+<main id="content" tabindex="-1">
+<div class="pagehead">かさね1.04 2026-12-07&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../en/17-faq.html" lang="en" hreflang="en">English</a></div>
+<h1 id="section">17. よくある質問</h1>
+<nav class="pagetoc" id="pagetoc" aria-label="この章の内容"><p class="pagetoc-title">この章の内容</p>
+<ul>
+<li><a href="#ll-hook">低レベルキーフックを使うリマップツールと、何が違いますか</a><ul><li><a href="#windows">Windows が予約しているキーの組み合わせ</a></li><li><a href="#uac">サインイン画面、ロック画面、UAC の確認画面</a></li><li><a href="#section-2">管理者として動くウィンドウ</a></li><li><a href="#section-3">入れ直したキーを無視するアプリ</a></li><li><a href="#section-4">キーボードごとに違うリマップ</a></li><li><a href="#section-5">フックでは扱いにくいキー</a></li><li><a href="#section-6">かさねでもできないこと</a></li></ul></li>
+</ul></nav>
+
+<p><a id="ll-hook"></a></p>
+<h2 id="section-1">低レベルキーフックを使うリマップツールと、何が違いますか</h2>
+<p>キーリマップのツールの多くは、Windows の低レベルキーボードフック（<code>WH_KEYBOARD_LL</code>）を使います。フックは、Windows がキー入力を受け取ったあとに、サインインしたユーザーのデスクトップの中で動きます。押されたキーを取り消し、代わりのキーを <code>SendInput</code> で入れ直す仕組みです。</p>
+<p>かさねは、キーボードのドライバ（キーボードクラスドライバの下に入るフィルタドライバ）で、キーボードから届いたスキャンコードを書き換えます。Windows が受け取る前に書き換えるので、Windows からは、かさねが出したキーも実際のキーボードの入力に見えます。</p>
+<p>この違いで、次のようなリマップは、低レベルキーフックではできませんが、かさねではできます。</p>
+<h3 id="windows">Windows が予約しているキーの組み合わせ</h3>
+<ul>
+<li>Ctrl+Alt+Del（セキュリティ画面）は、フックでは止めることも作ることもできません。かさねなら、例えば Delete を別のキーにして、物理キーの Ctrl+Alt+Del でセキュリティ画面が出ないようにできます。逆に、1 つのキーで Ctrl+Alt+Del を出すこともできます。</li>
+<li>Win+L（ロック）は、フックで Win を取り消しても止まりません。かさねで Win を別のキーにすれば、Win+L はそもそも起きません。</li>
+<li>固定キー（Shift を 5 回）、フィルターキー（右 Shift を 8 秒）、ハイコントラスト（左 Alt+左 Shift+PrintScreen）のように、Windows が自分で見ている操作も同じです。</li>
+</ul>
+<p>これらのキーを別のキーにすると、その操作が使えなくなります。かさねは、適用の前に確認を出します（<a href="08-key-assign.html#reserved-keys">8. キーの割り当て</a>の「予約されたキーの警告」）。</p>
+<h3 id="uac">サインイン画面、ロック画面、UAC の確認画面</h3>
+<ul>
+<li>UAC の確認画面のような、別のデスクトップ（セキュアデスクトップ）には、フックは届きません。かさねのリマップは、ここでも効きます。</li>
+<li>サインイン画面とロック画面でも、Dvorak 配列や「CapsLock を Ctrl に」のまま、パスワードを入力できます。フックのツールは、サインインしたあとでないと動きません。</li>
+<li>ドライバは、キーボードに適用した設定を覚えているので、起動した直後でトレイがまだ動いていない間もリマップが効きます。</li>
+</ul>
+<p>ただし、既定の設定では、サインアウト、シャットダウン、画面のロックのときにリマップを OFF にします。サインイン画面とロック画面でもリマップしたいときは、設定ダイアログの「全般」にある <strong>トレイが動いている間だけリマップする</strong> を OFF にしてください（<a href="04-tray.html">4. トレイ</a>の「トレイと連動したリマップ」）。</p>
+<h3 id="section-2">管理者として動くウィンドウ</h3>
+<p>通常の権限で動くフックのツールが <code>SendInput</code> で入れたキーは、UIPI（権限の高いウィンドウを守る Windows の仕組み）に止められ、管理者として動くウィンドウには届きません。かさねの出力はキーボードからの入力として扱われるので、ウィンドウの権限に関係なく届きます。</p>
+<h3 id="section-3">入れ直したキーを無視するアプリ</h3>
+<p><code>SendInput</code> で入れたキーには、「プログラムが入れた入力」という印（<code>LLKHF_INJECTED</code>）が付きます。アプリはこの印を見て、そのキーを無視できます。ゲームのチート対策や、一部のリモート操作のソフト、仮想マシンのソフトが、そうしていることがあります。かさねの出力には、この印が付きません。</p>
+<h3 id="section-4">キーボードごとに違うリマップ</h3>
+<p>フックには、どのキーボードから来た入力かが分かりません。かさねは、キーボードごとにドライバが付くので、キーボードごとに違う設定にできます。</p>
+<ul>
+<li>ノートパソコンの内蔵キーボードだけを変え、外付けのキーボードはそのままにする</li>
+<li>テンキーやマクロパッドのキーを、すべてショートカットに変える</li>
+<li>特定のキーボードを使っている間、ほかのキーボードを止める（<a href="13-settings.html#priority">13. 設定ダイアログ</a>の「優先キーボード」）</li>
+</ul>
+<p>複数のキーボードで同じ設定を使うこともできます（<a href="13-settings.html#scope">13. 設定ダイアログ</a>の「共有範囲」）。</p>
+<h3 id="section-5">フックでは扱いにくいキー</h3>
+<p>フックで見ると、右 Shift が拡張キーとして見えて左右を区別しにくい、半角/全角、カタカナひらがな、英数などのキーで解放が届かず押したままに見える、といったことが起きます。かさねのキャリブレーションの「入力確認」も、管理者でないときはフックで確認するので、実機でこれらを確かめています（<a href="06-calibration.html">6. キャリブレーション</a>）。</p>
+<p>そのため、これらのキーを、押している間だけ働くキー（修飾キーやレイヤーキー）にすると、フックのツールでは安定しません。かさねは、スキャンコードの押下と解放をそのまま受け取るので、例えば「無変換を押している間はレイヤー 1」のような割り当て（<a href="08-key-assign.html#mod-tap">8. キーの割り当て</a>の Layer-Tap）も安定して動きます。</p>
+<h3 id="section-6">かさねでもできないこと</h3>
+<ul>
+<li>Fn キーは、多くのキーボードで、キーボードの中（ノートパソコンでは組み込みのコントローラー）で処理されていて、Windows に届きません。かさねでも変えられません。</li>
+<li>BIOS や UEFI の設定画面、BitLocker の起動前の PIN の入力は、Windows が起動する前なので、ドライバはまだ動いていません。ここでは、リマップは効きません。</li>
+</ul>
+
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
+
+<div class="pager"><a href="16-reference.html">← 16. トラブル対応、既知の制限など</a><a href="18-keymaptool.html">18. KeymapTool とサンプル →</a></div>
+</main>
+</div>
+</body>
+</html>
