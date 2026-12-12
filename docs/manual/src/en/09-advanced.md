@@ -130,7 +130,15 @@ With **Key overrides...**, you replace a combination of modifiers and a key with
 | Make Shift+BS into Delete | Modifiers `MOD_LSFT`, key `KC_BSPACE`, replace with `KC_DELETE` | Shift+BS becomes Delete |
 | Use a keyboard with US legends on Windows set to JIS | Modifiers `MOD_LSFT`, key `KC_2`, replace with `KC_LBRC` | Shift+2 gives @ |
 
-- **Key** is compared using the key that comes out after layer switching. If you empty all three boxes, that number becomes unused.
+### The order in which a key override applies
+
+A key override applies after key assignment. First, the assignment of the active layer is applied to the key you pressed, and the output key is decided. Next, that output key, together with the modifiers you are holding, is compared with the key override definitions. If one matches, its replacement is sent.
+
+So in the **Key** field of a key override, you write not the physical key, but the key that comes out after assignment. For example, when `LALT(KC_ZKHK)` is assigned to Caps Lock, to override Shift+Caps Lock you write `KC_ZKHK`, not `KC_CAPSLOCK`, in the **Key** field (see Example 6 in [12. Recipes](../ja/12-recipes.html#recipe6)).
+
+Because the comparison happens after assignment, the original physical key is not distinguished. A different physical key that produces the same output key will match the same key override. This is where it differs from a combo, which works on physical keys.
+
+- If you empty all three boxes, that number becomes unused.
 - While the replacement is in effect, the condition's modifiers are temporarily released. If you write something like `LSFT(KC_X)` as the replacement, that modifier is applied.
 - You can also specify `MACRO(n)` as the replacement. It runs the macro once when the key is pressed (only when the macro feature is ON). If you check **Repeat the macro while the key is held**, it repeats with each auto-repeat.
 - As the replacement, you can also specify layer actions (`OSL(n)`, `TG(n)`, `TO(n)`, `DF(n)`), helper actions (`HLP(n)`), and mark mode (`MARK(on)`, `MARK(off)`, `MARK(toggle)`). No key is sent, and it is handled the same as when you put the same action in a key assignment. The condition's modifiers are not released. Example: if you make Ctrl+X into `OSL(1)`, only the next one key you press uses the assignment of layer 1.

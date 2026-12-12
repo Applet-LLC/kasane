@@ -45,7 +45,7 @@
 <li><a href="#macro">Macros</a><ul><li><a href="#putting-in-macron">Putting in MACRO(n)</a></li></ul></li>
 <li><a href="#combo">Combos</a></li>
 <li><a href="#tapdance">Tap dances</a></li>
-<li><a href="#key-override">Key overrides</a><ul><li><a href="#limiting-the-layers-where-an-override-works">Limiting the layers where an override works</a></li><li><a href="#example-switch-sheets-only-in-excel-with-ctrll-and-ctrl">Example: switch sheets only in Excel, with Ctrl+L and Ctrl+;</a></li></ul></li>
+<li><a href="#key-override">Key overrides</a><ul><li><a href="#the-order-in-which-a-key-override-applies">The order in which a key override applies</a></li><li><a href="#limiting-the-layers-where-an-override-works">Limiting the layers where an override works</a></li><li><a href="#example-switch-sheets-only-in-excel-with-ctrll-and-ctrl">Example: switch sheets only in Excel, with Ctrl+L and Ctrl+;</a></li></ul></li>
 </ul></nav>
 
 <p>With <strong>Macros...</strong>, <strong>Combos...</strong>, <strong>Tap dances...</strong>, and <strong>Key overrides...</strong> at the bottom of the editor window, you make more complex actions. These four kinds of actions are processed by the driver, so they work even when the tray is not running.</p>
@@ -242,8 +242,12 @@
 </tr>
 </tbody>
 </table></div>
+<h3 id="the-order-in-which-a-key-override-applies">The order in which a key override applies</h3>
+<p>A key override applies after key assignment. First, the assignment of the active layer is applied to the key you pressed, and the output key is decided. Next, that output key, together with the modifiers you are holding, is compared with the key override definitions. If one matches, its replacement is sent.</p>
+<p>So in the <strong>Key</strong> field of a key override, you write not the physical key, but the key that comes out after assignment. For example, when <code>LALT(KC_ZKHK)</code> is assigned to Caps Lock, to override Shift+Caps Lock you write <code>KC_ZKHK</code>, not <code>KC_CAPSLOCK</code>, in the <strong>Key</strong> field (see Example 6 in <a href="../ja/12-recipes.html#recipe6">12. Recipes</a>).</p>
+<p>Because the comparison happens after assignment, the original physical key is not distinguished. A different physical key that produces the same output key will match the same key override. This is where it differs from a combo, which works on physical keys.</p>
 <ul>
-<li><strong>Key</strong> is compared using the key that comes out after layer switching. If you empty all three boxes, that number becomes unused.</li>
+<li>If you empty all three boxes, that number becomes unused.</li>
 <li>While the replacement is in effect, the condition's modifiers are temporarily released. If you write something like <code>LSFT(KC_X)</code> as the replacement, that modifier is applied.</li>
 <li>You can also specify <code>MACRO(n)</code> as the replacement. It runs the macro once when the key is pressed (only when the macro feature is ON). If you check <strong>Repeat the macro while the key is held</strong>, it repeats with each auto-repeat.</li>
 <li>As the replacement, you can also specify layer actions (<code>OSL(n)</code>, <code>TG(n)</code>, <code>TO(n)</code>, <code>DF(n)</code>), helper actions (<code>HLP(n)</code>), and mark mode (<code>MARK(on)</code>, <code>MARK(off)</code>, <code>MARK(toggle)</code>). No key is sent, and it is handled the same as when you put the same action in a key assignment. The condition's modifiers are not released. Example: if you make Ctrl+X into <code>OSL(1)</code>, only the next one key you press uses the assignment of layer 1.</li>
