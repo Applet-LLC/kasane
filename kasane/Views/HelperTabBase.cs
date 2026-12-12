@@ -35,7 +35,7 @@ internal abstract class HelperTabBase
         System.Windows.Automation.AutomationProperties.SetName(_deviceRadio, Loc.T("対象: このキーボード", "Target: This keyboard"));
         System.Windows.Automation.AutomationProperties.SetName(_globalRadio, Loc.T("対象: 全キーボード共通", "Target: All keyboards (shared)"));
         var scopeBar = new WrapPanel();
-        scopeBar.Children.Add(new TextBlock { Text = Loc.T("対象:", "Target:"), Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center });
+        scopeBar.Children.Add(new TextBlock { Text = Loc.T("対象", "Target"), Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center });
         scopeBar.Children.Add(_deviceRadio);
         scopeBar.Children.Add(_globalRadio);
         Stack.Children.Add(scopeBar);

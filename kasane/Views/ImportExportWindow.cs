@@ -271,9 +271,9 @@ public sealed class ImportExportWindow : Window
         p.Children.Add(new TextBlock { Text = Loc.T("形式", "Format"), FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 2) });
         p.Children.Add(_exFormatKasane);
         p.Children.Add(_exFormatKeymapTool);
+        p.Children.Add(_exFormatNodoka);
         p.Children.Add(_exFormatKanata);
         p.Children.Add(_exFormatKarabiner);
-        p.Children.Add(_exFormatNodoka);
         p.Children.Add(new TextBlock { Text = Loc.T("含める項目", "Include"), FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 0) });
         p.Children.Add(_exHelper);
         p.Children.Add(_exMeasured);
@@ -624,7 +624,7 @@ public sealed class ImportExportWindow : Window
         var p = new StackPanel { Margin = new Thickness(10) };
         // 読み込むものはラジオボタンで選び、「開く」で読み込みを始める（エクスポートの形式の選び方と揃える。2026-12-12）。
         // ファイルを選ぶ画面や変換の画面が開くものには、名前の最後に「...」を付ける。Emacs の設定例は、画面を開かずに同梱のファイルを読む。
-        p.Children.Add(new TextBlock { Text = Loc.T("読み込むもの:", "Import from:"), FontWeight = FontWeights.SemiBold });
+        p.Children.Add(new TextBlock { Text = Loc.T("形式", "Format"), FontWeight = FontWeights.SemiBold });
         foreach (var r in new[] { _imSrcKasane, _imSrcNodoka, _imSrcKanata, _imSrcKarabiner, _imSrcEmacs })
             p.Children.Add(r);
         var open = new Button { Name = "ImportOpenButton", Content = Loc.T("開く", "Open"), MinWidth = 90, Margin = new Thickness(0, 6, 0, 0) };
@@ -635,7 +635,7 @@ public sealed class ImportExportWindow : Window
         p.Children.Add(pickRow);
         p.Children.Add(_imSummary);
 
-        _imSourceRow.Children.Add(new TextBlock { Text = Loc.T("読み込むキーボード:", "Keyboard to import:"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) });
+        _imSourceRow.Children.Add(new TextBlock { Text = Loc.T("読み込むキーボード", "Keyboard to import"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) });
         _imSourceRow.Children.Add(_imSource);
         _imSource.SelectionChanged += (_, _) => UpdateOptionAvailability();
         p.Children.Add(_imSourceRow);
@@ -644,7 +644,7 @@ public sealed class ImportExportWindow : Window
         foreach (var c in new[] { _imLayers, _imMacros, _imCombos, _imTapDances, _imKeyOverrides, _imTiming, _imFeatures, _imNicola, _imHelper, _imMeasured, _imRecovery })
             _imOptions.Children.Add(c);
         _imMeasured.IsChecked = false;
-        p.Children.Add(new TextBlock { Text = Loc.T("読み込む項目:", "Items to import:"), FontWeight = FontWeights.SemiBold });
+        p.Children.Add(new TextBlock { Text = Loc.T("読み込む項目", "Items to import"), FontWeight = FontWeights.SemiBold });
         p.Children.Add(_imOptions);
 
         _imModeRow.Children.Add(_imReplace);
@@ -652,7 +652,7 @@ public sealed class ImportExportWindow : Window
         p.Children.Add(_imModeRow);
 
         var offsetRow = new StackPanel { Orientation = Orientation.Horizontal };
-        offsetRow.Children.Add(new TextBlock { Text = Loc.T("読み込み先の先頭レイヤー:", "First layer to import into:"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) });
+        offsetRow.Children.Add(new TextBlock { Text = Loc.T("読み込み先の先頭レイヤー", "First layer to import into"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) });
         offsetRow.Children.Add(_imLayerOffset);
         _imOffsetPanel.Children.Add(offsetRow);
         _imPassThrough.Margin = new Thickness(0, 4, 0, 0);
@@ -672,7 +672,7 @@ public sealed class ImportExportWindow : Window
         // （先に選んでも置き換わる。2026-11-08、利用者の指摘）。
         SetImportChoicesEnabled(false);
 
-        _imLayerRow.Children.Add(new TextBlock { Text = Loc.T("行き先:", "Destination:"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) });
+        _imLayerRow.Children.Add(new TextBlock { Text = Loc.T("行き先", "Destination"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) });
         _imLayerRow.Children.Add(_imLayerTarget);
         p.Children.Add(_imLayerRow);
 

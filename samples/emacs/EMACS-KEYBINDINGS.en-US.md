@@ -137,7 +137,7 @@ If you see the message that the driver does not recognize the keyboard with that
 
 ### From the editor
 
-In the **Import** tab of **Export / Import...**, choose **Emacs example** under **Import from** and press **Open** (this loads `samples\emacs\emacs.kasane.json` bundled with the installation. If you use a downloaded file, choose **kasane settings file...**, press **Open**, and choose `emacs.kasane.json`). Choose the three items "Layers", "Macros", and "Key overrides", and choose **Replace** as the mode. Check the keyboard's assignments, import, and press **Apply to keyboard (ON)**. This way the settings remain in `project.json`, so you can edit them on the screen.
+In the **Import** tab of **Export / Import...**, choose **Emacs example** under **Format** and press **Open** (this loads `samples\emacs\emacs.kasane.json` bundled with the installation. If you use a downloaded file, choose **kasane settings file...**, press **Open**, and choose `emacs.kasane.json`). Choose the three items "Layers", "Macros", and "Key overrides", and choose **Replace** as the mode. Check the keyboard's assignments, import, and press **Apply to keyboard (ON)**. This way the settings remain in `project.json`, so you can edit them on the screen.
 
 ## Notes
 

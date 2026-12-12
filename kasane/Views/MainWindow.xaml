@@ -29,7 +29,7 @@
 
         <!-- キーボード（デバイス）とレイアウトの選択 -->
         <WrapPanel DockPanel.Dock="Top" Margin="8,8,8,4">
-            <TextBlock x:Name="TxtKeyboardLabel" Text="キーボード:" VerticalAlignment="Center" Margin="0,0,4,0" />
+            <TextBlock x:Name="TxtKeyboardLabel" Text="キーボード" VerticalAlignment="Center" Margin="0,0,4,0" />
             <ComboBox x:Name="CmbDevice" AutomationProperties.LabeledBy="{Binding ElementName=TxtKeyboardLabel}" MinWidth="320" Width="620" DisplayMemberPath="DisplayName"
                       SelectionChanged="CmbDevice_SelectionChanged"
                       ToolTip="UniqId・付けた名前・Windows 上の名前・ハードウェア ID の順です" />
@@ -39,7 +39,7 @@
                     ToolTip="キーを1つ押して、どのキーボードかを選びます" />
             <Button x:Name="BtnRefreshDevices" Padding="6,3" Content="一覧を更新" Click="BtnRefreshDevices_Click"
                     ToolTip="キーボードの一覧を読み直します" />
-            <TextBlock x:Name="TxtLayoutLabel" Text="レイアウト:" VerticalAlignment="Center" Margin="20,0,4,0" />
+            <TextBlock x:Name="TxtLayoutLabel" Text="レイアウト" VerticalAlignment="Center" Margin="20,0,4,0" />
             <ComboBox x:Name="CmbLayout" AutomationProperties.LabeledBy="{Binding ElementName=TxtLayoutLabel}" Width="110" SelectionChanged="CmbLayout_SelectionChanged" />
             <Button x:Name="BtnAddKle" Padding="6,3" Content="KLEから追加..." Click="BtnLoadKle_Click"
                     ToolTip="keyboard-layout-editor.com の配列(JSON)を取り込みます" />
@@ -47,7 +47,7 @@
 
         <!-- レイヤー選択 -->
         <WrapPanel DockPanel.Dock="Top" Margin="8,0,8,4">
-            <TextBlock x:Name="TxtLayerLabel" Text="レイヤー:" VerticalAlignment="Center" Margin="0,0,4,0" />
+            <TextBlock x:Name="TxtLayerLabel" Text="レイヤー" VerticalAlignment="Center" Margin="0,0,4,0" />
             <ListBox x:Name="LstLayers" AutomationProperties.LabeledBy="{Binding ElementName=TxtLayerLabel}" SelectionChanged="LstLayers_SelectionChanged" BorderThickness="0">
                 <ListBox.ItemsPanel>
                     <ItemsPanelTemplate>

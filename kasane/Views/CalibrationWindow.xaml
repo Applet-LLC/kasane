@@ -7,7 +7,7 @@
         Initialized="Window_Initialized" Activated="Window_Activated" Deactivated="Window_Deactivated" Closed="Window_Closed">
     <DockPanel Margin="10">
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
-            <TextBlock x:Name="TxtModeLabel" Text="モード:" VerticalAlignment="Center" Margin="0,0,10,0" FontWeight="SemiBold" />
+            <TextBlock x:Name="TxtModeLabel" Text="モード" VerticalAlignment="Center" Margin="0,0,10,0" FontWeight="SemiBold" />
             <RadioButton x:Name="ModeInputCheck" GroupName="CalibrationMode" Content="入力確認" IsChecked="True"
                          VerticalAlignment="Center" Margin="0,0,18,0" Checked="Mode_Checked"
                          ToolTip="キーを押して、キャリブレーションが要るかを確かめます" />

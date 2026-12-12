@@ -34,10 +34,10 @@ internal sealed class ImeLayerTab : HelperTabBase
             _layers[i].Click += (_, _) => Apply();
             wrap.Children.Add(_layers[i]);
         }
-        Stack.Children.Add(new TextBlock { Text = Loc.T("有効にするレイヤー:", "Layers to enable:"), Margin = new Thickness(0, 6, 0, 2) });
+        Stack.Children.Add(new TextBlock { Text = Loc.T("有効にするレイヤー", "Layers to enable"), Margin = new Thickness(0, 6, 0, 2) });
         Stack.Children.Add(wrap);
 
-        Stack.Children.Add(new TextBlock { Text = Loc.T("有効にする条件:", "Enable when:"), Margin = new Thickness(0, 8, 0, 2) });
+        Stack.Children.Add(new TextBlock { Text = Loc.T("有効にする条件", "Enable when"), Margin = new Thickness(0, 8, 0, 2) });
         Stack.Children.Add(_modeOn);
         Stack.Children.Add(_modeKana);
         Stack.Children.Add(Buttons(_clear));

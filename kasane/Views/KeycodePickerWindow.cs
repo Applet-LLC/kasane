@@ -61,7 +61,7 @@ public sealed class KeycodePickerWindow : Window
         buttons.Children.Add(new Button { Name = "PickerCancel", Content = onAdd == null ? Loc.T("キャンセル", "Cancel") : Loc.T("閉じる", "Close"), IsCancel = true, MinWidth = 80 });
         DockPanel.SetDock(buttons, Dock.Right);
         bottom.Children.Add(buttons);
-        var tokenLabel = new TextBlock { Text = Loc.T("選んだキー:", "Selected key:"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
+        var tokenLabel = new TextBlock { Text = Loc.T("選んだキー", "Selected key"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
         DockPanel.SetDock(tokenLabel, Dock.Left);
         bottom.Children.Add(tokenLabel);
         _token.Margin = new Thickness(0, 0, 8, 0);
@@ -83,7 +83,7 @@ public sealed class KeycodePickerWindow : Window
                 mods.Children.Add(cb);
             }
             var modBox = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
-            modBox.Children.Add(new TextBlock { Text = Loc.T("修飾キー:", "Modifiers:"), Margin = new Thickness(0, 0, 0, 4),
+            modBox.Children.Add(new TextBlock { Text = Loc.T("修飾キー", "Modifiers"), Margin = new Thickness(0, 0, 0, 4),
                                                ToolTip = Loc.T("チェックすると、Ctrl+C のようなショートカットにします", "When checked, the key becomes a shortcut such as Ctrl+C") });
             modBox.Children.Add(mods);
             DockPanel.SetDock(modBox, Dock.Bottom);

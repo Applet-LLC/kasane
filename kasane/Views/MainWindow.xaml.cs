@@ -170,7 +170,7 @@ public partial class MainWindow : Window
     private void BtnRenameKeyboard_Click(object sender, RoutedEventArgs e)
     {
         if (_project == null || SelectedDevice is not { UniqId: not 0 } device) return;
-        var dlg = new TextPromptWindow(Loc.T("キーボードの名前", "Keyboard name"), Loc.T("このキーボードの名前:", "Name for this keyboard:"), _project.KeyboardName ?? "", "KeyboardNameBox") { Owner = this };
+        var dlg = new TextPromptWindow(Loc.T("キーボードの名前", "Keyboard name"), Loc.T("このキーボードの名前", "Name for this keyboard"), _project.KeyboardName ?? "", "KeyboardNameBox") { Owner = this };
         if (dlg.ShowDialog() != true) return;
         string name = dlg.Value.Trim();
         _project.KeyboardName = name.Length == 0 ? null : name;
@@ -517,13 +517,13 @@ public partial class MainWindow : Window
         if (reserved.Count > 0)
         {
             markText = "⚠" + markText;
-            tip += "\n" + Loc.T("⚠ 予約キーを付け替えています。使えなくなる操作:", "⚠ A reserved key is reassigned. Operations that stop working:") + "\n" + ReservedShortcuts.Describe(reserved);
+            tip += "\n" + Loc.T("⚠ 予約キーを付け替えています。使えなくなる操作", "⚠ A reserved key is reassigned. Operations that stop working") + "\n" + ReservedShortcuts.Describe(reserved);
         }
 
         // スクリーンリーダー用: 名前に現在の割り当てを含め、説明にマーク・透過・スキャンコードを、状態に「未適用」を入れる。
         string assigned = isTransparent ? Loc.T("透過(下のレイヤーの割り当て)", "transparent (uses the layer below)") : KeycodeCatalog.ShortName(token);
         string spoken = $"{slot.Description}: {assigned}";
-        string help = tip.Contains('\n') ? tip[(tip.IndexOf('\n') + 1)..].Replace('\n', ' ').Replace("⚠", Loc.T("警告:", "Warning:")).Replace("・", "") : "";
+        string help = tip.Contains('\n') ? tip[(tip.IndexOf('\n') + 1)..].Replace('\n', ' ').Replace("⚠", Loc.T("警告", "Warning")).Replace("・", "") : "";
         string? status = _client != null && SelectedDevice is { UniqId: not 0 } dv && _unapplied.Contains(dv.UniqId) ? Loc.T("未適用", "Not applied") : null;
         return new KeyVisual(main, bg, border, thickness, tip, fg, markText, spoken, help, status);
     }
@@ -1036,7 +1036,7 @@ public partial class MainWindow : Window
     {
         if (_project == null || BlockedBySharedView()) return;
         int layer = _layer;
-        var dlg = new TextPromptWindow(Loc.T($"レイヤー{layer}の名前", $"Layer {layer} name"), Loc.T($"レイヤー{layer}の名前(空にすると、名前を消します):", $"Name for layer {layer} (leave empty to remove the name):"),
+        var dlg = new TextPromptWindow(Loc.T($"レイヤー{layer}の名前", $"Layer {layer} name"), Loc.T($"レイヤー{layer}の名前(空にすると、名前を消します)", $"Name for layer {layer} (leave empty to remove the name)"),
             ProjectService.LayerName(_project, layer) ?? "", "LayerNameBox") { Owner = this };
         if (dlg.ShowDialog() != true) return;
         ProjectService.SetLayerName(_project, layer, dlg.Value);

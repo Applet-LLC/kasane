@@ -59,7 +59,7 @@ public sealed class AppRuleEditorWindow : Window
         panel.Children.Add(new GroupBox { Header = Loc.T("条件", "Conditions"), Content = _matchPanel, Margin = new Thickness(0, 8, 0, 0), Padding = new Thickness(8) });
 
         var actionPanel = new StackPanel();
-        actionPanel.Children.Add(new TextBlock { Text = Loc.T("有効にするアプリ管理レイヤー:", "App-managed layers to turn on:"), Margin = new Thickness(0, 0, 0, 4),
+        actionPanel.Children.Add(new TextBlock { Text = Loc.T("有効にするアプリ管理レイヤー", "App-managed layers to turn on"), Margin = new Thickness(0, 0, 0, 4),
             ToolTip = Loc.T("複数選べます。キーボード側のレイヤーとは OR で重なります", "You can choose several. They combine with the keyboard's own layers by OR") });
         var wrap = new WrapPanel();
         for (int i = 0; i < KbdLayerLayers; i++)

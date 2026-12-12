@@ -1035,8 +1035,8 @@ public sealed class SettingsDialog : Window
 
         var variableBox = new TextBox { Name = "DataDirVariable", Text = variable, IsReadOnly = true, Margin = new Thickness(0, 0, 0, 4) };
         var effectiveBox = new TextBox { Name = "DataDirEffective", Text = effective, IsReadOnly = true, Margin = new Thickness(0, 0, 0, 4) };
-        var variableLabel = new TextBlock { Text = Loc.T("環境変数 KASANE の値:", "Value of the KASANE environment variable:") };
-        var effectiveLabel = new TextBlock { Text = Loc.T("いま使っている保存先:", "Folder in use:") };
+        var variableLabel = new TextBlock { Text = Loc.T("環境変数 KASANE の値", "Value of the KASANE environment variable") };
+        var effectiveLabel = new TextBlock { Text = Loc.T("いま使っている保存先", "Folder in use") };
         panel.Children.Add(variableLabel);
         panel.Children.Add(variableBox);
         panel.Children.Add(effectiveLabel);

@@ -9,7 +9,7 @@ public partial class CalibrationWindow
     // コンストラクターが後から設定する文言（ツールチップなど）は、それがそのまま優先される）。
     private void Window_Initialized(object? sender, EventArgs e)
     {
-        TxtModeLabel.Text = Loc.T("モード:", "Mode:");
+        TxtModeLabel.Text = Loc.T("モード", "Mode");
         ModeInputCheck.Content = Loc.T("入力確認", "Input check");
         ModeInputCheck.ToolTip = Loc.T("キーを押して、キャリブレーションが要るかを確かめます", "Press keys to check whether calibration is needed");
         ModeSingleKey.Content = Loc.T("個別キー", "Single key");

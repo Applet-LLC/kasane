@@ -63,8 +63,8 @@ public sealed class ExternalImportWindow : Window
         var pathLabel = new TextBlock
         {
             Text = format == ExternalFormat.Kanata
-                ? Loc.T("設定ファイル(.kbd):", "Settings file (.kbd):")
-                : Loc.T("設定ファイル(karabiner.json、または complex_modifications のルールファイル):", "Settings file (karabiner.json, or a complex_modifications rule file):"),
+                ? Loc.T("設定ファイル(.kbd)", "Settings file (.kbd)")
+                : Loc.T("設定ファイル(karabiner.json、または complex_modifications のルールファイル)", "Settings file (karabiner.json, or a complex_modifications rule file)"),
         };
         A11y.BindLabel(pathLabel, _path);
         top.Children.Add(pathLabel);
@@ -77,11 +77,11 @@ public sealed class ExternalImportWindow : Window
 
         if (format == ExternalFormat.Karabiner)
         {
-            var profileLabel = new TextBlock { Text = Loc.T("プロファイル(karabiner.json のとき):", "Profile (for karabiner.json):") };
+            var profileLabel = new TextBlock { Text = Loc.T("プロファイル(karabiner.json のとき)", "Profile (for karabiner.json)") };
             A11y.BindLabel(profileLabel, _profiles);
             _karabinerPanel.Children.Add(profileLabel);
             _karabinerPanel.Children.Add(_profiles);
-            _karabinerPanel.Children.Add(new TextBlock { Text = Loc.T("Mac の修飾キーの読み替え:", "How to map the Mac modifier keys:"), Margin = new Thickness(0, 8, 0, 0) });
+            _karabinerPanel.Children.Add(new TextBlock { Text = Loc.T("Mac の修飾キーの読み替え", "How to map the Mac modifier keys"), Margin = new Thickness(0, 8, 0, 0) });
             _karabinerPanel.Children.Add(_cmdWin);
             _karabinerPanel.Children.Add(_cmdCtrl);
             top.Children.Add(_karabinerPanel);

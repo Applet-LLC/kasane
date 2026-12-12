@@ -46,14 +46,6 @@ When you choose **This keyboard** as the scope, you can choose **JSON for Keymap
 
 Macros, combos, tap dances, and key overrides are not included (set them separately with `--set-macro` and the like of `KeymapTool`). For backups and for handing settings to another PC, use the default `*.kasane.json`.
 
-### Kanata and Karabiner-Elements formats
-
-When the scope is **This keyboard**, you can also choose **Kanata settings (*.kbd)** and **Karabiner-Elements rules (*.json)** as the format. **Export...** opens a conversion window. Check the list of items that could not be exported or were approximated, and the content to be written, then press **Save...**. For how things are converted, see [Importing Kanata and Karabiner-Elements settings](#kanata-karabiner).
-
-- Kanata: only keys assigned on some layer are listed in `defsrc`, and `process-unmapped-keys yes` is added. Complex actions are collected in `defalias`.
-- Karabiner-Elements: a complex_modifications rule file is created. Put it in `~/.config/karabiner/assets/complex_modifications/` on the Mac, and enable it from **Complex Modifications** → **Add predefined rule** in Karabiner-Elements. The Mac's current settings (`karabiner.json`) are not changed. Choose how to map the modifier keys (Win → command, or Ctrl → command) in the conversion window.
-- In the Kanata and Karabiner-Elements formats, helper actions (`HLP`), marks, per-app layer rules, the IME link, and NICOLA cannot be exported. In the Kanata format, the items that could not be exported are left as comments at the top of the file.
-
 ### Nodoka format
 
 When you choose **Nodoka settings (*.nodoka)** as the format, a Nodoka (nodoka4) settings file is created. In the conversion window, check the items that could not be exported or were approximated, then press **Save...**. The file is saved as UTF-8 with a BOM.
@@ -65,6 +57,14 @@ When you choose **Nodoka settings (*.nodoka)** as the format, a Nodoka (nodoka4)
 - Layers that no MO, LT, TG, or OSL calls, TO, DF, marks, NICOLA, the IME link, and matching by program name cannot be exported. Items that could not be exported are left as comments at the top of the file.
 - If you import the exported file back into kasane, the layer numbers may change. The contents are the same.
 
+### Kanata and Karabiner-Elements formats
+
+When the scope is **This keyboard**, you can also choose **Kanata settings (*.kbd)** and **Karabiner-Elements rules (*.json)** as the format. **Export...** opens a conversion window. Check the list of items that could not be exported or were approximated, and the content to be written, then press **Save...**. For how things are converted, see [Importing Kanata and Karabiner-Elements settings](#kanata-karabiner).
+
+- Kanata: only keys assigned on some layer are listed in `defsrc`, and `process-unmapped-keys yes` is added. Complex actions are collected in `defalias`.
+- Karabiner-Elements: a complex_modifications rule file is created. Put it in `~/.config/karabiner/assets/complex_modifications/` on the Mac, and enable it from **Complex Modifications** → **Add predefined rule** in Karabiner-Elements. The Mac's current settings (`karabiner.json`) are not changed. Choose how to map the modifier keys (Win → command, or Ctrl → command) in the conversion window.
+- In the Kanata and Karabiner-Elements formats, helper actions (`HLP`), marks, per-app layer rules, the IME link, and NICOLA cannot be exported. In the Kanata format, the items that could not be exported are left as comments at the top of the file.
+
 <a id="import"></a>
 ## Import
 
@@ -72,7 +72,7 @@ This reads in a file you exported.
 
 ![Import](../img/ja/impexp-import.png)
 
-1. In the **Import** tab, choose **kasane settings file...** under **Import from**, press **Open**, and choose the file.
+1. In the **Import** tab, choose **kasane settings file...** under **Format**, press **Open**, and choose the file.
 2. Choose the **Items to import** (layers, macros, combos, and so on). The items and the import mode cannot be chosen until the file has been loaded, because the items you can choose depend on the contents of the file. Measured scan codes can be imported only when the layout is the same. When the file contains recovery settings, you can also choose **Recovery settings**. The emergency release, i8042prt, the priority keyboard, and the sharing scope are imported only when it is opened as administrator. The sharing scope is imported only for connected keyboards with the same UniqId. Layouts are not overwritten if a file with the same name exists.
 3. Match the keyboards in the file to the connected keyboards. They are matched automatically. If they do not match, choose on the screen ([15. Backup and Migration](15-backup-migrate.html)).
 4. Choose the import mode, **Replace** or **Add**.
@@ -128,7 +128,7 @@ For a per-keyboard file, you can choose the **First layer to import into**. The 
 
 ### Importing the Emacs example
 
-In the **Import** tab, choose **Emacs example** under **Import from** and press **Open**, and the Emacs-style key operation example bundled with the installation (`samples\emacs\emacs.kasane.json`) is loaded (the same folder also has <a href="../../samples/emacs/EMACS-KEYBINDINGS.en-US.html" target="_blank" rel="noopener">EMACS-KEYBINDINGS.en-US.html</a>, which explains how to use it; click it to open it in a new window). Choose the three items "Layers", "Macros", and "Key overrides", set the mode to **Replace**, check the contents, and press **Import**. Then press **Apply to keyboard (ON)**.
+In the **Import** tab, choose **Emacs example** under **Format** and press **Open**, and the Emacs-style key operation example bundled with the installation (`samples\emacs\emacs.kasane.json`) is loaded (the same folder also has <a href="../../samples/emacs/EMACS-KEYBINDINGS.en-US.html" target="_blank" rel="noopener">EMACS-KEYBINDINGS.en-US.html</a>, which explains how to use it; click it to open it in a new window). Choose the three items "Layers", "Macros", and "Key overrides", set the mode to **Replace**, check the contents, and press **Import**. Then press **Apply to keyboard (ON)**.
 
 <a id="nodoka"></a>
 ## Importing nodoka settings
@@ -137,7 +137,7 @@ You can convert a nodoka (nodoka4) settings file (`.nodoka`) into kasane setting
 
 ![Importing nodoka settings](../img/ja/nodoka-import.png)
 
-1. In the **Import** tab, choose **Nodoka settings...** under **Import from** and press **Open**.
+1. In the **Import** tab, choose **Nodoka settings...** under **Format** and press **Open**.
 2. Choose from the list of nodoka settings (★ marks the one in use now), or specify a `.nodoka` file with **Choose File...**. The symbol that corresponds to nodoka's `-D` (such as `USE109`) is entered when you choose from the list. You may also edit it.
 3. Press **Convert**. The result is divided into "converted", "approximated", and "cannot convert", each shown with `file name:line`. You can switch with **Show**.
 4. When you press **Import this**, you return to the import window. As with other imports, you choose the items and the destination and import. For nodoka settings, **Add** is the default. If you choose Replace, items that nodoka does not have are also removed.
@@ -200,7 +200,7 @@ You can convert the settings of other key remappers into kasane settings and imp
 
 Because they work differently, features that kasane does not have cannot be imported. As with nodoka, check the conversion results before importing.
 
-1. In the **Import** tab, choose **Kanata settings...** or **Karabiner-Elements settings...** under **Import from** and press **Open**.
+1. In the **Import** tab, choose **Kanata settings...** or **Karabiner-Elements settings...** under **Format** and press **Open**.
 2. Choose the settings file with **Browse...**. For Karabiner-Elements, choose the **Profile** (for `karabiner.json`; the default is the selected one) and **How to map the Mac modifier keys**.
    - command → Win, control → Ctrl: as the keys are named (the default).
    - command → Ctrl, control → Win: swapped. Choose this to use the Mac's Cmd+C as Ctrl+C on Windows.

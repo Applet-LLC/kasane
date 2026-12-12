@@ -74,7 +74,7 @@ public sealed class ExternalExportWindow : Window
         });
         if (format == ExternalFormat.Karabiner)
         {
-            top.Children.Add(new TextBlock { Text = Loc.T("修飾キーの読み替え:", "How to map the modifier keys:"), Margin = new Thickness(0, 8, 0, 0) });
+            top.Children.Add(new TextBlock { Text = Loc.T("修飾キーの読み替え", "How to map the modifier keys"), Margin = new Thickness(0, 8, 0, 0) });
             top.Children.Add(_cmdWin);
             top.Children.Add(_cmdCtrl);
             _cmdWin.Checked += (_, _) => Run();

@@ -24,7 +24,7 @@ public sealed class ConversionReportView : DockPanel
         _list = new ListBox { Name = namePrefix + "Lines", FontFamily = new FontFamily("Consolas"), MinHeight = 200 };
 
         var filterRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 4) };
-        var filterLabel = new TextBlock { Text = Loc.T("表示:", "Show:"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
+        var filterLabel = new TextBlock { Text = Loc.T("表示", "Show"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
         A11y.BindLabel(filterLabel, _filter);
         filterRow.Children.Add(filterLabel);
         foreach (var item in new[] { Loc.T("すべて", "All"), Loc.T("変換できないもの", "Not converted"), Loc.T("近似したもの", "Approximated"), Loc.T("変換できたもの", "Converted"), Loc.T("情報", "Info") }) _filter.Items.Add(item);

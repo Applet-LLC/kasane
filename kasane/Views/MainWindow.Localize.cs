@@ -20,7 +20,7 @@ public partial class MainWindow
         SharedMainBanner.ToolTip = Loc.T("共有している設定は、メインのキーボードで変えます。ほかのキーボードでは、メインの設定を表示します",
                                          "Shared settings are changed on the main keyboard. Other keyboards show the main keyboard's settings.");
 
-        TxtKeyboardLabel.Text = Loc.T("キーボード:", "Keyboard:");
+        TxtKeyboardLabel.Text = Loc.T("キーボード", "Keyboard");
         CmbDevice.ToolTip = Loc.T("UniqId・付けた名前・Windows 上の名前・ハードウェア ID の順です", "UniqId, your name, Windows name, then hardware ID");
         BtnRenameKeyboard.Content = AccessKeys.Label(Loc.T("名前を付ける...", "Rename..."), 'N');
         BtnRenameKeyboard.ToolTip = Loc.T("このキーボードの表示名を付けます", "Gives this keyboard a display name");
@@ -32,11 +32,11 @@ public partial class MainWindow
         BtnLegend.Content = AccessKeys.Label(Loc.T("凡例", "Legend"), 'G');
         BtnLegend.ToolTip = Loc.T("キーボード図の色と印の意味", "What the colors and marks in the keyboard view mean");
         BtnRefreshDevices.ToolTip = Loc.T("キーボードの一覧を読み直します", "Reloads the keyboard list");
-        TxtLayoutLabel.Text = Loc.T("レイアウト:", "Layout:");
+        TxtLayoutLabel.Text = Loc.T("レイアウト", "Layout");
         BtnAddKle.Content = AccessKeys.Label(Loc.T("KLEから追加...", "Add from KLE..."), 'K');
         BtnAddKle.ToolTip = Loc.T("keyboard-layout-editor.com の配列(JSON)を取り込みます", "Imports a layout (JSON) from keyboard-layout-editor.com");
 
-        TxtLayerLabel.Text = Loc.T("レイヤー:", "Layer:");
+        TxtLayerLabel.Text = Loc.T("レイヤー", "Layer");
         BtnAddLayer.Content = Loc.T("＋ 追加", "+ Add");
         LstLayers.ToolTip = Loc.T("Ctrl+PageUp / PageDown で前後のレイヤーへ。F6 で領域を移動", "Ctrl+PageUp / PageDown for the previous / next layer. F6 to move between areas");
         BtnRemoveLayer.Content = Loc.T("− 最後を削除", "\u2212 Remove last");

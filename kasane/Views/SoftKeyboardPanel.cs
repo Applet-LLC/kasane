@@ -48,7 +48,7 @@ public sealed class SoftKeyboardPanel : StackPanel
             current = _layoutFiles.Count - 1;
         }
         var header = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 6) };
-        var layoutLabel = new TextBlock { Text = Loc.T("配列:", "Layout:"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
+        var layoutLabel = new TextBlock { Text = Loc.T("配列", "Layout"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
         header.Children.Add(layoutLabel);
         System.Windows.Automation.AutomationProperties.SetLabeledBy(_layoutCombo, layoutLabel);
         header.Children.Add(_layoutCombo);

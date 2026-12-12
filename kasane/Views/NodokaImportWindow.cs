@@ -51,7 +51,7 @@ public sealed class NodokaImportWindow : Window
 
         var top = new StackPanel();
         // 画面の説明は、マニュアル（14 章「のどかの設定を取り込む」）に置く。「?」と F1 で開く（2026-11-08）。
-        var profilesLabel = new TextBlock { Text = Loc.T("のどかの設定一覧:", "Nodoka settings list:") };
+        var profilesLabel = new TextBlock { Text = Loc.T("のどかの設定一覧", "Nodoka settings list") };
         A11y.BindLabel(profilesLabel, _profiles);
         top.Children.Add(profilesLabel);
         top.Children.Add(_profiles);
@@ -61,13 +61,13 @@ public sealed class NodokaImportWindow : Window
         var pick = new Button { Name = "NodokaPickButton", Content = Loc.T("ファイルを選ぶ...", "Browse..."), MinWidth = 120, Margin = new Thickness(8, 4, 0, 0) };
         pick.Click += (_, _) => PickFile();
         pathRow.Children.Add(pick);
-        var pathLabel = new TextBlock { Text = Loc.T("設定ファイル:", "Settings file:"), Margin = new Thickness(0, 8, 0, 0) };
+        var pathLabel = new TextBlock { Text = Loc.T("設定ファイル", "Settings file"), Margin = new Thickness(0, 8, 0, 0) };
         A11y.BindLabel(pathLabel, _path);
         top.Children.Add(pathLabel);
         top.Children.Add(pathRow);
 
         string symbolsTip = Loc.T("空白かカンマで区切ります。例: USE109 EMACS", "Separate with spaces or commas, e.g. USE109 EMACS");
-        var symbolsLabel = new TextBlock { Text = Loc.T("シンボル(-D):", "Symbols (-D):"), Margin = new Thickness(0, 8, 0, 0), ToolTip = symbolsTip };
+        var symbolsLabel = new TextBlock { Text = Loc.T("シンボル(-D)", "Symbols (-D)"), Margin = new Thickness(0, 8, 0, 0), ToolTip = symbolsTip };
         A11y.BindLabel(symbolsLabel, _symbols);
         top.Children.Add(symbolsLabel);
         _symbols.ToolTip = symbolsTip;

@@ -48,7 +48,7 @@ public sealed class DeleteConfirmWindow : Window
 
         if (references.Count > 0)
         {
-            stack.Children.Add(new TextBlock { Text = Loc.T($"次の {references.Count} か所で使われています:", $"It is used in {references.Count} place(s):"), Margin = new Thickness(0, 8, 0, 2) });
+            stack.Children.Add(new TextBlock { Text = Loc.T($"次の {references.Count} か所で使われています", $"It is used in {references.Count} place(s)"), Margin = new Thickness(0, 8, 0, 2) });
             var list = new ListBox { Name = "ReferenceList", MaxHeight = 180 };
             System.Windows.Automation.AutomationProperties.SetName(list, Loc.T("使われている場所", "Where it is used"));
             foreach (var r in references) list.Items.Add(r);

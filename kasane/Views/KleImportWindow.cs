@@ -81,7 +81,7 @@ public sealed class KleImportWindow : Window
         load.Click += (_, _) => LoadFromBox();
         _file.KeyDown += (_, e) => { if (e.Key == Key.Enter) LoadFromBox(); };
         var fileRow = new WrapPanel();
-        var fileLabel = new TextBlock { Text = Loc.T("ファイル:", "File:"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
+        var fileLabel = new TextBlock { Text = Loc.T("ファイル", "File"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
         A11y.BindLabel(fileLabel, _file);
         fileRow.Children.Add(fileLabel);
         fileRow.Children.Add(_file);
@@ -91,7 +91,7 @@ public sealed class KleImportWindow : Window
         _name.TextChanged += (_, _) => UpdateSave();
         var nameRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
         string nameTip = Loc.T("英数字とハイフン。レイアウトの一覧にこの名前で出ます", "Letters, digits, and hyphens. It appears under this name in the layout list");
-        var nameLabel = new TextBlock { Text = Loc.T("名前:", "Name:"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0), ToolTip = nameTip };
+        var nameLabel = new TextBlock { Text = Loc.T("名前", "Name"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0), ToolTip = nameTip };
         A11y.BindLabel(nameLabel, _name);
         nameRow.Children.Add(nameLabel);
         _name.ToolTip = nameTip;

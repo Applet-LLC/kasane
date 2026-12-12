@@ -16,7 +16,7 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <TextBlock x:Name="TxtTokenLabel" Text="キーコード:" VerticalAlignment="Center" Margin="0,0,6,0" />
+            <TextBlock x:Name="TxtTokenLabel" Text="キーコード" VerticalAlignment="Center" Margin="0,0,6,0" />
             <!-- 検証でエラーのとき、枠を赤にする（TextBox 自身の枠は、フォーカス中の色が優先されるので、外側に枠を置く） -->
             <Border x:Name="TokenFrame" Grid.Column="1" BorderThickness="2" BorderBrush="Transparent" CornerRadius="3">
                 <TextBox x:Name="TxtToken" AutomationProperties.LabeledBy="{Binding ElementName=TxtTokenLabel}" FontFamily="Consolas" FontSize="14" TextChanged="TxtToken_TextChanged" />
@@ -36,7 +36,7 @@
         <!-- 修飾キー。チェックすると、選んだキーが LCTL(KC_C) のような修飾付きキー（ショートカット）になる。
              レイヤー操作の LM でも、ここで選んだ修飾キーを使う。 -->
         <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-            <TextBlock x:Name="TxtModHint" Text="修飾キー:"
+            <TextBlock x:Name="TxtModHint" Text="修飾キー"
                        TextWrapping="Wrap" Margin="0,0,0,4" />
             <WrapPanel x:Name="ModPanel" />
         </StackPanel>

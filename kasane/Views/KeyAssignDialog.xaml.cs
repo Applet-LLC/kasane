@@ -80,12 +80,12 @@ public partial class KeyAssignDialog : Window
         _editorRequested = project != null ? editorRequested : null;
         InitializeComponent();
         Title = Loc.T("キーの割り当て", "Assign key");
-        TxtTokenLabel.Text = Loc.T("キーコード:", "Key code:");
+        TxtTokenLabel.Text = Loc.T("キーコード", "Key code");
         BtnCapture.Content = Loc.T("押して入力", "Press to enter");
         BtnCapture.ToolTip = Loc.T("次に押したキーを入れます(Esc で取消)。Win キーなどは、一覧かキーボード図から選びます",
             "Enters the next key you press (Esc cancels). Pick keys such as Win from the list or the keyboard view");
         BtnCancel.Content = Loc.T("キャンセル", "Cancel");
-        TxtModHint.Text = Loc.T("修飾キー:", "Modifiers:");
+        TxtModHint.Text = Loc.T("修飾キー", "Modifiers");
         // 説明はツールチップへ（2026-11-08、UI の見直し）。
         TxtModHint.ToolTip = ModPanel.ToolTip = Loc.T("チェックすると、選んだキーを Ctrl+C のようなショートカットにします。LM と OSM の修飾キーも、ここで選びます",
             "When checked, the selected key becomes a shortcut such as Ctrl+C. Also choose the modifiers for LM and OSM here");
@@ -249,7 +249,7 @@ public partial class KeyAssignDialog : Window
         var rows = related.Combos.Select(c => (c.Id, WithDisabled(KeyMarks.ComboText(_project!, _layout!, _slot, c), c.Disabled))).ToList();
         if (rows.Count > 0)
         {
-            panel.Children.Add(Note(Loc.T("このキーを使っているコンボ:", "Combos that use this key:"), sub: false));
+            panel.Children.Add(Note(Loc.T("このキーを使っているコンボ", "Combos that use this key"), sub: false));
             var (list, open) = RelatedList(rows, EditorTarget.Combo, "RelatedComboList", "OpenComboButton");
             panel.Children.Add(list);
             panel.Children.Add(open);
@@ -277,7 +277,7 @@ public partial class KeyAssignDialog : Window
         var rows = related.KeyOverrides.Select(k => (k.Id, WithDisabled(KeyMarks.KeyOverrideText(_project!, k), k.Disabled))).ToList();
         if (rows.Count > 0)
         {
-            panel.Children.Add(Note(Loc.T("このキーを条件にしているキー置換:", "Key overrides with this key as the condition:"), sub: false));
+            panel.Children.Add(Note(Loc.T("このキーを条件にしているキー置換", "Key overrides with this key as the condition"), sub: false));
             var (list, open) = RelatedList(rows, EditorTarget.KeyOverride, "RelatedKeyOverrideList", "OpenKeyOverrideButton");
             panel.Children.Add(list);
             panel.Children.Add(open);

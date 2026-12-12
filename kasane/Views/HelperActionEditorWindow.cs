@@ -154,10 +154,10 @@ public sealed class HelperActionEditorWindow : Window
 
         // Sequence
         // 書き方の説明は、マニュアル（11 章「手順の書き方」）へ移した。「?」と F1 で開く（2026-11-08）。
-        _sequencePanel.Children.Add(new TextBlock { Text = Loc.T("キーを押したときの手順:", "Steps when the key is pressed:"), Margin = new Thickness(0, 4, 0, 2) });
+        _sequencePanel.Children.Add(new TextBlock { Text = Loc.T("キーを押したときの手順", "Steps when the key is pressed"), Margin = new Thickness(0, 4, 0, 2) });
         _sequencePanel.Children.Add(StepInsertBar.Create(_steps));
         _sequencePanel.Children.Add(_steps);
-        _sequencePanel.Children.Add(new TextBlock { Text = Loc.T("キーを離したときの手順(任意):", "Steps when the key is released (optional):"), Margin = new Thickness(0, 8, 0, 2),
+        _sequencePanel.Children.Add(new TextBlock { Text = Loc.T("キーを離したときの手順(任意)", "Steps when the key is released (optional)"), Margin = new Thickness(0, 8, 0, 2),
             ToolTip = Loc.T("例: マウスのボタンを、キーを押している間だけ押す", "Example: hold a mouse button only while the key is held") });
         _sequencePanel.Children.Add(StepInsertBar.Create(_releaseSteps));
         _sequencePanel.Children.Add(_releaseSteps);
