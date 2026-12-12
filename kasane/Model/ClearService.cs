@@ -5,7 +5,7 @@ using Kasane.Model.Portable;
 
 namespace Kasane.Model;
 
-/// <summary>消す項目（「インポート／エクスポート」の「クリア」タブ。2026-10-21）。選んだ項目だけを初期状態に戻し、選ばなかった項目は残す。</summary>
+/// <summary>消す項目（「エクスポート／インポート」の「クリア」タブ。2026-10-21）。選んだ項目だけを初期状態に戻し、選ばなかった項目は残す。</summary>
 public sealed class ClearOptions
 {
     public bool Layers { get; set; }

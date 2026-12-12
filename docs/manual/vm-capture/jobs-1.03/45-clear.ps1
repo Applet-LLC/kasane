@@ -1,6 +1,6 @@
 ﻿. \\100.64.1.22\kasanevm\out\lib\vmlib.ps1
 # 撮影の前に、ドライバの設定も含めて、全部を初期状態にする（以前のテストの設定が残っていると、エディタを開いたときに、適用されてしまうため）。
-# インポート／エクスポート → 初期化 → すべて選ぶ → 初期化する... → 確認の OK。
+# エクスポート／インポート → 初期化 → すべて選ぶ → 初期化する... → 確認の OK。
 function Names($w) { try { $w.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.Current.Name } } catch { @() } }
 Get-Process kasane -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 1
 $p = Start-Process 'C:\Program Files\applet\kasane\keymap-gui\kasane.exe' -PassThru; $kp = $p.Id

@@ -219,7 +219,7 @@ try {
     Run-Shot 'macro-editor'       { $w = Open-Child $main 'BtnMacros';       Save-Shot $w 'macro-editor';       Close-Top $w }
     Run-Shot 'combo-editor'       { $w = Open-Child $main 'BtnCombos';       Save-Shot $w 'combo-editor';       Close-Top $w }
     Run-Shot 'tapdance-editor'    { $w = Open-Child $main 'BtnTapDances';    Save-Shot $w 'tapdance-editor';    Close-Top $w }
-    # keyoverride-editor は、レイヤーを足すので、最後（インポート／エクスポートの前）に撮る。
+    # keyoverride-editor は、レイヤーを足すので、最後（エクスポート／インポートの前）に撮る。
 
 
     # ---- キー割り当ての補足画面(08)・ヘルパー動作(11)。ドライバに触れない画面だけ ----
@@ -361,7 +361,7 @@ try {
         Invoke-Element (Find-ChildByAutomationId $w 'CancelButton'); Start-Sleep -Milliseconds 500
     }
 
-    # ---- インポート／エクスポート(13) ----
+    # ---- エクスポート／インポート(13) ----
     if (Want 'impexp-') {
         $w = Open-Child $main 'BtnImportExport'
         Shoot-Tabs $w ([ordered]@{ TabExport = 'impexp-export'; TabImport = 'impexp-import'; TabClear = 'impexp-clear' })

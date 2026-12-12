@@ -48,7 +48,7 @@ try {
     $main = Find-TopWindowByProcess $proc.Id -timeoutMs 12000
     Set-ForegroundWindowFor $main
 
-    # ---- インポート／エクスポート ----
+    # ---- エクスポート／インポート ----
     $ie = Open-Win $main "BtnImportExport"
     foreach ($tab in @("TabExport", "TabImport", "TabClear")) {
         Select-TabById $ie $tab; Start-Sleep -Milliseconds 500
