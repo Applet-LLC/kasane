@@ -73,7 +73,7 @@ public sealed class TrayContext : ApplicationContext
         });
         _helper.Notify = (text, warning) =>
         {
-            try { _ui.BeginInvoke(new Action(() => _notifyIcon?.ShowBalloonTip(3000, AppInfo.DisplayName, text, warning ? ToolTipIcon.Warning : ToolTipIcon.Info))); }
+            try { _ui.BeginInvoke(new Action(() => ShowBalloon(3000, text, warning ? ToolTipIcon.Warning : ToolTipIcon.Info))); }
             catch (InvalidOperationException) { /* 終了中 */ }
         };
 
@@ -213,7 +213,7 @@ public sealed class TrayContext : ApplicationContext
     private void CheckDataFolderAccess()
     {
         if (AdminProtection.CanWrite(HelperConfig.BaseDirectory)) return;
-        _notifyIcon.ShowBalloonTip(8000, AppInfo.DisplayName,
+        ShowBalloon(8000,
             Loc.T("設定の保存先に書き込めません。トレイのメニューの「保存先の権限を直す」で直せます。",
                   "Cannot write to the data folder. Use \"Fix data folder access\" in the tray menu."), ToolTipIcon.Warning);
         _notifyIcon.BalloonTipClicked += (_, _) => FixDataFolderAccess();
@@ -260,7 +260,7 @@ public sealed class TrayContext : ApplicationContext
     {
         bool ok = AdminProtection.CanWrite(HelperConfig.BaseDirectory);
         TrayLog.Write("ensure-data-acl: " + AdminProtection.Describe(HelperConfig.BaseDirectory));
-        if (ok) _notifyIcon.ShowBalloonTip(5000, AppInfo.DisplayName, Loc.T("保存先に書き込めるようになりました", "The data folder is now writable"), ToolTipIcon.Info);
+        if (ok) ShowBalloon(5000, Loc.T("保存先に書き込めるようになりました", "The data folder is now writable"), ToolTipIcon.Info);
         else Notify(Loc.T("保存先の権限を直せませんでした", "Could not fix access to the data folder"));
     }
 
@@ -272,10 +272,20 @@ public sealed class TrayContext : ApplicationContext
             started => StartingNotice.ShowFor(started, Loc.T($"{AppInfo.DisplayName} のエディタを準備しています…", $"Starting {AppInfo.DisplayName} editor…"))));
     }
 
-    /// <summary>失敗の理由があれば、バルーンで知らせる。</summary>
+    /// <summary>失敗の理由があれば、バルーンで知らせる（スクリーンリーダーにも伝える）。</summary>
     private void Notify(string? error)
     {
-        if (error != null) _notifyIcon.ShowBalloonTip(5000, AppInfo.DisplayName, error, ToolTipIcon.Warning);
+        if (error != null) ShowBalloon(5000, error, ToolTipIcon.Warning);
+    }
+
+    /// <summary>
+    /// 設定に関係なく出すバルーン（失敗・警告・操作の結果）。ナレーターはバルーンの内容を読み上げないので、
+    /// 同じ文言を、スクリーンリーダーへも通知する（警告は、必ず読ませる）。
+    /// </summary>
+    private void ShowBalloon(int timeoutMs, string text, ToolTipIcon icon)
+    {
+        _notifyIcon?.ShowBalloonTip(timeoutMs, AppInfo.DisplayName, text, icon);
+        TrayA11y.Announce(_ui, text, important: icon == ToolTipIcon.Warning);
     }
 
     private void TogglePause()

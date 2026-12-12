@@ -70,10 +70,11 @@ The first state right after the tray starts is not announced.
 - When the settings folder cannot be written to (when the tray starts). Click the balloon to fix the permissions
 - The result of fixing the permissions of the settings folder (it is now writable, or it could not be fixed)
 - When pausing or resuming failed
+- When the priority keyboard is switched by a helper action (turned on, turned off, or could not be done)
 
 Failures, and things you need to act on again, would be a problem to miss, so they are shown even if you turn this setting OFF.
 
-**Notifications to a screen reader (such as Narrator)** convey every one of the state changes above, whatever this setting is. Clearing the check does not stop the reading. If you do not use a screen reader, you do not need to think about this.
+**Notifications to a screen reader (such as Narrator)** convey every one of the state changes above, and everything shown whatever this setting is, regardless of this setting. Clearing the check does not stop the reading. Narrator does not read the contents of a balloon by itself, so kasane sends the same wording to the screen reader as well. Failures are always read out. If you do not use a screen reader, you do not need to think about this.
 
 Balloons may not appear depending on the Windows notification settings (Focus, and per-app notifications).
 
