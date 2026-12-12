@@ -44,16 +44,12 @@ Close the dialog with **OK** and **Cancel** at the bottom. The moment when a set
 - **Show the layer number on the tray icon**: the number of the current layer is shown at the lower right of the icon. It is not shown when only the base layer is active. It hides most of the icon, so clear the check if you do not want it.
 - **Notify state changes with a balloon**: also announces a layer change, pausing, resuming, and so on with a balloon (OFF by default). What is announced, and what is shown whatever this setting is, are written in [State notifications](#notify-balloon) below.
 
-### Keyboard view
-
-With **Display size**, you can choose the size of the keyboard diagram from 50% to 300%, in steps of 10% (100% by default). The same size is used for the key map in the main window, the keyboard diagram in key assignment, and the keyboard diagram in calibration. When you save with **OK**, it also applies at once to the main window that is open.
-
-A size you change in the main window with Ctrl+Plus, Ctrl+Minus, Ctrl+0, or Ctrl+mouse wheel is kept here too. The next time you start, it starts at the same size. If you use "Text size" in Windows, this size is multiplied by that scale.
-
 <a id="notify-balloon"></a>
 ### State notifications (balloons and screen readers)
 
-**Notify state changes with a balloon** makes the tray also announce a change of its state with a balloon (a notification) at the lower right of the screen (OFF by default).
+**Notify state changes with a balloon** makes the tray also announce a change of its state with a Windows notification (OFF by default).
+
+On Windows 10 and Windows 11, this notification appears at the lower right of the screen, looking like the notifications (toasts) of other apps. kasane uses the notification mechanism attached to the tray icon (a balloon notification), and Windows displays its contents in that look. kasane does not use its own toast notifications. This help says "balloon" to match the wording of the settings screen.
 
 **State changes announced with a balloon** (only while this setting is ON)
 
@@ -77,6 +73,12 @@ Failures, and things you need to act on again, would be a problem to miss, so th
 **Notifications to a screen reader (such as Narrator)** convey every one of the state changes above, and everything shown whatever this setting is, regardless of this setting. Clearing the check does not stop the reading. Narrator does not read the contents of a balloon by itself, so kasane sends the same wording to the screen reader as well. Failures are always read out. If you do not use a screen reader, you do not need to think about this.
 
 Balloons may not appear depending on the Windows notification settings (Focus, and per-app notifications).
+
+### Keyboard view
+
+With **Display size**, you can choose the size of the keyboard diagram from 50% to 300%, in steps of 10% (100% by default). The same size is used for the key map in the main window, the keyboard diagram in key assignment, and the keyboard diagram in calibration. When you save with **OK**, it also applies at once to the main window that is open.
+
+A size you change in the main window with Ctrl+Plus, Ctrl+Minus, Ctrl+0, or Ctrl+mouse wheel is kept here too. The next time you start, it starts at the same size. If you use "Text size" in Windows, this size is multiplied by that scale.
 
 ### Colors
 
