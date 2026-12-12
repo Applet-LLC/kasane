@@ -42,16 +42,16 @@ Close the dialog with **OK** and **Cancel** at the bottom. The moment when a set
 
 - **Remap only while the tray is running**: when ON, remapping goes OFF when the tray exits, on sign-out, on shutdown, and when the screen is locked, and goes back ON when the tray starts and when the screen is unlocked (ON by default). For details, see [4. Tray](04-tray.html).
 - **Show the layer number on the tray icon**: the number of the current layer is shown at the lower right of the icon. It is not shown when only the base layer is active. It hides most of the icon, so clear the check if you do not want it.
-- **Notify state changes with a toast**: also announces a layer change, pausing, resuming, and so on with a toast (OFF by default). What is announced, and what is shown whatever this setting is, are written in [State notifications](#notify-toast) below.
+- **Notify state changes with an app notification**: also announces a layer change, pausing, resuming, and so on with an app notification (OFF by default). What is announced, and what is shown whatever this setting is, are written in [State notifications](#notify-app) below.
 
-<a id="notify-toast"></a>
-### State notifications (toasts and screen readers)
+<a id="notify-app"></a>
+### State notifications (app notifications and screen readers)
 
-**Notify state changes with a toast** makes the tray also announce a change of its state with a toast (a Windows notification that appears at the lower right of the screen) (OFF by default).
+**Notify state changes with an app notification** makes the tray also announce a change of its state with an app notification (a Windows notification that appears at the lower right of the screen) (OFF by default).
 
-A toast is different from the balloon that appears when you hold the mouse over the tray icon (the display of the state). The balloon appears whatever this setting is ([4. Tray](04-tray.html)).
+An app notification is different from the tooltip that appears when you hold the mouse over the tray icon (the display of the state). The tooltip appears whatever this setting is ([4. Tray](04-tray.html)).
 
-**State changes announced with a toast** (only while this setting is ON)
+**State changes announced with an app notification** (only while this setting is ON)
 
 - When the layer changes ("Switched to layer 1"), and when it goes back to the base layer
 - When remapping is paused, and when it is resumed
@@ -60,19 +60,19 @@ A toast is different from the balloon that appears when you hold the mouse over 
 
 The first state right after the tray starts is not announced.
 
-**What is shown with a toast whatever this setting is**
+**What is shown with an app notification whatever this setting is**
 
 - When the editor, License Manager, or the help could not be opened
-- When the settings folder cannot be written to (when the tray starts). Click the toast to fix the permissions
+- When the settings folder cannot be written to (when the tray starts). Click the app notification to fix the permissions
 - The result of fixing the permissions of the settings folder (it is now writable, or it could not be fixed)
 - When pausing or resuming failed
 - When the priority keyboard is switched by a helper action (turned on, turned off, or could not be done)
 
 Failures, and things you need to act on again, would be a problem to miss, so they are shown even if you turn this setting OFF.
 
-**Notifications to a screen reader (such as Narrator)** convey every one of the state changes above, and everything shown whatever this setting is, regardless of this setting. Clearing the check does not stop the reading. Narrator does not read the contents of a toast by itself, so kasane sends the same wording to the screen reader as well. Failures are always read out. If you do not use a screen reader, you do not need to think about this.
+**Notifications to a screen reader (such as Narrator)** convey every one of the state changes above, and everything shown whatever this setting is, regardless of this setting. Clearing the check does not stop the reading. Narrator does not read the contents of an app notification by itself, so kasane sends the same wording to the screen reader as well. Failures are always read out. If you do not use a screen reader, you do not need to think about this.
 
-Toasts may not appear depending on the Windows notification settings (Focus, and per-app notifications).
+App notifications may not appear depending on the Windows notification settings (Focus, and per-app notifications).
 
 ### Keyboard view
 

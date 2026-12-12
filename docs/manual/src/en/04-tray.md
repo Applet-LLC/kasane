@@ -24,7 +24,7 @@ The remapping itself is done by the driver. Even when the tray is stopped, your 
 
 At the lower right of the icon, the number of the current layer is shown (1 to 9, and A to F for 10 and above). When only the base layer 0 is active, nothing is shown. If the number gets in the way, you can turn it off in "General" of the settings dialog ([13. Settings Dialog](13-settings.html)).
 
-When you hold the mouse over the icon, the state is shown in a balloon: "kasane 1.03 - Running (N)", "kasane 1.03 - Paused", or "kasane 1.03 - No keyboards are being remapped". If the tray cannot connect to the driver, that is shown. When NICOLA is set up, "NICOLA on" or "NICOLA standby (IME link)" is also shown.
+When you hold the mouse over the icon, the state is shown in a tooltip: "kasane 1.03 - Running (N)", "kasane 1.03 - Paused", or "kasane 1.03 - No keyboards are being remapped". If the tray cannot connect to the driver, that is shown. When NICOLA is set up, "NICOLA on" or "NICOLA standby (IME link)" is also shown.
 
 ## Left click
 
@@ -112,7 +112,7 @@ When the tray ends abnormally (a crash, a forced exit, a power loss, and so on),
 
 ## Status notifications
 
-The tray tells you about failures with a toast (a Windows notification that appears at the lower right of the screen). For changes of state such as a layer change, pausing, and resuming, turn **Notify state changes with a toast** in **General** of the settings ON, and they are announced with a toast too. A screen reader is told about every state change and every failure, whatever this setting is. For details, see [13. Settings Dialog](13-settings.html#notify-toast).
+The tray tells you about failures with an app notification (a Windows notification that appears at the lower right of the screen). For changes of state such as a layer change, pausing, and resuming, turn **Notify state changes with an app notification** in **General** of the settings ON, and they are announced with an app notification too. A screen reader is told about every state change and every failure, whatever this setting is. For details, see [13. Settings Dialog](13-settings.html#notify-app).
 
 ## Autostart and the two executables
 
