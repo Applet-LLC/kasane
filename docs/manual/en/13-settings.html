@@ -41,7 +41,7 @@
 <h1 id="settings-dialog">13. Settings Dialog</h1>
 <nav class="pagetoc" id="pagetoc" aria-label="On this page"><p class="pagetoc-title">On this page</p>
 <ul>
-<li><a href="#general">General</a><ul><li><a href="#tray">Tray</a></li><li><a href="#notify-balloon">State notifications (balloons and screen readers)</a></li><li><a href="#keyboard-view">Keyboard view</a></li><li><a href="#colors">Colors</a></li><li><a href="#display-language">Display language</a></li></ul></li>
+<li><a href="#general">General</a><ul><li><a href="#tray">Tray</a></li><li><a href="#notify-toast">State notifications (toasts and screen readers)</a></li><li><a href="#keyboard-view">Keyboard view</a></li><li><a href="#colors">Colors</a></li><li><a href="#display-language">Display language</a></li></ul></li>
 <li><a href="#features">Features</a></li>
 <li><a href="#timing">Timing</a></li>
 <li><a href="#priority">Priority keyboard</a><ul><li><a href="#how-to-set-it-up">How to set it up</a></li><li><a href="#notes-on-the-allowlist">Notes on the allowlist</a></li><li><a href="#relation-to-the-emergency-release">Relation to the emergency release</a></li><li><a href="#priority-export">Export and import</a></li></ul></li>
@@ -181,13 +181,13 @@
 <ul>
 <li><strong>Remap only while the tray is running</strong>: when ON, remapping goes OFF when the tray exits, on sign-out, on shutdown, and when the screen is locked, and goes back ON when the tray starts and when the screen is unlocked (ON by default). For details, see <a href="04-tray.html">4. Tray</a>.</li>
 <li><strong>Show the layer number on the tray icon</strong>: the number of the current layer is shown at the lower right of the icon. It is not shown when only the base layer is active. It hides most of the icon, so clear the check if you do not want it.</li>
-<li><strong>Notify state changes with a balloon</strong>: also announces a layer change, pausing, resuming, and so on with a balloon (OFF by default). What is announced, and what is shown whatever this setting is, are written in <a href="#notify-balloon">State notifications</a> below.</li>
+<li><strong>Notify state changes with a toast</strong>: also announces a layer change, pausing, resuming, and so on with a toast (OFF by default). What is announced, and what is shown whatever this setting is, are written in <a href="#notify-toast">State notifications</a> below.</li>
 </ul>
-<p><a id="notify-balloon"></a></p>
-<h3 id="state-notifications-balloons-and-screen-readers">State notifications (balloons and screen readers)</h3>
-<p><strong>Notify state changes with a balloon</strong> makes the tray also announce a change of its state with a Windows notification (OFF by default).</p>
-<p>On Windows 10 and Windows 11, this notification appears at the lower right of the screen, looking like the notifications (toasts) of other apps. kasane uses the notification mechanism attached to the tray icon (a balloon notification), and Windows displays its contents in that look. kasane does not use its own toast notifications. This help says &quot;balloon&quot; to match the wording of the settings screen.</p>
-<p><strong>State changes announced with a balloon</strong> (only while this setting is ON)</p>
+<p><a id="notify-toast"></a></p>
+<h3 id="state-notifications-toasts-and-screen-readers">State notifications (toasts and screen readers)</h3>
+<p><strong>Notify state changes with a toast</strong> makes the tray also announce a change of its state with a toast (a Windows notification that appears at the lower right of the screen) (OFF by default).</p>
+<p>A toast is different from the balloon that appears when you hold the mouse over the tray icon (the display of the state). The balloon appears whatever this setting is (<a href="04-tray.html">4. Tray</a>).</p>
+<p><strong>State changes announced with a toast</strong> (only while this setting is ON)</p>
 <ul>
 <li>When the layer changes (&quot;Switched to layer 1&quot;), and when it goes back to the base layer</li>
 <li>When remapping is paused, and when it is resumed</li>
@@ -195,17 +195,17 @@
 <li>When no keyboards are being remapped any more (remapping stopped, for example by an emergency release)</li>
 </ul>
 <p>The first state right after the tray starts is not announced.</p>
-<p><strong>What is shown with a balloon whatever this setting is</strong></p>
+<p><strong>What is shown with a toast whatever this setting is</strong></p>
 <ul>
 <li>When the editor, License Manager, or the help could not be opened</li>
-<li>When the settings folder cannot be written to (when the tray starts). Click the balloon to fix the permissions</li>
+<li>When the settings folder cannot be written to (when the tray starts). Click the toast to fix the permissions</li>
 <li>The result of fixing the permissions of the settings folder (it is now writable, or it could not be fixed)</li>
 <li>When pausing or resuming failed</li>
 <li>When the priority keyboard is switched by a helper action (turned on, turned off, or could not be done)</li>
 </ul>
 <p>Failures, and things you need to act on again, would be a problem to miss, so they are shown even if you turn this setting OFF.</p>
-<p><strong>Notifications to a screen reader (such as Narrator)</strong> convey every one of the state changes above, and everything shown whatever this setting is, regardless of this setting. Clearing the check does not stop the reading. Narrator does not read the contents of a balloon by itself, so kasane sends the same wording to the screen reader as well. Failures are always read out. If you do not use a screen reader, you do not need to think about this.</p>
-<p>Balloons may not appear depending on the Windows notification settings (Focus, and per-app notifications).</p>
+<p><strong>Notifications to a screen reader (such as Narrator)</strong> convey every one of the state changes above, and everything shown whatever this setting is, regardless of this setting. Clearing the check does not stop the reading. Narrator does not read the contents of a toast by itself, so kasane sends the same wording to the screen reader as well. Failures are always read out. If you do not use a screen reader, you do not need to think about this.</p>
+<p>Toasts may not appear depending on the Windows notification settings (Focus, and per-app notifications).</p>
 <h3 id="keyboard-view">Keyboard view</h3>
 <p>With <strong>Display size</strong>, you can choose the size of the keyboard diagram from 50% to 300%, in steps of 10% (100% by default). The same size is used for the key map in the main window, the keyboard diagram in key assignment, and the keyboard diagram in calibration. When you save with <strong>OK</strong>, it also applies at once to the main window that is open.</p>
 <p>A size you change in the main window with Ctrl+Plus, Ctrl+Minus, Ctrl+0, or Ctrl+mouse wheel is kept here too. The next time you start, it starts at the same size. If you use &quot;Text size&quot; in Windows, this size is multiplied by that scale.</p>

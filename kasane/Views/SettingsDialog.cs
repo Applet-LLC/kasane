@@ -194,9 +194,9 @@ public sealed class SettingsDialog : Window
         _notifyStateByBalloon = new CheckBox
         {
             Name = "NotifyStateByBalloonCheck",
-            Content = Loc.T("状態の変化をバルーンで通知する", "Notify state changes with a balloon"),
-            ToolTip = Loc.T("レイヤーの切り替え、一時停止・再開、リマップの停止を、通知領域のバルーンで知らせます。スクリーンリーダーには、この設定に関係なく知らせます",
-                            "Shows a balloon from the notification area when the layer changes, remapping is paused or resumed, or remapping stops. Screen readers are told regardless of this setting"),
+            Content = Loc.T("状態の変化をトーストで通知する", "Notify state changes with a toast"),
+            ToolTip = Loc.T("レイヤーの切り替え、一時停止・再開、リマップの停止を、トースト（画面の右下に出る通知）で知らせます。スクリーンリーダーには、この設定に関係なく知らせます",
+                            "Shows a toast (a notification at the lower right of the screen) when the layer changes, remapping is paused or resumed, or remapping stops. Screen readers are told regardless of this setting"),
             IsChecked = _trayConfig.NotifyStateByBalloon,
             Margin = new Thickness(0, 0, 0, 8),
         };
