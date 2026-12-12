@@ -43,7 +43,7 @@ If you only want to restore to the same keyboard on the same PC, you can also co
 
 1. On the original PC, export **Everything**.
 2. Install kasane on the new PC and connect the keyboard.
-3. In the editor, import the file with **Import / Export...**. The keyboards in the file are matched to the connected keyboards automatically. Those with the same `UniqId` are assigned first, then those with the same `HardwareId`. If they do not match, you can choose on the screen.
+3. In the editor, import the file with **Export / Import...**. The keyboards in the file are matched to the connected keyboards automatically. Those with the same `UniqId` are assigned first, then those with the same `HardwareId`. If they do not match, you can choose on the screen.
 4. When moving to a keyboard with a different layout (JIS and US, one with a numpad, and so on), assignments you did not intend may result. Check the import report.
 5. Measured values (the results of calibration) are not carried over to another device. Do the calibration again if needed.
 

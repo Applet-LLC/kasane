@@ -413,7 +413,7 @@ PowerShell -ExecutionPolicy RemoteSigned .\apply-emacs.ps1 -Id &lt;ID&gt;
 <li>USB ポートを変えたり、Bluetooth を再ペアリングしたりすると、ID が変わります。そのときは、新しい ID を指定します。</li>
 </ul>
 <h3 id="section-5">エディタから</h3>
-<p><strong>インポート／エクスポート...</strong> の <strong>インポート</strong> タブで、<strong>Emacs の設定例...</strong> を押します（インストールに同梱の <code>samples\emacs\emacs.kasane.json</code> が読み込まれます。ダウンロードしたファイルを使うときは、<strong>ファイルを選ぶ...</strong> で <code>emacs.kasane.json</code> を選びます）。読み込む項目は「レイヤー」「マクロ」「キー置換」の 3 つにし、読み込み方に <strong>置き換え</strong> を選びます。キーボードの割り当てを確認してから読み込み、<strong>キーボードに適用(ON)</strong> を押します。この方法なら、設定が <code>project.json</code> に残るので、画面で内容を直せます。</p>
+<p><strong>エクスポート／インポート...</strong> の <strong>インポート</strong> タブで、<strong>読み込むもの</strong> に <strong>Emacs の設定例</strong> を選んで <strong>開く</strong> を押します（インストールに同梱の <code>samples\emacs\emacs.kasane.json</code> が読み込まれます。ダウンロードしたファイルを使うときは、<strong>kasane の設定ファイル...</strong> を選んで <strong>開く</strong> を押し、<code>emacs.kasane.json</code> を選びます）。読み込む項目は「レイヤー」「マクロ」「キー置換」の 3 つにし、読み込み方に <strong>置き換え</strong> を選びます。キーボードの割り当てを確認してから読み込み、<strong>キーボードに適用(ON)</strong> を押します。この方法なら、設定が <code>project.json</code> に残るので、画面で内容を直せます。</p>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <h2 id="section-6">注意点</h2>
 <ul>
@@ -472,7 +472,7 @@ PowerShell -ExecutionPolicy RemoteSigned .\apply-emacs.ps1 -Id &lt;ID&gt;
 <p>キーボードの <code>helper.json</code> に、アプリ別レイヤーの規則「Emacs: Excel のシート切り替え」（<code>EXCEL.EXE</code> が前面のとき、レイヤー 3 を立てる）を、先頭に足します。ほかの規則は変えません。もう一度実行しても、規則は 1 つのままです。<code>-Remove</code> で、この規則も消えます。</p>
 <p>エディタからは、次の 2 回に分けて読み込みます。</p>
 <ol>
-<li><strong>インポート</strong> タブで <strong>ファイルを選ぶ...</strong> から <code>emacs-excel.kasane.json</code> を選び、「レイヤー」「マクロ」「キー置換」の 3 つを、<strong>置き換え</strong> で読み込みます。<strong>キーボードに適用(ON)</strong> を押します。</li>
+<li><strong>インポート</strong> タブで <strong>kasane の設定ファイル...</strong> を選んで <strong>開く</strong> を押し、<code>emacs-excel.kasane.json</code> を選んで、「レイヤー」「マクロ」「キー置換」の 3 つを、<strong>置き換え</strong> で読み込みます。<strong>キーボードに適用(ON)</strong> を押します。</li>
 <li>もう一度同じファイルを選び、「ヘルパー設定」だけを、<strong>追加</strong> で読み込みます。<strong>置き換え</strong> にすると、今の <code>helper.json</code>（ほかのアプリ別レイヤーの規則や、<code>-KillLine</code> の動作）が消えます。</li>
 </ol>
 <p>規則は、トレイの <strong>アプリ別レイヤー</strong> で、自分で作ってもかまいません（実行ファイル名 <code>EXCEL.EXE</code>、有効にするレイヤーは 3 だけ）。</p>

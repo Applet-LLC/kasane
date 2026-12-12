@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using Kasane.Export.Kanata;
 using Kasane.Export.Karabiner;
+using Kasane.Export.Nodoka;
 using Kasane.Import;
 using Kasane.Import.Karabiner;
 using Kasane.Model;
@@ -14,7 +15,7 @@ using Microsoft.Win32;
 namespace Kasane.Views;
 
 /// <summary>
-/// このキーボードの設定を、Kanata（.kbd）か Karabiner-Elements（complex_modifications のルールファイル）に書き出す。
+/// このキーボードの設定を、Kanata（.kbd）・Karabiner-Elements（complex_modifications のルールファイル）・のどか（.nodoka）に書き出す。
 /// 開くとすぐに変換して、書き出せないもの・近似したものの報告と、書き出す内容を見せる。「保存...」で、ファイルに書く。
 /// </summary>
 public sealed class ExternalExportWindow : Window
@@ -65,6 +66,9 @@ public sealed class ExternalExportWindow : Window
             Text = format == ExternalFormat.Kanata
                 ? Loc.T("Kanata の設定ファイル(.kbd)を作ります。どこかのレイヤーで割り当てのあるキーだけを defsrc に並べます。",
                         "Creates a Kanata settings file (.kbd). Only keys assigned on some layer are listed in defsrc.")
+                : format == ExternalFormat.Nodoka
+                ? Loc.T("のどか(nodoka4)の設定ファイル(.nodoka)を作ります。使うキーの定義も一緒に書くので、このファイルだけで読めます。レイヤーは、呼び方に合わせて M0〜M9・L0〜LF・keymap・window に書き分けます。",
+                        "Creates a Nodoka (nodoka4) settings file (.nodoka). The definitions of the keys it uses are included, so the file can be read on its own. Layers are written as M0 to M9, L0 to LF, keymap or window, depending on how they are called.")
                 : Loc.T("Karabiner-Elements の complex_modifications のルールファイルを作ります。Mac の ~/.config/karabiner/assets/complex_modifications/ に置き、Karabiner-Elements の「Complex Modifications」→「Add predefined rule」から有効にしてください。",
                         "Creates a Karabiner-Elements complex_modifications rule file. Put it in ~/.config/karabiner/assets/complex_modifications/ on the Mac, and enable it from \"Complex Modifications\" → \"Add predefined rule\" in Karabiner-Elements."),
         });
@@ -106,9 +110,12 @@ public sealed class ExternalExportWindow : Window
 
     private void Run()
     {
-        _conversion = _format == ExternalFormat.Kanata
-            ? KanataExporter.Export(_kb, _label)
-            : KarabinerExporter.Export(_kb, Map, _label);
+        _conversion = _format switch
+        {
+            ExternalFormat.Kanata => KanataExporter.Export(_kb, _label),
+            ExternalFormat.Nodoka => NodokaExporter.Export(_kb, _label),
+            _ => KarabinerExporter.Export(_kb, Map, _label),
+        };
         _text.Text = _conversion.Text.Replace("\n", "\r\n");
         _summary.Text = ConversionReportView.Counts(_conversion);
         _save.IsEnabled = !_conversion.HasError && _conversion.Text.Length > 0;
@@ -123,18 +130,25 @@ public sealed class ExternalExportWindow : Window
         {
             Title = Loc.T("書き出し先", "Export To"),
             InitialDirectory = DialogDefaults.DataFolder,
-            ClientGuid = DialogDefaults.ExternalExport,
-            Filter = _format == ExternalFormat.Kanata
-                ? Loc.T("Kanata の設定 (*.kbd)|*.kbd|すべてのファイル|*.*", "Kanata settings (*.kbd)|*.kbd|All files|*.*")
-                : Loc.T("Karabiner のルール (*.json)|*.json|すべてのファイル|*.*", "Karabiner rules (*.json)|*.json|All files|*.*"),
+            ClientGuid = _format == ExternalFormat.Nodoka ? DialogDefaults.NodokaExport : DialogDefaults.ExternalExport,
+            Filter = _format switch
+            {
+                ExternalFormat.Kanata => Loc.T("Kanata の設定 (*.kbd)|*.kbd|すべてのファイル|*.*", "Kanata settings (*.kbd)|*.kbd|All files|*.*"),
+                ExternalFormat.Nodoka => Loc.T("のどかの設定 (*.nodoka)|*.nodoka|すべてのファイル|*.*", "Nodoka settings (*.nodoka)|*.nodoka|All files|*.*"),
+                _ => Loc.T("Karabiner のルール (*.json)|*.json|すべてのファイル|*.*", "Karabiner rules (*.json)|*.json|All files|*.*"),
+            },
             FileName = _defaultFileName,
             OverwritePrompt = true,
         };
         if (dlg.ShowDialog(this) != true) return;
         try
         {
-            // どちらのソフトも UTF-8 で読む。BOM は付けず、改行は LF にする（どちらのソフトの設定例もこの形）。
-            File.WriteAllText(dlg.FileName, _conversion.Text, new UTF8Encoding(false));
+            // Kanata・Karabiner-Elements は UTF-8 で読む。BOM は付けず、改行は LF にする（どちらのソフトの設定例もこの形）。
+            // のどかは、BOM つき UTF-8 で書くと文字コードを間違えない。改行は、Windows のソフトなので CRLF にする。
+            if (_format == ExternalFormat.Nodoka)
+                File.WriteAllText(dlg.FileName, _conversion.Text.Replace("\n", "\r\n"), new UTF8Encoding(true));
+            else
+                File.WriteAllText(dlg.FileName, _conversion.Text, new UTF8Encoding(false));
             SavedPath = dlg.FileName;
             DialogResult = true;
         }

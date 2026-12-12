@@ -27,7 +27,7 @@
 | NICOLA の ON/OFF の場所 | `設定 (Settings) > IME 連動 (IME link)` | `"Settings..." > "IME link" tab` | 日本語が残っていた。設定はボタン `Settings...` から開くタブ |
 | ヘルパー動作の作成 | `"ヘルパー動作" (Helper actions)` in key-assignment screen | `"Helper actions"` in `"Assign key"` window | 同上。画面の題名は `Assign key` |
 | F13-F24 などのトリガー、アプリ別レイヤー | `設定 > ヘルパー動作`、`設定 > アプリ別レイヤー` | `"Settings..." > "Helper actions" tab`、`... > "Per-app layers" tab` | 同上 |
-| インポート／エクスポート | `"インポート／エクスポート..." (Import / Export...)` | `"Import / Export..."` | 同上 |
+| エクスポート／インポート | `"エクスポート／インポート..." (Export / Import...)` | `"Export / Import..."` | 同上 |
 | ヘルプの項 | `"ヘルプ" (Help)` ボタン、英語版は無いと記述 | `"Help"` ボタン、トレイの `"Help"`、英語版があり表示言語で開くと記述 | 日本語が残っていた。1.02 で英語版を追加したのに「無い」と書いたままだった |
 | アンインストール | `Apps & features` | `Installed apps` | Windows 11 の名前 |
 | トレイの左クリック | `opens the kasane settings dialog` | `opens the kasane editor` | 実際はエディタが開く（ヘルプ 04 章と同じ） |

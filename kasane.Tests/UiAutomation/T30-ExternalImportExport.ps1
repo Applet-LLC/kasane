@@ -44,7 +44,7 @@ try {
 
     # ---- Kanata の取り込み ----
     $b = Get-AllTopWindowHandles $proc.Id
-    Invoke-Element (Find-ChildByAutomationId $dlg "ImportKanataButton")
+    Invoke-ImportSource $dlg "ImportSourceKanata"
     $w = Find-NewTopWindow $proc.Id $b -timeoutMs 6000
     Start-Sleep -Milliseconds 400
     Chk "kanata: import is disabled before converting" (-not (Find-ChildByAutomationId $w "ExternalAcceptButton").Current.IsEnabled)
@@ -66,7 +66,7 @@ try {
 
     # ---- Karabiner の取り込み ----
     $b = Get-AllTopWindowHandles $proc.Id
-    Invoke-Element (Find-ChildByAutomationId $dlg "ImportKarabinerButton")
+    Invoke-ImportSource $dlg "ImportSourceKarabiner"
     $w = Find-NewTopWindow $proc.Id $b -timeoutMs 6000
     Start-Sleep -Milliseconds 400
     Chk "karabiner: has the modifier options" ((Find-ChildByAutomationId $w "KarabinerCommandToWin") -and (Find-ChildByAutomationId $w "KarabinerCommandToCtrl"))
@@ -84,7 +84,7 @@ try {
     Select-TabById $dlg "TabExport"
     Start-Sleep -Milliseconds 300
     Select-Radio (Find-ChildByAutomationId $dlg "ExportScopeKeyboard")
-    foreach ($fmt in @(@{ Id = "ExportFormatKanata"; Expect = "defsrc|deflayer|書き出す|\(defcfg" }, @{ Id = "ExportFormatKarabiner"; Expect = "title" })) {
+    foreach ($fmt in @(@{ Id = "ExportFormatKanata"; Expect = "defsrc|deflayer|書き出す|\(defcfg" }, @{ Id = "ExportFormatKarabiner"; Expect = "title" }, @{ Id = "ExportFormatNodoka"; Expect = "def key" })) {
         $radio = Find-ChildByAutomationId $dlg $fmt.Id
         Chk "export: $($fmt.Id) is enabled for this keyboard" $radio.Current.IsEnabled
         Select-Radio $radio
@@ -101,6 +101,7 @@ try {
     Select-Radio (Find-ChildByAutomationId $dlg "ExportScopeAll")
     Start-Sleep -Milliseconds 200
     Chk "export: the external formats are disabled for Everything" (-not (Find-ChildByAutomationId $dlg "ExportFormatKanata").Current.IsEnabled)
+    Chk "export: the Nodoka format is disabled for Everything" (-not (Find-ChildByAutomationId $dlg "ExportFormatNodoka").Current.IsEnabled)
 
     Invoke-Element (Find-ChildByAutomationId $dlg "CloseButton")
     "=== FAIL COUNT: $fail ==="

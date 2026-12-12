@@ -137,7 +137,7 @@ If you see the message that the driver does not recognize the keyboard with that
 
 ### From the editor
 
-In the **Import** tab of **Import / Export...**, press **Emacs Example...** (this loads `samples\emacs\emacs.kasane.json` bundled with the installation. If you use a downloaded file, choose `emacs.kasane.json` with **Choose File...**). Choose the three items "Layers", "Macros", and "Key overrides", and choose **Replace** as the mode. Check the keyboard's assignments, import, and press **Apply to keyboard (ON)**. This way the settings remain in `project.json`, so you can edit them on the screen.
+In the **Import** tab of **Export / Import...**, choose **Emacs example** under **Import from** and press **Open** (this loads `samples\emacs\emacs.kasane.json` bundled with the installation. If you use a downloaded file, choose **kasane settings file...**, press **Open**, and choose `emacs.kasane.json`). Choose the three items "Layers", "Macros", and "Key overrides", and choose **Replace** as the mode. Check the keyboard's assignments, import, and press **Apply to keyboard (ON)**. This way the settings remain in `project.json`, so you can edit them on the screen.
 
 ## Notes
 
@@ -188,7 +188,7 @@ This adds the per-app layer rule "Emacs: Excel のシート切り替え" (turn o
 
 From the editor, import in two steps.
 
-1. In the **Import** tab, choose `emacs-excel.kasane.json` with **Choose File...**, and import the three items "Layers", "Macros", and "Key overrides" with **Replace**. Press **Apply to keyboard (ON)**.
+1. In the **Import** tab, choose **kasane settings file...**, press **Open**, choose `emacs-excel.kasane.json`, and import the three items "Layers", "Macros", and "Key overrides" with **Replace**. Press **Apply to keyboard (ON)**.
 2. Choose the same file again, and import only "Helper settings" with **Add**. With **Replace**, the current `helper.json` (other per-app layer rules and the `-KillLine` action) is erased.
 
 You can also make the rule yourself in the tray's **per-app layers** (executable `EXCEL.EXE`, turn on layer 3 only).

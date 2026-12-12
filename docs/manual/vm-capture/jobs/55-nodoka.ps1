@@ -19,7 +19,7 @@ $before = Get-AllTopWindowHandles $kp
 Invoke-Element (Find-ChildByAutomationId $w 'BtnImportExport'); $ie = Find-NewTopWindow $kp $before -timeoutMs 8000
 Select-TabById $ie 'TabImport'; Start-Sleep 1
 $b2 = Get-AllTopWindowHandles $kp
-Invoke-Element (Find-ChildByAutomationId $ie 'ImportNodokaButton'); $nd = Find-NewTopWindow $kp $b2 -timeoutMs 8000
+Invoke-ImportSource $ie 'ImportSourceNodoka'; $nd = Find-NewTopWindow $kp $b2 -timeoutMs 8000
 Start-Sleep 1
 Set-ElementValue (Find-ChildByAutomationId $nd 'NodokaPath') 'C:\kasane-sample\sample.nodoka'; Start-Sleep -Milliseconds 600
 Snap $nd 'nodoka-import'

@@ -55,7 +55,7 @@ public partial class MainWindow
             "Feature ON/OFF, timing, NICOLA, emergency release, and sharing scope");
         BtnRemapText.Content = AccessKeys.Label(Loc.T("割り当ての一覧...", "Assignment list..."), 'A');
         BtnRemapText.ToolTip = Loc.T("割り当てを 1 行ずつ文字で表示します", "Shows the assignments as text, one per line");
-        BtnImportExport.Content = AccessKeys.Label(Loc.T("インポート／エクスポート...", "Import / Export..."), 'X');
+        BtnImportExport.Content = AccessKeys.Label(Loc.T("エクスポート／インポート...", "Export / Import..."), 'X');
         BtnImportExport.ToolTip = Loc.T(
             "設定をファイル(*.kasane.json)に書き出す・読み込む。選んだ項目を初期化する",
             "Export settings to a file (*.kasane.json), import them, or reset the items you choose");

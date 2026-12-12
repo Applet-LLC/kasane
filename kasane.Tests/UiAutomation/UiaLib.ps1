@@ -149,3 +149,11 @@ function Get-ComboSelectedName([System.Windows.Automation.AutomationElement]$com
     if ($sel.Count -eq 0) { return $null }
     return $sel[0].Current.Name
 }
+
+# 取り込みタブで、読み込むもの（ラジオボタン）を選んで、「開く」を押す（2026-12-12）。$sourceId は ImportSourceKasane / Nodoka / Kanata / Karabiner / Emacs。
+function Invoke-ImportSource([System.Windows.Automation.AutomationElement]$dlg, [string]$sourceId) {
+    $radio = Find-ChildByAutomationId $dlg $sourceId
+    $radio.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    Start-Sleep -Milliseconds 200
+    Invoke-Element (Find-ChildByAutomationId $dlg "ImportOpenButton")
+}

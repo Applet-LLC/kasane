@@ -34,7 +34,7 @@ try {
     Start-Sleep -Milliseconds 300
 
     $before2 = Get-AllTopWindowHandles $proc.Id
-    Invoke-Element (Find-ChildByAutomationId $dlg "ImportNodokaButton")
+    Invoke-ImportSource $dlg "ImportSourceNodoka"
     $nd = Find-NewTopWindow $proc.Id $before2 -timeoutMs 6000
     Start-Sleep -Milliseconds 400
     Chk "the nodoka window has its controls" ((Find-ChildByAutomationId $nd "NodokaPath") -and (Find-ChildByAutomationId $nd "NodokaSymbols") -and (Find-ChildByAutomationId $nd "NodokaConvertButton"))

@@ -11,7 +11,7 @@ using Microsoft.Win32;
 namespace Kasane.Views;
 
 /// <summary>ほかのキーリマップソフトの設定ファイルの形式。</summary>
-public enum ExternalFormat { Kanata, Karabiner }
+public enum ExternalFormat { Kanata, Karabiner, Nodoka }
 
 /// <summary>
 /// Kanata（.kbd）・Karabiner-Elements（karabiner.json、complex_modifications のルールファイル）の設定を読み込んで、kasane の設定に変換する。
@@ -45,7 +45,7 @@ public sealed class ExternalImportWindow : Window
     /// <summary>何の設定を変換したか（インポート画面に出す名前）。</summary>
     public string SourceLabel { get; private set; } = "";
 
-    public static string FormatName(ExternalFormat f) => f == ExternalFormat.Kanata ? "Kanata" : "Karabiner-Elements";
+    public static string FormatName(ExternalFormat f) => f switch { ExternalFormat.Kanata => "Kanata", ExternalFormat.Nodoka => Loc.T("のどか", "Nodoka"), _ => "Karabiner-Elements" };
 
     public ExternalImportWindow(ExternalFormat format)
     {

@@ -368,7 +368,7 @@ try {
         # 読み込み先の先頭レイヤー（1.03）。同梱の Emacs の設定例（キーボード単位のファイル）を読み込んだ状態。読み込みはしない。
         Run-Shot 'impexp-import-offset' {
             Select-TabById $w 'TabImport'; Start-Sleep -Milliseconds 400
-            Invoke-Element (Find-ChildByAutomationId $w 'ImportEmacsButton'); Start-Sleep -Milliseconds 1200
+            Invoke-ImportSource $w 'ImportSourceEmacs'; Start-Sleep -Milliseconds 1200
             Save-Shot $w 'impexp-import-offset'
         }
         # レイヤー 1 枚のファイルの「行き先」（1.03）。撮影用のファイルを、設定フォルダ（撮影後に消す）に作って、ファイルを選ぶ画面から読み込む。
@@ -380,7 +380,7 @@ try {
             [System.IO.File]::WriteAllText($file, $json, (New-Object System.Text.UTF8Encoding($false)))
             Select-TabById $w 'TabImport'; Start-Sleep -Milliseconds 400
             $before = Get-AllTopWindowHandles $script:proc.Id
-            Invoke-Element (Find-ChildByAutomationId $w 'ImportPickButton')
+            Invoke-ImportSource $w 'ImportSourceKasane'
             $fd = Find-NewTopWindow $script:proc.Id $before -timeoutMs 8000
             Set-ForegroundWindowFor $fd; Start-Sleep -Milliseconds 600
             # ファイル名の欄（コントロール ID 1148 の ComboBoxEx32 の中の Edit）に、WM_SETTEXT でパスを書き、WM_COMMAND(IDOK) で「開く」を押す。

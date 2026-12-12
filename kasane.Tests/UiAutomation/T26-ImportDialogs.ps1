@@ -58,7 +58,7 @@ try {
     }
     # のどか
     Select-TabById $ie "TabImport"; Start-Sleep -Milliseconds 400
-    $nd = Open-Win $ie "ImportNodokaButton"
+    (Find-ChildByAutomationId $ie "ImportSourceNodoka").GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select(); $nd = Open-Win $ie "ImportOpenButton"
     $bad = @(Get-Unnamed $nd)
     "  nodoka: unnamed = $($bad -join ', ')"
     Chk "nodoka: every operable element has a name" ($bad.Count -eq 0)

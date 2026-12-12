@@ -41,16 +41,16 @@
 <h1 id="section">14. インポート／エクスポート</h1>
 <nav class="pagetoc" id="pagetoc" aria-label="この章の内容"><p class="pagetoc-title">この章の内容</p>
 <ul>
-<li><a href="#export">エクスポート</a><ul><li><a href="#keymaptool-json">KeymapTool 用 JSON</a></li><li><a href="#kanatakarabiner-elements">Kanata・Karabiner-Elements の形式</a></li></ul></li>
+<li><a href="#export">エクスポート</a><ul><li><a href="#keymaptool-json">KeymapTool 用 JSON</a></li><li><a href="#kanatakarabiner-elements">Kanata・Karabiner-Elements の形式</a></li><li><a href="#section-2">のどかの形式</a></li></ul></li>
 <li><a href="#import">インポート</a><ul><li><a href="#import-layer">レイヤー 1 枚のファイルを読み込む</a></li><li><a href="#import-offset">読み込み先の先頭レイヤーを選ぶ</a></li><li><a href="#emacs">Emacs の設定例を読み込む</a></li></ul></li>
-<li><a href="#nodoka">のどかの設定を取り込む</a><ul><li><a href="#section-6">変換のしかた</a></li><li><a href="#section-7">変換できないもの</a></li><li><a href="#section-8">のどかと少し違う動きになるもの</a></li></ul></li>
+<li><a href="#nodoka">のどかの設定を取り込む</a><ul><li><a href="#section-7">変換のしかた</a></li><li><a href="#section-8">変換できないもの</a></li><li><a href="#section-9">のどかと少し違う動きになるもの</a></li></ul></li>
 <li><a href="#kanata-karabiner">Kanata・Karabiner-Elements の設定を取り込む</a><ul><li><a href="#kanata">変換のしかた（Kanata）</a></li><li><a href="#karabiner-elements">変換のしかた（Karabiner-Elements）</a></li></ul></li>
 <li><a href="#reset">初期化</a></li>
-<li><a href="#section-10">取り込み前のバックアップから戻す</a></li>
-<li><a href="#section-11">ほかのキーリマップツールとの比較</a><ul><li><a href="#kanatakarabiner-elements-2">Kanata・Karabiner-Elements との比較</a></li><li><a href="#section-15">のどかとの比較</a></li></ul></li>
+<li><a href="#section-11">取り込み前のバックアップから戻す</a></li>
+<li><a href="#section-12">ほかのキーリマップツールとの比較</a><ul><li><a href="#kanatakarabiner-elements-2">Kanata・Karabiner-Elements との比較</a></li><li><a href="#section-16">のどかとの比較</a></li></ul></li>
 </ul></nav>
 
-<p>エディタの画面下の <strong>インポート／エクスポート...</strong> で、設定をファイル（<code>*.kasane.json</code>）に書き出したり、読み込んだりできます。バックアップ、別のキーボードや別のパソコンへの移行、設定の初期化に使います。</p>
+<p>エディタの画面下の <strong>エクスポート／インポート...</strong> で、設定をファイル（<code>*.kasane.json</code>）に書き出したり、読み込んだりできます。バックアップ、別のキーボードや別のパソコンへの移行、設定の初期化に使います。</p>
 <p><img src="../img/ja/impexp-export.png" alt="インポート／エクスポート" /></p>
 <p>画面には、<strong>エクスポート</strong>、<strong>インポート</strong>、<strong>初期化</strong> の 3 つのタブがあります。</p>
 <p><a id="export"></a></p>
@@ -102,15 +102,25 @@
 <ul>
 <li>Kanata: どこかのレイヤーで割り当てのあるキーだけを <code>defsrc</code> に並べ、<code>process-unmapped-keys yes</code> を付けます。複雑な動作は <code>defalias</code> にまとめます。</li>
 <li>Karabiner-Elements: complex_modifications のルールファイルを作ります。Mac の <code>~/.config/karabiner/assets/complex_modifications/</code> に置き、Karabiner-Elements の <strong>Complex Modifications</strong> → <strong>Add predefined rule</strong> から有効にします。今の Mac の設定（<code>karabiner.json</code>）は書き換えません。修飾キーの読み替え（Win → command か、Ctrl → command か）は、変換の画面で選びます。</li>
-<li>ヘルパー動作（<code>HLP</code>）、マーク、アプリ別レイヤーの規則、IME 連動、NICOLA は書き出せません。Kanata の形式では、書き出せなかったものを、ファイルの先頭にコメントで残します。</li>
+<li>Kanata・Karabiner-Elements の形式では、ヘルパー動作（<code>HLP</code>）、マーク、アプリ別レイヤーの規則、IME 連動、NICOLA は書き出せません。Kanata の形式では、書き出せなかったものを、ファイルの先頭にコメントで残します。</li>
+</ul>
+<h3 id="section-2">のどかの形式</h3>
+<p>形式で <strong>のどかの設定 (*.nodoka)</strong> を選ぶと、のどか（nodoka4）の設定ファイルを作れます。変換の画面で、書き出せないものと近似したものを確かめてから、<strong>保存...</strong> を押します。ファイルは、BOM つきの UTF-8 で保存します。</p>
+<ul>
+<li>使うキーの <code>def key</code> と <code>def mod</code> も書くので、このファイルだけで読めます。</li>
+<li>レイヤーは、呼び方に合わせて書き分けます。MO・LT で呼ぶレイヤーは <code>M0</code>〜<code>M9</code>（<code>mod M0 = !キー</code>）、TG で呼ぶレイヤーは <code>L0</code>〜<code>LF</code>（<code>&amp;Toggle</code>）、OSL で呼ぶレイヤーは <code>keymap</code>（<code>&amp;Prefix</code>）、アプリ別レイヤーの規則に使うレイヤーは <code>window</code> にします。</li>
+<li>MT とタップダンスは <code>taphold</code> と <code>tapdance</code>、コンボは <code>combo</code>、キー置換は <code>key C-X = Home</code> の形にします。</li>
+<li>ヘルパー動作のうち、プログラムの起動、文字の入力、待ち、キー、マウスの操作は、<code>&amp;ShellExecute</code>、<code>&amp;SendText</code>、<code>&amp;Wait</code>、<code>&amp;VK</code>、<code>&amp;MouseMove</code> などにします。修飾キーつきのトリガーは <code>key W-N = …</code> の形です。</li>
+<li>MO・LT・TG・OSL のどれからも呼ばれないレイヤー、TO、DF、マーク、NICOLA、IME 連動、プログラム名での照合は書き出せません。書き出せなかったものは、ファイルの先頭にコメントで残します。</li>
+<li>書き出したファイルを kasane で取り込み直すと、レイヤーの番号が変わることがあります。中身は同じです。</li>
 </ul>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="import"></a></p>
-<h2 id="section-2">インポート</h2>
+<h2 id="section-3">インポート</h2>
 <p>書き出したファイルを読み込みます。</p>
 <p><img src="../img/ja/impexp-import.png" alt="インポート" /></p>
 <ol>
-<li><strong>インポート</strong> タブの <strong>ファイルを選ぶ...</strong> で、ファイルを選びます。</li>
+<li><strong>インポート</strong> タブで、<strong>読み込むもの</strong> に <strong>kasane の設定ファイル...</strong> を選んで <strong>開く</strong> を押し、ファイルを選びます。</li>
 <li><strong>読み込む項目</strong>（レイヤー、マクロ、コンボなど）を選びます。項目と読み込み方は、ファイルを読み込むまで選べません。ファイルの中身に合わせて、選べる項目が決まるためです。実測したスキャンコードは、同じレイアウトのときだけ読み込めます。ファイルに復旧用の設定が入っているときは、<strong>復旧用の設定</strong> も選べます。緊急解除、i8042prt、優先キーボード、共有範囲は、管理者権限で開いているときだけ読み込まれます。共有範囲は、接続中のキーボードのうち、UniqId が同じものだけです。レイアウトは、同じ名前のファイルがあれば上書きしません。</li>
 <li>ファイルの中のキーボードを、接続中のキーボードに対応づけます。自動で割り当てられます。合わないときは、画面で選びます（<a href="15-backup-migrate.html">15. バックアップと移行</a>）。</li>
 <li>読み込み方を <strong>置き換え</strong> か <strong>追加</strong> から選びます。
@@ -135,7 +145,7 @@
 </blockquote>
 <p>全体一括の読み込みの前には、今の設定が、設定フォルダの <code>backup</code> に自動でバックアップされます。</p>
 <p><a id="import-layer"></a></p>
-<h3 id="section-3">レイヤー 1 枚のファイルを読み込む</h3>
+<h3 id="section-4">レイヤー 1 枚のファイルを読み込む</h3>
 <p>範囲を <strong>レイヤー1枚</strong> にして書き出したファイルは、<strong>行き先</strong> で、どのレイヤーに入れるかを選べます。</p>
 <p><img src="../img/ja/impexp-import-layer.png" alt="レイヤー 1 枚のファイルを選んだところ" /></p>
 <div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
@@ -162,7 +172,7 @@
 <li>レイヤーを切り替えるキー（<code>MO(1)</code> など）の番号は、元のまま入ります。ファイルのキーに <code>MO(3)</code> があれば、どのレイヤーに入れても <code>MO(3)</code> のままです。読み込んだあと、番号が今の設定に合っているか確かめてください。結果の画面にも、注意が出ます。</li>
 </ul>
 <p><a id="import-offset"></a></p>
-<h3 id="section-4">読み込み先の先頭レイヤーを選ぶ</h3>
+<h3 id="section-5">読み込み先の先頭レイヤーを選ぶ</h3>
 <p>キーボード単位のファイルでは、<strong>読み込み先の先頭レイヤー</strong> を選べます。既定は 0 で、ファイルのレイヤー番号のまま読み込まれます。たとえば 3 を選ぶと、ファイルのレイヤー 0、1、2 が、レイヤー 3、4、5 に入ります。今のレイヤー 0〜2 には手を付けずに、Emacs 風の設定などを、今の設定の上に重ねたいときに使います。</p>
 <p><img src="../img/ja/impexp-import-offset.png" alt="Emacs の設定例を選んだところ（読み込み先の先頭レイヤー）" /></p>
 <ul>
@@ -175,21 +185,21 @@
 <li>レイヤー 1 枚だけのファイルと、全体一括のファイルでは、先頭レイヤーは選べません。</li>
 </ul>
 <h3 id="emacs">Emacs の設定例を読み込む</h3>
-<p><strong>インポート</strong> タブの、<strong>ファイルを選ぶ...</strong> の下にある <strong>Emacs の設定例...</strong> を押すと、インストールに同梱の Emacs 風のキー操作の設定例（<code>samples\emacs\emacs.kasane.json</code>）が読み込まれます（同じフォルダに、使い方を書いた <a href="../../samples/emacs/EMACS-KEYBINDINGS.html" target="_blank" rel="noopener">EMACS-KEYBINDINGS.html</a> もあります。クリックすると、別のウィンドウで開きます）。読み込む項目は「レイヤー」「マクロ」「キー置換」の 3 つ、読み込み方は <strong>置き換え</strong> にして、内容を確かめてから <strong>読み込む</strong> を押します。そのあと、<strong>キーボードに適用(ON)</strong> を押します。</p>
+<p><strong>インポート</strong> タブで、<strong>読み込むもの</strong> に <strong>Emacs の設定例</strong> を選んで <strong>開く</strong> を押すと、インストールに同梱の Emacs 風のキー操作の設定例（<code>samples\emacs\emacs.kasane.json</code>）が読み込まれます（同じフォルダに、使い方を書いた <a href="../../samples/emacs/EMACS-KEYBINDINGS.html" target="_blank" rel="noopener">EMACS-KEYBINDINGS.html</a> もあります。クリックすると、別のウィンドウで開きます）。読み込む項目は「レイヤー」「マクロ」「キー置換」の 3 つ、読み込み方は <strong>置き換え</strong> にして、内容を確かめてから <strong>読み込む</strong> を押します。そのあと、<strong>キーボードに適用(ON)</strong> を押します。</p>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="nodoka"></a></p>
-<h2 id="section-5">のどかの設定を取り込む</h2>
+<h2 id="section-6">のどかの設定を取り込む</h2>
 <p>のどか（nodoka4）の設定ファイル（<code>.nodoka</code>）を、kasane の設定に変換して取り込めます。のどかと kasane では、キーのリマップの仕組みと表現が違い、kasane に無い機能もあります。変換して取り込みますが、正しく読めないものや、取り込めないものもあるので、注意してお使いください。</p>
 <p><img src="../img/ja/nodoka-import.png" alt="のどかの設定を取り込む" /></p>
 <ol>
-<li><strong>インポート</strong> タブの <strong>のどかの設定を取り込む...</strong> を押します。</li>
+<li><strong>インポート</strong> タブで、<strong>読み込むもの</strong> に <strong>のどかの設定...</strong> を選んで <strong>開く</strong> を押します。</li>
 <li>のどかの設定の一覧（★が、今使っているもの）から選ぶか、<strong>ファイルを選ぶ...</strong> で <code>.nodoka</code> を指定します。のどかの <code>-D</code> にあたるシンボル（<code>USE109</code> など）は、一覧から選ぶと入ります。直してもかまいません。</li>
 <li><strong>変換する</strong> を押します。結果が「変換できた」「近似した」「変換できない」に分かれて、<code>ファイル名:行</code> つきで出ます。<strong>表示</strong> で切り替えられます。</li>
 <li><strong>この内容で取り込む</strong> を押すと、インポート画面に戻ります。ほかのインポートと同じように、項目と行き先を選んで取り込みます。のどかの設定は、<strong>追加</strong> が既定です。「置き換え」にすると、のどかにない項目も消えます。</li>
 </ol>
 <p><img src="../img/ja/nodoka-result.png" alt="変換の結果" /></p>
 <p><code>include</code> されているファイルも読み込まれます。文字コードは、BOM（UTF-16、UTF-8）、UTF-8、CP932 の順に判定されます。</p>
-<h3 id="section-6">変換のしかた</h3>
+<h3 id="section-7">変換のしかた</h3>
 <p>のどかの設定は「キー × 修飾キーの状態 × キーマップ」の表で、kasane は「レイヤーごとの、キー → 動作」の表です。そこで、次のように平らにします。</p>
 <div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
@@ -266,7 +276,7 @@
 </tbody>
 </table></div>
 <p>レイヤーは、Global がレイヤー 0、ほかは、割り当てに出てきた順に 1、2、… と振ります。16 枚を超えたものは、変換されず、報告に出ます。追加で取り込むと、今のレイヤーに、同じ番号で重なります。今のレイヤー 1 以降を使っているときは、先に退避するか、行き先を確かめてください。</p>
-<h3 id="section-7">変換できないもの</h3>
+<h3 id="section-8">変換できないもの</h3>
 <p>次のものは、変換されず、<code>ファイル名:行</code> つきで報告されます。その行だけが無かったことになり、ほかの行は変換されます。</p>
 <ul>
 <li>条件: <code>IL-</code>（IME オン）、<code>IC-</code>（変換中）、<code>NL-</code>、<code>CL-</code>、<code>SL-</code>、<code>KL-</code>、<code>MAX-</code>、<code>MIN-</code>、<code>DP-</code>（2 回押し）、<code>U-</code>、<code>D-</code>、<code>R-</code>、<code>T-</code>（タッチパッド）、<code>K0-</code></li>
@@ -276,7 +286,7 @@
 <li>修飾キーを押しながらの「複数キーの列」と「レイヤーの操作」</li>
 <li>window や <code>&amp;Prefix</code> のキーマップの中で、修飾キーを押しながら呼ぶヘルパー動作（キーフックのトリガーは、レイヤーごとに切り替えられないため）</li>
 </ul>
-<h3 id="section-8">のどかと少し違う動きになるもの</h3>
+<h3 id="section-9">のどかと少し違う動きになるもの</h3>
 <ul>
 <li>「修飾キーを押していないときだけ」という条件は、kasane では見分けません。</li>
 <li>複数のキーの列は、最後のキーを押している間だけ押し続ける、という動きにはなりません。</li>
@@ -294,7 +304,7 @@
 </ul>
 <p>仕組みが違うため、kasane に無い機能は取り込めません。のどかと同じく、変換の結果を確かめてから取り込んでください。</p>
 <ol>
-<li><strong>インポート</strong> タブの <strong>Kanata の設定を取り込む...</strong> か <strong>Karabiner-Elements の設定を取り込む...</strong> を押します。</li>
+<li><strong>インポート</strong> タブで、<strong>読み込むもの</strong> に <strong>Kanata の設定...</strong> か <strong>Karabiner-Elements の設定...</strong> を選んで <strong>開く</strong> を押します。</li>
 <li><strong>ファイルを選ぶ...</strong> で、設定ファイルを指定します。Karabiner-Elements では、<code>karabiner.json</code> のときは <strong>プロファイル</strong>（既定は、使用中のもの）と、<strong>Mac の修飾キーの読み替え</strong> を選びます。
 <ul>
 <li>command → Win、control → Ctrl: キーの名前のとおりです（既定）。</li>
@@ -434,7 +444,7 @@
 <p>アプリの条件（<code>frontmost_application_if</code>）は、Mac のアプリを Windows のアプリに読み替えられないため、変換されません。報告に出る bundle identifier を見て、<a href="11-helper-apprules.html#app-rules">アプリ別レイヤー</a> で作り直してください。<code>device_if</code>、<code>input_source_if</code>、マウスのボタン、<code>to_delayed_action</code>、<code>fn_function_keys</code> も変換されません。Karabiner-Elements では上にある manipulator が先に当たるので、同じレイヤーの同じキーに 2 つあるときは、先のものを使います。</p>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="reset"></a></p>
-<h2 id="section-9">初期化</h2>
+<h2 id="section-10">初期化</h2>
 <p>選んだ項目だけを、初期状態に戻します。選ばなかった項目は残ります。</p>
 <p><img src="../img/ja/impexp-clear.png" alt="初期化" /></p>
 <div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
@@ -463,13 +473,13 @@
 <li><strong>ヘルパー設定</strong> を消すと、キーボードごとの <code>helper.json</code> が消えます。<strong>接続中のすべてのキーボード</strong> を対象にしたときは、トレイの共通のヘルパー設定も消えます。</li>
 </ul>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
-<h2 id="section-10">取り込み前のバックアップから戻す</h2>
+<h2 id="section-11">取り込み前のバックアップから戻す</h2>
 <p>インポートや初期化の前に作られたバックアップは、設定フォルダの <code>backup</code> にあります。エクスポートしたファイルと同じ形式なので、<strong>インポート</strong> で読み込めば戻せます。</p>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
-<h2 id="section-11">ほかのキーリマップツールとの比較</h2>
+<h2 id="section-12">ほかのキーリマップツールとの比較</h2>
 <p>kasane と、ほかのキーリマップツールの、設定ファイルの書き方を比べます。読みやすさは読む人によっても変わるので、順位ではなく、考え方の違いとして見てください。kasane は、ここで取り上げるツールの設定を取り込めます（<a href="#nodoka">のどかの設定を取り込む</a>、<a href="#kanata-karabiner">Kanata・Karabiner-Elements の設定を取り込む</a>）。</p>
 <h3 id="kanatakarabiner-elements-2">Kanata・Karabiner-Elements との比較</h3>
-<h4 id="section-12">同じ設定を書いた場合</h4>
+<h4 id="section-13">同じ設定を書いた場合</h4>
 <p>例として「CapsLock をタップすると Esc、長押しすると Ctrl」を書きます。</p>
 <p><strong>Kanata</strong>（設定ファイル <code>.kbd</code>）</p>
 <pre><code class="language-lisp">(defsrc caps)
@@ -491,7 +501,7 @@
 }
 </code></pre>
 <p><code>SC_003A</code> は CapsLock のスキャンコードです。キーボード 1 台分の設定（<code>project.json</code>）では、同じ <code>&quot;MT(MOD_LCTL,KC_ESC)&quot;</code> が、レイヤー 0 の配列の、CapsLock の位置に入ります。</p>
-<h4 id="section-13">比較</h4>
+<h4 id="section-14">比較</h4>
 <div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
@@ -558,14 +568,14 @@
 </tr>
 </tbody>
 </table></div>
-<h4 id="section-14">まとめ</h4>
+<h4 id="section-15">まとめ</h4>
 <ul>
 <li><strong>Kanata</strong> は、手で読み書きするのにいちばん向いています。画面を持たず、設定ファイルで設定するツールなので、人が読むテキストとして作り込まれています。代わりに、略語と S式の括弧に慣れる必要があります。</li>
 <li><strong>Karabiner-Elements</strong> は、何でも省略せずに書くので、ルール 1 つずつは意味が明確です。ただし量が多く、全体（どのレイヤーで何が変わるか）がつかみにくい形式です。手で書かずに、ほかのツール（Goku、karabiner.ts など）で生成する利用者もいます。</li>
 <li><strong>kasane</strong> は画面で編集する前提で、設定ファイルは人が読むようには作られていません。キーを位置の番号やスキャンコードで書くので、ファイルだけでは、どのキーかがすぐにはわかりません。一方、キーの動作の書き方（<code>MT(...)</code>、<code>LT(...)</code> など）は簡潔で、QMK を知っていればすぐわかります。</li>
 </ul>
-<h3 id="section-15">のどかとの比較</h3>
-<h4 id="section-16">同じ設定を書いた場合</h4>
+<h3 id="section-16">のどかとの比較</h3>
+<h4 id="section-17">同じ設定を書いた場合</h4>
 <p>同じく「CapsLock をタップすると Esc、長押しすると Ctrl」です。</p>
 <p><strong>のどか</strong>（設定ファイル <code>.nodoka</code>。日本語キーボードの定義 <code>109.nodoka</code> を使う場合）</p>
 <pre><code class="language-text">include &quot;109.nodoka&quot;
@@ -573,7 +583,7 @@ keymap Global
 taphold 英数 = tap=Esc hold=LControl
 </code></pre>
 <p><code>109.nodoka</code> では、CapsLock の位置のキーの名前が <code>英数</code> です。kasane は、上の例を <code>MT(MOD_LCTL,KC_ESC)</code> として取り込みます（前の項の kasane の例と同じ）。</p>
-<h4 id="section-17">比較</h4>
+<h4 id="section-18">比較</h4>
 <div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
@@ -635,7 +645,7 @@ taphold 英数 = tap=Esc hold=LControl
 </tr>
 </tbody>
 </table></div>
-<h4 id="section-18">まとめ</h4>
+<h4 id="section-19">まとめ</h4>
 <ul>
 <li><strong>のどか</strong> は、手で書くテキストの設定で、キーの名前から割り当て、アプリごとの切り替え、条件による切り替えまで、1 つのファイルで細かく書けます。表現力が高い分、書き方を覚える必要があります。</li>
 <li><strong>kasane</strong> は、画面で編集します。のどかの「修飾キーの状態ごとの割り当て」は、kasane ではレイヤーとキー置換に分けて表します。そのため、取り込むときに、のどかと少し違う動きになるものがあります（<a href="#nodoka">のどかと少し違う動きになるもの</a>）。</li>

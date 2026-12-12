@@ -41,7 +41,7 @@ The numbers in the figure match the numbers in the table below.
 | 2 | Keyboard row and layout | Choose the keyboard to configure (**Rename...**, **Press to identify...**, **Refresh list**). On the right, choose the keyboard's layout (**Add from KLE...**) |
 | 3 | Layer row | The list of layers. **+ Add**, **− Remove last** |
 | 4 | Keyboard diagram | Click to change a key's assignment. Right-click for a menu |
-| 5 | Buttons at the bottom | **Calibrate...**, **Helper...**, **Macros...**, **Combos...**, **Tap dances...**, **Key overrides...**, **Assignment list...**, **Settings...**, **Import / Export...**, **Legend**, **Help**, **Apply to keyboard (ON)**, **OFF** |
+| 5 | Buttons at the bottom | **Calibrate...**, **Helper...**, **Macros...**, **Combos...**, **Tap dances...**, **Key overrides...**, **Assignment list...**, **Settings...**, **Export / Import...**, **Legend**, **Help**, **Apply to keyboard (ON)**, **OFF** |
 | 6 | Status bar | On the left, the status marks (driver state, not applied, read-only, editing); on the right, the result of an operation |
 
 ### Title bar
