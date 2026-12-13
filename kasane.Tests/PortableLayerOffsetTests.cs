@@ -209,4 +209,60 @@ public class PortableLayerOffsetTests
         Assert.Equal(2, target.Layers.Count);
         Assert.Equal("MO(2)", target.Layers[1][0]); // 1枚のファイルは、今のまま（番号をずらさない）
     }
+    // ---- NICOLA の追加（2026-12-13。今の設定に無いときだけ、追加でも読み込む） ----
+
+    private static PortableKeyboard WithNicola(int layer)
+    {
+        var kb = Source();
+        kb.Nicola = new NicolaDef { Layer = layer };
+        return kb;
+    }
+
+    [Fact]
+    public void Append_ImportsNicola_WhenTheTargetHasNone()
+    {
+        var target = Project(2);
+        target.ClearNicola = true;
+        var res = Run(WithNicola(1), target, new ImportOptions { Mode = ImportMode.Append });
+        Assert.NotNull(target.Nicola);
+        Assert.Equal(1, target.Nicola!.Layer);
+        Assert.False(target.ClearNicola);
+        Assert.Contains(res.Report.Lines, l => l.Text.Contains("NICOLAの設定を読み込みました"));
+    }
+
+    [Fact]
+    public void Append_KeepsTheCurrentNicola_AndSaysSo()
+    {
+        var target = Project(3);
+        target.Nicola = new NicolaDef { Layer = 2, ThumbLeft = "KC_SPACE" };
+        var res = Run(WithNicola(1), target, new ImportOptions { Mode = ImportMode.Append });
+        Assert.Equal(2, target.Nicola.Layer);
+        Assert.Equal("KC_SPACE", target.Nicola.ThumbLeft);
+        Assert.Contains(res.Report.Lines, l => l.Text.Contains("すでにある"));
+    }
+
+    [Fact]
+    public void Append_ShiftsTheNicolaLayer_AndDropsItBeyondFifteen()
+    {
+        var target = Project(1);
+        Run(WithNicola(1), target, new ImportOptions { Mode = ImportMode.Append, LayerOffset = 3 });
+        Assert.Equal(4, target.Nicola!.Layer);
+
+        var full = Project(1);
+        var res = Run(WithNicola(2), full, new ImportOptions { Mode = ImportMode.Append, LayerOffset = 14 });
+        Assert.Null(full.Nicola);
+        Assert.Contains(res.Report.Lines, l => l.Level == ReportLevel.Warning && l.Text.Contains("NICOLAのレイヤーが16"));
+    }
+
+    [Fact]
+    public void Append_StillSkipsTiming()
+    {
+        var target = Project(1);
+        uint before = target.TapTermMs;
+        var kb = Source();
+        kb.Timing!.TapTermMs = before + 50;
+        var res = Run(kb, target, new ImportOptions { Mode = ImportMode.Append });
+        Assert.Equal(before, target.TapTermMs);
+        Assert.Contains(res.Report.Lines, l => l.Text.Contains("タイミングと機能のON/OFFは"));
+    }
 }

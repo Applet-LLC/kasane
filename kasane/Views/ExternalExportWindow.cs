@@ -199,7 +199,8 @@ public sealed class ExternalExportWindow : Window
                     $"Saving to the DvorakJ folder. Quit DvorakJ before continuing (if it is running, it writes setting.ini back when it exits).\n\nFiles:\n{string.Join("\n", files)}\n\n{_dvorakj.Ini.Count} values in user\\setting.ini will be changed (a backup is made first):\n{IniList()}")
             : Loc.T($"DvorakJ のフォルダではないため、ファイルを置くだけにします。setting.ini に書く値は {DvorakJFolder.ValuesFileName} に書きます。\n\n置くファイル:\n{string.Join("\n", files)}",
                     $"This is not a DvorakJ folder, so the files are only saved. The values for setting.ini go to {DvorakJFolder.ValuesFileName}.\n\nFiles:\n{string.Join("\n", files)}");
-        if (MessageBox.Show(this, message, Title, MessageBoxButton.OKCancel, MessageBoxImage.Information) != MessageBoxResult.OK) return;
+        // Enter と Esc は「戻る」（setting.ini を書き換えるので、Enter だけで保存しない。2026-12-13 の試験結果から）。
+        if (!ChoiceBox.Confirm(this, message, Title, dvorakj ? StatusKind.Warn : StatusKind.Info, Loc.T("保存する", "Save"))) return;
         try
         {
             DvorakJFolder.Save(_dvorakj, root, out string? backup);

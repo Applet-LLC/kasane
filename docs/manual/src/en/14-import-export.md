@@ -98,6 +98,7 @@ This reads in a file you exported.
 4. Choose the import mode, **Replace** or **Add**.
    - Replace: replaces the chosen items with the contents of the file.
    - Add: keeps the current settings and adds the contents of the file. Macros and the like with overlapping numbers are renumbered.
+   - Timing and feature ON/OFF are imported only with Replace. NICOLA is imported with Add too, if the current settings have no NICOLA.
 5. Press **Preview** to check the result of importing without changing anything. If there is no problem, press **Import**.
 
 What you import only goes into the state being edited. Press **Apply to keyboard (ON)** afterward. Saving is automatic (only helper settings are saved immediately).
@@ -139,7 +140,7 @@ For a per-keyboard file, you can choose the **First layer to import into**. The 
 ![The Emacs example selected (first layer to import into)](../img/ja/impexp-import-offset.png)
 
 - With Replace, only the range the file's layers go into (layers 3 to 5 in this example) is replaced. The layers below and above it stay as they are. If you do not have enough layers, empty layers are added in between. With Add, the keys of the file are added to the layers with the shifted numbers.
-- The layer numbers inside the imported content shift by the same amount. This covers keys such as `MO(1)`, `OSL(1)`, `LT(1, …)`, and `LM(1, …)`, the outputs of combos and tap dances, the replacement and active layers of key overrides, and, in the helper settings, the per-app layer rules, AppLayer actions, and IME link layers. The NICOLA layer also shifts with Replace. Anything that would go over 15 after shifting is not imported and is shown in the result.
+- The layer numbers inside the imported content shift by the same amount. This covers keys such as `MO(1)`, `OSL(1)`, `LT(1, …)`, and `LM(1, …)`, the outputs of combos and tap dances, the replacement and active layers of key overrides, and, in the helper settings, the per-app layer rules, AppLayer actions, and IME link layers. The NICOLA layer also shifts by the same amount when it is imported. Anything that would go over 15 after shifting is not imported and is shown in the result.
 - **Make the pass-through keys of file layer 0 transparent** (checked by default): layer 0 of the file also lists the keys left as they are on the keycap. If they were placed as they are, they would hide the assignments of the layers below, so keys left as they are on the keycap are not placed and stay transparent (▽).
 - **Limit key overrides without a condition to the imported layers** (checked by default): key overrides with no active layers get the imported layers (layers 3, 4, and 5 in this example). If you uncheck it, they work on all layers.
 - Only layer 0 is always on. To use the layer that file layer 0 went into, you need a way to turn that layer on (a per-app layer rule, `TG`, an IME link, or the like). The result also shows this note.
