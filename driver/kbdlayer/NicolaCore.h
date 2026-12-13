@@ -25,6 +25,10 @@
 
 #include "..\\common\\kbdlayer_ioctl.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // 呼び出し側が物理キーを分類して渡す。
 typedef enum _NICOLA_KEY_KIND {
     NICOLA_KEY_OTHER = 0,       // NICOLA表に無いキー、または修飾キー押下中のため判定を迂回するキー
@@ -126,5 +130,9 @@ NicolaCoreReset(
     _Inout_ PNICOLA_CORE_STATE State,
     _Out_ PNICOLA_CORE_RESULT Result
     );
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif // _KBDLAYER_NICOLA_CORE_H_

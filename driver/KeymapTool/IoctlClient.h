@@ -31,7 +31,7 @@ public:
     // \\.\KbdLayerControl を開く。失敗したらfalseを返しエラーをstderrへ表示する。
     // 昇格していない場合は読み取り専用で開き（IsReadOnly()==true）、書き込み系の
     // メソッド（SetLayerMap/ClearLayerMap/CaptureNextKey/SetConfig/SetCaptureSuppress/
-    // SetMacro/SetCombo/SetTapDance/SetNicola）は管理者権限が必要な旨を表示して失敗する。
+    // SetMacro/SetCombo/SetTapDance/SetKanaLayout）は管理者権限が必要な旨を表示して失敗する。
     bool Open();
     void Close();
     bool IsOpen() const { return handle_ != INVALID_HANDLE_VALUE; }
@@ -88,9 +88,9 @@ public:
     bool SetTapDance(ULONG uniqId, ULONG tapDanceId, const KBDLAYER_TAPDANCE_ENTRY* entry);
     bool GetTapDance(ULONG uniqId, ULONG tapDanceId, KBDLAYER_TAPDANCE_ENTRY* outEntry, bool* outUsed);
 
-    // Phase 6: NICOLA。blobが空なら設定をクリアする。
-    bool SetNicola(ULONG uniqId, const std::vector<unsigned char>& blob);
-    bool GetNicola(ULONG uniqId, std::vector<unsigned char>* outBlob);
+    // かな配列（NICOLA を含む）。blobが空なら設定をクリアする。
+    bool SetKanaLayout(ULONG uniqId, const std::vector<unsigned char>& blob);
+    bool GetKanaLayout(ULONG uniqId, std::vector<unsigned char>* outBlob);
 
     // レイヤー制御の双方向通知。いずれもFILE_READ_ACCESSなので、昇格していなくても使える。
     bool GetLayerState(ULONG uniqId, KBDLAYER_LAYER_STATE* out);

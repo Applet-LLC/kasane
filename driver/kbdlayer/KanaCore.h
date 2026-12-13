@@ -29,6 +29,10 @@
 
 #include "NicolaCore.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // 出力の種類
 #define KANA_OUT_ENTRY     1 // 項目 Value の出力の手順を送る
 #define KANA_OUT_TAP_MAKE  2 // 押下式の親指キーの単独打鍵キー Value（Enc16）を押下する
@@ -154,5 +158,38 @@ KanaCoreReset(
     _In_ const KANA_CORE_TABLE* Table,
     _Out_ PKANA_CORE_RESULT Result
     );
+
+// このエンジンが押下を飲み込み、まだ解放が届いていないキーを 1 つずつ返す（Reset の前に、
+// 解放を捨てる記録へ移すため）。*Cursor は 0 から始め、TRUE の間繰り返す。
+BOOLEAN
+KanaCoreNextOwned(
+    _In_ const KANA_CORE_STATE* State,
+    _Inout_ PULONG Cursor,
+    _Out_ PUSHORT ScanCode
+    );
+
+// 旧形式の NICOLA のブロブ（KBDLAYER_NICOLA_HEADER と KeyCount 個の KBDLAYER_NICOLA_KEY_ENTRY）を、
+// 押下式のかな配列のブロブに変える。Out が NULL なら、*Written に要るバイト数だけを返す。
+// 旧形式として正しくないとき、Out が足りないときは FALSE。変換の結果は KanaCoreValidate を通る。
+// 物理キー × 3 面（単独・親指左・親指右）の各出力が、{文字キー} と {文字キー, 親指キー} の項目になる。
+// 出力の無い面は項目を作らない（判定の結果は旧形式と同じく、何も送らない）。
+#define KANA_CORE_MAX_FROM_NICOLA_BYTES \
+    (sizeof(KBDLAYER_KANA_HEADER) + \
+     (KBDLAYER_NICOLA_MAX_KEYS + 2) * sizeof(KBDLAYER_KANA_KEY) + \
+     (KBDLAYER_NICOLA_MAX_KEYS * KBDLAYER_NICOLA_PLANE_COUNT) * sizeof(KBDLAYER_KANA_ENTRY) + \
+     (KBDLAYER_NICOLA_MAX_KEYS * KBDLAYER_NICOLA_PLANE_COUNT * KBDLAYER_NICOLA_MAX_STEPS) * sizeof(KBDLAYER_MACRO_STEP))
+
+BOOLEAN
+KanaCoreFromNicola(
+    _In_reads_bytes_(NicolaLength) const VOID* Nicola,
+    _In_ ULONG NicolaLength,
+    _Out_writes_bytes_opt_(OutLength) VOID* Out,
+    _In_ ULONG OutLength,
+    _Out_ PULONG Written
+    );
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif // _KBDLAYER_KANA_CORE_H_

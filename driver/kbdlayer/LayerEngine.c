@@ -43,7 +43,8 @@
 #define KBDLAYER_COMBOTERM_VALUE_NAME L"ComboTermMs"
 #define KBDLAYER_TAPDANCES_VALUE_NAME L"TapDances"
 #define KBDLAYER_TAPDANCETERM_VALUE_NAME L"TapDanceTermMs"
-#define KBDLAYER_NICOLA_VALUE_NAME L"Nicola"
+#define KBDLAYER_NICOLA_VALUE_NAME L"Nicola"       // 旧形式のNICOLA。読み込み時にKanaLayoutへ移す
+#define KBDLAYER_KANA_VALUE_NAME L"KanaLayout"
 #define KBDLAYER_FEATURES_VALUE_NAME L"EnabledFeatures"
 #define KBDLAYER_FEATURES_EX_VALUE_NAME L"EnabledFeaturesEx" // 2026-10-01: 全ビット（Key Overrideを含む）
 #define KBDLAYER_KEYOVERRIDES_VALUE_NAME L"KeyOverrides"
@@ -3546,7 +3547,7 @@ TapDanceInterruptedBy(
 // SWALLOWEDとして記録してから状態をリセットする（記録した解放はResolveLayerActionで
 // 捨てられる）。判定前の保留（MTの保留中・コンボの相方待ち・タップダンスの次タップ待ち）は
 // 何も送らずに捨てる。いずれもEngineLock保持中に呼ぶ。集めたbreakは、EngineLockを
-// 放した後、OutputLockを保持したままSendAbortReleasesで送る（SetNicolaForDeviceと同じ形）。
+// 放した後、OutputLockを保持したままSendAbortReleasesで送る（SetKanaLayoutForDeviceと同じ形）。
 // ---------------------------------------------------------------------------
 
 #define KBDLAYER_MAX_ABORT_RELEASES 4
@@ -3750,9 +3751,9 @@ CheckPersistResult(
 //   Model共有先は複数台が読み書きするので、2台目以降は毎回スキップする）。
 // - 失敗はベストエフォート（個々の値のRegReadBinary/RegWriteBinary等の戻り値は見ない。
 //   移行できなければ単に「初回として設定し直す」のと同じ状態になるだけ）。
-// LayerMap/Enabled/.../Nicola の9種類の値を、srcPathからdstPathへコピーする
+// LayerMap/Enabled/.../KanaLayout（と旧Nicola）の値を、srcPathからdstPathへコピーする
 // （MigrateLegacyPersistedSettingsIfNeededとSetDeviceScopeForDeviceで共有）。
-// - 可変長バイナリ（LayerMap/Nicola）は、srcに値があるときだけコピーする。
+// - 可変長バイナリ（LayerMap/KanaLayout/Nicola）は、srcに値があるときだけコピーする。
 // - 固定長バイナリ（Macros/Combos/TapDances）は、期待どおりの長さで読めたときだけコピーする。
 // - DWORD群は、srcに値が無ければ既定値がそのまま書かれるだけなので無条件でコピーする。
 // - 失敗はベストエフォート（個々のRegRead/RegWriteの戻り値はCheckPersistResultでログするのみ）。
@@ -3773,6 +3774,7 @@ CopyPersistedSettings(
     if (scratchBytes < KBDLAYER_TAPDANCE_PERSIST_BLOB_BYTES) scratchBytes = KBDLAYER_TAPDANCE_PERSIST_BLOB_BYTES;
     if (scratchBytes < KBDLAYER_KEY_OVERRIDE_PERSIST_BLOB_BYTES) scratchBytes = KBDLAYER_KEY_OVERRIDE_PERSIST_BLOB_BYTES;
     if (scratchBytes < KBDLAYER_MAX_NICOLA_BLOB_BYTES) scratchBytes = KBDLAYER_MAX_NICOLA_BLOB_BYTES;
+    if (scratchBytes < KBDLAYER_MAX_KANA_BLOB_BYTES) scratchBytes = KBDLAYER_MAX_KANA_BLOB_BYTES;
 
     scratch = ExAllocatePool2(POOL_FLAG_PAGED, scratchBytes, KBDLAYER_REGTEMP_POOL_TAG);
     if (scratch == NULL) {
@@ -3780,7 +3782,8 @@ CopyPersistedSettings(
     }
 
     {
-        static const PCWSTR variableNames[] = { KBDLAYER_MAP_VALUE_NAME, KBDLAYER_NICOLA_VALUE_NAME };
+        // Nicolaは旧形式（まだ移していない旧パスからの移行用）。読み込み時にKanaLayoutへ移す。
+        static const PCWSTR variableNames[] = { KBDLAYER_MAP_VALUE_NAME, KBDLAYER_KANA_VALUE_NAME, KBDLAYER_NICOLA_VALUE_NAME };
         for (ULONG i = 0; i < RTL_NUMBER_OF(variableNames); i++) {
             actualLength = 0;
             if (NT_SUCCESS(RegReadBinary(KBDLAYER_SERVICE_NAME, srcPath, variableNames[i],
@@ -4067,7 +4070,7 @@ SetLayerMapForDevice(
     CheckPersistResult(devExt, KBDLAYER_MAP_VALUE_NAME,
         RegWriteBinary(KBDLAYER_SERVICE_NAME, subKeyPath, KBDLAYER_MAP_VALUE_NAME, Blob, BlobLength));
 
-    // レイヤー数が変わるとNICOLAの有効判定などが変わり得るので、待っているアプリへ知らせる。
+    // レイヤー数が変わるとかな配列の有効判定などが変わり得るので、待っているアプリへ知らせる。
     LayerNotifyIfChanged(devExt);
     return STATUS_SUCCESS;
 }
@@ -4204,8 +4207,8 @@ FinishAbortLiveState(
 
 // ライセンスが無効になったときに、このキーボードの生きた状態を中止する。
 // SetLayerMapEnabledForDevice(FALSE)と違い、LayerMapEnabledも永続設定（Enabled）も書き換えない
-// （ライセンスが戻ったら、ユーザーが保存した設定がそのまま効く）。NICOLAは、ライセンスが実効でない間は
-// 無効として扱われる（NicolaIsActiveLocked）ので、状態の片付けはここで行う（IMEのオン/オフキーは送らない）。
+// （ライセンスが戻ったら、ユーザーが保存した設定がそのまま効く）。かな配列は、ライセンスが実効でない間は
+// 無効として扱われる（KanaIsActiveLocked）ので、状態の片付けはここで行う（IMEのオン/オフキーは送らない）。
 _IRQL_requires_max_(PASSIVE_LEVEL)
 VOID
 AbortLiveStateForDevice(
@@ -4230,7 +4233,7 @@ AbortLiveStateForDevice(
     KeReleaseSpinLockFromDpcLevel(&devExt->EngineLock);
 
     FinishAbortLiveState(devExt, &releases);
-    NicolaSyncActivationEx(devExt, FALSE);
+    KanaSyncActivationEx(devExt, FALSE);
     KeReleaseSpinLock(&devExt->OutputLock, outputIrql);
 
     LayerNotifyIfChanged(devExt);
@@ -4758,7 +4761,7 @@ LoadPersistedKeyOverridesForDevice(
 
 _IRQL_requires_max_(PASSIVE_LEVEL)
 static VOID
-LoadPersistedNicolaForDevice(
+LoadPersistedKanaLayoutForDevice(
     _In_ PDEVICE_EXTENSION devExt
     );
 
@@ -4842,7 +4845,7 @@ LoadPersistedLayerMapForDevice(
     LoadPersistedCombosForDevice(devExt);
     LoadPersistedTapDancesForDevice(devExt);
     LoadPersistedKeyOverridesForDevice(devExt);
-    LoadPersistedNicolaForDevice(devExt);
+    LoadPersistedKanaLayoutForDevice(devExt);
 }
 
 _IRQL_requires_max_(PASSIVE_LEVEL)
@@ -6319,70 +6322,46 @@ GetConfigForDevice(
 
 
 // ---------------------------------------------------------------------------
-// Phase 6: NICOLA（親指シフト）
+// かな配列エンジン（NICOLA を含む。docs/KANA-ENGINE.md）
 //
-// 同時打鍵の判定はNicolaCore.c（カーネル非依存の状態機械）が行い、ここでは
-//   - 物理キーの分類（文字キー / 親指左右 / 対象外）
-//   - EngineLockによる直列化と、判定結果 → スキャンコード列への変換
-//   - タイマー（NicolaState.Deadline）の張り直し
+// 判定はKanaCore.c（カーネル非依存の状態機械）が行い、ここでは
+//   - 判定を迂回するかの判断（修飾キーの押下中・修飾付きキーの解放・MT/LTの判定中の割り込み）
+//   - EngineLockによる直列化
+//   - タイマー（KanaState.Deadline）の張り直し
 //   - ロック解放後の送出
 // だけを担う。送出はマクロと同じくSendDecodedEventでkbdclassへ直接渡すため、
-// 文字キーの出力はレイヤーマップを経由しない（NICOLAは物理位置で配列を決めるため）。
+// 出力はレイヤーマップを経由しない（物理位置で配列を決めるため）。
+//
+// 判定の結果（KANA_CORE_RESULT）は、項目の番号だけを持つ。送る手順は、OutputLockを保持したまま
+// 表から直接読む。表の差し替え（SetKanaLayoutForDevice）もOutputLockを保持して行い、古いブロブは
+// 送り終えてから解放するので、送っている間に表が消えることはない。手順をスタックに写さないのは、
+// 1回の判定で最大64項目 × 64ステップになりうるため（旧NICOLAは12 × 12ステップを写していた）。
 // ---------------------------------------------------------------------------
 
-// 1回の判定で送出しうるステップ数の上限（出力件数 × 1文字の最大ステップ数）。
-#define NICOLA_MAX_EMIT_STEPS (NICOLA_CORE_MAX_OUTPUTS * KBDLAYER_NICOLA_MAX_STEPS)
-
-typedef struct _NICOLA_EMIT {
-    ULONG StepCount;
-    BOOLEAN Pass; // 今回の生イベントを通常経路へ流す
-    KBDLAYER_MACRO_STEP Steps[NICOLA_MAX_EMIT_STEPS];
-} NICOLA_EMIT, *PNICOLA_EMIT;
-
-_IRQL_requires_max_(DISPATCH_LEVEL)
-static PKBDLAYER_NICOLA_KEY_ENTRY
-NicolaEntries(
-    _In_ PKBDLAYER_NICOLA_HEADER Table
-    )
-{
-    return (PKBDLAYER_NICOLA_KEY_ENTRY)((PUCHAR)Table + sizeof(KBDLAYER_NICOLA_HEADER));
-}
-
-_IRQL_requires_max_(DISPATCH_LEVEL)
-static PKBDLAYER_NICOLA_KEY_ENTRY
-FindNicolaEntry(
-    _In_ PKBDLAYER_NICOLA_HEADER Table,
-    _In_ USHORT ScanCode
-    )
-{
-    PKBDLAYER_NICOLA_KEY_ENTRY entries = NicolaEntries(Table);
-    for (ULONG i = 0; i < Table->KeyCount; i++) {
-        if (entries[i].SourceScanCode == ScanCode) {
-            return &entries[i];
-        }
-    }
-    return NULL;
-}
+typedef struct _KANA_EMIT {
+    KANA_CORE_TABLE Table; // 判定に使った表（HasTable = FALSEなら使わない）
+    BOOLEAN HasTable;
+    BOOLEAN Pass;          // 今回の生イベントを通常経路へ流す
+    ULONG Count;
+    KANA_CORE_OUTPUT Items[KANA_CORE_MAX_OUTPUTS + 2]; // +2: OnEnter/OnExitキーのタップ
+} KANA_EMIT, *PKANA_EMIT;
 
 _IRQL_requires_max_(DISPATCH_LEVEL)
 static VOID
-NicolaParamsFromTable(
-    _In_ PKBDLAYER_NICOLA_HEADER Table,
-    _Out_ PNICOLA_CORE_PARAMS Params
+KanaEmitInit(
+    _Out_ PKANA_EMIT Emit
     )
 {
-    Params->SimulTermMs = (Table->SimulTermMs != 0) ? Table->SimulTermMs : KBDLAYER_NICOLA_DEFAULT_SIMUL_TERM_MS;
-    Params->OverlapRatioPercent = (Table->OverlapRatioPercent != 0)
-        ? Table->OverlapRatioPercent : KBDLAYER_NICOLA_DEFAULT_OVERLAP_RATIO_PCT;
-    Params->MinOverlapMs = Table->MinOverlapMs;
-    Params->Flags = Table->Flags;
+    Emit->HasTable = FALSE;
+    Emit->Pass = FALSE;
+    Emit->Count = 0;
 }
 
 // 判定用の時刻（ms）。KeQueryInterruptTimeはクロック割り込み単位（既定15.6ms）でしか
 // 進まず、数十msの時間差を比べる同時打鍵判定には粗すぎるため、高精度版を使う。
 _IRQL_requires_max_(DISPATCH_LEVEL)
 static ULONGLONG
-NicolaNowMs(
+KanaNowMs(
     VOID
     )
 {
@@ -6393,138 +6372,145 @@ NicolaNowMs(
 // devExt->EngineLock保持中に呼ぶこと。
 _IRQL_requires_max_(DISPATCH_LEVEL)
 static BOOLEAN
-NicolaIsActiveLocked(
+KanaIsActiveLocked(
     _In_ PDEVICE_EXTENSION devExt
     )
 {
-    PKBDLAYER_NICOLA_HEADER table = devExt->NicolaTable;
+    PKBDLAYER_KANA_HEADER blob = devExt->KanaBlob;
 
     // ライセンスが実効でない間は無効（INVALIDへの遷移では、AbortLiveStateForDeviceが状態を片付ける）。
-    if (table == NULL || !table->Enabled || !devExt->LayerMapEnabled || devExt->LayerMap == NULL ||
+    if (blob == NULL || !blob->Enabled || !devExt->LayerMapEnabled || devExt->LayerMap == NULL ||
         !LicenseIsEffectiveForDevice(devExt)) {
         return FALSE;
     }
-    return (EffectiveLayerMaskLocked(devExt) & (1UL << table->Layer)) != 0;
+    return (EffectiveLayerMaskLocked(devExt) & (1UL << blob->Layer)) != 0;
 }
 
+// devExt->EngineLock保持中に呼ぶこと。判定の結果を、送出の一覧に足す。
 _IRQL_requires_max_(DISPATCH_LEVEL)
 static VOID
-NicolaAppendStep(
-    _Inout_ PNICOLA_EMIT Emit,
-    _In_ USHORT ScanCode,
-    _In_ UCHAR IsBreak
+KanaCollectLocked(
+    _In_ PDEVICE_EXTENSION devExt,
+    _In_ const KANA_CORE_RESULT* Result,
+    _Inout_ PKANA_EMIT Emit
     )
 {
-    if (ScanCode != 0 && Emit->StepCount < NICOLA_MAX_EMIT_STEPS) {
-        Emit->Steps[Emit->StepCount].ScanCode = ScanCode;
-        Emit->Steps[Emit->StepCount].IsBreak = IsBreak;
-        Emit->Steps[Emit->StepCount].Reserved = 0;
-        Emit->StepCount++;
+    if (devExt->KanaBlob != NULL && !Emit->HasTable) {
+        Emit->Table = devExt->KanaTable;
+        Emit->HasTable = TRUE;
+    }
+    for (ULONG i = 0; i < Result->Count; i++) {
+        if (Result->Items[i].Type == KANA_OUT_PASS) {
+            Emit->Pass = TRUE;
+        } else if (Emit->Count < RTL_NUMBER_OF(Emit->Items)) {
+            Emit->Items[Emit->Count++] = Result->Items[i];
+        }
     }
 }
 
-// devExt->EngineLock保持中に呼ぶこと。判定結果を送出するスキャンコード列に変換する。
-// Tableは判定に使った設定（SetNicolaForDeviceでは差し替え前の設定）。
+// OnEnterKey/OnExitKeyのタップ（押して離す）を、送出の一覧に足す。
 _IRQL_requires_max_(DISPATCH_LEVEL)
 static VOID
-NicolaCollectLocked(
-    _In_opt_ PKBDLAYER_NICOLA_HEADER Table,
-    _In_ const NICOLA_CORE_RESULT* Result,
-    _Inout_ PNICOLA_EMIT Emit
+KanaAppendTap(
+    _Inout_ PKANA_EMIT Emit,
+    _In_ USHORT ScanCode
     )
 {
-    for (ULONG i = 0; i < Result->Count; i++) {
-        const NICOLA_CORE_OUTPUT* item = &Result->Items[i];
+    if (ScanCode == 0 || Emit->Count + 2 > RTL_NUMBER_OF(Emit->Items)) {
+        return;
+    }
+    Emit->Items[Emit->Count].Type = KANA_OUT_TAP_MAKE;
+    Emit->Items[Emit->Count].Reserved = 0;
+    Emit->Items[Emit->Count].Value = ScanCode;
+    Emit->Count++;
+    Emit->Items[Emit->Count].Type = KANA_OUT_TAP_BREAK;
+    Emit->Items[Emit->Count].Reserved = 0;
+    Emit->Items[Emit->Count].Value = ScanCode;
+    Emit->Count++;
+}
+
+// devExt->EngineLock保持中に、KanaCoreResetの直前に呼ぶこと。エンジンが押下を飲み込み、
+// まだ押されたままの物理キーをHeldKeysにSWALLOWEDとして記録する。
+// 判定を打ち切ると、保留中のキーはその場で確定送出されるが、物理キーの解放は後から届き、
+// そのとき判定は無効なので素通しになって、孤立した解放がOSに届く。
+// 記録しておけば、その解放はResolveLayerActionで捨てられる。
+_IRQL_requires_max_(DISPATCH_LEVEL)
+static VOID
+KanaSwallowOwnedKeysLocked(
+    _In_ PDEVICE_EXTENSION devExt
+    )
+{
+    ULONG cursor = 0;
+    USHORT scanCode;
+
+    while (KanaCoreNextOwned(&devExt->KanaState, &cursor, &scanCode)) {
+        if (HeldKeyFor(devExt, scanCode)->State == KBDLAYER_HELD_NONE) {
+            SetHeldKeyLocked(devExt, scanCode, KBDLAYER_HELD_SWALLOWED, NULL);
+        }
+    }
+}
+
+// devExt->EngineLock保持中に呼ぶこと。進行中の判定を今の表で確定させ（Emitに足す）、
+// まだ押されている物理キーの解放を捨てる記録にしてから、状態を初期化する。
+_IRQL_requires_max_(DISPATCH_LEVEL)
+static VOID
+KanaResetLocked(
+    _In_ PDEVICE_EXTENSION devExt,
+    _Inout_ PKANA_EMIT Emit
+    )
+{
+    KANA_CORE_RESULT result;
+
+    if (devExt->KanaBlob == NULL) {
+        KanaCoreInit(&devExt->KanaState);
+        return;
+    }
+    KanaSwallowOwnedKeysLocked(devExt);
+    KanaCoreReset(&devExt->KanaState, &devExt->KanaTable, &result);
+    KanaCollectLocked(devExt, &result, Emit);
+}
+
+// EngineLockを保持せず、OutputLockを保持して、DISPATCH_LEVELで呼ぶこと。
+// 出力の手順の中の修飾キーは、物理で押している修飾キーを押しも離しもしない（D-22。
+// レイヤーのキーのMACRO(n)と同じ）。判定は修飾キーの押下中は迂回するが、離鍵式では、
+// 押下を飲み込んだ後にShiftを押し、そのキーを離したときに出力が出る。
+_IRQL_requires_max_(DISPATCH_LEVEL)
+static VOID
+KanaSend(
+    _In_ PDEVICE_EXTENSION devExt,
+    _In_ const KANA_EMIT* Emit
+    )
+{
+    if (devExt->OriginalClassService == NULL) {
+        return; // まだkbdclassに接続されていない（IOCTL経路からの呼び出しで起こりうる）
+    }
+    for (ULONG i = 0; i < Emit->Count; i++) {
+        const KANA_CORE_OUTPUT* item = &Emit->Items[i];
 
         switch (item->Type) {
-        case NICOLA_OUT_CHAR:
-            if (Table != NULL && item->Arg < KBDLAYER_NICOLA_PLANE_COUNT) {
-                PKBDLAYER_NICOLA_KEY_ENTRY entry = FindNicolaEntry(Table, item->ScanCode);
-                if (entry != NULL) {
-                    PKBDLAYER_NICOLA_OUTPUT out = &entry->Planes[item->Arg];
-                    ULONG count = min(out->StepCount, KBDLAYER_NICOLA_MAX_STEPS);
-                    for (ULONG s = 0; s < count; s++) {
-                        NicolaAppendStep(Emit, out->Steps[s].ScanCode, out->Steps[s].IsBreak);
-                    }
-                }
+        case KANA_OUT_ENTRY:
+            if (Emit->HasTable && item->Value < Emit->Table.Header->EntryCount) {
+                const KBDLAYER_KANA_ENTRY* entry = &Emit->Table.Entries[item->Value];
+                // 範囲はKanaCoreValidateで確かめてある。
+                SendMacroStepsKeepingHeldMods(devExt, &Emit->Table.Steps[entry->StepIndex], entry->StepCount);
             }
             break;
-
-        case NICOLA_OUT_TAP_MAKE:
-        case NICOLA_OUT_TAP_BREAK:
-            if (Table != NULL) {
-                USHORT tapKey = (item->Arg == NICOLA_SIDE_LEFT) ? Table->ThumbLeftTapKey : Table->ThumbRightTapKey;
-                NicolaAppendStep(Emit, tapKey, item->Type == NICOLA_OUT_TAP_BREAK ? 1 : 0);
-            }
+        case KANA_OUT_TAP_MAKE:
+            SendDecodedEvent(devExt, item->Value, KEY_MAKE);
             break;
-
-        case NICOLA_OUT_PASS:
-            Emit->Pass = TRUE;
+        case KANA_OUT_TAP_BREAK:
+            SendDecodedEvent(devExt, item->Value, KEY_BREAK);
             break;
-
         default:
             break;
         }
     }
 }
 
-// devExt->EngineLock保持中に、NicolaCoreResetの直前に呼ぶこと。NICOLAが押下を飲み込み、
-// まだ押されたままの物理キー（文字・親指）をHeldKeysにSWALLOWEDとして記録する。
-// 判定を打ち切ると保留中のキーはその場で確定送出（タップ）されるが、物理キーの解放は
-// 後から届き、そのときNICOLAは無効なので素通しになって孤立した解放がOSに届く。
-// 記録しておけば、その解放はResolveLayerActionで捨てられる。
-_IRQL_requires_max_(DISPATCH_LEVEL)
-static VOID
-NicolaSwallowOwnedKeysLocked(
-    _In_ PDEVICE_EXTENSION devExt
-    )
-{
-    const UCHAR* owned = devExt->NicolaState.OwnedDown;
-
-    for (ULONG byteIndex = 0; byteIndex < sizeof(devExt->NicolaState.OwnedDown); byteIndex++) {
-        if (owned[byteIndex] == 0) {
-            continue;
-        }
-        for (ULONG bit = 0; bit < 8; bit++) {
-            ULONG index = byteIndex * 8 + bit;
-            USHORT scanCode;
-            if (!(owned[byteIndex] & (1u << bit))) {
-                continue;
-            }
-            // NicolaCore.cのOwnedIndexの逆変換（下位8bit + E0:0x100 / E1:0x200）。
-            scanCode = (USHORT)(index & 0xFF);
-            if (index & 0x200) {
-                scanCode |= 0xE100;
-            } else if (index & 0x100) {
-                scanCode |= 0xE000;
-            }
-            if (HeldKeyFor(devExt, scanCode)->State == KBDLAYER_HELD_NONE) {
-                SetHeldKeyLocked(devExt, scanCode, KBDLAYER_HELD_SWALLOWED, NULL);
-            }
-        }
-    }
-}
-
-// EngineLockを保持していない状態で、DISPATCH_LEVELで呼ぶこと。
-_IRQL_requires_max_(DISPATCH_LEVEL)
-static VOID
-NicolaSend(
-    _In_ PDEVICE_EXTENSION devExt,
-    _In_ const NICOLA_EMIT* Emit
-    )
-{
-    if (devExt->OriginalClassService == NULL) {
-        return; // まだkbdclassに接続されていない（IOCTL経路からの呼び出しで起こりうる）
-    }
-    for (ULONG i = 0; i < Emit->StepCount; i++) {
-        SendDecodedEvent(devExt, Emit->Steps[i].ScanCode, Emit->Steps[i].IsBreak ? KEY_BREAK : KEY_MAKE);
-    }
-}
-
 // EngineLockを保持していない状態で呼ぶこと。Deadline=0ならタイマーを止める。
 _IRQL_requires_max_(DISPATCH_LEVEL)
 static VOID
-NicolaArmTimer(
+KanaArmTimer(
     _In_ PDEVICE_EXTENSION devExt,
     _In_ ULONGLONG DeadlineMs,
     _In_ ULONGLONG NowMs
@@ -6534,20 +6520,20 @@ NicolaArmTimer(
     ULONGLONG delayMs;
 
     if (DeadlineMs == 0) {
-        KeCancelTimer(&devExt->NicolaTimer);
+        KeCancelTimer(&devExt->KanaTimer);
         return;
     }
     delayMs = (DeadlineMs > NowMs) ? (DeadlineMs - NowMs) : 1;
     dueTime.QuadPart = -((LONGLONG)delayMs * 10000LL);
-    KeSetTimer(&devExt->NicolaTimer, dueTime, &devExt->NicolaDpc);
+    KeSetTimer(&devExt->KanaTimer, dueTime, &devExt->KanaDpc);
 }
 
-// NicolaTimerの満了で起動されるDPC。保留中の判定を期限切れとして確定させる。
-// ServiceCallbackとの競合はEngineLockで直列化し、NicolaCoreOnTimeoutは期限前に
-// 呼ばれても何もしない（KeSetTimerの張り直しと満了が競合した場合）。
+// KanaTimerの満了で起動されるDPC。保留中の判定を期限切れとして確定させる。
+// ServiceCallbackとの競合はOutputLockとEngineLockで直列化し、KanaCoreOnTimeoutは期限前に
+// 呼ばれても何もしない（KeSetTimerの張り直しと満了が競合した場合。D-5）。
 _IRQL_requires_max_(DISPATCH_LEVEL)
 static VOID
-NicolaDpcRoutine(
+KanaDpcRoutine(
     _In_ PKDPC Dpc,
     _In_opt_ PVOID DeferredContext,
     _In_opt_ PVOID SystemArgument1,
@@ -6556,9 +6542,8 @@ NicolaDpcRoutine(
 {
     PDEVICE_EXTENSION devExt = (PDEVICE_EXTENSION)DeferredContext;
     KIRQL oldIrql;
-    NICOLA_CORE_PARAMS params;
-    NICOLA_CORE_RESULT result;
-    NICOLA_EMIT emit;
+    KANA_CORE_RESULT result;
+    KANA_EMIT emit;
     ULONGLONG now;
 
     UNREFERENCED_PARAMETER(Dpc);
@@ -6569,67 +6554,65 @@ NicolaDpcRoutine(
         return;
     }
 
-    emit.StepCount = 0;
-    emit.Pass = FALSE;
+    KanaEmitInit(&emit);
 
     // 状態の決定から送出までをServiceCallbackと直列化する（OutputLockの説明参照）。
     // 現在時刻もロックを取ってから読む（ServiceCallbackが先に進めた時刻より古い値で
     // 判定しないため）。
     KeAcquireSpinLockAtDpcLevel(&devExt->OutputLock);
-    now = NicolaNowMs();
+    now = KanaNowMs();
 
     KeAcquireSpinLock(&devExt->EngineLock, &oldIrql);
-    if (!NicolaIsActiveLocked(devExt)) {
-        // 無効化はNicolaSyncActivationが状態ごと片付ける。
+    if (!KanaIsActiveLocked(devExt)) {
+        // 無効化はKanaSyncActivationが状態ごと片付ける。
         KeReleaseSpinLock(&devExt->EngineLock, oldIrql);
         KeReleaseSpinLockFromDpcLevel(&devExt->OutputLock);
         return;
     }
-    NicolaParamsFromTable(devExt->NicolaTable, &params);
-    NicolaCoreOnTimeout(&devExt->NicolaState, &params, now, &result);
-    NicolaCollectLocked(devExt->NicolaTable, &result, &emit);
+    KanaCoreOnTimeout(&devExt->KanaState, &devExt->KanaTable, now, &result);
+    KanaCollectLocked(devExt, &result, &emit);
     KeReleaseSpinLock(&devExt->EngineLock, oldIrql);
 
     if (result.Deadline != 0) {
-        NicolaArmTimer(devExt, result.Deadline, now);
+        KanaArmTimer(devExt, result.Deadline, now);
     }
-    if (emit.StepCount > 0) {
-        KBDLAYER_TRACE("LayerEngine: nicola TIMEOUT emit steps=%lu\n", emit.StepCount);
+    if (emit.Count > 0) {
+        KBDLAYER_TRACE("LayerEngine: kana TIMEOUT emit items=%lu\n", emit.Count);
     }
-    NicolaSend(devExt, &emit);
+    KanaSend(devExt, &emit);
     KeReleaseSpinLockFromDpcLevel(&devExt->OutputLock);
 }
 
 _IRQL_requires_max_(DISPATCH_LEVEL)
 BOOLEAN
-NicolaIsActive(
+KanaIsActive(
     _In_ PDEVICE_EXTENSION devExt
     )
 {
     KIRQL oldIrql;
     BOOLEAN active;
 
-    if (devExt->NicolaTable == NULL) {
+    if (devExt->KanaBlob == NULL) {
         return FALSE; // 未設定時のホットパスはロックを取らない
     }
     KeAcquireSpinLock(&devExt->EngineLock, &oldIrql);
-    active = NicolaIsActiveLocked(devExt);
+    active = KanaIsActiveLocked(devExt);
     KeReleaseSpinLock(&devExt->EngineLock, oldIrql);
     return active;
 }
 
 _IRQL_requires_max_(DISPATCH_LEVEL)
 VOID
-NicolaSyncActivation(
+KanaSyncActivation(
     _In_ PDEVICE_EXTENSION devExt
     )
 {
-    NicolaSyncActivationEx(devExt, TRUE);
+    KanaSyncActivationEx(devExt, TRUE);
 }
 
 _IRQL_requires_max_(DISPATCH_LEVEL)
 VOID
-NicolaSyncActivationEx(
+KanaSyncActivationEx(
     _In_ PDEVICE_EXTENSION devExt,
     _In_ BOOLEAN SendImeKeys
     )
@@ -6637,49 +6620,44 @@ NicolaSyncActivationEx(
     KIRQL oldIrql;
     BOOLEAN active;
     USHORT tapKey = 0;
-    NICOLA_CORE_RESULT result;
-    NICOLA_EMIT emit;
+    KANA_EMIT emit;
 
-    if (devExt->NicolaTable == NULL && !devExt->NicolaWasActive) {
+    if (devExt->KanaBlob == NULL && !devExt->KanaWasActive) {
         return; // 未設定時のホットパスはロックを取らない
     }
 
-    emit.StepCount = 0;
-    emit.Pass = FALSE;
+    KanaEmitInit(&emit);
 
     KeAcquireSpinLock(&devExt->EngineLock, &oldIrql);
-    active = NicolaIsActiveLocked(devExt);
-    if (active == devExt->NicolaWasActive) {
+    active = KanaIsActiveLocked(devExt);
+    if (active == devExt->KanaWasActive) {
         KeReleaseSpinLock(&devExt->EngineLock, oldIrql);
         return;
     }
-    devExt->NicolaWasActive = active;
+    devExt->KanaWasActive = active;
     if (!active) {
         // 保留中の判定を確定させ、押下送出済みの単独打鍵キーを解放してから初期化する。
         // まだ押されている物理キーの解放は、後から届いたときに捨てる。
-        NicolaSwallowOwnedKeysLocked(devExt);
-        NicolaCoreReset(&devExt->NicolaState, &result);
-        NicolaCollectLocked(devExt->NicolaTable, &result, &emit);
+        KanaResetLocked(devExt, &emit);
     }
     // アプリ（IME連動エージェント等）が起点の切り替えでは、IMEのオン/オフキーを送らない。
-    if (devExt->NicolaTable != NULL && SendImeKeys) {
-        tapKey = active ? devExt->NicolaTable->OnEnterKey : devExt->NicolaTable->OnExitKey;
+    if (devExt->KanaBlob != NULL && SendImeKeys) {
+        tapKey = active ? devExt->KanaBlob->OnEnterKey : devExt->KanaBlob->OnExitKey;
     }
     KeReleaseSpinLock(&devExt->EngineLock, oldIrql);
 
     if (!active) {
-        KeCancelTimer(&devExt->NicolaTimer);
+        KeCancelTimer(&devExt->KanaTimer);
     }
-    KBDLAYER_TRACE("LayerEngine: nicola %s steps=%lu tapKey=0x%X\n",
-                   active ? "ENTER" : "EXIT", emit.StepCount, tapKey);
-    NicolaAppendStep(&emit, tapKey, 0);
-    NicolaAppendStep(&emit, tapKey, 1);
-    NicolaSend(devExt, &emit);
+    KBDLAYER_TRACE("LayerEngine: kana %s items=%lu tapKey=0x%X\n",
+                   active ? "ENTER" : "EXIT", emit.Count, tapKey);
+    KanaAppendTap(&emit, tapKey);
+    KanaSend(devExt, &emit);
 }
 
 _IRQL_requires_max_(DISPATCH_LEVEL)
 BOOLEAN
-ResolveNicola(
+ResolveKana(
     _In_ PDEVICE_EXTENSION devExt,
     _In_ PKEYBOARD_INPUT_DATA InputDataStart,
     _In_ PKEYBOARD_INPUT_DATA InputDataEnd,
@@ -6689,90 +6667,78 @@ ResolveNicola(
     PKEYBOARD_INPUT_DATA ev;
     USHORT scanCode;
     BOOLEAN isBreak;
+    BOOLEAN bypass = FALSE;
     KIRQL oldIrql;
-    PKBDLAYER_NICOLA_HEADER table;
-    NICOLA_KEY_KIND kind;
-    NICOLA_CORE_PARAMS params;
-    NICOLA_CORE_RESULT result;
-    NICOLA_EMIT emit;
+    KANA_CORE_RESULT result;
+    KANA_EMIT emit;
     ULONGLONG now;
 
     // 他のResolve*と同じく1件バッチのみ。判定有効中の複数件バッチはServiceCallbackが
-    // 1件ずつに分けてから呼ぶ（USBキーボードでは親指キーと文字キーの同時押しが
-    // 1つのレポート = 1バッチで届きうるため、素通しにはできない）。
+    // 1件ずつに分けてから呼ぶ（USBキーボードでは同時に押したキーが1つのレポート = 1バッチで
+    // 届きうるため、素通しにはできない。D-14）。
     if ((InputDataEnd - InputDataStart) != 1) {
         return FALSE;
     }
-    if (devExt->NicolaTable == NULL && !devExt->NicolaWasActive) {
+    if (devExt->KanaBlob == NULL && !devExt->KanaWasActive) {
         return FALSE; // 未設定時のホットパスはロックを取らない
     }
 
-    NicolaSyncActivation(devExt);
+    KanaSyncActivation(devExt);
 
     ev = InputDataStart;
     scanCode = EncodeScancode16(ev->MakeCode, ev->Flags);
     isBreak = (ev->Flags & KEY_BREAK) != 0;
-    emit.StepCount = 0;
-    emit.Pass = FALSE;
-    now = NicolaNowMs();
+    KanaEmitInit(&emit);
+    now = KanaNowMs();
 
     KeAcquireSpinLock(&devExt->EngineLock, &oldIrql);
 
-    if (!NicolaIsActiveLocked(devExt)) {
-        KeReleaseSpinLock(&devExt->EngineLock, oldIrql);
-        return FALSE;
-    }
-    table = devExt->NicolaTable;
-    if (table == NULL) {
-        // NicolaIsActiveLockedがTRUEならNULLではないが、静的解析（C28182）向けに明示する。
+    if (!KanaIsActiveLocked(devExt) || devExt->KanaBlob == NULL) {
+        // KanaIsActiveLockedがTRUEならKanaBlobはNULLではないが、静的解析（C28182）向けに明示する。
         KeReleaseSpinLock(&devExt->EngineLock, oldIrql);
         return FALSE;
     }
 
-    if (scanCode == table->ThumbLeftScanCode) {
-        kind = NICOLA_KEY_THUMB_LEFT;
-    } else if (scanCode == table->ThumbRightScanCode) {
-        kind = NICOLA_KEY_THUMB_RIGHT;
-    } else if (FindNicolaEntry(table, scanCode) != NULL) {
-        kind = NICOLA_KEY_CHAR;
-    } else {
-        kind = NICOLA_KEY_OTHER;
-    }
-    // Ctrl/Alt/Win/ShiftをOSへ押下中はショートカット等を壊さないよう判定を迂回する。
-    // 物理キーではなく、実際に送った出力で見る（ForwardToClass参照）。
-    // レイヤーマップでCtrlにしたキーやMTのホールド、修飾付きキー・LMで足した修飾キーも
-    // 対象になり、物理Ctrlを別のキーにした場合は対象外になる。ServiceCallbackはOutputLockを
-    // 保持しているので読める（AddedModCountはEngineLockでも保護されている）。
-    if (kind != NICOLA_KEY_OTHER && (devExt->RealModsDown | AddedModsUnion(devExt)) != 0) {
-        kind = NICOLA_KEY_OTHER;
-    }
-    // 修飾付きキー・LMとして押されているキーの解放・オートリピートは、NICOLAが取らずに
-    // 後段（ResolveModdedKey）へ渡す（足した修飾キーを必ず戻すため）。
-    {
-        PKBDLAYER_HELD_KEY held = HeldKeyFor(devExt, scanCode);
-        if (held->State == KBDLAYER_HELD_ACTION && IsModdedActionType(held->Action.Type)) {
-            kind = NICOLA_KEY_OTHER;
+    // 表にあるキーでも、次の場合は判定を迂回する（表に無いキーと同じく、保留中の判定を先に
+    // 確定させてから通常経路へ流す）。疑似Shift（E0 2A・E0 36）も、表に無いキーとして保留を
+    // 確定させる。後に続く矢印キー等の前に、保留の出力を送り終えるため（送らずに素通しすると、
+    // 保留の出力が疑似Shiftの押下中に届き、Shift付きになる）。
+    if (KanaCoreFindKey(&devExt->KanaTable, scanCode) != KBDLAYER_KANA_NO_KEY) {
+        // Ctrl/Alt/Win/ShiftをOSへ押下中は、ショートカット等を壊さないよう迂回する。
+        // 物理キーではなく、実際に送った出力で見る（ForwardToClass参照）。
+        // レイヤーマップでCtrlにしたキーやMTのホールド、修飾付きキー・LMで足した修飾キーも
+        // 対象になり、物理Ctrlを別のキーにした場合は対象外になる。ServiceCallbackはOutputLockを
+        // 保持しているので読める（AddedModCountはEngineLockでも保護されている）。
+        if ((devExt->RealModsDown | AddedModsUnion(devExt)) != 0) {
+            bypass = TRUE;
+        }
+        // 修飾付きキー・LMとして押されているキーの解放・オートリピートは、取らずに
+        // 後段（ResolveModdedKey）へ渡す（足した修飾キーを必ず戻すため）。
+        {
+            PKBDLAYER_HELD_KEY held = HeldKeyFor(devExt, scanCode);
+            if (held->State == KBDLAYER_HELD_ACTION && IsModdedActionType(held->Action.Type)) {
+                bypass = TRUE;
+            }
+        }
+        // MT/LT（とタップダンスの1回目の押下）のタップ/ホールドが判定中に、別のキーの押下が来た
+        // 場合は、横取りせず後段に譲る。通常のキーと同じく「他キー押下でホールド確定」に
+        // なり、MT(Ctrl)を押した直後の文字キーはCtrl+Fになる（譲らないと、こちらが先に文字を
+        // 取ってしまい、MTはその後タップとして確定していた）。迂回するので、保留中の判定は
+        // 先に確定し、このキーの解放も素通しになる。
+        if (!isBreak &&
+            ((devExt->PendingActive && !devExt->HoldConfirmed && scanCode != devExt->PendingScanCode) ||
+             (devExt->TapDancePendingActive && devExt->TapDanceKeyDown && devExt->TapDanceTapCount == 0 &&
+              scanCode != devExt->TapDanceScanCode))) {
+            bypass = TRUE;
         }
     }
-    // MT/LT（とタップダンスの1回目の押下）のタップ/ホールドが判定中に、別のキーの押下が来た
-    // 場合は、NICOLAは横取りせず後段に譲る。通常のキーと同じく「他キー押下でホールド確定」に
-    // なり、MT(Ctrl)を押した直後の文字キーはCtrl+Fになる（譲らないと、NICOLAが先に文字を
-    // 取ってしまい、MTはその後タップとして確定していた）。OTHER扱いにするので、NICOLAの
-    // 保留中の判定は先に確定し、このキーの解放も素通しになる。
-    if (kind != NICOLA_KEY_OTHER && !isBreak &&
-        ((devExt->PendingActive && !devExt->HoldConfirmed && scanCode != devExt->PendingScanCode) ||
-         (devExt->TapDancePendingActive && devExt->TapDanceKeyDown && devExt->TapDanceTapCount == 0 &&
-          scanCode != devExt->TapDanceScanCode))) {
-        kind = NICOLA_KEY_OTHER;
-    }
 
-    NicolaParamsFromTable(table, &params);
-    NicolaCoreOnKey(&devExt->NicolaState, &params, kind, scanCode, isBreak, now, &result);
-    NicolaCollectLocked(table, &result, &emit);
+    KanaCoreOnKey(&devExt->KanaState, &devExt->KanaTable, scanCode, isBreak, bypass, now, &result);
+    KanaCollectLocked(devExt, &result, &emit);
     KeReleaseSpinLock(&devExt->EngineLock, oldIrql);
 
-    NicolaArmTimer(devExt, result.Deadline, now);
-    NicolaSend(devExt, &emit);
+    KanaArmTimer(devExt, result.Deadline, now);
+    KanaSend(devExt, &emit);
 
     if (emit.Pass) {
         return FALSE;
@@ -6785,110 +6751,62 @@ ResolveNicola(
 
 _IRQL_requires_max_(PASSIVE_LEVEL)
 VOID
-InitializeNicolaState(
+InitializeKanaState(
     _In_ PDEVICE_EXTENSION devExt
     )
 {
-    KeInitializeTimer(&devExt->NicolaTimer);
-    KeInitializeDpc(&devExt->NicolaDpc, NicolaDpcRoutine, devExt);
-    NicolaCoreInit(&devExt->NicolaState);
-    devExt->NicolaTable = NULL;
-    devExt->NicolaTableBytes = 0;
-    devExt->NicolaWasActive = FALSE;
+    KeInitializeTimer(&devExt->KanaTimer);
+    KeInitializeDpc(&devExt->KanaDpc, KanaDpcRoutine, devExt);
+    KanaCoreInit(&devExt->KanaState);
+    RtlZeroMemory(&devExt->KanaTable, sizeof(devExt->KanaTable));
+    devExt->KanaBlob = NULL;
+    devExt->KanaBlobBytes = 0;
+    devExt->KanaWasActive = FALSE;
     devExt->RealModsDown = 0;
     devExt->OutputModsDown = 0;
     devExt->LastOutputWasModifier = FALSE;
 }
 
-// NICOLA設定blobの形式を検証する（SET_NICOLAとレジストリからの読み込みの両方で使う）。
+// ブロブをNonPagedへ複製してから検証する（SET_KANA_LAYOUTとレジストリからの読み込みの両方で使う。
+// 複製を検証するので、検証した内容と使う内容が食い違わない）。
 _IRQL_requires_max_(PASSIVE_LEVEL)
 static NTSTATUS
-ValidateNicolaBlob(
-    _In_reads_bytes_(BlobLength) PVOID Blob,
-    _In_ ULONG BlobLength
-    )
-{
-    PKBDLAYER_NICOLA_HEADER header = (PKBDLAYER_NICOLA_HEADER)Blob;
-    PKBDLAYER_NICOLA_KEY_ENTRY entries;
-
-    if (Blob == NULL || BlobLength < sizeof(KBDLAYER_NICOLA_HEADER)) {
-        return STATUS_INVALID_PARAMETER;
-    }
-    if (header->Version != KBDLAYER_NICOLA_VERSION ||
-        header->KeyCount > KBDLAYER_NICOLA_MAX_KEYS ||
-        BlobLength != sizeof(KBDLAYER_NICOLA_HEADER) + header->KeyCount * sizeof(KBDLAYER_NICOLA_KEY_ENTRY)) {
-        return STATUS_INVALID_PARAMETER;
-    }
-    if (header->Layer >= KBDLAYER_MAX_LAYERS) {
-        return STATUS_INVALID_PARAMETER;
-    }
-    if (header->ThumbLeftScanCode == 0 || header->ThumbRightScanCode == 0 ||
-        header->ThumbLeftScanCode == header->ThumbRightScanCode) {
-        return STATUS_INVALID_PARAMETER;
-    }
-    // 極端な値は設定ミスとして弾く（判定時間は規格上50〜200msが妥当とされる）。
-    if (header->SimulTermMs > 1000 || header->OverlapRatioPercent > 1000 || header->MinOverlapMs > 1000) {
-        return STATUS_INVALID_PARAMETER;
-    }
-
-    entries = NicolaEntries(header);
-    for (ULONG i = 0; i < header->KeyCount; i++) {
-        USHORT sc = entries[i].SourceScanCode;
-        if (sc == 0 || sc == header->ThumbLeftScanCode || sc == header->ThumbRightScanCode) {
-            return STATUS_INVALID_PARAMETER;
-        }
-        for (ULONG j = 0; j < i; j++) {
-            if (entries[j].SourceScanCode == sc) {
-                return STATUS_INVALID_PARAMETER;
-            }
-        }
-        for (ULONG p = 0; p < KBDLAYER_NICOLA_PLANE_COUNT; p++) {
-            if (entries[i].Planes[p].StepCount > KBDLAYER_NICOLA_MAX_STEPS) {
-                return STATUS_INVALID_PARAMETER;
-            }
-        }
-    }
-    return STATUS_SUCCESS;
-}
-
-// 検証済みのblobをNonPagedへ複製する。
-_IRQL_requires_max_(PASSIVE_LEVEL)
-static NTSTATUS
-CopyNicolaBlob(
+CopyKanaBlob(
     _In_reads_bytes_(BlobLength) PVOID Blob,
     _In_ ULONG BlobLength,
-    _Outptr_ PKBDLAYER_NICOLA_HEADER* OutTable
+    _Outptr_ PKBDLAYER_KANA_HEADER* OutBlob
     )
 {
-    PKBDLAYER_NICOLA_HEADER table;
-    NTSTATUS status;
+    PKBDLAYER_KANA_HEADER copy;
 
-    *OutTable = NULL;
-    status = ValidateNicolaBlob(Blob, BlobLength);
-    if (!NT_SUCCESS(status)) {
-        return status;
+    *OutBlob = NULL;
+    if (Blob == NULL || BlobLength < sizeof(KBDLAYER_KANA_HEADER) || BlobLength > KBDLAYER_MAX_KANA_BLOB_BYTES) {
+        return STATUS_INVALID_PARAMETER;
     }
-    table = (PKBDLAYER_NICOLA_HEADER)ExAllocatePool2(POOL_FLAG_NON_PAGED, BlobLength, KBDLAYER_NICOLA_POOL_TAG);
-    if (table == NULL) {
+    copy = (PKBDLAYER_KANA_HEADER)ExAllocatePool2(POOL_FLAG_NON_PAGED, BlobLength, KBDLAYER_KANA_POOL_TAG);
+    if (copy == NULL) {
         return STATUS_INSUFFICIENT_RESOURCES;
     }
-    RtlCopyMemory(table, Blob, BlobLength);
-    *OutTable = table;
+    RtlCopyMemory(copy, Blob, BlobLength);
+    if (!KanaCoreValidate(copy, BlobLength)) {
+        ExFreePoolWithTag(copy, KBDLAYER_KANA_POOL_TAG);
+        return STATUS_INVALID_PARAMETER;
+    }
+    *OutBlob = copy;
     return STATUS_SUCCESS;
 }
 
 _IRQL_requires_max_(PASSIVE_LEVEL)
 NTSTATUS
-SetNicolaForDevice(
+SetKanaLayoutForDevice(
     _In_ PDEVICE_EXTENSION devExt,
     _In_reads_bytes_opt_(BlobLength) PVOID Blob,
     _In_ ULONG BlobLength
     )
 {
-    PKBDLAYER_NICOLA_HEADER newTable = NULL;
-    PKBDLAYER_NICOLA_HEADER oldTable;
-    NICOLA_CORE_RESULT result;
-    NICOLA_EMIT emit;
+    PKBDLAYER_KANA_HEADER newBlob = NULL;
+    PKBDLAYER_KANA_HEADER oldBlob;
+    KANA_EMIT emit;
     KIRQL outputIrql;
     WCHAR subKeyPath[64];
     NTSTATUS status;
@@ -6897,46 +6815,53 @@ SetNicolaForDevice(
         if (Blob == NULL) {
             return STATUS_INVALID_PARAMETER;
         }
-        status = CopyNicolaBlob(Blob, BlobLength, &newTable);
+        status = CopyKanaBlob(Blob, BlobLength, &newBlob);
         if (!NT_SUCCESS(status)) {
             return status;
         }
     }
 
-    emit.StepCount = 0;
-    emit.Pass = FALSE;
+    KanaEmitInit(&emit);
 
-    // 確定させた保留の送出を、ServiceCallback・NicolaDpcの送出と直列化する（OutputLockの
-    // 説明参照）。OutputLockはDISPATCH_LEVELに上げるので、kbdclassのサービスコールバックを
+    // 確定させた保留の送出を、ServiceCallback・KanaDpcの送出と直列化する（OutputLockの
+    // 説明参照。D-5）。OutputLockはDISPATCH_LEVELに上げるので、kbdclassのサービスコールバックを
     // port driverと同じIRQL（DISPATCH_LEVEL）で呼ぶことにもなる。
     KeAcquireSpinLock(&devExt->OutputLock, &outputIrql);
     KeAcquireSpinLockAtDpcLevel(&devExt->EngineLock);
-    // 進行中の判定は差し替え前の設定で確定させてから捨てる。新しい設定で判定が有効なら、
-    // 次のキーイベントでNicolaSyncActivationがOnEnterKeyを送る。
+    // 進行中の判定は差し替え前の表で確定させてから捨てる（D-6）。新しい設定で判定が有効なら、
+    // 次のキーイベントでKanaSyncActivationがOnEnterKeyを送る。
     // まだ押されている物理キーの解放は、後から届いたときに捨てる。
-    NicolaSwallowOwnedKeysLocked(devExt);
-    NicolaCoreReset(&devExt->NicolaState, &result);
-    NicolaCollectLocked(devExt->NicolaTable, &result, &emit);
-    oldTable = devExt->NicolaTable;
-    devExt->NicolaTable = newTable;
-    devExt->NicolaTableBytes = BlobLength;
-    devExt->NicolaWasActive = FALSE;
+    KanaResetLocked(devExt, &emit);
+    oldBlob = devExt->KanaBlob;
+    devExt->KanaBlob = newBlob;
+    devExt->KanaBlobBytes = BlobLength;
+    if (newBlob != NULL) {
+        KanaCoreBind(newBlob, &devExt->KanaTable);
+    } else {
+        RtlZeroMemory(&devExt->KanaTable, sizeof(devExt->KanaTable));
+    }
+    KanaCoreInit(&devExt->KanaState);
+    devExt->KanaWasActive = FALSE;
     KeReleaseSpinLockFromDpcLevel(&devExt->EngineLock);
 
-    KeCancelTimer(&devExt->NicolaTimer);
-    NicolaSend(devExt, &emit);
+    KeCancelTimer(&devExt->KanaTimer);
+    // emitは古い表を指している。送り終えてから古いブロブを解放する。
+    KanaSend(devExt, &emit);
     KeReleaseSpinLock(&devExt->OutputLock, outputIrql);
 
-    // ServiceCallback/DPCはEngineLock保持中にしかNicolaTableを読まないので、差し替え後の
-    // 旧テーブルはここで安全に解放できる。
-    if (oldTable != NULL) {
-        ExFreePoolWithTag(oldTable, KBDLAYER_NICOLA_POOL_TAG);
+    // ServiceCallback/DPCは、OutputLockとEngineLockの保持中にしか表を読まないので、
+    // 差し替えて送り終えた後の古いブロブは、ここで安全に解放できる（B-3）。
+    if (oldBlob != NULL) {
+        ExFreePoolWithTag(oldBlob, KBDLAYER_KANA_POOL_TAG);
     }
 
     BuildLayerMapsSubKeyPath(devExt, subKeyPath, RTL_NUMBER_OF(subKeyPath));
-    CheckPersistResult(devExt, KBDLAYER_NICOLA_VALUE_NAME,
-        RegWriteBinary(KBDLAYER_SERVICE_NAME, subKeyPath, KBDLAYER_NICOLA_VALUE_NAME,
+    CheckPersistResult(devExt, KBDLAYER_KANA_VALUE_NAME,
+        RegWriteBinary(KBDLAYER_SERVICE_NAME, subKeyPath, KBDLAYER_KANA_VALUE_NAME,
                         BlobLength > 0 ? Blob : NULL, BlobLength));
+    // 古い"Nicola"値が残っていると、クリアした後の読み込みで移行され、設定が戻ってしまう。
+    CheckPersistResult(devExt, KBDLAYER_NICOLA_VALUE_NAME,
+        RegWriteBinary(KBDLAYER_SERVICE_NAME, subKeyPath, KBDLAYER_NICOLA_VALUE_NAME, NULL, 0));
 
     LayerNotifyIfChanged(devExt);
     return STATUS_SUCCESS;
@@ -6944,7 +6869,7 @@ SetNicolaForDevice(
 
 _IRQL_requires_max_(PASSIVE_LEVEL)
 NTSTATUS
-GetNicolaForDevice(
+GetKanaLayoutForDevice(
     _In_ PDEVICE_EXTENSION devExt,
     _Out_writes_bytes_to_opt_(OutBufferLength, *BytesReturned) PVOID OutBuffer,
     _In_ ULONG OutBufferLength,
@@ -6955,26 +6880,28 @@ GetNicolaForDevice(
     ULONG required;
 
     KeAcquireSpinLock(&devExt->EngineLock, &oldIrql);
-    required = (devExt->NicolaTable != NULL) ? devExt->NicolaTableBytes : 0;
+    required = (devExt->KanaBlob != NULL) ? devExt->KanaBlobBytes : 0;
     *BytesReturned = required;
     if (required > 0) {
         if (OutBuffer == NULL || OutBufferLength < required) {
             KeReleaseSpinLock(&devExt->EngineLock, oldIrql);
             return STATUS_BUFFER_TOO_SMALL;
         }
-        RtlCopyMemory(OutBuffer, devExt->NicolaTable, required);
+        RtlCopyMemory(OutBuffer, devExt->KanaBlob, required);
     }
     KeReleaseSpinLock(&devExt->EngineLock, oldIrql);
 
     return STATUS_SUCCESS;
 }
 
-// AddDeviceから呼ばれる: レジストリの"Nicola"値を読み、devExt->NicolaTableを初期化する
+// AddDeviceから呼ばれる: レジストリの"KanaLayout"値を読み、devExt->KanaBlobを初期化する
 // （LoadPersistedCombosForDeviceと同じ理屈でロック無しに直接書き込む）。
+// "KanaLayout"が無く、古い"Nicola"値（旧形式のNICOLA）があれば、かな配列の形式に変えて
+// "KanaLayout"に書き、書けたら"Nicola"を消す（D-16。失敗はCheckPersistResultでログする）。
 // 失敗時は未設定のままでよい（ベストエフォート）。
 _IRQL_requires_max_(PASSIVE_LEVEL)
 static VOID
-LoadPersistedNicolaForDevice(
+LoadPersistedKanaLayoutForDevice(
     _In_ PDEVICE_EXTENSION devExt
     )
 {
@@ -6983,35 +6910,86 @@ LoadPersistedNicolaForDevice(
     ULONG actualLength = 0;
     NTSTATUS status;
 
+    BuildLayerMapsSubKeyPath(devExt, subKeyPath, RTL_NUMBER_OF(subKeyPath));
+
+    // 大きさを先に聞く（最大で約150KBなので、上限の大きさの作業領域は取らない）。
+    status = RegReadBinary(KBDLAYER_SERVICE_NAME, subKeyPath, KBDLAYER_KANA_VALUE_NAME,
+                            NULL, 0, &actualLength);
+    if (NT_SUCCESS(status) && actualLength > 0) {
+        if (actualLength <= KBDLAYER_MAX_KANA_BLOB_BYTES) {
+            ULONG length = actualLength;
+            buffer = ExAllocatePool2(POOL_FLAG_PAGED, length, KBDLAYER_REGTEMP_POOL_TAG);
+            if (buffer != NULL) {
+                if (NT_SUCCESS(RegReadBinary(KBDLAYER_SERVICE_NAME, subKeyPath, KBDLAYER_KANA_VALUE_NAME,
+                                             buffer, length, &actualLength)) &&
+                    actualLength == length) {
+                    PKBDLAYER_KANA_HEADER blob = NULL;
+                    if (NT_SUCCESS(CopyKanaBlob(buffer, length, &blob))) {
+                        devExt->KanaBlob = blob;
+                        devExt->KanaBlobBytes = length;
+                        KanaCoreBind(blob, &devExt->KanaTable);
+                    }
+                }
+                ExFreePoolWithTag(buffer, KBDLAYER_REGTEMP_POOL_TAG);
+            }
+        }
+        // 新しい値がある。移行の途中で止まって古い値が残っていれば、ここで消す。
+        CheckPersistResult(devExt, KBDLAYER_NICOLA_VALUE_NAME,
+            RegWriteBinary(KBDLAYER_SERVICE_NAME, subKeyPath, KBDLAYER_NICOLA_VALUE_NAME, NULL, 0));
+        return;
+    }
+
+    // 古い"Nicola"値の移行
     buffer = ExAllocatePool2(POOL_FLAG_PAGED, KBDLAYER_MAX_NICOLA_BLOB_BYTES, KBDLAYER_REGTEMP_POOL_TAG);
     if (buffer == NULL) {
         return;
     }
-
-    BuildLayerMapsSubKeyPath(devExt, subKeyPath, RTL_NUMBER_OF(subKeyPath));
+    actualLength = 0;
     status = RegReadBinary(KBDLAYER_SERVICE_NAME, subKeyPath, KBDLAYER_NICOLA_VALUE_NAME,
                             buffer, KBDLAYER_MAX_NICOLA_BLOB_BYTES, &actualLength);
     if (NT_SUCCESS(status) && actualLength > 0) {
-        PKBDLAYER_NICOLA_HEADER table = NULL;
-        if (NT_SUCCESS(CopyNicolaBlob(buffer, actualLength, &table))) {
-            devExt->NicolaTable = table;
-            devExt->NicolaTableBytes = actualLength;
+        ULONG needed = 0;
+        if (KanaCoreFromNicola(buffer, actualLength, NULL, 0, &needed) && needed > 0) {
+            PKBDLAYER_KANA_HEADER blob =
+                (PKBDLAYER_KANA_HEADER)ExAllocatePool2(POOL_FLAG_NON_PAGED, needed, KBDLAYER_KANA_POOL_TAG);
+            ULONG written = 0;
+            if (blob != NULL) {
+                if (KanaCoreFromNicola(buffer, actualLength, blob, needed, &written) && written == needed) {
+                    NTSTATUS writeStatus;
+                    devExt->KanaBlob = blob;
+                    devExt->KanaBlobBytes = needed;
+                    KanaCoreBind(blob, &devExt->KanaTable);
+                    writeStatus = RegWriteBinary(KBDLAYER_SERVICE_NAME, subKeyPath, KBDLAYER_KANA_VALUE_NAME,
+                                                 blob, needed);
+                    CheckPersistResult(devExt, KBDLAYER_KANA_VALUE_NAME, writeStatus);
+                    if (NT_SUCCESS(writeStatus)) {
+                        CheckPersistResult(devExt, KBDLAYER_NICOLA_VALUE_NAME,
+                            RegWriteBinary(KBDLAYER_SERVICE_NAME, subKeyPath, KBDLAYER_NICOLA_VALUE_NAME, NULL, 0));
+                    }
+                    DbgPrintEx(DPFLTR_IHVDRIVER_ID, DPFLTR_INFO_LEVEL,
+                               "kbdlayer: migrated Nicola to KanaLayout (%lu -> %lu bytes, write 0x%08X)\n",
+                               actualLength, needed, writeStatus);
+                } else {
+                    ExFreePoolWithTag(blob, KBDLAYER_KANA_POOL_TAG);
+                }
+            }
         }
+        // 旧形式として正しくない値は、旧ドライバと同じく使わない（消しもしない）。
     }
-
     ExFreePoolWithTag(buffer, KBDLAYER_REGTEMP_POOL_TAG);
 }
 
 _IRQL_requires_max_(PASSIVE_LEVEL)
 VOID
-FreeNicolaForDevice(
+FreeKanaLayoutForDevice(
     _In_ PDEVICE_EXTENSION devExt
     )
 {
-    if (devExt->NicolaTable != NULL) {
-        ExFreePoolWithTag(devExt->NicolaTable, KBDLAYER_NICOLA_POOL_TAG);
-        devExt->NicolaTable = NULL;
-        devExt->NicolaTableBytes = 0;
+    if (devExt->KanaBlob != NULL) {
+        ExFreePoolWithTag(devExt->KanaBlob, KBDLAYER_KANA_POOL_TAG);
+        devExt->KanaBlob = NULL;
+        devExt->KanaBlobBytes = 0;
+        RtlZeroMemory(&devExt->KanaTable, sizeof(devExt->KanaTable));
     }
 }
 
@@ -7019,7 +6997,7 @@ FreeNicolaForDevice(
 // アプリ管理レイヤーとレイヤー変化の通知（common/kbdlayer_ioctl.h参照）
 //
 // レイヤー状態 = 実効マスクを決める3要素（ActiveLayerMask・AppLayerMask・DefaultLayer）と、
-// レイヤーマップのON/OFF・NICOLA判定の有効。これが前回から変わっていればSeqを進める。
+// レイヤーマップのON/OFF・かな配列の判定の有効。これが前回から変わっていればSeqを進める。
 // 変化を起こす処理はばらばら（MO/TG/OSL/LT・各DPC・IOCTL）なので、個々の箇所で
 // 通知するのではなく、それらの後でLayerNotifyIfChangedを呼んで差分で検出する。
 // 保留IRPの管理はLayerNotify.c。
@@ -7033,20 +7011,20 @@ RefreshLayerStateLocked(
     )
 {
     BOOLEAN enabled = devExt->LayerMapEnabled && devExt->LayerMap != NULL;
-    BOOLEAN nicola = NicolaIsActiveLocked(devExt);
+    BOOLEAN kana = KanaIsActiveLocked(devExt);
 
     if (devExt->LastActiveLayerMask == devExt->ActiveLayerMask &&
         devExt->LastAppLayerMask == devExt->AppLayerMask &&
         devExt->LastDefaultLayer == devExt->DefaultLayer &&
         devExt->LastLayerMapEnabled == enabled &&
-        devExt->LastNicolaActive == nicola) {
+        devExt->LastKanaActive == kana) {
         return FALSE;
     }
     devExt->LastActiveLayerMask = devExt->ActiveLayerMask;
     devExt->LastAppLayerMask = devExt->AppLayerMask;
     devExt->LastDefaultLayer = devExt->DefaultLayer;
     devExt->LastLayerMapEnabled = enabled;
-    devExt->LastNicolaActive = nicola;
+    devExt->LastKanaActive = kana;
     devExt->LayerStateSeq++;
     return TRUE;
 }
@@ -7065,7 +7043,7 @@ FillLayerStateLocked(
     Out->DefaultLayer = devExt->DefaultLayer;
     Out->EffectiveLayerMask = EffectiveLayerMaskLocked(devExt);
     Out->LayerMapEnabled = devExt->LastLayerMapEnabled ? 1 : 0;
-    Out->NicolaActive = devExt->LastNicolaActive ? 1 : 0;
+    Out->KanaActive = devExt->LastKanaActive ? 1 : 0;
 }
 
 _IRQL_requires_max_(DISPATCH_LEVEL)
@@ -7114,7 +7092,7 @@ GetLayerStateForDevice(
     }
 }
 
-// アプリ管理レイヤーを変えた後の後始末（PASSIVE_LEVELから呼ぶ）。NICOLAの有効/無効を
+// アプリ管理レイヤーを変えた後の後始末（PASSIVE_LEVELから呼ぶ）。かな配列の有効/無効を
 // 反映し（IMEのオン/オフキーはSendImeKeysのときだけ送る）、待っているIRPへ通知する。
 _IRQL_requires_max_(PASSIVE_LEVEL)
 static VOID
@@ -7125,11 +7103,11 @@ ApplyAppLayerChange(
 {
     KIRQL outputIrql;
 
-    // NICOLAの確定送出・IMEキーの送出を、ServiceCallback・DPCの送出と直列化する
+    // かな配列の確定送出・IMEキーの送出を、ServiceCallback・DPCの送出と直列化する
     // （OutputLockの説明参照）。OutputLockはDISPATCH_LEVELに上げるので、kbdclassの
     // サービスコールバックをport driverと同じIRQLで呼べる。
     KeAcquireSpinLock(&devExt->OutputLock, &outputIrql);
-    NicolaSyncActivationEx(devExt, SendImeKeys);
+    KanaSyncActivationEx(devExt, SendImeKeys);
     KeReleaseSpinLock(&devExt->OutputLock, outputIrql);
 
     LayerNotifyIfChanged(devExt);
@@ -7241,7 +7219,7 @@ SetAppLayerStateForDevice(
     KBDLAYER_TRACE("SetAppLayerStateForDevice: DeviceId=0x%08X op=%lu AppLayerMask=0x%X\n",
                    devExt->DeviceId, Op, newMask);
 
-    ApplyAppLayerChange(devExt, (Flags & KBDLAYER_LAYER_STATE_FLAG_NO_NICOLA_KEYS) == 0);
+    ApplyAppLayerChange(devExt, (Flags & KBDLAYER_LAYER_STATE_FLAG_NO_KANA_KEYS) == 0);
 
     if (Out != NULL) {
         GetLayerStateForDevice(devExt, Out);

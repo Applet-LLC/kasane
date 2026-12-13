@@ -1168,7 +1168,7 @@ HandleGetConfig(
 
 _IRQL_requires_max_(PASSIVE_LEVEL)
 static NTSTATUS
-HandleSetNicola(
+HandleSetKanaLayout(
     _In_ PIRP Irp,
     _In_ PIO_STACK_LOCATION IrpSp,
     _In_opt_ PVOID SystemBuffer,
@@ -1176,23 +1176,23 @@ HandleSetNicola(
     )
 {
     ULONG inputLen = IrpSp->Parameters.DeviceIoControl.InputBufferLength;
-    PKBDLAYER_SET_NICOLA_INPUT input = (PKBDLAYER_SET_NICOLA_INPUT)SystemBuffer;
+    PKBDLAYER_SET_KANA_LAYOUT_INPUT input = (PKBDLAYER_SET_KANA_LAYOUT_INPUT)SystemBuffer;
     PDEVICE_EXTENSION devExt;
     ULONG blobLength;
     NTSTATUS status;
 
     *BytesReturned = 0;
 
-    if (SystemBuffer == NULL || inputLen < sizeof(KBDLAYER_SET_NICOLA_INPUT)) {
+    if (SystemBuffer == NULL || inputLen < sizeof(KBDLAYER_SET_KANA_LAYOUT_INPUT)) {
         return STATUS_INVALID_PARAMETER;
     }
 
-    // BlobLength=0 はクリア。それ以外の形式検証はSetNicolaForDevice側で行う。
+    // BlobLength=0 はクリア。それ以外の形式検証はSetKanaLayoutForDevice側で行う（F-3）。
     blobLength = input->BlobLength;
-    if (blobLength > KBDLAYER_MAX_NICOLA_BLOB_BYTES) {
+    if (blobLength > KBDLAYER_MAX_KANA_BLOB_BYTES) {
         return STATUS_INVALID_PARAMETER;
     }
-    if (inputLen < sizeof(KBDLAYER_SET_NICOLA_INPUT) + blobLength) {
+    if (inputLen < sizeof(KBDLAYER_SET_KANA_LAYOUT_INPUT) + blobLength) {
         return STATUS_INVALID_PARAMETER;
     }
 
@@ -1201,9 +1201,9 @@ HandleSetNicola(
         return STATUS_NOT_FOUND;
     }
 
-    status = SetNicolaForDevice(
+    status = SetKanaLayoutForDevice(
         devExt,
-        blobLength > 0 ? (PUCHAR)SystemBuffer + sizeof(KBDLAYER_SET_NICOLA_INPUT) : NULL,
+        blobLength > 0 ? (PUCHAR)SystemBuffer + sizeof(KBDLAYER_SET_KANA_LAYOUT_INPUT) : NULL,
         blobLength);
     IoReleaseRemoveLock(&devExt->RemoveLock, Irp);
     return status;
@@ -1211,7 +1211,7 @@ HandleSetNicola(
 
 _IRQL_requires_max_(PASSIVE_LEVEL)
 static NTSTATUS
-HandleGetNicola(
+HandleGetKanaLayout(
     _In_ PIRP Irp,
     _In_ PIO_STACK_LOCATION IrpSp,
     _In_opt_ PVOID SystemBuffer,
@@ -1222,7 +1222,7 @@ HandleGetNicola(
     ULONG outputLen = IrpSp->Parameters.DeviceIoControl.OutputBufferLength;
     PKBDLAYER_TARGET target = (PKBDLAYER_TARGET)SystemBuffer;
     PDEVICE_EXTENSION devExt;
-    PKBDLAYER_GET_NICOLA_OUTPUT out;
+    PKBDLAYER_GET_KANA_LAYOUT_OUTPUT out;
     ULONG blobBytes = 0;
     NTSTATUS status;
 
@@ -1231,7 +1231,7 @@ HandleGetNicola(
     if (SystemBuffer == NULL || inputLen < sizeof(KBDLAYER_TARGET)) {
         return STATUS_INVALID_PARAMETER;
     }
-    if (outputLen < sizeof(KBDLAYER_GET_NICOLA_OUTPUT)) {
+    if (outputLen < sizeof(KBDLAYER_GET_KANA_LAYOUT_OUTPUT)) {
         return STATUS_BUFFER_TOO_SMALL;
     }
 
@@ -1241,16 +1241,16 @@ HandleGetNicola(
     }
 
     // METHOD_BUFFERED: HandleGetLayerMapと同じく、読み終えたtargetの上に出力を書く。
-    out = (PKBDLAYER_GET_NICOLA_OUTPUT)SystemBuffer;
-    status = GetNicolaForDevice(
+    out = (PKBDLAYER_GET_KANA_LAYOUT_OUTPUT)SystemBuffer;
+    status = GetKanaLayoutForDevice(
         devExt,
-        (PUCHAR)out + sizeof(KBDLAYER_GET_NICOLA_OUTPUT),
-        outputLen - sizeof(KBDLAYER_GET_NICOLA_OUTPUT),
+        (PUCHAR)out + sizeof(KBDLAYER_GET_KANA_LAYOUT_OUTPUT),
+        outputLen - sizeof(KBDLAYER_GET_KANA_LAYOUT_OUTPUT),
         &blobBytes);
     IoReleaseRemoveLock(&devExt->RemoveLock, Irp);
 
     if (status == STATUS_BUFFER_TOO_SMALL) {
-        *BytesReturned = sizeof(KBDLAYER_GET_NICOLA_OUTPUT) + blobBytes;
+        *BytesReturned = sizeof(KBDLAYER_GET_KANA_LAYOUT_OUTPUT) + blobBytes;
         return STATUS_BUFFER_TOO_SMALL;
     }
     if (!NT_SUCCESS(status)) {
@@ -1258,7 +1258,7 @@ HandleGetNicola(
     }
 
     out->BlobLength = blobBytes;
-    *BytesReturned = sizeof(KBDLAYER_GET_NICOLA_OUTPUT) + blobBytes;
+    *BytesReturned = sizeof(KBDLAYER_GET_KANA_LAYOUT_OUTPUT) + blobBytes;
     return STATUS_SUCCESS;
 }
 
@@ -1707,11 +1707,11 @@ DispatchControlIoctl(
     case IOCTL_KBDLAYER_GET_CONFIG:
         status = HandleGetConfig(Irp, irpSp, systemBuffer, &bytesReturned);
         break;
-    case IOCTL_KBDLAYER_SET_NICOLA:
-        status = HandleSetNicola(Irp, irpSp, systemBuffer, &bytesReturned);
+    case IOCTL_KBDLAYER_SET_KANA_LAYOUT:
+        status = HandleSetKanaLayout(Irp, irpSp, systemBuffer, &bytesReturned);
         break;
-    case IOCTL_KBDLAYER_GET_NICOLA:
-        status = HandleGetNicola(Irp, irpSp, systemBuffer, &bytesReturned);
+    case IOCTL_KBDLAYER_GET_KANA_LAYOUT:
+        status = HandleGetKanaLayout(Irp, irpSp, systemBuffer, &bytesReturned);
         break;
     case IOCTL_KBDLAYER_GET_LAYER_STATE:
         status = HandleGetLayerState(Irp, irpSp, systemBuffer, &bytesReturned);

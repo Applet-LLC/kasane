@@ -186,9 +186,9 @@ KanaCoreValidate(
         if (press && !((n == 1 && thumbCount == 0) || (n == 2 && thumbCount == 1))) {
             return FALSE;
         }
+        // StepCount = 0 かつ NextState = 0 は「この組では何も出さない」（旧形式の NICOLA の空の面）。
         if (e->StepCount > KBDLAYER_MAX_MACRO_STEPS ||
-            (ULONG)e->StepIndex + e->StepCount > h->StepCount ||
-            (e->StepCount == 0 && e->NextState == 0)) {
+            (ULONG)e->StepIndex + e->StepCount > h->StepCount) {
             return FALSE;
         }
         if (i > 0 && CompareEntryKey(entries[i - 1].State, entries[i - 1].Keys, e->State, e->Keys) >= 0) {
@@ -468,6 +468,10 @@ WindowAdd(
 {
     if (State->WindowCount >= KANA_CORE_MAX_WINDOW) {
         WindowFlush(State, Table, Result);
+    }
+    // WindowFlush は窓のキーを必ず 1 つ以上引くので、ここには来ない（静的解析と念のための防御）。
+    if (State->WindowCount >= KANA_CORE_MAX_WINDOW) {
+        return;
     }
     State->WindowKey[State->WindowCount] = Key;
     State->WindowTime[State->WindowCount] = NowMs;
@@ -855,4 +859,275 @@ KanaCoreReset(
     }
     RtlZeroMemory(State, sizeof(*State));
     Result->Deadline = 0;
+}
+
+BOOLEAN
+KanaCoreNextOwned(
+    _In_ const KANA_CORE_STATE* State,
+    _Inout_ PULONG Cursor,
+    _Out_ PUSHORT ScanCode
+    )
+{
+    // 離鍵式は State->OwnedDown、押下式は State->Nicola.OwnedDown に記録する。使っていない方は 0 のまま。
+    const ULONG perArray = sizeof(State->OwnedDown) * 8;
+
+    *ScanCode = 0;
+    while (*Cursor < perArray * 2) {
+        ULONG i = (*Cursor)++;
+        const UCHAR* bits = (i < perArray) ? State->OwnedDown : State->Nicola.OwnedDown;
+        ULONG index = i % perArray;
+        if (bits[index >> 3] & (1u << (index & 7))) {
+            // OwnedIndex の逆（下位 8 ビット、E0: 0x100、E1: 0x200）
+            USHORT sc = (USHORT)(index & 0xFF);
+            if (index & 0x200) {
+                sc |= 0xE100;
+            } else if (index & 0x100) {
+                sc |= 0xE000;
+            }
+            *ScanCode = sc;
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+// ------------------------------------------------------------------
+// 旧形式の NICOLA からの変換
+// ------------------------------------------------------------------
+
+static BOOLEAN
+ValidateNicolaBlob(
+    _In_reads_bytes_(Length) const VOID* Blob,
+    _In_ ULONG Length
+    )
+{
+    const KBDLAYER_NICOLA_HEADER* h = (const KBDLAYER_NICOLA_HEADER*)Blob;
+    const KBDLAYER_NICOLA_KEY_ENTRY* entries;
+
+    if (Blob == NULL || Length < sizeof(KBDLAYER_NICOLA_HEADER)) {
+        return FALSE;
+    }
+    if (h->Version != KBDLAYER_NICOLA_VERSION ||
+        h->KeyCount > KBDLAYER_NICOLA_MAX_KEYS ||
+        Length != sizeof(KBDLAYER_NICOLA_HEADER) + h->KeyCount * sizeof(KBDLAYER_NICOLA_KEY_ENTRY)) {
+        return FALSE;
+    }
+    if (h->Layer >= KBDLAYER_MAX_LAYERS ||
+        h->ThumbLeftScanCode == 0 || h->ThumbRightScanCode == 0 ||
+        h->ThumbLeftScanCode == h->ThumbRightScanCode ||
+        h->SimulTermMs > 1000 || h->OverlapRatioPercent > 1000 || h->MinOverlapMs > 1000) {
+        return FALSE;
+    }
+    entries = (const KBDLAYER_NICOLA_KEY_ENTRY*)(h + 1);
+    for (ULONG i = 0; i < h->KeyCount; i++) {
+        USHORT sc = entries[i].SourceScanCode;
+        if (sc == 0 || sc == h->ThumbLeftScanCode || sc == h->ThumbRightScanCode) {
+            return FALSE;
+        }
+        for (ULONG j = 0; j < i; j++) {
+            if (entries[j].SourceScanCode == sc) {
+                return FALSE;
+            }
+        }
+        for (ULONG p = 0; p < KBDLAYER_NICOLA_PLANE_COUNT; p++) {
+            if (entries[i].Planes[p].StepCount > KBDLAYER_NICOLA_MAX_STEPS) {
+                return FALSE;
+            }
+        }
+    }
+    return TRUE;
+}
+
+// 旧形式は ScanCode 0 のステップを送らずに飛ばしていた。新しい形式では持たない。
+static ULONG
+NicolaPlaneStepCount(
+    _In_ const KBDLAYER_NICOLA_OUTPUT* Out
+    )
+{
+    ULONG n = 0;
+    for (ULONG s = 0; s < Out->StepCount; s++) {
+        if (Out->Steps[s].ScanCode != 0) {
+            n++;
+        }
+    }
+    return n;
+}
+
+// 親指の面が空で、単独の面に出力があるキーは、「何も出さない」項目を作る。作らないと、組が
+// 引けずに文字キーだけで引き直し、単独の面の出力が出てしまう（旧形式は何も出さなかった）。
+static BOOLEAN
+NicolaPlaneNeedsEmptyEntry(
+    _In_ const KBDLAYER_NICOLA_KEY_ENTRY* Entry,
+    _In_ ULONG Plane
+    )
+{
+    return Plane != KBDLAYER_NICOLA_PLANE_NONE &&
+           NicolaPlaneStepCount(&Entry->Planes[KBDLAYER_NICOLA_PLANE_NONE]) != 0;
+}
+
+static UCHAR
+FindKeyIndex(
+    _In_reads_(Count) const KBDLAYER_KANA_KEY* Keys,
+    _In_ ULONG Count,
+    _In_ USHORT ScanCode
+    )
+{
+    for (ULONG i = 0; i < Count; i++) {
+        if (Keys[i].ScanCode == ScanCode) {
+            return (UCHAR)i;
+        }
+    }
+    return KBDLAYER_KANA_NO_KEY;
+}
+
+BOOLEAN
+KanaCoreFromNicola(
+    _In_reads_bytes_(NicolaLength) const VOID* Nicola,
+    _In_ ULONG NicolaLength,
+    _Out_writes_bytes_opt_(OutLength) VOID* Out,
+    _In_ ULONG OutLength,
+    _Out_ PULONG Written
+    )
+{
+    const KBDLAYER_NICOLA_HEADER* src = (const KBDLAYER_NICOLA_HEADER*)Nicola;
+    const KBDLAYER_NICOLA_KEY_ENTRY* srcEntries;
+    KBDLAYER_KANA_HEADER* h;
+    KBDLAYER_KANA_KEY* keys;
+    KBDLAYER_KANA_ENTRY* entries;
+    KBDLAYER_MACRO_STEP* steps;
+    ULONG keyCount;
+    ULONG entryCount = 0;
+    ULONG stepCount = 0;
+    ULONG length;
+    ULONG e;
+    ULONG s;
+
+    *Written = 0;
+    if (!ValidateNicolaBlob(Nicola, NicolaLength)) {
+        return FALSE;
+    }
+    srcEntries = (const KBDLAYER_NICOLA_KEY_ENTRY*)(src + 1);
+
+    keyCount = src->KeyCount + 2;
+    for (ULONG i = 0; i < src->KeyCount; i++) {
+        for (ULONG p = 0; p < KBDLAYER_NICOLA_PLANE_COUNT; p++) {
+            ULONG n = NicolaPlaneStepCount(&srcEntries[i].Planes[p]);
+            if (n != 0 || NicolaPlaneNeedsEmptyEntry(&srcEntries[i], p)) {
+                entryCount++;
+                stepCount += n;
+            }
+        }
+    }
+    length = sizeof(KBDLAYER_KANA_HEADER) + keyCount * sizeof(KBDLAYER_KANA_KEY) +
+             entryCount * sizeof(KBDLAYER_KANA_ENTRY) + stepCount * sizeof(KBDLAYER_MACRO_STEP);
+    *Written = length;
+    if (Out == NULL) {
+        return TRUE;
+    }
+    if (OutLength < length) {
+        return FALSE;
+    }
+    RtlZeroMemory(Out, length);
+
+    h = (KBDLAYER_KANA_HEADER*)Out;
+    h->Version = KBDLAYER_KANA_VERSION;
+    h->Enabled = src->Enabled;
+    h->Layer = src->Layer;
+    h->Mode = KBDLAYER_KANA_MODE_PRESS;
+    h->Flags = (src->Flags & KBDLAYER_NICOLA_FLAG_CONTINUOUS_SHIFT) ? KBDLAYER_KANA_FLAG_CONTINUOUS_SHIFT : 0;
+    h->OnEnterKey = src->OnEnterKey;
+    h->OnExitKey = src->OnExitKey;
+    h->TermMs = src->SimulTermMs;
+    h->RatioPercent = src->OverlapRatioPercent;
+    h->MinOverlapMs = src->MinOverlapMs;
+    h->RepeatDelayMs = 0;
+    h->KeyCount = keyCount;
+    h->StateCount = 1;
+    h->EntryCount = entryCount;
+    h->StepCount = stepCount;
+
+    keys = (KBDLAYER_KANA_KEY*)(h + 1);
+    entries = (KBDLAYER_KANA_ENTRY*)(keys + keyCount);
+    steps = (KBDLAYER_MACRO_STEP*)(entries + entryCount);
+
+    // キーの表: 文字キーと親指キー 2 つを、スキャンコードの昇順に並べる（挿入ソート、66 個まで）。
+    for (ULONG i = 0; i < keyCount; i++) {
+        KBDLAYER_KANA_KEY k;
+        ULONG j;
+        RtlZeroMemory(&k, sizeof(k));
+        k.MaxChord = 1;
+        if (i < src->KeyCount) {
+            k.ScanCode = srcEntries[i].SourceScanCode;
+        } else if (i == src->KeyCount) {
+            k.ScanCode = src->ThumbLeftScanCode;
+            k.Flags = KBDLAYER_KANA_KEY_THUMB_LEFT;
+            k.TapScanCode = src->ThumbLeftTapKey;
+        } else {
+            k.ScanCode = src->ThumbRightScanCode;
+            k.Flags = KBDLAYER_KANA_KEY_THUMB_RIGHT;
+            k.TapScanCode = src->ThumbRightTapKey;
+        }
+        j = i;
+        while (j > 0 && keys[j - 1].ScanCode > k.ScanCode) {
+            keys[j] = keys[j - 1];
+            j--;
+        }
+        keys[j] = k;
+    }
+
+    // 項目と出力の手順
+    e = 0;
+    s = 0;
+    for (ULONG i = 0; i < src->KeyCount; i++) {
+        UCHAR charKey = FindKeyIndex(keys, keyCount, srcEntries[i].SourceScanCode);
+        for (ULONG p = 0; p < KBDLAYER_NICOLA_PLANE_COUNT; p++) {
+            const KBDLAYER_NICOLA_OUTPUT* o = &srcEntries[i].Planes[p];
+            ULONG n = NicolaPlaneStepCount(o);
+            KBDLAYER_KANA_ENTRY* entry;
+            if (n == 0 && !NicolaPlaneNeedsEmptyEntry(&srcEntries[i], p)) {
+                continue;
+            }
+            entry = &entries[e++];
+            entry->State = 0;
+            entry->NextState = 0;
+            entry->Keys[0] = charKey;
+            entry->Keys[1] = KBDLAYER_KANA_NO_KEY;
+            entry->Keys[2] = KBDLAYER_KANA_NO_KEY;
+            if (p != KBDLAYER_NICOLA_PLANE_NONE) {
+                UCHAR thumb = FindKeyIndex(keys, keyCount, (p == KBDLAYER_NICOLA_PLANE_THUMB_LEFT)
+                                                           ? src->ThumbLeftScanCode : src->ThumbRightScanCode);
+                if (thumb < charKey) {
+                    entry->Keys[0] = thumb;
+                    entry->Keys[1] = charKey;
+                } else {
+                    entry->Keys[1] = thumb;
+                }
+                keys[charKey].MaxChord = 2;
+                keys[thumb].MaxChord = 2;
+            }
+            entry->StepIndex = (USHORT)s;
+            entry->StepCount = (USHORT)n;
+            for (ULONG t = 0; t < o->StepCount; t++) {
+                if (o->Steps[t].ScanCode != 0) {
+                    steps[s].ScanCode = o->Steps[t].ScanCode;
+                    steps[s].IsBreak = o->Steps[t].IsBreak ? 1 : 0;
+                    steps[s].Reserved = 0;
+                    s++;
+                }
+            }
+        }
+    }
+
+    // 項目を (State, Keys) の昇順に並べる（挿入ソート、192 件まで）。
+    for (ULONG i = 1; i < entryCount; i++) {
+        KBDLAYER_KANA_ENTRY x = entries[i];
+        ULONG j = i;
+        while (j > 0 && CompareEntryKey(entries[j - 1].State, entries[j - 1].Keys, x.State, x.Keys) > 0) {
+            entries[j] = entries[j - 1];
+            j--;
+        }
+        entries[j] = x;
+    }
+
+    return KanaCoreValidate(Out, length);
 }

@@ -25,6 +25,8 @@
 #include "BlobBuilder.h"
 #include "KeycodeTable.h"
 #include "NicolaTables.h"
+#include "..\\kbdlayer\\KanaCore.h"
+#include "FileUtil.h"
 
 namespace {
 
@@ -495,35 +497,65 @@ bool BuildNicolaBlobOrReport(const char* jsonPath, std::vector<unsigned char>* b
 }
 
 // --set-nicola <UniqIdHex> <nicola.json>
+// ドライバはNICOLAも、かな配列エンジンの表（押下式）として受け取る。JSONから旧形式のNICOLAの表を
+// 組み立て、ドライバの読み込み時の移行と同じ関数（KanaCoreFromNicola）で変えてから送る。
 int CmdSetNicola(IoctlClient* client, ULONG uniqId, const char* jsonPath) {
-    std::vector<unsigned char> blob;
-    if (!BuildNicolaBlobOrReport(jsonPath, &blob)) return 1;
-    if (!client->SetNicola(uniqId, blob)) return 1;
+    std::vector<unsigned char> nicola;
+    std::vector<unsigned char> kana;
+    std::string error;
+    if (!BuildNicolaBlobOrReport(jsonPath, &nicola)) return 1;
+    if (!NicolaTables::ToKanaBlob(nicola, &kana, &error)) {
+        fprintf(stderr, "%s\n", error.c_str());
+        return 1;
+    }
+    if (!client->SetKanaLayout(uniqId, kana)) return 1;
 
-    const KBDLAYER_NICOLA_HEADER* h = (const KBDLAYER_NICOLA_HEADER*)blob.data();
-    printf("SET_NICOLA ok. UniqId=%08X, %lu keys. Active while layer %lu is on "
-           "(and the layer map is ON).\n", uniqId, h->KeyCount, h->Layer);
+    const KBDLAYER_NICOLA_HEADER* h = (const KBDLAYER_NICOLA_HEADER*)nicola.data();
+    printf("SET_NICOLA ok. UniqId=%08X, %lu keys (sent as a kana layout, %zu bytes). Active while layer %lu is on "
+           "(and the layer map is ON).\n", uniqId, h->KeyCount, kana.size(), h->Layer);
     return 0;
 }
 
-int CmdGetNicola(IoctlClient* client, ULONG uniqId) {
-    std::vector<unsigned char> blob;
-    if (!client->GetNicola(uniqId, &blob)) return 1;
-    printf("UniqId=%08X BlobLength=%zu\n", uniqId, blob.size());
-    NicolaTables::PrintBlob(blob.data(), blob.size());
+// --set-kana <UniqIdHex> <layout.bin>: かな配列のブロブ（KBDLAYER_KANA_HEADER から）をそのまま送る。
+int CmdSetKana(IoctlClient* client, ULONG uniqId, const char* binPath) {
+    std::string bytes;
+    if (!ReadFileToString(binPath, &bytes) || bytes.empty()) {
+        fprintf(stderr, "failed to read %s\n", binPath);
+        return 1;
+    }
+    std::vector<unsigned char> blob(bytes.begin(), bytes.end());
+    if (!KanaCoreValidate(blob.data(), (ULONG)blob.size())) {
+        fprintf(stderr, "%s is not a valid kana layout (%zu bytes)\n", binPath, blob.size());
+        return 1;
+    }
+    if (!client->SetKanaLayout(uniqId, blob)) return 1;
+    const KBDLAYER_KANA_HEADER* h = (const KBDLAYER_KANA_HEADER*)blob.data();
+    printf("SET_KANA_LAYOUT ok. UniqId=%08X, %lu keys, %lu entries. Active while layer %lu is on "
+           "(and the layer map is ON).\n", uniqId, h->KeyCount, h->EntryCount, h->Layer);
     return 0;
 }
 
-int CmdClearNicola(IoctlClient* client, ULONG uniqId) {
-    if (!client->SetNicola(uniqId, std::vector<unsigned char>())) return 1;
-    printf("SET_NICOLA ok. UniqId=%08X cleared.\n", uniqId);
+// --get-kana（--get-nicola）
+int CmdGetKana(IoctlClient* client, ULONG uniqId) {
+    std::vector<unsigned char> blob;
+    if (!client->GetKanaLayout(uniqId, &blob)) return 1;
+    printf("UniqId=%08X BlobLength=%zu (steps: <scancode>v = press, <scancode>^ = release)\n", uniqId, blob.size());
+    NicolaTables::PrintKanaBlob(blob.data(), blob.size());
+    return 0;
+}
+
+// --clear-kana（--clear-nicola）
+int CmdClearKana(IoctlClient* client, ULONG uniqId) {
+    if (!client->SetKanaLayout(uniqId, std::vector<unsigned char>())) return 1;
+    printf("SET_KANA_LAYOUT ok. UniqId=%08X cleared.\n", uniqId);
     return 0;
 }
 
 void PrintLayerState(const KBDLAYER_LAYER_STATE& s) {
+    // "NICOLA=" の表記は、試験の手順が読むので変えない（中身はかな配列の判定が有効か）。
     printf("Seq=%lu Effective=0x%04lX (Active=0x%04lX App=0x%04lX Default=%lu) LayerMap=%s NICOLA=%s\n",
            s.Seq, s.EffectiveLayerMask, s.ActiveLayerMask, s.AppLayerMask, s.DefaultLayer,
-           s.LayerMapEnabled ? "ON" : "OFF", s.NicolaActive ? "ON" : "OFF");
+           s.LayerMapEnabled ? "ON" : "OFF", s.KanaActive ? "ON" : "OFF");
     // --watch-layerの出力をファイルへリダイレクトしても、強制終了で行が失われないように。
     fflush(stdout);
 }
@@ -1205,7 +1237,7 @@ int CmdSetLayer(IoctlClient* client, ULONG uniqId, const char* opName, const cha
     }
 
     KBDLAYER_LAYER_STATE state;
-    ULONG flags = noNicolaKeys ? KBDLAYER_LAYER_STATE_FLAG_NO_NICOLA_KEYS : 0;
+    ULONG flags = noNicolaKeys ? KBDLAYER_LAYER_STATE_FLAG_NO_KANA_KEYS : 0;
     if (!client->SetLayerState(uniqId, op, layer, mask, flags, &state)) return 1;
     printf("SET_LAYER_STATE ok. UniqId=%08X ", uniqId);
     PrintLayerState(state);
@@ -1217,9 +1249,35 @@ int CmdSetLayer(IoctlClient* client, ULONG uniqId, const char* opName, const cha
 // --dump-nicola <nicola.json>: ドライバに送らず、展開結果だけを表示する。
 int CmdDumpNicola(const char* jsonPath) {
     std::vector<unsigned char> blob;
+    std::vector<unsigned char> kana;
+    std::string error;
     if (!BuildNicolaBlobOrReport(jsonPath, &blob)) return 1;
-    printf("BlobLength=%zu (steps: <scancode>v = press, <scancode>^ = release)\n", blob.size());
+    printf("NICOLA table: BlobLength=%zu (steps: <scancode>v = press, <scancode>^ = release)\n", blob.size());
     NicolaTables::PrintBlob(blob.data(), blob.size());
+    if (!NicolaTables::ToKanaBlob(blob, &kana, &error)) {
+        fprintf(stderr, "%s\n", error.c_str());
+        return 1;
+    }
+    printf("Sent to the driver as a kana layout: BlobLength=%zu\n", kana.size());
+    NicolaTables::PrintKanaBlob(kana.data(), kana.size());
+    return 0;
+}
+
+// --dump-kana <layout.bin>: かな配列のブロブを、ドライバと同じ規則で検証して表示する（ドライバには送らない）。
+// 検証を通らなければ 1 を返す（kasane のテストが、組み立てた表をドライバが受け取るかを確かめるのに使う）。
+int CmdDumpKana(const char* binPath) {
+    std::string bytes;
+    if (!ReadFileToString(binPath, &bytes) || bytes.empty()) {
+        fprintf(stderr, "failed to read %s\n", binPath);
+        return 1;
+    }
+    std::vector<unsigned char> blob(bytes.begin(), bytes.end());
+    if (!KanaCoreValidate(blob.data(), (ULONG)blob.size())) {
+        fprintf(stderr, "%s is not a valid kana layout (%zu bytes)\n", binPath, blob.size());
+        return 1;
+    }
+    printf("Kana layout: BlobLength=%zu (steps: <scancode>v = press, <scancode>^ = release)\n", blob.size());
+    NicolaTables::PrintKanaBlob(blob.data(), blob.size());
     return 0;
 }
 
@@ -1455,12 +1513,18 @@ void PrintUsage() {
         "  KeymapTool.exe --set-nicola <UniqIdHex> <nicola.json>\n"
         "      Load a NICOLA (thumb-shift) layout, e.g. samples\\nicola.json. Thumb-shift\n"
         "      input is active only while the json's \"layer\" is on and the layer map is ON.\n"
-        "  KeymapTool.exe --get-nicola <UniqIdHex> / --clear-nicola <UniqIdHex>\n"
-        "      Show / remove the NICOLA layout loaded in the driver.\n"
+        "      The driver receives it as a kana layout (press-based judgment).\n"
+        "  KeymapTool.exe --set-kana <UniqIdHex> <layout.bin>\n"
+        "      Load a kana layout blob (KBDLAYER_KANA_HEADER onward, as kasane builds it).\n"
+        "  KeymapTool.exe --get-kana <UniqIdHex> / --clear-kana <UniqIdHex>\n"
+        "      Show / remove the kana layout (including NICOLA) loaded in the driver.\n"
+        "      --get-nicola / --clear-nicola do the same.\n"
         "  KeymapTool.exe --dump-nicola <nicola.json>\n"
         "      Show what --set-nicola would send, without touching the driver.\n"
+        "  KeymapTool.exe --dump-kana <layout.bin>\n"
+        "      Check a kana layout blob with the driver's rules and show it, without touching the driver.\n"
         "  KeymapTool.exe --get-layer-state <UniqIdHex>\n"
-        "      Show the current layer state (keyboard layers, app-managed layers, NICOLA on/off).\n"
+        "      Show the current layer state (keyboard layers, app-managed layers, kana layout on/off).\n"
         "  KeymapTool.exe --watch-layer <UniqIdHex>\n"
         "      Print a line every time the layer state changes (Ctrl+C to stop).\n"
         "  KeymapTool.exe --watch-helper\n"
@@ -1472,7 +1536,7 @@ void PrintUsage() {
         "  KeymapTool.exe --set-layer <UniqIdHex> on|off|toggle <layer> [--no-nicola-keys]\n"
         "  KeymapTool.exe --set-layer <UniqIdHex> mask <hexMask> [--no-nicola-keys]\n"
         "      Turn app-managed layers on/off. They stay on until you press Enter (or this\n"
-        "      command is killed). --no-nicola-keys: do not send NICOLA's onEnter/onExit keys.\n"
+        "      command is killed). --no-nicola-keys: do not send the kana layout's onEnter/onExit keys.\n"
         "  KeymapTool.exe --get-scope <UniqIdHex>\n"
         "      Show whether this keyboard's persisted settings (layer map, macros, combos,\n"
         "      NICOLA, ...) are shared by model (same InstanceKey/ModelKey for every\n"
@@ -1593,6 +1657,10 @@ int main(int rawArgc, char** rawArgv) {
         if (argc < 3) { PrintUsage(); return 1; }
         return CmdDumpNicola(argv[2]);
     }
+    if (strcmp(cmd, "--dump-kana") == 0) {
+        if (argc < 3) { PrintUsage(); return 1; }
+        return CmdDumpKana(argv[2]);
+    }
 
     IoctlClient client;
     if (!client.Open()) return 1;
@@ -1687,10 +1755,16 @@ int main(int rawArgc, char** rawArgv) {
         return CmdSetNicola(&client, uniqId, argv[3]);
     }
 
-    if (strcmp(cmd, "--get-nicola") == 0) {
+    if (strcmp(cmd, "--set-kana") == 0) {
+        ULONG uniqId;
+        if (argc < 4 || !ParseHexU32(argv[2], &uniqId)) { PrintUsage(); return 1; }
+        return CmdSetKana(&client, uniqId, argv[3]);
+    }
+
+    if (strcmp(cmd, "--get-kana") == 0 || strcmp(cmd, "--get-nicola") == 0) {
         ULONG uniqId;
         if (argc < 3 || !ParseHexU32(argv[2], &uniqId)) { PrintUsage(); return 1; }
-        return CmdGetNicola(&client, uniqId);
+        return CmdGetKana(&client, uniqId);
     }
 
     if (strcmp(cmd, "--get-layer-state") == 0) {
@@ -1804,10 +1878,10 @@ int main(int rawArgc, char** rawArgv) {
         return CmdDelI8042Profile(&client, argv[2]);
     }
 
-    if (strcmp(cmd, "--clear-nicola") == 0) {
+    if (strcmp(cmd, "--clear-kana") == 0 || strcmp(cmd, "--clear-nicola") == 0) {
         ULONG uniqId;
         if (argc < 3 || !ParseHexU32(argv[2], &uniqId)) { PrintUsage(); return 1; }
-        return CmdClearNicola(&client, uniqId);
+        return CmdClearKana(&client, uniqId);
     }
 
     if (strcmp(cmd, "--capture") == 0) {

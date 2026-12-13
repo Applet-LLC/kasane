@@ -635,6 +635,212 @@ ReleaseModeOther(void)
 }
 
 // ------------------------------------------------------------------
+// 旧形式の NICOLA からの変換（ドライバの読み込み時の移行と KeymapTool の --set-nicola）
+// ------------------------------------------------------------------
+
+#define SC_C 0x2E
+
+static void
+SetPlane(KBDLAYER_NICOLA_OUTPUT* o, USHORT sc)
+{
+    o->StepCount = 2;
+    o->Steps[0].ScanCode = sc;
+    o->Steps[0].IsBreak = 0;
+    o->Steps[1].ScanCode = sc;
+    o->Steps[1].IsBreak = 1;
+}
+
+// 変換した表を g_built に入れ、項目の名前を最初のステップのスキャンコード（16 進）にする。
+static BOOLEAN
+LoadConverted(const UCHAR* blob, ULONG length)
+{
+    static char names[KBDLAYER_NICOLA_MAX_KEYS * KBDLAYER_NICOLA_PLANE_COUNT][8];
+    const KBDLAYER_KANA_HEADER* h = (const KBDLAYER_KANA_HEADER*)blob;
+    const KBDLAYER_KANA_ENTRY* entries;
+    const KBDLAYER_MACRO_STEP* steps;
+
+    if (!KanaCoreValidate(blob, length)) {
+        return FALSE;
+    }
+    memset(&g_built, 0, sizeof(g_built));
+    memcpy(g_built.Blob, blob, length);
+    g_built.Length = length;
+    KanaCoreBind(g_built.Blob, &g_built.Table);
+    entries = g_built.Table.Entries;
+    steps = g_built.Table.Steps;
+    for (ULONG i = 0; i < h->EntryCount && i < KBDLAYER_NICOLA_MAX_KEYS * KBDLAYER_NICOLA_PLANE_COUNT; i++) {
+        if (entries[i].StepCount == 0) {
+            strcpy_s(names[i], sizeof(names[i]), "-");
+        } else {
+            sprintf_s(names[i], sizeof(names[i]), "%02X", steps[entries[i].StepIndex].ScanCode);
+        }
+        g_built.Names[i] = names[i];
+    }
+    return TRUE;
+}
+
+static void
+FromNicolaTests(void)
+{
+    static UCHAR oldBlob[KBDLAYER_MAX_NICOLA_BLOB_BYTES];
+    static UCHAR newBlob[KANA_CORE_MAX_FROM_NICOLA_BYTES];
+    KBDLAYER_NICOLA_HEADER* h = (KBDLAYER_NICOLA_HEADER*)oldBlob;
+    KBDLAYER_NICOLA_KEY_ENTRY* e = (KBDLAYER_NICOLA_KEY_ENTRY*)(h + 1);
+    const KBDLAYER_KANA_HEADER* k = (const KBDLAYER_KANA_HEADER*)newBlob;
+    ULONG oldLength = sizeof(KBDLAYER_NICOLA_HEADER) + 3 * sizeof(KBDLAYER_NICOLA_KEY_ENTRY);
+    ULONG needed = 0;
+    ULONG written = 0;
+    SIM s;
+
+    memset(oldBlob, 0, sizeof(oldBlob));
+    h->Version = KBDLAYER_NICOLA_VERSION;
+    h->Enabled = 1;
+    h->Layer = 2;
+    h->ThumbLeftScanCode = SC_THUMB_L;
+    h->ThumbRightScanCode = SC_THUMB_R;
+    h->ThumbLeftTapKey = SC_THUMB_L;
+    h->ThumbRightTapKey = SC_THUMB_R;
+    h->OnEnterKey = 0x70;
+    h->OnExitKey = 0x71;
+    h->SimulTermMs = 0;
+    h->OverlapRatioPercent = 0;
+    h->MinOverlapMs = 0;
+    h->Flags = KBDLAYER_NICOLA_FLAG_CONTINUOUS_SHIFT;
+    h->KeyCount = 3;
+    // B（0x30）を先に置き、スキャンコードの順でなくても並べ替えられることを見る。
+    e[0].SourceScanCode = SC_B;
+    SetPlane(&e[0].Planes[KBDLAYER_NICOLA_PLANE_NONE], 0x13);
+    SetPlane(&e[0].Planes[KBDLAYER_NICOLA_PLANE_THUMB_LEFT], 0x14); // 右の面は空
+    e[1].SourceScanCode = SC_A;
+    SetPlane(&e[1].Planes[KBDLAYER_NICOLA_PLANE_NONE], 0x10);
+    SetPlane(&e[1].Planes[KBDLAYER_NICOLA_PLANE_THUMB_LEFT], 0x11);
+    SetPlane(&e[1].Planes[KBDLAYER_NICOLA_PLANE_THUMB_RIGHT], 0x12);
+    // 旧形式は ScanCode 0 のステップを飛ばし、IsBreak は 0 以外を解放としていた。
+    e[1].Planes[KBDLAYER_NICOLA_PLANE_THUMB_RIGHT].StepCount = 3;
+    e[1].Planes[KBDLAYER_NICOLA_PLANE_THUMB_RIGHT].Steps[2] = e[1].Planes[KBDLAYER_NICOLA_PLANE_THUMB_RIGHT].Steps[1];
+    e[1].Planes[KBDLAYER_NICOLA_PLANE_THUMB_RIGHT].Steps[1].ScanCode = 0;
+    e[1].Planes[KBDLAYER_NICOLA_PLANE_THUMB_RIGHT].Steps[2].IsBreak = 5;
+    e[2].SourceScanCode = SC_C; // どの面も空
+
+    Check("from nicola: size query", KanaCoreFromNicola(oldBlob, oldLength, NULL, 0, &needed) && needed > 0);
+    Check("from nicola: too small output", !KanaCoreFromNicola(oldBlob, oldLength, newBlob, needed - 1, &written));
+    Check("from nicola: converts", KanaCoreFromNicola(oldBlob, oldLength, newBlob, sizeof(newBlob), &written) &&
+                                   written == needed);
+    Check("from nicola: header",
+          k->Mode == KBDLAYER_KANA_MODE_PRESS && k->Layer == 2 && k->Enabled == 1 &&
+          k->Flags == KBDLAYER_KANA_FLAG_CONTINUOUS_SHIFT && k->OnEnterKey == 0x70 && k->OnExitKey == 0x71 &&
+          k->TermMs == 0 && k->RatioPercent == 0 && k->StateCount == 1);
+    // A: 3 面、B: 単独と左、右は「何も出さない」、C: 項目なし
+    Check("from nicola: counts", k->KeyCount == 5 && k->EntryCount == 6 && k->StepCount == 10);
+    Check("from nicola: loads", LoadConverted(newBlob, written));
+    {
+        UCHAR a = KanaCoreFindKey(&g_built.Table, SC_A);
+        UCHAR l = KanaCoreFindKey(&g_built.Table, SC_THUMB_L);
+        const KBDLAYER_KANA_KEY* keys = g_built.Table.Keys;
+        Check("from nicola: thumb keys and taps",
+              (keys[l].Flags & KBDLAYER_KANA_KEY_THUMB_LEFT) && keys[l].TapScanCode == SC_THUMB_L &&
+              keys[a].MaxChord == 2 && keys[KanaCoreFindKey(&g_built.Table, SC_C)].MaxChord == 1);
+    }
+
+    Begin(&s, " "); Down(&s, 0, SC_A); Up(&s, 30, SC_A); AdvanceTo(&s, 1000);
+    Expect(&s, "from nicola: A single", "10");
+    Begin(&s, " "); LDown(&s, 0); Down(&s, 30, SC_A); Up(&s, 80, SC_A); LUp(&s, 90);
+    Expect(&s, "from nicola: A + left", "11");
+    Begin(&s, " "); Down(&s, 0, SC_A); RDown(&s, 20); Up(&s, 80, SC_A); RUp(&s, 90);
+    Expect(&s, "from nicola: A + right", "12");
+    Begin(&s, " "); Down(&s, 0, SC_B); RDown(&s, 20); Up(&s, 80, SC_B); RUp(&s, 90);
+    Expect(&s, "from nicola: B + right (empty plane) outputs nothing, not B single", "");
+    Begin(&s, " "); Down(&s, 0, SC_C); Up(&s, 30, SC_C); AdvanceTo(&s, 1000);
+    Expect(&s, "from nicola: C (no output) is swallowed", "");
+    {
+        UCHAR a = KanaCoreFindKey(&g_built.Table, SC_A);
+        UCHAR r = KanaCoreFindKey(&g_built.Table, SC_THUMB_R);
+        UCHAR chord[3] = { a < r ? a : r, a < r ? r : a, KBDLAYER_KANA_NO_KEY };
+        const KBDLAYER_KANA_ENTRY* found = NULL;
+        for (ULONG i = 0; i < k->EntryCount; i++) {
+            if (memcmp(g_built.Table.Entries[i].Keys, chord, 3) == 0) {
+                found = &g_built.Table.Entries[i];
+            }
+        }
+        Check("from nicola: zero step dropped, IsBreak normalized",
+              found != NULL && found->StepCount == 2 &&
+              g_built.Table.Steps[found->StepIndex + 1].ScanCode == 0x12 &&
+              g_built.Table.Steps[found->StepIndex + 1].IsBreak == 1);
+    }
+
+    h->ThumbRightScanCode = SC_THUMB_L;
+    Check("from nicola: rejects same thumbs", !KanaCoreFromNicola(oldBlob, oldLength, NULL, 0, &needed));
+    h->ThumbRightScanCode = SC_THUMB_R;
+    Check("from nicola: rejects bad length", !KanaCoreFromNicola(oldBlob, oldLength - 1, NULL, 0, &needed));
+    h->Version = 2;
+    Check("from nicola: rejects version", !KanaCoreFromNicola(oldBlob, oldLength, NULL, 0, &needed));
+    h->Version = KBDLAYER_NICOLA_VERSION;
+
+    // 上限いっぱい（64 キー × 3 面 × 12 ステップ）でも、KANA_CORE_MAX_FROM_NICOLA_BYTES に収まる。
+    h->KeyCount = KBDLAYER_NICOLA_MAX_KEYS;
+    for (ULONG i = 0; i < KBDLAYER_NICOLA_MAX_KEYS; i++) {
+        e[i].SourceScanCode = (USHORT)(0x100 + i);
+        for (ULONG p = 0; p < KBDLAYER_NICOLA_PLANE_COUNT; p++) {
+            e[i].Planes[p].StepCount = KBDLAYER_NICOLA_MAX_STEPS;
+            for (ULONG t = 0; t < KBDLAYER_NICOLA_MAX_STEPS; t++) {
+                e[i].Planes[p].Steps[t].ScanCode = 0x1E;
+                e[i].Planes[p].Steps[t].IsBreak = (UCHAR)(t & 1);
+            }
+        }
+    }
+    oldLength = sizeof(KBDLAYER_NICOLA_HEADER) + KBDLAYER_NICOLA_MAX_KEYS * sizeof(KBDLAYER_NICOLA_KEY_ENTRY);
+    Check("from nicola: largest table fits",
+          KanaCoreFromNicola(oldBlob, oldLength, newBlob, sizeof(newBlob), &written) &&
+          written == KANA_CORE_MAX_FROM_NICOLA_BYTES);
+}
+
+// ------------------------------------------------------------------
+// 押下を飲み込んだキーの列挙（ドライバが Reset の前に、解放を捨てる記録へ移す）
+// ------------------------------------------------------------------
+
+static void
+OwnedTests(void)
+{
+    SIM s;
+    ULONG cursor;
+    USHORT sc;
+    USHORT found[8];
+    ULONG n;
+
+#define COLLECT() do { cursor = 0; n = 0; \
+        while (n < 8 && KanaCoreNextOwned(&s.State, &cursor, &sc)) { found[n++] = sc; } } while (0)
+
+    BuildNicola(0, 0);
+    Begin(&s, " "); LDown(&s, 0); Down(&s, 20, SC_A);
+    COLLECT();
+    Check("owned: press mode lists thumb and char", n == 2 && found[0] == SC_A && found[1] == SC_THUMB_L);
+    Up(&s, 60, SC_A);
+    COLLECT();
+    Check("owned: press mode drops released key", n == 1 && found[0] == SC_THUMB_L);
+
+    BuildNaginata(100);
+    Begin(&s, " "); Down(&s, 0, 0x21); Down(&s, 10, 0x23);
+    COLLECT();
+    Check("owned: release mode lists held keys", n == 2 && found[0] == 0x21 && found[1] == 0x23);
+    Begin(&s, " ");
+    COLLECT();
+    Check("owned: none after init", n == 0);
+
+    // E0 付きのキー（右 Alt の位置の変換キーなど）も、プレフィックスつきで返す。
+    {
+        static const TKEY keys[] = {
+            { SC_A, 0, 0 }, { 0x7B, KBDLAYER_KANA_KEY_THUMB_LEFT, 0 }, { 0xE038, KBDLAYER_KANA_KEY_THUMB_RIGHT, 0 },
+        };
+        static const TENTRY entries[] = { { 0, 0, { SC_A }, "a" }, { 0, 0, { SC_A, 0xE038 }, "A" } };
+        Build(KBDLAYER_KANA_MODE_PRESS, 0, 100, 100, 0, 1, keys, 3, entries, 2);
+    }
+    Begin(&s, " "); Down(&s, 0, 0xE038);
+    COLLECT();
+    Check("owned: E0 prefix is kept", n == 1 && found[0] == 0xE038);
+#undef COLLECT
+}
+
+// ------------------------------------------------------------------
 // ブロブの検証
 // ------------------------------------------------------------------
 
@@ -680,7 +886,7 @@ ValidationTests(void)
     RESET_COPY(); entries[0].StepIndex = (USHORT)h->StepCount;
     Check("validate: step range", !KanaCoreValidate(copy, len));
     RESET_COPY(); entries[0].StepCount = 0; entries[0].NextState = 0;
-    Check("validate: entry with no output and no next state", !KanaCoreValidate(copy, len));
+    Check("validate: entry that outputs nothing is accepted", KanaCoreValidate(copy, len));
 
     BuildNicola(0, 0);
     RESET_COPY();
@@ -698,6 +904,8 @@ main(void)
     PressModeTests();
     ReleaseModeTraces();
     ReleaseModeOther();
+    FromNicolaTests();
+    OwnedTests();
     ValidationTests();
     printf("\n%d passed, %d failed\n", g_passed, g_failed);
     return g_failed == 0 ? 0 : 1;

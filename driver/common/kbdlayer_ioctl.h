@@ -259,7 +259,7 @@ typedef struct _KBDLAYER_GET_CONFIG_OUTPUT {
 // --- 機能別ON/OFF（release-roadmap-priority.md 項番4） ---
 //
 // 一般ユーザーにとって使わないことが多いMacro/Combo/TapDanceを、それぞれ無効化できるように
-// する。無効化しても、キーの置き換えとレイヤー（MO/TG/DF/OSL）・MT/LT・NICOLAはそのまま使える。
+// する。無効化しても、キーの置き換えとレイヤー（MO/TG/DF/OSL）・MT/LT・かな配列はそのまま使える。
 // 無効な機能のキー（MACRO(id)/TAPDANCE(id)のアクション、Comboのメンバーキー）は、押しても
 // 何も出力しない（KC_NOと同じ扱い）。設定（SET_MACRO/SET_COMBO/SET_TAPDANCE）自体は無効中でも
 // 受け付ける（保持するだけで、有効化するまで効かない。レイヤーマップのOFF中にSET_LAYERMAPが
@@ -541,16 +541,15 @@ typedef struct _KBDLAYER_GET_TAPDANCE_OUTPUT {
     KBDLAYER_TAPDANCE_ENTRY Entry;
 } KBDLAYER_GET_TAPDANCE_OUTPUT, *PKBDLAYER_GET_TAPDANCE_OUTPUT;
 
-// --- Phase 6: NICOLA（親指シフト） ---
+// --- 旧形式の NICOLA（親指シフト）の表 ---
 //
-// NICOLA配列規格書（http://nicola.sunicom.co.jp/spec/kikaku.htm）の同時打鍵判定を
-// カーネル内で行う。カーネルは「かな」を一切知らない: 物理キー × 3プレーン
-// （単独 / 親指左 / 親指右）ごとに、送出するスキャンコード列（マクロと同じ
-// KBDLAYER_MACRO_STEP）を持つだけ。ローマ字列にするかJISかな入力のキーにするかは
-// KeymapTool側がこの表を組み立てる段階で決める。
-//
-// 判定はHeader.Layerのレイヤーがアクティブ（ActiveLayerMask|DefaultLayerビット）な
-// 間だけ行う。判定アルゴリズムの詳細はkbdlayer/NicolaCore.c参照。
+// 物理キー × 3 面（単独 / 親指左 / 親指右）ごとに、送出するスキャンコード列を持つ形式。
+// ドライバへ渡す IOCTL（旧 SET_NICOLA・GET_NICOLA）は廃止し、かな配列エンジン（下の
+// SET_KANA_LAYOUT）にまとめた。この形式は、次の 2 つでだけ使う。
+// - ドライバの読み込み時の移行: レジストリに古い "Nicola" 値だけがあれば、かな配列の形式
+//   （押下式）に変えて "KanaLayout" に書き、"Nicola" を消す（kbdlayer/KanaCore.c の
+//   KanaCoreFromNicola）。
+// - KeymapTool の --set-nicola: JSON からこの形式を組み立て、同じ関数で変えてから送る。
 
 #define KBDLAYER_NICOLA_MAX_KEYS    64
 #define KBDLAYER_NICOLA_MAX_STEPS   12 // 1文字あたり。ローマ字"xtsu"+Shift程度まで収まる
@@ -605,26 +604,16 @@ typedef struct _KBDLAYER_NICOLA_HEADER {
 #define KBDLAYER_MAX_NICOLA_BLOB_BYTES \
     (sizeof(KBDLAYER_NICOLA_HEADER) + (KBDLAYER_NICOLA_MAX_KEYS * sizeof(KBDLAYER_NICOLA_KEY_ENTRY)))
 
-// IOCTL_KBDLAYER_SET_NICOLA の入力バッファ。BlobLength=0 は設定のクリアを意味する。
-typedef struct _KBDLAYER_SET_NICOLA_INPUT {
-    KBDLAYER_TARGET Target;
-    ULONG BlobLength;
-    // 続けて BlobLength バイトの KBDLAYER_NICOLA_HEADER + entries
-} KBDLAYER_SET_NICOLA_INPUT, *PKBDLAYER_SET_NICOLA_INPUT;
-
-// IOCTL_KBDLAYER_GET_NICOLA の入力は KBDLAYER_TARGET のみ。
-// 出力は SET で渡したのと同じバイト列。未設定なら BlobLength=0 で成功する。
-typedef struct _KBDLAYER_GET_NICOLA_OUTPUT {
-    ULONG BlobLength;
-    // 続けて BlobLength バイトの KBDLAYER_NICOLA_HEADER + entries
-} KBDLAYER_GET_NICOLA_OUTPUT, *PKBDLAYER_GET_NICOLA_OUTPUT;
-
 // --- かな配列エンジン（第 2 段階。NICOLA を一般化したもの） ---
 //
 // 物理キーの組と「前置キーの途中」の状態から、送出するスキャンコード列を引く。カーネルは
 // 「かな」を知らない。判定の手順は docs/KANA-ENGINE.md と kbdlayer/KanaCore.c を参照。
 // ブロブは、ヘッダ、KeyCount 個の KBDLAYER_KANA_KEY、EntryCount 個の KBDLAYER_KANA_ENTRY、
-// StepCount 個の KBDLAYER_MACRO_STEP の順に並ぶ（IOCTL は M2 で足す）。
+// StepCount 個の KBDLAYER_MACRO_STEP の順に並ぶ。
+//
+// 1 台のキーボードに 1 つ置き、Header.Layer のレイヤーがアクティブな間だけ判定する。
+// 判定の結果の出力は、レイヤーマップを経由せずにそのまま送る（物理位置で配列を決めるため）。
+// レジストリの値の名前は "KanaLayout"。
 
 #define KBDLAYER_KANA_VERSION       1
 #define KBDLAYER_KANA_MAX_KEYS      128
@@ -669,7 +658,7 @@ typedef struct _KBDLAYER_KANA_ENTRY {
     UCHAR  Keys[KBDLAYER_KANA_MAX_CHORD]; // キーの表の番号。昇順、空きは KBDLAYER_KANA_NO_KEY
     UCHAR  Reserved;
     USHORT StepIndex; // 出力の手順の表の先頭
-    USHORT StepCount; // 0 = 何も出さない（NextState で前置キーの続きを待つ）。KBDLAYER_MAX_MACRO_STEPS まで
+    USHORT StepCount; // 0 = 何も出さない（NextState が 0 でなければ前置キーの続きを待つ）。KBDLAYER_MAX_MACRO_STEPS まで
 } KBDLAYER_KANA_ENTRY, *PKBDLAYER_KANA_ENTRY;
 
 typedef struct _KBDLAYER_KANA_HEADER {
@@ -694,6 +683,22 @@ typedef struct _KBDLAYER_KANA_HEADER {
     (sizeof(KBDLAYER_KANA_HEADER) + (KBDLAYER_KANA_MAX_KEYS * sizeof(KBDLAYER_KANA_KEY)) + \
      (KBDLAYER_KANA_MAX_ENTRIES * sizeof(KBDLAYER_KANA_ENTRY)) + (KBDLAYER_KANA_MAX_STEPS * sizeof(KBDLAYER_MACRO_STEP)))
 
+// IOCTL_KBDLAYER_SET_KANA_LAYOUT の入力バッファ。BlobLength=0 は設定のクリアを意味する。
+typedef struct _KBDLAYER_SET_KANA_LAYOUT_INPUT {
+    KBDLAYER_TARGET Target;
+    ULONG BlobLength;
+    // 続けて BlobLength バイトのブロブ（KBDLAYER_KANA_HEADER から）
+} KBDLAYER_SET_KANA_LAYOUT_INPUT, *PKBDLAYER_SET_KANA_LAYOUT_INPUT;
+
+// IOCTL_KBDLAYER_GET_KANA_LAYOUT の入力は KBDLAYER_TARGET のみ。
+// 出力は SET で渡したのと同じバイト列。未設定なら BlobLength=0 で成功する。出力バッファが
+// 足りなければ STATUS_BUFFER_TOO_SMALL（何も返さない。この構造体と KBDLAYER_MAX_KANA_BLOB_BYTES の
+// 合計の大きさを渡せば足りる）。
+typedef struct _KBDLAYER_GET_KANA_LAYOUT_OUTPUT {
+    ULONG BlobLength;
+    // 続けて BlobLength バイトのブロブ
+} KBDLAYER_GET_KANA_LAYOUT_OUTPUT, *PKBDLAYER_GET_KANA_LAYOUT_OUTPUT;
+
 // --- レイヤー制御の双方向通知（Raw HID相当） ---
 //
 // アプリからレイヤーを立てる「アプリ管理レイヤー」と、レイヤー状態の取得・変化の通知。
@@ -702,7 +707,7 @@ typedef struct _KBDLAYER_KANA_HEADER {
 // アプリ管理レイヤー（AppLayerMask）は、キーボード側のレイヤー（ActiveLayerMask。MO/TG/OSL/LT）
 // とは別に持ち、実効レイヤー = ActiveLayerMask | AppLayerMask | DefaultLayerビット で合成する。
 // - 最後にSET_LAYER_STATEを呼んだハンドルが所有者になる。そのハンドルが閉じられると
-//   （プロセスのクラッシュを含む）、アプリ管理レイヤーは0に戻る。このときは、NICOLAの
+//   （プロセスのクラッシュを含む）、アプリ管理レイヤーは0に戻る。このときは、かな配列の
 //   ON/OFFが切り替わってもOnEnterKey/OnExitKeyを送らない（SET時のFlagsに関わらず。
 //   持ち主が落ちた時点のIMEの状態は分からず、トグル型のキーだと逆にIMEを反転させるため）。
 // - キーボードのMOを離す・--off（SET_LAYERMAP_ENABLED=0）では消えない。
@@ -717,7 +722,7 @@ typedef struct _KBDLAYER_LAYER_STATE {
     ULONG DefaultLayer;       // DF(layer)で決まる基底レイヤー
     ULONG EffectiveLayerMask; // ActiveLayerMask | AppLayerMask | (1 << DefaultLayer)
     ULONG LayerMapEnabled;    // レイヤーマップがONか
-    ULONG NicolaActive;       // NICOLA判定が有効か
+    ULONG KanaActive;         // かな配列の判定が有効か（旧 NicolaActive。位置と意味は同じ）
 } KBDLAYER_LAYER_STATE, *PKBDLAYER_LAYER_STATE;
 
 // IOCTL_KBDLAYER_GET_LAYER_STATE の入力は KBDLAYER_TARGET のみ。出力は KBDLAYER_LAYER_STATE。
@@ -742,10 +747,10 @@ typedef struct _KBDLAYER_WAIT_LAYER_CHANGE_INPUT {
 #define KBDLAYER_LAYER_OP_SET_MASK 4 // AppLayerMask を Mask にする
 
 // KBDLAYER_SET_LAYER_STATE_INPUT.Flags
-// この変更でNICOLA判定のON/OFFが切り替わっても、OnEnterKey/OnExitKeyを送らない
+// この変更でかな配列の判定のON/OFFが切り替わっても、OnEnterKey/OnExitKeyを送らない
 // （IME連動エージェントのように、IME側の変化を起点にレイヤーを変える場合に使う。
 // IMEのオン/オフキーを送り返すとループするため）。
-#define KBDLAYER_LAYER_STATE_FLAG_NO_NICOLA_KEYS 0x00000001
+#define KBDLAYER_LAYER_STATE_FLAG_NO_KANA_KEYS 0x00000001
 
 // IOCTL_KBDLAYER_SET_LAYER_STATE の入力。アプリ管理レイヤーだけを操作する。
 // 出力バッファが KBDLAYER_LAYER_STATE 以上あれば、変更後の状態を返す（任意）。
@@ -876,7 +881,7 @@ typedef struct _KBDLAYER_WAIT_KEY_EVENT_OUTPUT {
 // これとは別に、ドライバは常に以下の2つを計算して持つ:
 //   - InstanceKey: DeviceInstanceIdのハッシュ。差し込み口ごとに一意。
 //   - ModelKey:    HardwareIdのハッシュ。同型番のキーボードは同じ値になる。
-// レイヤーマップ等の永続化設定（LayerMap/Enabled/TapTermMs/.../Nicola）は、次のどれを
+// レイヤーマップ等の永続化設定（LayerMap/Enabled/TapTermMs/.../KanaLayout）は、次のどれを
 // 保存先にするかを選べる（KBDLAYER_BINDING_*）。
 //   - Model（既定）: 同型番のキーボードは差し込み口が変わっても同じ設定を共有する。
 //   - Instance:      この1台（この差し込み口）だけの設定にする。
@@ -1169,10 +1174,7 @@ typedef struct _KBDLAYER_PRIORITY_STATE_OUTPUT {
     CTL_CODE(FILE_DEVICE_KBDLAYER, 0x80D, METHOD_BUFFERED, FILE_WRITE_ACCESS)
 #define IOCTL_KBDLAYER_GET_CONFIG \
     CTL_CODE(FILE_DEVICE_KBDLAYER, 0x80E, METHOD_BUFFERED, FILE_READ_ACCESS)
-#define IOCTL_KBDLAYER_SET_NICOLA \
-    CTL_CODE(FILE_DEVICE_KBDLAYER, 0x80F, METHOD_BUFFERED, FILE_WRITE_ACCESS)
-#define IOCTL_KBDLAYER_GET_NICOLA \
-    CTL_CODE(FILE_DEVICE_KBDLAYER, 0x810, METHOD_BUFFERED, FILE_READ_ACCESS)
+// 0x80F・0x810 は旧 SET_NICOLA・GET_NICOLA（廃止、SET_KANA_LAYOUT・GET_KANA_LAYOUT へ）。使い回さない。
 // レイヤー制御の双方向通知。SET_LAYER_STATEは、SET_LAYERMAP_ENABLED（マップのON/OFF）と
 // 同じく「ユーザー自身の設定の範囲内での切り替え」なのでFILE_READ_ACCESSにする。任意の
 // キー入力の注入にはならず、昇格していないIME連動エージェントからも呼べる。
@@ -1250,6 +1252,10 @@ typedef struct _KBDLAYER_PRIORITY_STATE_OUTPUT {
 // 再検証はしない。エディタが、フリー版（キーボードを区別しないモード）かどうかを知るために使う。
 // 読み出しのみなので FILE_READ_ACCESS。入力なし。
 #define IOCTL_KBDLAYER_GET_LICENSE_STATE    CTL_CODE(FILE_DEVICE_KBDLAYER, 0x827, METHOD_BUFFERED, FILE_READ_ACCESS)
+
+// かな配列エンジン（KBDLAYER_KANA_HEADER）。NICOLA もこの形式で渡す。
+#define IOCTL_KBDLAYER_SET_KANA_LAYOUT      CTL_CODE(FILE_DEVICE_KBDLAYER, 0x828, METHOD_BUFFERED, FILE_WRITE_ACCESS)
+#define IOCTL_KBDLAYER_GET_KANA_LAYOUT      CTL_CODE(FILE_DEVICE_KBDLAYER, 0x829, METHOD_BUFFERED, FILE_READ_ACCESS)
 
 // ライセンスの状態（KBDLAYER_REVALIDATE_LICENSE_OUTPUT::State）。
 #define KBDLAYER_LICENSE_STATE_INVALID      0UL // 無効

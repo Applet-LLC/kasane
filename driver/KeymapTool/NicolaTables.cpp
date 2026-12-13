@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "NicolaTables.h"
+#include "..\\kbdlayer\\KanaCore.h"
 #include "Json.h"
 #include "FileUtil.h"
 #include "KeycodeTable.h"
@@ -418,6 +419,70 @@ void NicolaTables::PrintBlob(const unsigned char* blob, size_t blobLength) {
                 printf(" %X%c", out.Steps[s].ScanCode, out.Steps[s].IsBreak ? '^' : 'v');
             }
         }
+        printf("\n");
+    }
+}
+
+bool NicolaTables::ToKanaBlob(const std::vector<unsigned char>& nicola,
+                              std::vector<unsigned char>* outKana,
+                              std::string* error) {
+    ULONG needed = 0;
+    ULONG written = 0;
+    if (!KanaCoreFromNicola(nicola.data(), (ULONG)nicola.size(), NULL, 0, &needed) || needed == 0) {
+        *error = "the NICOLA table could not be converted to a kana layout";
+        return false;
+    }
+    outKana->assign(needed, 0);
+    if (!KanaCoreFromNicola(nicola.data(), (ULONG)nicola.size(), outKana->data(), needed, &written) ||
+        written != needed) {
+        *error = "the converted kana layout did not pass validation";
+        return false;
+    }
+    return true;
+}
+
+void NicolaTables::PrintKanaBlob(const unsigned char* blob, size_t blobLength) {
+    if (blobLength < sizeof(KBDLAYER_KANA_HEADER)) {
+        printf("  (kana layout not set)\n");
+        return;
+    }
+    if (!KanaCoreValidate(blob, (ULONG)blobLength)) {
+        printf("  (kana layout is not valid: %zu bytes)\n", blobLength);
+        return;
+    }
+    KANA_CORE_TABLE t;
+    KanaCoreBind(blob, &t);
+    const KBDLAYER_KANA_HEADER* h = t.Header;
+    printf("  Version=%lu Enabled=%lu Layer=%lu Mode=%s Flags=0x%lX%s%s\n",
+           h->Version, h->Enabled, h->Layer, h->Mode == KBDLAYER_KANA_MODE_PRESS ? "press" : "release", h->Flags,
+           (h->Flags & KBDLAYER_KANA_FLAG_CONTINUOUS_SHIFT) ? " (continuous shift)" : "",
+           (h->Flags & KBDLAYER_KANA_FLAG_ALL_RELEASE_KEYS) ? " (all keys are release keys)" : "");
+    printf("  TermMs=%lu RatioPercent=%lu MinOverlapMs=%lu RepeatDelayMs=%lu OnEnter=0x%04X OnExit=0x%04X\n",
+           h->TermMs, h->RatioPercent, h->MinOverlapMs, h->RepeatDelayMs, h->OnEnterKey, h->OnExitKey);
+    printf("  KeyCount=%lu StateCount=%lu EntryCount=%lu StepCount=%lu\n",
+           h->KeyCount, h->StateCount, h->EntryCount, h->StepCount);
+    for (ULONG i = 0; i < h->KeyCount; i++) {
+        const KBDLAYER_KANA_KEY& k = t.Keys[i];
+        printf("    key[%3lu] 0x%04X maxChord=%u%s%s%s", i, k.ScanCode, k.MaxChord,
+               (k.Flags & KBDLAYER_KANA_KEY_RELEASE) ? " release" : "",
+               (k.Flags & KBDLAYER_KANA_KEY_THUMB_LEFT) ? " thumbLeft" : "",
+               (k.Flags & KBDLAYER_KANA_KEY_THUMB_RIGHT) ? " thumbRight" : "");
+        if (k.TapScanCode != 0) printf(" tap=0x%04X", k.TapScanCode);
+        printf("\n");
+    }
+    for (ULONG i = 0; i < h->EntryCount; i++) {
+        const KBDLAYER_KANA_ENTRY& e = t.Entries[i];
+        printf("    entry[%4lu] state %u {", i, e.State);
+        for (ULONG k = 0; k < KBDLAYER_KANA_MAX_CHORD && e.Keys[k] != KBDLAYER_KANA_NO_KEY; k++) {
+            printf("%s%04X", k == 0 ? "" : " ", t.Keys[e.Keys[k]].ScanCode);
+        }
+        printf("} ->");
+        if (e.StepCount == 0) printf(" -");
+        for (ULONG s = 0; s < e.StepCount; s++) {
+            const KBDLAYER_MACRO_STEP& step = t.Steps[e.StepIndex + s];
+            printf(" %X%c", step.ScanCode, step.IsBreak ? '^' : 'v');
+        }
+        if (e.NextState != 0) printf("  next state %u", e.NextState);
         printf("\n");
     }
 }

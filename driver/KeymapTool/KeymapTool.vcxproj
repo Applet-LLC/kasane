@@ -88,6 +88,8 @@
     <ClCompile Include="CalibrationProfile.cpp" />
     <ClCompile Include="IoctlClient.cpp" />
     <ClCompile Include="BlobBuilder.cpp" />
+    <ClCompile Include="..\kbdlayer\KanaCore.c" />
+    <ClCompile Include="..\kbdlayer\NicolaCore.c" />
     <ClCompile Include="NicolaTables.cpp" />
   </ItemGroup>
   <ItemGroup>

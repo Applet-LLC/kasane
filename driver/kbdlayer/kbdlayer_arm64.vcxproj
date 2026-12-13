@@ -159,6 +159,7 @@ Platform.
     <ClCompile Include="LayerEngine.c" />
     <ClCompile Include="ControlDevice.c" />
     <ClCompile Include="NicolaCore.c" />
+    <ClCompile Include="KanaCore.c" />
     <ClCompile Include="LayerNotify.c" />
     <ClCompile Include="HelperNotify.c" />
     <ClCompile Include="KeyStream.c" />
@@ -179,6 +180,7 @@ Platform.
     <ClInclude Include="KeyOverrideSelect.h" />
     <ClInclude Include="ControlDevice.h" />
     <ClInclude Include="NicolaCore.h" />
+    <ClInclude Include="KanaCore.h" />
     <ClInclude Include="Priority.h" />
     <ClInclude Include="PriorityCore.h" />
   </ItemGroup>

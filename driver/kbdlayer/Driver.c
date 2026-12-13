@@ -235,7 +235,7 @@ NTSTATUS AddDevice(IN PDRIVER_OBJECT DriverObject, IN PDEVICE_OBJECT PhysicalDev
     InitializeTapHoldState(devExt);  // HoldTimer/HoldDpcの初期化含む（Phase 2）
     InitializeComboState(devExt);    // ComboTimer/ComboDpcの初期化含む（Phase 4）
     InitializeTapDanceState(devExt); // TapDanceTimer/TapDanceDpcの初期化含む（Phase 5）
-    InitializeNicolaState(devExt);   // NicolaTimer/NicolaDpcの初期化含む（Phase 6）
+    InitializeKanaState(devExt);     // KanaTimer/KanaDpcの初期化を含む（かな配列エンジン）
     InitializeCaptureState(devExt);  // CaptureTimer/CaptureDpcの初期化（CAPTURE_NEXT_KEYの保留IRP用）
     InitializeEmergencyReleaseState(devExt); // EmergencyTimer/EmergencyDpcの初期化（緊急時の解除手段）
     // 機能別ON/OFF（項番4）の既定は全機能有効。永続化された値があれば
@@ -511,8 +511,8 @@ NTSTATUS DispatchPnp(IN PDEVICE_OBJECT DeviceObject, IN PIRP Irp) {
         KeCancelTimer(&devExt->ComboTimer);
         // Phase 5: TapDanceTimer/TapDanceDpcも同様。
         KeCancelTimer(&devExt->TapDanceTimer);
-        // Phase 6: NicolaTimer/NicolaDpcも同様。
-        KeCancelTimer(&devExt->NicolaTimer);
+        // KanaTimer/KanaDpcも同様。
+        KeCancelTimer(&devExt->KanaTimer);
         // キャリブレーションのCaptureTimer/CaptureDpcも同様。
         KeCancelTimer(&devExt->CaptureTimer);
         // 緊急時の解除手段のEmergencyTimer/EmergencyDpcも同様。
@@ -526,7 +526,7 @@ NTSTATUS DispatchPnp(IN PDEVICE_OBJECT DeviceObject, IN PIRP Irp) {
             ExFreePoolWithTag(devExt->LayerMap, KBDLAYER_MAP_POOL_TAG);
             devExt->LayerMap = NULL;
         }
-        FreeNicolaForDevice(devExt);
+        FreeKanaLayoutForDevice(devExt);
 
         IoDetachDevice(devExt->LowerDevice);
         IoDeleteDevice(DeviceObject);
@@ -705,14 +705,14 @@ VOID ServiceCallback(
             }
         }
 
-        // Phase 6: NICOLA判定が有効な間は、複数件バッチを1件ずつに分けて流す。
-        // USBキーボードでは親指キーと文字キーの同時押しが1つのレポート（=1バッチ）で
+        // かな配列の判定が有効な間は、複数件バッチを1件ずつに分けて流す（D-14）。
+        // USBキーボードでは同時に押したキーが1つのレポート（=1バッチ）で
         // 届きうるが、各Resolve*は1件バッチしか扱わないため。
         // 修飾付きキー・LMを含むマップが有効な間と、それらとして押下中のキーがある間も同じ
         // （押下が1件で届いて修飾キーを足し、解放が複数件のバッチで届いて戻さない、という
         // 押しっぱなしを防ぐ。NeedsSingleEventDispatch参照）。
         if ((InputDataEnd - InputDataStart) > 1 &&
-            (NicolaIsActive(devExt) || NeedsSingleEventDispatch(devExt))) {
+            (KanaIsActive(devExt) || NeedsSingleEventDispatch(devExt))) {
             for (PKEYBOARD_INPUT_DATA p = InputDataStart; p < InputDataEnd; p++) {
                 KEYBOARD_INPUT_DATA single = *p;
                 ULONG dummyConsumed = 0;
@@ -770,15 +770,15 @@ consumed:
         *(PULONG)SystemArgument3 = originalCount;
     }
 
-    // Phase 6: このバッチでレイヤー状態が変わり、NICOLA判定の有効/無効が切り替わったなら
+    // このバッチでレイヤー状態が変わり、かな配列の判定の有効/無効が切り替わったなら
     // OnEnterKey/OnExitKey（IMEオン/オフ等）を送る。
     if (licensed) {
-        NicolaSyncActivation(devExt);
+        KanaSyncActivation(devExt);
     }
 
     KeReleaseSpinLock(&devExt->OutputLock, outputIrql);
 
-    // このバッチでレイヤー状態（MO/TG/OSL/LT/DF・NICOLAの有効）が変わっていれば、
+    // このバッチでレイヤー状態（MO/TG/OSL/LT/DF・かな配列の有効）が変わっていれば、
     // WAIT_LAYER_CHANGEで待っているアプリへ知らせる（IRPの完了はOutputLockの外で行う）。
     if (licensed) {
         LayerNotifyIfChanged(devExt);
@@ -786,7 +786,7 @@ consumed:
 }
 
 // ライセンスが実効でない間のServiceCallback用。押下記録(HeldKeys)に従った解放の処理と、
-// ForwardToClassでの修飾キー状態の追跡だけを行う。MT・コンボ・タップダンス・マクロ・NICOLA・
+// ForwardToClassでの修飾キー状態の追跡だけを行う。MT・コンボ・タップダンス・マクロ・かな配列・
 // 新しい押下の解決は呼ばない(無効になる時点でAbortLiveStateForDeviceが保留状態を消し済み)。
 // ExtraInformationへのDeviceId刻印もしない。戻り値はResolveAndForwardTailと同じ。
 _IRQL_requires_max_(DISPATCH_LEVEL)
@@ -840,7 +840,7 @@ ResolveAndForward(
     LayerEngineObserveKeyEvents(devExt, InputDataStart, InputDataEnd);
 
     // 先に始まった判定に、割り込んだキーを先に渡す: タップダンスが判定中で、そのキー以外が押されたら、
-    // NICOLA・コンボ・MT/LTが新しい判定を始める前に、タップダンスを割り込みとして確定させる
+    // かな配列・コンボ・MT/LTが新しい判定を始める前に、タップダンスを割り込みとして確定させる
     // （タップの出力、または長押しの確定）。以前はResolveTapDanceが連鎖の後ろにあったため、
     // 割り込んだキーがMT/LTやコンボのメンバーだと、そちらが先に保留を始めてタップダンスに届かず、
     // 出力の順序が逆になっていた（2026-09-30の外部レビューで指摘、2026-10-04に修正）。
@@ -853,9 +853,9 @@ ResolveAndForward(
         return FALSE;
     }
 
-    // Phase 6: NICOLA（親指シフト）。判定が有効な間、文字キー・親指キーは物理キー単位で
-    // ここが先に受け取る（コンボ等より優先）。詳細はLayerEngine.cのResolveNicola参照。
-    if (ResolveNicola(devExt, InputDataStart, InputDataEnd, SystemArgument3)) {
+    // かな配列エンジン（NICOLA を含む）。判定が有効な間、表にあるキーは物理キー単位で
+    // ここが先に受け取る（コンボ等より優先）。詳細はLayerEngine.cのResolveKana参照。
+    if (ResolveKana(devExt, InputDataStart, InputDataEnd, SystemArgument3)) {
         return FALSE;
     }
 
@@ -1014,8 +1014,8 @@ VOID Unload(IN PDRIVER_OBJECT DriverObject) {
             KeCancelTimer(&devExt->ComboTimer);
             // Phase 5: TapDanceTimer/TapDanceDpcも同様。
             KeCancelTimer(&devExt->TapDanceTimer);
-            // Phase 6: NicolaTimer/NicolaDpcも同様。
-            KeCancelTimer(&devExt->NicolaTimer);
+            // KanaTimer/KanaDpcも同様。
+            KeCancelTimer(&devExt->KanaTimer);
             // キャリブレーションのCaptureTimer/CaptureDpcも同様。
             KeCancelTimer(&devExt->CaptureTimer);
             // 緊急時の解除手段のEmergencyTimer/EmergencyDpcも同様。
@@ -1026,7 +1026,7 @@ VOID Unload(IN PDRIVER_OBJECT DriverObject) {
                 ExFreePoolWithTag(devExt->LayerMap, KBDLAYER_MAP_POOL_TAG);
                 devExt->LayerMap = NULL;
             }
-            FreeNicolaForDevice(devExt);
+            FreeKanaLayoutForDevice(devExt);
 
             IoDetachDevice(devExt->LowerDevice);
             IoDeleteDevice(deviceObject);

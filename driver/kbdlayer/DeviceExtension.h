@@ -21,7 +21,7 @@
 #include <wdm.h>
 #include <kbdmou.h>
 #include "..\\common\\kbdlayer_ioctl.h"
-#include "NicolaCore.h"
+#include "KanaCore.h"
 #include "PriorityCore.h"
 
 // カーネル内部専用の可変長レイヤーマップテーブル（1回のプール割り当てで確保する）。
@@ -37,7 +37,7 @@ typedef struct _KBDLAYER_MAP_TABLE {
 } KBDLAYER_MAP_TABLE, *PKBDLAYER_MAP_TABLE;
 
 #define KBDLAYER_MAP_POOL_TAG 'mLdK'
-#define KBDLAYER_NICOLA_POOL_TAG 'nLdK'
+#define KBDLAYER_KANA_POOL_TAG 'kLdK'
 
 // 押下中の物理キーごとの「押下（make）をどう処理したか」の記録（QMKのsource layers
 // cache相当）。解放（break）とオートリピートは、その時点のレイヤー状態で解決し直さず、
@@ -102,7 +102,7 @@ typedef struct _DEVICE_EXTENSION {
     // --- 出力の直列化 ---
     // 「状態の決定（EngineLock内）→ ロック解放 → OriginalClassServiceで送出」を、
     // CPUをまたいで一続きにするためのロック。ServiceCallback全体・送出するタイマーDPC
-    // （Hold/Combo/TapDance/Nicola）・状態をリセットまたは送出するIOCTL経路が保持する。
+    // （Hold/Combo/TapDance/Kana）・状態をリセットまたは送出するIOCTL経路が保持する。
     // これが無いと、例えばMTのホールド確定DPC（Ctrlのmake）と、別CPUで処理されたMTキーの
     // 解放（Ctrlのbreak）の送出順が逆転し、Ctrlが押しっぱなしになる。
     // ロック順序は OutputLock → EngineLock の一方向のみ（EngineLock保持中に取らない）。
@@ -135,7 +135,7 @@ typedef struct _DEVICE_EXTENSION {
     // --- 修飾付きキー（MODDED_KEY）とLM（LAYER_MOD） ---
     // OSから見た修飾キーの押下状態は RealModsDown | AddedModsUnion(devExt)。
     // - RealModsDown（下のOutput節）: 普通の出力（素通し・KEYで置き換えたキー・MTのホールド・
-    //   マクロ・コンボ・タップダンス・NICOLA）で押している修飾キー。
+    //   マクロ・コンボ・タップダンス・かな配列）で押している修飾キー。
     // - AddedModCount[bit]: その修飾キーを足している押下記録（HeldKeys[].AddedMods）の数。
     // 両方を見て、足した修飾キーのmake/breakと、普通の出力の修飾キーのbreakを出し分ける
     // （ForwardToClass・ResolveModdedKey参照）。OutputLockとEngineLockの両方を保持して書き、
@@ -194,7 +194,7 @@ typedef struct _DEVICE_EXTENSION {
     ULONG LastAppLayerMask;
     ULONG LastDefaultLayer;
     BOOLEAN LastLayerMapEnabled;
-    BOOLEAN LastNicolaActive;
+    BOOLEAN LastKanaActive;
 
     // TRUE = IRP_MN_REMOVE_DEVICEの処理を始めた。以後、IRPの保留（CAPTURE_NEXT_KEY・
     // WAIT_LAYER_CHANGE）を受け付けない。保留IRPを完了させてからIoReleaseRemoveLockAndWait
@@ -238,7 +238,7 @@ typedef struct _DEVICE_EXTENSION {
 
     // --- 機能別ON/OFF（release-roadmap-priority.md 項番4。common/kbdlayer_ioctl.hの
     // コメント参照） ---
-    // 対象はMacro/Combo/TapDanceの3つ（MT/LT・NICOLAは対象外）。既定は全機能有効
+    // 対象はMacro/Combo/TapDanceの3つ（MT/LT・かな配列は対象外）。既定は全機能有効
     // （KBDLAYER_FEATURE_ALL）。ServiceCallback（Driver.cのResolveAndForward）が、
     // 無効な機能のResolve*呼び出しをスキップするのに使う。書き換えはOutputLockと
     // EngineLockの両方を保持して行い（SetFeaturesForDevice）、読むときはどちらか一方を
@@ -299,19 +299,21 @@ typedef struct _DEVICE_EXTENSION {
     ULONG TapDanceTapCount;          // これまでに完了した（press+release）タップの回数
     ULONGLONG TapDanceDeadline;      // TapDanceTimerの期限（HoldDeadlineと同じ用途）
 
-    // --- Phase 6: NICOLA（親指シフト） ---
-    // 判定アルゴリズム本体はNicolaCore.c（カーネル非依存）。ここにはその状態と、
-    // 設定（ワイヤー形式のblobをそのままNonPagedに複製したもの）を持つ。
-    // EngineLock保持中に読み書きすること。
-    PKBDLAYER_NICOLA_HEADER NicolaTable; // NULL = 未設定。続けてKeyCount個のエントリ
-    ULONG NicolaTableBytes;              // NicolaTableのバイト数（GET/永続化用）
-    NICOLA_CORE_STATE NicolaState;
-    KTIMER NicolaTimer;                  // NicolaState.Deadlineで満了するタイマー
-    KDPC NicolaDpc;                      // タイムアウト時の確定処理（NicolaDpcRoutine, LayerEngine.c）
-    BOOLEAN NicolaWasActive;             // 直前に判定が有効だったか（OnEnter/OnExitキーの送出判定用）
+    // --- かな配列エンジン（NICOLA を含む。docs/KANA-ENGINE.md） ---
+    // 判定の本体はKanaCore.c（カーネル非依存）。ここにはその状態と、設定（ワイヤー形式のブロブを
+    // そのままNonPagedに複製したもの）と、ブロブを指す表を持つ。
+    // EngineLock保持中に読み書きすること。差し替え（SetKanaLayoutForDevice）はOutputLockも保持して
+    // 行うので、OutputLock保持中なら、KanaTableが指す出力の手順をEngineLockの外で読める（送出用）。
+    PKBDLAYER_KANA_HEADER KanaBlob;      // NULL = 未設定
+    ULONG KanaBlobBytes;                 // KanaBlobのバイト数（GET/永続化用）
+    KANA_CORE_TABLE KanaTable;           // KanaBlobを指す表（KanaBlob != NULLのときだけ有効）
+    KANA_CORE_STATE KanaState;
+    KTIMER KanaTimer;                    // KanaState.Deadlineで満了するタイマー
+    KDPC KanaDpc;                        // タイムアウト時の確定処理（KanaDpcRoutine, LayerEngine.c）
+    BOOLEAN KanaWasActive;               // 直前に判定が有効だったか（OnEnter/OnExitキーの送出判定用）
     // 普通の出力としてOSへ送った修飾キーのうち、押下中のもの（KBDLAYER_MOD_*のビット。
     // s_ModifierScanCodesと同じ並び）。修飾付きキー・LMで足した分は含まない（AddedModCount参照）。
-    // NICOLAは RealModsDown | AddedModsUnion(devExt) が0でない間、判定を迂回する。
+    // かな配列は RealModsDown | AddedModsUnion(devExt) が0でない間、判定を迂回する。
     // 物理キーではなく、実際にkbdclassへ送った出力で追跡する（レイヤーマップでCtrlにした
     // キーやMTのホールドも含み、逆に物理Ctrlを別のキーにした場合は含まない）。送出はすべて
     // OutputLock保持中にForwardToClassを通るので、OutputLockで保護する。

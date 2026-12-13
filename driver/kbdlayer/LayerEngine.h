@@ -176,7 +176,7 @@ ResolveTapDance(
     );
 
 // タップダンスが判定中で、このイベント（1件バッチ）がそのキー以外の押下か。Driver.cの
-// ResolveAndForwardの先頭で使い、TRUEならResolveNicola・ResolveCombo・ResolveTapHoldより先に
+// ResolveAndForwardの先頭で使い、TRUEならResolveKana・ResolveCombo・ResolveTapHoldより先に
 // ResolveTapDanceを呼んで、タップダンスを割り込みとして確定させる（先に始まった判定に、
 // 割り込んだキーを先に渡す。後ろの機能が新しい判定を始めて、タップダンスより先に出力するのを防ぐ）。
 // OutputLock保持中・EngineLock非保持で呼ぶこと。
@@ -197,16 +197,16 @@ InitializeTapDanceState(
     _In_ PDEVICE_EXTENSION devExt
     );
 
-// Phase 6: NICOLA（親指シフト）の同時打鍵判定。Driver.cのServiceCallbackから、
-// ResolveComboより前に呼ぶこと（判定が有効な間、文字キー・親指キーは物理キー単位で
+// かな配列エンジン（NICOLA を含む）の判定。Driver.cのServiceCallbackから、
+// ResolveComboより前に呼ぶこと（判定が有効な間、表にあるキーは物理キー単位で
 // ここが先に受け取る）。単一イベントのバッチのみを対象とする。判定が有効なときの
-// 複数件バッチは、呼び出し元が1件ずつに分けてから渡すこと（NicolaIsActive参照）。
+// 複数件バッチは、呼び出し元が1件ずつに分けてから渡すこと（KanaIsActive参照）。
 // 戻り値: ResolveTapHoldと同じ意味（TRUE=処理済み、FALSE=対象外）。
 // 対象外のキーが保留中の判定に割り込んだ場合は、保留分を確定送出した上でFALSEを返す
 // （今回のイベント自体は通常経路に委ねる）。
 _IRQL_requires_max_(DISPATCH_LEVEL)
 BOOLEAN
-ResolveNicola(
+ResolveKana(
     _In_ PDEVICE_EXTENSION devExt,
     _In_ PKEYBOARD_INPUT_DATA InputDataStart,
     _In_ PKEYBOARD_INPUT_DATA InputDataEnd,
@@ -274,34 +274,34 @@ NeedsSingleEventDispatch(
     _In_ PDEVICE_EXTENSION devExt
     );
 
-// NICOLA判定が現在有効か（設定あり・Enabled・レイヤーマップON・対象レイヤーがアクティブ）。
+// かな配列の判定が現在有効か（設定あり・Enabled・レイヤーマップON・ライセンス・対象レイヤーがアクティブ）。
 _IRQL_requires_max_(DISPATCH_LEVEL)
 BOOLEAN
-NicolaIsActive(
+KanaIsActive(
     _In_ PDEVICE_EXTENSION devExt
     );
 
 // 判定の有効/無効が前回から変わっていれば、OnEnterKey/OnExitKeyを送出し、無効化時は
 // 保留中の判定を確定させてから状態を初期化する。レイヤー状態を変えうる処理の後
-// （ServiceCallbackの末尾）と、ResolveNicolaの先頭で呼ぶ。
+// （ServiceCallbackの末尾）と、ResolveKanaの先頭で呼ぶ。
 _IRQL_requires_max_(DISPATCH_LEVEL)
 VOID
-NicolaSyncActivation(
+KanaSyncActivation(
     _In_ PDEVICE_EXTENSION devExt
     );
 
-// NicolaSyncActivationと同じだが、SendImeKeys=FALSEならOnEnterKey/OnExitKeyを送らない
+// KanaSyncActivationと同じだが、SendImeKeys=FALSEならOnEnterKey/OnExitKeyを送らない
 // （アプリ管理レイヤーの変更など、IME側が起点の切り替え用）。devExt->OutputLock保持中に呼ぶこと。
 _IRQL_requires_max_(DISPATCH_LEVEL)
 VOID
-NicolaSyncActivationEx(
+KanaSyncActivationEx(
     _In_ PDEVICE_EXTENSION devExt,
     _In_ BOOLEAN SendImeKeys
     );
 
 // --- アプリ管理レイヤーとレイヤー変化の通知 ---
 
-// レイヤー状態（実効マスク・DefaultLayer・マップのON/OFF・NICOLAの有効）が前回から
+// レイヤー状態（実効マスク・DefaultLayer・マップのON/OFF・かな配列の有効）が前回から
 // 変わっていればSeqを進め、WAIT_LAYER_CHANGEで待っているIRPを完了させる。
 // レイヤーを変えうる処理の後（ServiceCallbackの末尾、Hold/TapDanceのDPC、各IOCTL）で呼ぶ。
 // EngineLock・OutputLockを保持していない状態で呼ぶこと。
@@ -319,8 +319,8 @@ GetLayerStateForDevice(
     _Out_ PKBDLAYER_LAYER_STATE Out
     );
 
-// SET_LAYER_STATE: アプリ管理レイヤーを操作し、Ownerを所有者にする。NICOLAの有効/無効が
-// 切り替わった場合は即座に反映する（Flagsに KBDLAYER_LAYER_STATE_FLAG_NO_NICOLA_KEYS が
+// SET_LAYER_STATE: アプリ管理レイヤーを操作し、Ownerを所有者にする。かな配列の有効/無効が
+// 切り替わった場合は即座に反映する（Flagsに KBDLAYER_LAYER_STATE_FLAG_NO_KANA_KEYS が
 // あればIMEのオン/オフキーを送らない）。Outが非NULLなら変更後の状態を返す。
 _IRQL_requires_max_(PASSIVE_LEVEL)
 NTSTATUS
@@ -488,41 +488,42 @@ KeyStreamCleanupOwner(
     _In_ PFILE_OBJECT FileObject
     );
 
-// AddDeviceから呼ばれる: devExt->NicolaTimer/NicolaDpcとNicolaStateを初期化する。
+// AddDeviceから呼ばれる: devExt->KanaTimer/KanaDpcとKanaStateを初期化する。
 _IRQL_requires_max_(PASSIVE_LEVEL)
 VOID
-InitializeNicolaState(
+InitializeKanaState(
     _In_ PDEVICE_EXTENSION devExt
     );
 
 // --- IOCTLハンドラ（ControlDevice.c）から呼ばれる、PASSIVE_LEVEL専用 ---
 
-// SET_NICOLA: NICOLA設定blob（KBDLAYER_NICOLA_HEADER + entries）を検証して差し替える。
+// SET_KANA_LAYOUT: かな配列のブロブ（KBDLAYER_KANA_HEADER から）を検証して差し替える。
 // Blob=NULL/BlobLength=0 は設定のクリア。LayerMapEnabledの状態に関わらず成功する。
-// 進行中の判定は確定させてから破棄し、ライブ反映後にレジストリの"Nicola"値へ永続化する。
+// 進行中の判定は確定させてから破棄し、ライブ反映後にレジストリの"KanaLayout"値へ永続化する。
 _IRQL_requires_max_(PASSIVE_LEVEL)
 NTSTATUS
-SetNicolaForDevice(
+SetKanaLayoutForDevice(
     _In_ PDEVICE_EXTENSION devExt,
     _In_reads_bytes_opt_(BlobLength) PVOID Blob,
     _In_ ULONG BlobLength
     );
 
-// GET_NICOLA: SETで渡したのと同じblobを返す。未設定なら *BytesReturned=0 で成功する。
+// GET_KANA_LAYOUT: SETで渡したのと同じブロブを返す。未設定なら *BytesReturned=0 で成功する。
+// OutBufferLengthが足りなければSTATUS_BUFFER_TOO_SMALL（*BytesReturnedに要るバイト数）。
 _IRQL_requires_max_(PASSIVE_LEVEL)
 NTSTATUS
-GetNicolaForDevice(
+GetKanaLayoutForDevice(
     _In_ PDEVICE_EXTENSION devExt,
     _Out_writes_bytes_to_opt_(OutBufferLength, *BytesReturned) PVOID OutBuffer,
     _In_ ULONG OutBufferLength,
     _Out_ PULONG BytesReturned
     );
 
-// デバイス削除・アンロード時: NicolaTableを解放する（タイマーのキャンセルと
+// デバイス削除・アンロード時: KanaBlobを解放する（タイマーのキャンセルと
 // KeFlushQueuedDpcsは呼び出し元で済ませておくこと）。
 _IRQL_requires_max_(PASSIVE_LEVEL)
 VOID
-FreeNicolaForDevice(
+FreeKanaLayoutForDevice(
     _In_ PDEVICE_EXTENSION devExt
     );
 
@@ -560,7 +561,7 @@ SetLayerMapEnabledForDevice(
     );
 
 // ライセンスが無効になったときに、このキーボードの生きた状態（押下中のmakeのbreak、保留中の
-// TapHold/Combo/TapDance、アクティブなレイヤー、NICOLA）を中止する。SetLayerMapEnabledForDevice(FALSE)
+// TapHold/Combo/TapDance、アクティブなレイヤー、かな配列）を中止する。SetLayerMapEnabledForDevice(FALSE)
 // と同じ中止処理だが、LayerMapEnabledも永続設定も書き換えない（ライセンスが戻れば、保存した設定が効く）。
 _IRQL_requires_max_(PASSIVE_LEVEL)
 VOID
