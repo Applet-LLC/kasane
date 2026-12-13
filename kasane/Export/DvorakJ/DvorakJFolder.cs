@@ -32,7 +32,9 @@ public static class DvorakJFolder
             if (!path.StartsWith(fullRoot, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("bad path: " + f.RelativePath);
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            File.WriteAllText(path, ToCrlf(f.Text), new UTF8Encoding(false));
+            // BOM を付ける。DvorakJ (AutoHotkey v1) は FileRead に文字コードを指定しないので、BOM が無いと Windows の既定の文字コード（日本語版なら CP932）として読む。
+            // そうなると 1 行目の「順に打鍵する配列」が化けて、同時に打鍵する配列として読まれる（実物の DvorakJ で確かめた。2026-12-13）。
+            File.WriteAllText(path, ToCrlf(f.Text), new UTF8Encoding(true));
             written.Add(path);
         }
         if (dvorakj)

@@ -526,4 +526,24 @@ public class DvorakJTests
         });
         Assert.Equal("[FilePath]\r\nUserEnglishLayout=.\\new.txt\r\nhistory=x\r\nUserJapaneseLayout=.\\jp.txt\r\n\r\n[key]\r\nis_SandS=1\r\nother=1\r\n[general]\r\nMaximalGT_JPN=60\r\n", r);
     }
+
+    [Fact]
+    public void Save_WritesLayoutFilesAsUtf8WithBomAndCrlf()
+    {
+        string root = Path.Combine(Path.GetTempPath(), "kasane-dvj-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var export = new DvorakJExport();
+            export.Files.Add(new DvorakJFile(@"data\lang\jpn\kasane\k.txt", "順に打鍵する配列\n[\nka|\n]\n"));
+            export.Ini.Add(new DvorakJIniValue("key", "is_SandS", "1"));
+            DvorakJFolder.Save(export, root, out var backup);
+            Assert.Null(backup);
+            byte[] b = File.ReadAllBytes(Path.Combine(root, @"data\lang\jpn\kasane\k.txt"));
+            Assert.Equal(new byte[] { 0xEF, 0xBB, 0xBF }, b[..3]);
+            Assert.Equal("順に打鍵する配列\r\n[\r\nka|\r\n]\r\n", new UTF8Encoding(false).GetString(b, 3, b.Length - 3));
+            byte[] ini = File.ReadAllBytes(Path.Combine(root, DvorakJFolder.ValuesFileName));
+            Assert.Equal(new byte[] { 0xFF, 0xFE }, ini[..2]);
+        }
+        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+    }
 }
