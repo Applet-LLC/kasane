@@ -8,16 +8,12 @@ using Kasane.Keycodes;
 namespace Kasane.Model;
 
 /// <summary>
-/// NICOLAの設定の読み書き（nicola.json）と、ドライバへ送るblob（KBDLAYER_NICOLA_HEADER +
-/// KBDLAYER_NICOLA_KEY_ENTRY[]）の組み立て。driver/KeymapTool/NicolaTables.cpp の BuildBlob の移植で、
-/// 検証の内容と blob の中身（キーの並びを含む）は CLI の --set-nicola と同じにする。
+/// NICOLAの設定の読み書き（nicola.json）と、ドライバへ送る表の組み立て。表は、NICOLA を押下式のかな配列に
+/// 変えてから作る（<see cref="ToKanaLayout"/>、<see cref="KanaLayoutService"/>）。検証の内容と表の中身は、
+/// CLI の --set-nicola（driver/KeymapTool/NicolaTables.cpp で旧形式を作り、KanaCoreFromNicola で変える）と同じにする。
 /// </summary>
 public static class NicolaService
 {
-    private const uint NicolaVersion = 1;                 // KBDLAYER_NICOLA_VERSION
-    private const uint FlagContinuousShift = 0x00000001;  // KBDLAYER_NICOLA_FLAG_CONTINUOUS_SHIFT
-    private const int PlaneNone = 0, PlaneThumbLeft = 1, PlaneThumbRight = 2;
-
     /// <summary>NICOLA規格書の配列（samples/nicola.json と同じ）。[単独, 同じ側の親指, 反対側の親指]。</summary>
     private static readonly (string Key, string Single, string Same, string Cross)[] StandardLeft =
     {
@@ -189,22 +185,24 @@ public static class NicolaService
     }
 
     // ------------------------------------------------------------------
-    // blob の組み立て
+    // ドライバへ送る表の組み立て
     // ------------------------------------------------------------------
 
     /// <summary>
-    /// ドライバへ送る blob を組み立てる。エラーがあれば errors に足して null を返す。
+    /// ドライバへ送る表（かな配列の形式）を組み立てる。エラーがあれば errors に足して null を返す。
     /// 変換できない「かな」はその欄を空にして warnings に足す（CLIと同じ）。
+    /// NICOLA の設定は、押下式のかな配列に変えてから表にする（<see cref="ToKanaLayout"/>）。
     /// </summary>
     public static byte[]? BuildBlob(NicolaDef def, List<string> warnings, List<string> errors)
     {
         int before = errors.Count;
-        bool jisKana;
-        if (def.Output == "romaji") jisKana = false;
-        else if (def.Output == "jis-kana") jisKana = true;
-        else { errors.Add(Loc.T($"NICOLA: 出力の形式は romaji か jis-kana にしてください({def.Output})", $"NICOLA: the output format must be romaji or jis-kana ({def.Output})")); return null; }
+        if (def.Output != "romaji" && def.Output != "jis-kana")
+        {
+            errors.Add(Loc.T($"NICOLA: 出力の形式は romaji か jis-kana にしてください({def.Output})", $"NICOLA: the output format must be romaji or jis-kana ({def.Output})"));
+            return null;
+        }
 
-        uint overlapPct = (uint)Math.Max(0, Math.Round(def.OverlapRatio * 100.0, MidpointRounding.AwayFromZero));
+        uint overlapPct = OverlapPercent(def);
         if (def.Layer < 0 || def.Layer >= KbdLayerClient.MaxLayers)
             errors.Add(Loc.T($"NICOLA: レイヤーは0〜{KbdLayerClient.MaxLayers - 1}にしてください", $"NICOLA: the layer must be 0 to {KbdLayerClient.MaxLayers - 1}"));
         if (def.SimulTermMs == 0 || def.SimulTermMs > 1000 || overlapPct == 0 || overlapPct > 1000 || def.MinOverlapMs > 1000)
@@ -228,99 +226,81 @@ public static class NicolaService
         }
         ushort thumbL = Key(Loc.T("親指左", "left thumb"), def.ThumbLeft, false);
         ushort thumbR = Key(Loc.T("親指右", "right thumb"), def.ThumbRight, false);
-        ushort thumbLTap = Key(Loc.T("親指左の単独打鍵", "left thumb tap"), def.ThumbLeftTap, true);
-        ushort thumbRTap = Key(Loc.T("親指右の単独打鍵", "right thumb tap"), def.ThumbRightTap, true);
-        ushort onEnter = Key(Loc.T("有効になったときのキー", "key on enable"), def.OnEnter, true);
-        ushort onExit = Key(Loc.T("無効になったときのキー", "key on disable"), def.OnExit, true);
+        Key(Loc.T("親指左の単独打鍵", "left thumb tap"), def.ThumbLeftTap, true);
+        Key(Loc.T("親指右の単独打鍵", "right thumb tap"), def.ThumbRightTap, true);
+        Key(Loc.T("有効になったときのキー", "key on enable"), def.OnEnter, true);
+        Key(Loc.T("無効になったときのキー", "key on disable"), def.OnExit, true);
         if (thumbL != 0 && thumbL == thumbR) errors.Add(Loc.T("NICOLA: 親指左と親指右は別のキーにしてください", "NICOLA: the left thumb and right thumb must be different keys"));
 
-        // CLIと同じく、左手側のキー → 右手側のキーの順に並べる（ドライバは並びに依存しないが、blobを揃える）。
-        var ordered = def.Keys.Where(k => !k.RightHand).Concat(def.Keys.Where(k => k.RightHand)).ToList();
-        var entries = new List<(ushort Source, List<(ushort, bool)>[] Planes)>();
-        foreach (var k in ordered)
+        var sources = new List<ushort>();
+        foreach (var k in def.Keys)
         {
             ushort source = Key(Loc.T("文字キー", "character key"), k.Key, false);
             if (source == 0) continue;
             if (source == thumbL || source == thumbR) { errors.Add(Loc.T($"NICOLA: 「{k.Key}」は親指キーにも使われています", $"NICOLA: \"{k.Key}\" is also used as a thumb key")); continue; }
-            if (entries.Any(e => e.Source == source)) { errors.Add(Loc.T($"NICOLA: 「{k.Key}」が2回以上定義されています", $"NICOLA: \"{k.Key}\" is defined more than once")); continue; }
-
-            var planes = new List<(ushort, bool)>[3] { new(), new(), new() };
-            foreach (var (plane, text, name) in new[] { (PlaneNone, k.Single, Loc.T("単独", "alone")), (PlaneThumbLeft, k.ThumbLeft, Loc.T("親指左", "left thumb")), (PlaneThumbRight, k.ThumbRight, Loc.T("親指右", "right thumb")) })
-            {
-                if (string.IsNullOrEmpty(text)) continue;
-                var steps = new List<(ushort, bool)>();
-                if (!NicolaKana.TextToSteps(text, jisKana, steps, out var bad))
-                {
-                    warnings.Add(Loc.T($"NICOLA: {k.Key}の{name}「{bad}」は{(jisKana ? "JISかな" : "ローマ字")}入力では打てないため、空にしました",
-                        $"NICOLA: {k.Key} ({name}) \"{bad}\" can't be typed with {(jisKana ? "JIS kana" : "romaji")} input, so it was left empty"));
-                    continue;
-                }
-                if (steps.Count > KbdLayerClient.NicolaMaxSteps)
-                {
-                    errors.Add(Loc.T($"NICOLA: {k.Key}の{name}「{text}」は送出に{steps.Count}ステップ必要です(最大{KbdLayerClient.NicolaMaxSteps})",
-                        $"NICOLA: {k.Key} ({name}) \"{text}\" needs {steps.Count} steps to send (maximum {KbdLayerClient.NicolaMaxSteps})"));
-                    continue;
-                }
-                planes[plane] = steps;
-            }
-            entries.Add((source, planes));
+            if (sources.Contains(source)) { errors.Add(Loc.T($"NICOLA: 「{k.Key}」が2回以上定義されています", $"NICOLA: \"{k.Key}\" is defined more than once")); continue; }
+            sources.Add(source);
         }
-        if (entries.Count == 0 && errors.Count == before) errors.Add(Loc.T("NICOLA: 文字キーがありません", "NICOLA: there are no character keys"));
-        if (entries.Count > KbdLayerClient.NicolaMaxKeys) errors.Add(Loc.T($"NICOLA: 文字キーが多すぎます(最大{KbdLayerClient.NicolaMaxKeys})", $"NICOLA: too many character keys (maximum {KbdLayerClient.NicolaMaxKeys})"));
+        if (sources.Count == 0 && errors.Count == before) errors.Add(Loc.T("NICOLA: 文字キーがありません", "NICOLA: there are no character keys"));
         if (errors.Count > before) return null;
 
-        using var ms = new MemoryStream();
-        using (var w = new BinaryWriter(ms))
-        {
-            w.Write(NicolaVersion);
-            w.Write(def.Enabled ? 1u : 0u);
-            w.Write((uint)def.Layer);
-            w.Write(thumbL);
-            w.Write(thumbR);
-            w.Write(thumbLTap);
-            w.Write(thumbRTap);
-            w.Write(onEnter);
-            w.Write(onExit);
-            w.Write(def.SimulTermMs);
-            w.Write(overlapPct);
-            w.Write(def.MinOverlapMs);
-            w.Write(def.ContinuousShift ? FlagContinuousShift : 0u);
-            w.Write((uint)entries.Count);
-            foreach (var (source, planes) in entries)
-            {
-                w.Write(source);
-                w.Write((ushort)0);
-                foreach (var steps in planes)
-                {
-                    w.Write((byte)steps.Count);
-                    w.Write(new byte[3]);
-                    for (int s = 0; s < KbdLayerClient.NicolaMaxSteps; s++)
-                    {
-                        var (sc, isBreak) = s < steps.Count ? steps[s] : ((ushort)0, false);
-                        w.Write(sc);
-                        w.Write((byte)(isBreak ? 1 : 0));
-                        w.Write((byte)0);
-                    }
-                }
-            }
-        }
-        return ms.ToArray();
+        return KanaLayoutService.BuildBlob(ToKanaLayout(def, warnings), warnings, errors, "NICOLA");
     }
 
-    /// <summary>ドライバに入っている blob の要約（GET_NICOLA の結果の表示用）。</summary>
-    public static string DescribeBlob(byte[] blob)
+    private static uint OverlapPercent(NicolaDef def) =>
+        (uint)Math.Max(0, Math.Round(def.OverlapRatio * 100.0, MidpointRounding.AwayFromZero));
+
+    /// <summary>
+    /// NICOLA の設定を、押下式のかな配列に変える。ドライバが古いレジストリ値を移すとき（KanaCoreFromNicola）と同じ表になる。
+    ///  - キーは、文字キーと親指キー 2 つ。親指キーには単独打鍵のキーを持たせる。
+    ///  - 文字キーごとに、単独（文字キー 1 つの組）、親指左・親指右（文字キーと親指キーの組）の項目を作る。
+    ///  - 出力の無い面は項目を作らない。ただし、親指の面が空で単独の面に出力があるキーには、何も出さない項目を作る
+    ///    （作らないと、親指キーと同時に打ったときに単独の面の出力が出てしまう。NICOLA では何も出さなかった）。
+    /// 打てない「かな」の面は空にして warnings に足す。
+    /// </summary>
+    public static KanaLayoutDef ToKanaLayout(NicolaDef def, List<string> warnings)
     {
-        if (blob.Length < KbdLayerClient.NicolaHeaderSize) return Loc.T("未設定", "Not set");
-        uint enabled = BitConverter.ToUInt32(blob, 4);
-        uint layer = BitConverter.ToUInt32(blob, 8);
-        ushort thumbL = BitConverter.ToUInt16(blob, 12);
-        ushort thumbR = BitConverter.ToUInt16(blob, 14);
-        uint simul = BitConverter.ToUInt32(blob, 24);
-        uint keyCount = BitConverter.ToUInt32(blob, 40);
-        string Name(ushort sc) => KeycodeTable.NameForScanCode(sc) ?? $"0x{sc:X4}";
-        return Loc.T($"設定あり({(enabled != 0 ? "有効" : "無効")}、レイヤー{layer}、文字キー{keyCount}個、" +
-                     $"親指 {Name(thumbL)} / {Name(thumbR)}、判定時間 {simul}ms)",
-                     $"Configured ({(enabled != 0 ? "enabled" : "disabled")}, layer {layer}, {keyCount} character keys, " +
-                     $"thumbs {Name(thumbL)} / {Name(thumbR)}, window {simul} ms)");
+        bool jisKana = def.Output == "jis-kana";
+        var kana = new KanaLayoutDef
+        {
+            Name = "NICOLA",
+            Output = def.Output,
+            Enabled = def.Enabled,
+            Layer = def.Layer,
+            Mode = KanaLayoutDef.ModePress,
+            OnEnter = def.OnEnter.Trim() == "KC_NO" ? "" : def.OnEnter,
+            OnExit = def.OnExit.Trim() == "KC_NO" ? "" : def.OnExit,
+            TermMs = def.SimulTermMs,
+            RatioPercent = OverlapPercent(def),
+            MinOverlapMs = def.MinOverlapMs,
+            ContinuousShift = def.ContinuousShift,
+        };
+        foreach (var k in def.Keys) kana.Keys.Add(new KanaKeyDef { Key = k.Key });
+        kana.Keys.Add(new KanaKeyDef { Key = def.ThumbLeft, Thumb = "left", Tap = def.ThumbLeftTap.Trim() == "KC_NO" ? "" : def.ThumbLeftTap });
+        kana.Keys.Add(new KanaKeyDef { Key = def.ThumbRight, Thumb = "right", Tap = def.ThumbRightTap.Trim() == "KC_NO" ? "" : def.ThumbRightTap });
+
+        foreach (var k in def.Keys)
+        {
+            string Typeable(string text, string name)
+            {
+                if (string.IsNullOrEmpty(text)) return "";
+                var steps = new List<(ushort, bool)>();
+                if (NicolaKana.TextToSteps(text, jisKana, steps, out var bad) && steps.Count > 0) return text;
+                if (bad.Length > 0)
+                    warnings.Add(Loc.T($"NICOLA: {k.Key}の{name}「{bad}」は{(jisKana ? "JISかな" : "ローマ字")}入力では打てないため、空にしました",
+                        $"NICOLA: {k.Key} ({name}) \"{bad}\" can't be typed with {(jisKana ? "JIS kana" : "romaji")} input, so it was left empty"));
+                return "";
+            }
+            string single = Typeable(k.Single, Loc.T("単独", "alone"));
+            string left = Typeable(k.ThumbLeft, Loc.T("親指左", "left thumb"));
+            string right = Typeable(k.ThumbRight, Loc.T("親指右", "right thumb"));
+            if (single.Length > 0) kana.Entries.Add(new KanaEntryDef { Keys = { k.Key }, Output = single });
+            if (left.Length > 0 || single.Length > 0) kana.Entries.Add(new KanaEntryDef { Keys = { k.Key, def.ThumbLeft }, Output = left });
+            if (right.Length > 0 || single.Length > 0) kana.Entries.Add(new KanaEntryDef { Keys = { k.Key, def.ThumbRight }, Output = right });
+        }
+        return kana;
     }
+
+    /// <summary>ドライバに入っている表の要約（設定の画面の表示用）。</summary>
+    public static string DescribeBlob(byte[] blob) => KanaLayoutService.DescribeBlob(blob);
 }

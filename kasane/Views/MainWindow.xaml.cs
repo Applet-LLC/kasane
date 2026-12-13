@@ -376,6 +376,7 @@ public partial class MainWindow : Window
         p.TappingToggle = _project.TappingToggle;
         p.EnabledFeatures = _project.EnabledFeatures;
         p.Nicola = _project.Nicola;
+        p.KanaLayout = _project.KanaLayout;
         p.ClearNicola = _project.ClearNicola;
         SetProject(p, layout, dirty: true);
         SetStatus(Loc.T($"レイアウトを {layout.Name} に変更しました({layout.Slots.Count}キー)。", $"Changed the layout to {layout.Name} ({layout.Slots.Count} keys)."));

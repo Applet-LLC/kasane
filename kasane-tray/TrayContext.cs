@@ -336,7 +336,7 @@ public sealed class TrayContext : ApplicationContext
     // 待機スレッドから呼ばれる。UI スレッドで表示を更新する。
     private void OnLayersChanged(IReadOnlyDictionary<uint, LayerState> states)
     {
-        var badge = LayerDisplay.Compute(states);
+        var badge = LayerDisplay.Compute(states, _imeLink.Status.KanaName);
         try
         {
             _ui.BeginInvoke(new Action(() =>
@@ -407,7 +407,7 @@ public sealed class TrayContext : ApplicationContext
         };
         var ime = _imeLink.Status;
         if (snapshot.Status == TrayStatus.Running && ime.HasNicola)
-            text += ime.NicolaOn ? Loc.T("・NICOLA 入力中", " / NICOLA on") : Loc.T("・NICOLA 待機(IME 連動)", " / NICOLA standby (IME link)");
+            text += ime.NicolaOn ? Loc.T($"・{ime.KanaName} 入力中", $" / {ime.KanaName} on") : Loc.T($"・{ime.KanaName} 待機(IME 連動)", $" / {ime.KanaName} standby (IME link)");
         if (snapshot.Status == TrayStatus.Running && snapshot.ActiveCount > 0 && _showLayer && _layerBadge != null)
         {
             icon = BadgeIcon(_layerBadge);

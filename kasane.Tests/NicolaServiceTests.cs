@@ -6,8 +6,8 @@ using Kasane.Model;
 namespace Kasane.Tests;
 
 /// <summary>
-/// NicolaService（NicolaTables.cpp の C# 移植）のテスト。CLI（KeymapTool.exe --dump-nicola）がビルド済みなら、
-/// 同じ nicola.json から作った blob の中身が CLI と一致することも確かめる。
+/// NicolaService のテスト。NICOLA は押下式のかな配列に変えてから表にする。CLI（KeymapTool.exe --dump-nicola）が
+/// ビルド済みなら、同じ nicola.json から作った表の中身が、CLI（ドライバの KanaCoreFromNicola）の変換と一致することも確かめる。
 /// </summary>
 public class NicolaServiceTests
 {
@@ -29,22 +29,18 @@ public class NicolaServiceTests
         return blob!;
     }
 
-    /// <summary>blob の文字キー index の plane（0=単独,1=親指左,2=親指右）のステップを "25v 25^" の形で返す。</summary>
-    private static string Steps(byte[] blob, int index, int plane)
-    {
-        int off = KbdLayerClient.NicolaHeaderSize + index * KbdLayerClient.NicolaKeyEntrySize + 4 + plane * 52;
-        int count = blob[off];
-        var parts = new List<string>();
-        for (int s = 0; s < count; s++)
-        {
-            int p = off + 4 + s * 4;
-            parts.Add($"{BitConverter.ToUInt16(blob, p):X}{(blob[p + 2] != 0 ? '^' : 'v')}");
-        }
-        return string.Join(" ", parts);
-    }
+    private const ushort ThumbL = 0x7B, ThumbR = 0x79; // KC_MHEN, KC_HENK
 
-    private static ushort Source(byte[] blob, int index) =>
-        BitConverter.ToUInt16(blob, KbdLayerClient.NicolaHeaderSize + index * KbdLayerClient.NicolaKeyEntrySize);
+    private static KanaLayoutBlob.Info Parse(byte[] blob) =>
+        KanaLayoutService.Parse(blob) ?? throw new InvalidOperationException("blob is not a kana layout");
+
+    /// <summary>文字キー（と親指キー）の組の出力を "25v 25^" の形で返す。項目が無ければ null。</summary>
+    private static string? Steps(byte[] blob, ushort charKey, ushort thumb = 0)
+    {
+        var chord = thumb == 0 ? new[] { charKey } : new[] { charKey, thumb }.OrderBy(x => x).ToArray();
+        var e = Parse(blob).Entries.FirstOrDefault(x => x.State == 0 && x.ScanCodes.SequenceEqual(chord));
+        return e == null ? null : string.Join(" ", e.Steps.Select(st => $"{st.ScanCode:X}{(st.IsBreak ? '^' : 'v')}"));
+    }
 
     [Fact]
     public void Standard_Matches_Sample_Json()
@@ -58,28 +54,34 @@ public class NicolaServiceTests
     {
         var warnings = new List<string>();
         var blob = Build(NicolaService.CreateStandard(), warnings);
-        Assert.Equal(KbdLayerClient.NicolaHeaderSize + 32 * KbdLayerClient.NicolaKeyEntrySize, blob.Length);
-        Assert.Equal(1u, BitConverter.ToUInt32(blob, 0));     // Version
-        Assert.Equal(1u, BitConverter.ToUInt32(blob, 4));     // Enabled
-        Assert.Equal(1u, BitConverter.ToUInt32(blob, 8));     // Layer
-        Assert.Equal(0x7B, BitConverter.ToUInt16(blob, 12));  // KC_MHEN
-        Assert.Equal(0x79, BitConverter.ToUInt16(blob, 14));  // KC_HENK
-        Assert.Equal(100u, BitConverter.ToUInt32(blob, 28));  // OverlapRatioPercent
-        Assert.Equal(32u, BitConverter.ToUInt32(blob, 40));   // KeyCount
+        var info = Parse(blob);
+        Assert.Equal(1u, BitConverter.ToUInt32(blob, 0)); // Version
+        Assert.True(info.Enabled);
+        Assert.Equal(1, info.Layer);
+        Assert.False(info.Release);                       // 押下式
+        Assert.Equal(100u, info.TermMs);
+        Assert.Equal(100u, info.RatioPercent);
+        Assert.Equal(1, info.StateCount);
+        Assert.Equal(34, info.Keys.Count);                // 文字キー 32 + 親指キー 2
+        var left = info.Keys.Single(k => (k.Flags & KanaLayoutService.KeyThumbLeft) != 0);
+        var right = info.Keys.Single(k => (k.Flags & KanaLayoutService.KeyThumbRight) != 0);
+        Assert.Equal((ThumbL, ThumbL), (left.ScanCode, left.TapScanCode));
+        Assert.Equal((ThumbR, ThumbR), (right.ScanCode, right.TapScanCode));
+        Assert.Equal(info.Keys.Select(k => k.ScanCode).OrderBy(x => x), info.Keys.Select(k => k.ScanCode)); // スキャンコードの昇順
 
-        // KC_W（左手側の2番目）: 単独「か」= ka、親指左（同じ側）「え」= e、親指右（反対側）「が」= ga
-        Assert.Equal(0x11, Source(blob, 1));
-        Assert.Equal("25v 25^ 1Ev 1E^", Steps(blob, 1, 0));
-        Assert.Equal("12v 12^", Steps(blob, 1, 1));
-        Assert.Equal("22v 22^ 1Ev 1E^", Steps(blob, 1, 2));
-        // KC_Y（右手側の先頭 = 16番目）: 親指右（同じ側）「よ」= yo、親指左（反対側）「ぱ」= pa
-        Assert.Equal(0x15, Source(blob, 15));
-        Assert.Equal("15v 15^ 18v 18^", Steps(blob, 15, 2));
-        Assert.Equal("19v 19^ 1Ev 1E^", Steps(blob, 15, 1));
+        // KC_W: 単独「か」= ka、親指左（同じ側）「え」= e、親指右（反対側）「が」= ga
+        Assert.Equal("25v 25^ 1Ev 1E^", Steps(blob, 0x11));
+        Assert.Equal("12v 12^", Steps(blob, 0x11, ThumbL));
+        Assert.Equal("22v 22^ 1Ev 1E^", Steps(blob, 0x11, ThumbR));
+        // KC_Y: 親指右（同じ側）「よ」= yo、親指左（反対側）「ぱ」= pa
+        Assert.Equal("15v 15^ 18v 18^", Steps(blob, 0x15, ThumbR));
+        Assert.Equal("19v 19^ 1Ev 1E^", Steps(blob, 0x15, ThumbL));
 
         // ローマ字入力では単独の ゛ ゜ は打てない（CLIと同じく、空にして警告する）
         Assert.Equal(4, warnings.Count);
-        Assert.Equal("", Steps(blob, 21, 0)); // KC_RBRC 単独「゛」
+        Assert.Null(Steps(blob, 0x1B)); // KC_RBRC 単独「゛」
+        // KC_Q の親指右は空。単独の面に出力があるので、親指キーと同時に打っても何も出さない項目がある（旧形式と同じ動き）。
+        Assert.Equal("", Steps(blob, 0x10, ThumbR));
     }
 
     [Fact]
@@ -91,11 +93,11 @@ public class NicolaServiceTests
         var blob = Build(def, warnings);
         Assert.Empty(warnings); // JISかな入力では ゛ ゜ も打てる
         // KC_W: 親指右「が」= か(0x14) + ゛(0x1A)
-        Assert.Equal("14v 14^ 1Av 1A^", Steps(blob, 1, 2));
+        Assert.Equal("14v 14^ 1Av 1A^", Steps(blob, 0x11, ThumbR));
         // KC_Q: 親指左「ぁ」= Shift + 0x04
-        Assert.Equal("2Av 4v 4^ 2A^", Steps(blob, 0, 1));
+        Assert.Equal("2Av 4v 4^ 2A^", Steps(blob, 0x10, ThumbL));
         // KC_A: 親指右「ヴ」= う(0x05) + ゛
-        Assert.Equal("5v 5^ 1Av 1A^", Steps(blob, 5, 2));
+        Assert.Equal("5v 5^ 1Av 1A^", Steps(blob, 0x1E, ThumbR));
     }
 
     [Fact]
@@ -144,7 +146,7 @@ public class NicolaServiceTests
             case "simul": def.SimulTermMs = 0; break;
             case "output": def.Output = "kana"; break;
             case "bad-key": def.ThumbLeft = "MO(1)"; break;
-            case "too-many-steps": def.Keys[0].Single = "っっっ"; break; // xtu ×3 = 18ステップ
+            case "too-many-steps": def.Keys[0].Single = new string('っ', 11); break; // xtu ×11 = 66ステップ（最大64）
         }
         var errors = new List<string>();
         Assert.Null(NicolaService.BuildBlob(def, new List<string>(), errors));
@@ -174,20 +176,28 @@ public class NicolaServiceTests
         return null;
     }
 
-    /// <summary>NicolaTables::PrintBlob と同じ形式で、文字キーの行だけを作る。</summary>
-    private static List<string> DumpKeyLines(byte[] blob)
+    /// <summary>NicolaTables::PrintKanaBlob と同じ形式で、キーと項目の行を作る（出力の手順の位置は比べない）。</summary>
+    private static List<string> DumpKanaLines(byte[] blob)
     {
+        var info = Parse(blob);
         var lines = new List<string>();
-        int count = (int)BitConverter.ToUInt32(blob, 40);
-        string[] names = { "single", "thumbL", "thumbR" };
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < info.Keys.Count; i++)
         {
-            var sb = new StringBuilder($"    [{i,2}] 0x{Source(blob, i):X4}");
-            for (int p = 0; p < 3; p++)
-            {
-                string steps = Steps(blob, i, p);
-                sb.Append($"  {names[p]}:").Append(steps.Length == 0 ? " -" : " " + steps);
-            }
+            var k = info.Keys[i];
+            var sb = new StringBuilder($"    key[{i,3}] 0x{k.ScanCode:X4} maxChord={k.MaxChord}");
+            if ((k.Flags & KanaLayoutService.KeyRelease) != 0) sb.Append(" release");
+            if ((k.Flags & KanaLayoutService.KeyThumbLeft) != 0) sb.Append(" thumbLeft");
+            if ((k.Flags & KanaLayoutService.KeyThumbRight) != 0) sb.Append(" thumbRight");
+            if (k.TapScanCode != 0) sb.Append($" tap=0x{k.TapScanCode:X4}");
+            lines.Add(sb.ToString());
+        }
+        for (int i = 0; i < info.Entries.Count; i++)
+        {
+            var e = info.Entries[i];
+            var sb = new StringBuilder($"    entry[{i,4}] state {e.State} {{{string.Join(" ", e.ScanCodes.Select(sc => sc.ToString("X4")))}}} ->");
+            if (e.Steps.Count == 0) sb.Append(" -");
+            foreach (var st in e.Steps) sb.Append($" {st.ScanCode:X}{(st.IsBreak ? '^' : 'v')}");
+            if (e.NextState != 0) sb.Append($"  next state {e.NextState}");
             lines.Add(sb.ToString());
         }
         return lines;
@@ -219,10 +229,9 @@ public class NicolaServiceTests
             proc.WaitForExit();
             Assert.Equal(0, proc.ExitCode);
 
-            var cliLines = stdout.Replace("\r", "").Split('\n').Where(l => l.StartsWith("    [")).ToList();
-            var blob = Build(def);
-            Assert.Contains($"BlobLength={blob.Length} ", stdout);
-            Assert.Equal(cliLines, DumpKeyLines(blob));
+            var cliLines = stdout.Replace("\r", "").Split('\n').Where(l => l.StartsWith("    key[") || l.StartsWith("    entry[")).ToList();
+            Assert.NotEmpty(cliLines);
+            Assert.Equal(cliLines, DumpKanaLines(Build(def)));
         }
         finally { File.Delete(json); }
     }

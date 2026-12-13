@@ -64,4 +64,16 @@ public class LayerDisplayTests
         Assert.Equal(LayerDisplay.TooltipMax, longText.Length);
         Assert.Equal("kasane", LayerDisplay.AppendToTooltip("kasane", null));
     }
+
+    [Fact]
+    public void KanaName_FollowsTheTargets()
+    {
+        var kana = LayerDisplay.Compute(One(State(0b11, nicola: true)), "かな配列")!;
+        Assert.Contains("(かな配列)", kana.Text);
+
+        var nicolaOnly = new[] { new NicolaTarget(1, 1), new NicolaTarget(2, 3, IsNicola: false, KanaName: "x") };
+        Assert.Equal("NICOLA", ImeLinkStatus.KanaNameOf(nicolaOnly));
+        var mixed = new[] { new NicolaTarget(1, 1), new NicolaTarget(2, 1, KanaName: "かな配列") };
+        Assert.NotEqual("NICOLA", ImeLinkStatus.KanaNameOf(mixed));
+    }
 }

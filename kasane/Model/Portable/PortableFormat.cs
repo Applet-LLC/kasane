@@ -179,6 +179,8 @@ public sealed class PortableKeyboard
     public PortableTiming? Timing { get; set; }
     public uint? EnabledFeatures { get; set; }
     public NicolaDef? Nicola { get; set; }
+    /// <summary>NICOLA 以外のかな配列（<see cref="KeymapProject.KanaLayout"/>）。</summary>
+    public KanaLayoutDef? KanaLayout { get; set; }
     /// <summary>そのキーボードの helper.json。</summary>
     public HelperConfig? Helper { get; set; }
     /// <summary>実測したスキャンコード（スロット番号 → "SC_XXXX"）。同じ機器へのバックアップのときだけ含める。</summary>

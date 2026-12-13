@@ -113,6 +113,7 @@ public static class PortableExporter
         kb.TapDanceNames = CopyNames(p.TapDanceNames);
         kb.KeyOverrideNames = CopyNames(p.KeyOverrideNames);
         kb.Nicola = p.Nicola?.Clone();
+        kb.KanaLayout = p.KanaLayout?.Clone();
         if (options.IncludeMeasured && p.MeasuredScanCodes.Count > 0)
             kb.MeasuredScanCodes = p.MeasuredScanCodes.ToDictionary(kv => kv.Key.ToString(), kv => ScName(kv.Value));
         if (options.IncludeHelper && helper != null && HasContent(helper)) kb.Helper = CloneHelper(helper);

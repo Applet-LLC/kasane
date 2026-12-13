@@ -374,6 +374,7 @@ public static class KanataExporter
             if (h != null && h.Triggers.Count > 0) Skip(Loc.T($"ヘルパーのトリガー({h.Triggers.Count}件)は Kanata に書き出せません", $"Helper triggers ({h.Triggers.Count}) cannot be exported to Kanata"));
             if (h?.ImeLayers != null && h.ImeLayers.IsActive) Skip(Loc.T("IME とレイヤーの連動は Kanata に書き出せません", "The IME / layer link cannot be exported to Kanata"));
             if (_kb.Nicola != null) Skip(Loc.T("NICOLA(親指シフト)の設定は Kanata に書き出せません", "NICOLA (thumb shift) settings cannot be exported to Kanata"));
+            if (_kb.KanaLayout != null) Skip(Loc.T("かな配列は Kanata に書き出せません", "Kana layouts cannot be exported to Kanata"));
             if (_kb.Timing is { TapHoldMode: > 0 }) Say(ConvLevel.Approximated, Loc.T("タップとホールドの判定方式は書き出しません(Kanata の tap-hold の既定の判定になります)", "The tap/hold decision method is not exported (Kanata's default tap-hold decision is used)"));
         }
 

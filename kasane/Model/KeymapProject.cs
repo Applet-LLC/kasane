@@ -123,8 +123,16 @@ public sealed class KeymapProject
 
     /// <summary>
     /// NICOLA（親指シフト）。null = GUIでは管理しない（適用してもドライバの設定を変えない。CLIの
-    /// --set-nicola で入れた設定を消さないため）。ClearNicola = true なら、適用時にドライバの設定を消す。
+    /// --set-nicola で入れた設定を消さないため）。ClearNicola = true なら、適用時にドライバのかな配列（NICOLA を含む）を消す。
+    /// ドライバには、押下式のかな配列に変えて送る。
     /// </summary>
     public NicolaDef? Nicola { get; set; }
     public bool ClearNicola { get; set; }
+
+    /// <summary>
+    /// NICOLA 以外のかな配列（DvorakJ から取り込んだ配列など）。ドライバに置けるかな配列は 1 台に 1 つなので、
+    /// <see cref="Nicola"/> と両方あるときは、適用でエラーにする。null = 持たない。
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public KanaLayoutDef? KanaLayout { get; set; }
 }

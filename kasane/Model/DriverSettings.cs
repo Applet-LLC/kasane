@@ -11,8 +11,8 @@ namespace Kasane.Model;
 /// <param name="Macros">マクロID → ステップ（定義のあるもの）。</param>
 /// <param name="Combos">コンボID → 登録内容。</param>
 /// <param name="Features">機能別ON/OFFのビット（null = 触らない）。</param>
-/// <param name="Nicola">NICOLAのブロブ（null = 触らない）。</param>
-/// <param name="ClearNicola">Nicola が null のとき、ドライバ側のNICOLAを消すか。</param>
+/// <param name="KanaLayout">かな配列（NICOLA を含む）のブロブ（null = 触らない）。</param>
+/// <param name="ClearKanaLayout">KanaLayout が null のとき、ドライバ側のかな配列を消すか。</param>
 public sealed record DriverSettings(
     byte[]? LayerMap,
     uint TapTermMs, uint ComboTermMs, uint TapDanceTermMs,
@@ -22,6 +22,6 @@ public sealed record DriverSettings(
     IReadOnlyDictionary<int, TapDanceEntry?> TapDances,
     IReadOnlyDictionary<int, KeyOverrideEntry?> KeyOverrides,
     uint? Features,
-    byte[]? Nicola,
-    bool ClearNicola,
+    byte[]? KanaLayout,
+    bool ClearKanaLayout,
     List<string> Warnings);

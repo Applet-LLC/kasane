@@ -19,12 +19,13 @@ public readonly record struct ImeState(bool Known, bool Open, uint ConversionMod
 
 /// <summary>
 /// IME連動の対象: IMEの状態に合わせて立てるレイヤー。2種類ある。
-///  - NICOLA（<see cref="IsNicola"/>）: NICOLAが設定されて有効なキーボードと、そのNICOLAのレイヤー。IMEがかな入力のときに立てる。
+///  - かな配列（<see cref="IsNicola"/>。NICOLA と、NICOLA 以外のかな配列）: かな配列が設定されて有効なキーボードと、そのレイヤー。
+///    IMEがかな入力のときに立てる。<see cref="KanaName"/> は、トレイの表示に使う名前（NICOLA か「かな配列」）。
 ///  - レイヤーだけの連動（NICOLAではない。設定の「IME連動」タブ）: 設定したレイヤー。<see cref="KanaOnly"/> が true ならかな入力のとき、false ならIMEがONのとき（半角英数を含む）。
 /// MapEnabled は、そのキーボードのレイヤーマップがONか（NICOLAはレイヤーマップがONのときだけ動く。OFF＝緊急解除・一時停止のキーボードでは、
 /// レイヤーを立てても入力は変わらない）。
 /// </summary>
-public sealed record NicolaTarget(uint UniqId, int Layer, bool MapEnabled = true, bool IsNicola = true, bool KanaOnly = true);
+public sealed record NicolaTarget(uint UniqId, int Layer, bool MapEnabled = true, bool IsNicola = true, bool KanaOnly = true, string KanaName = "NICOLA");
 
 /// <summary>IME連動が使うドライバの操作（テストでは偽物に差し替える）。失敗は例外で知らせる。</summary>
 public interface IImeLayerDriver
@@ -39,9 +40,13 @@ public interface IImeLayerDriver
     void Release();
 }
 
-public sealed record ImeLinkStatus(bool Linked, bool NicolaOn, int TargetCount, int NicolaTargetCount = -1)
+public sealed record ImeLinkStatus(bool Linked, bool NicolaOn, int TargetCount, int NicolaTargetCount = -1, string KanaName = "NICOLA")
 {
     public static readonly ImeLinkStatus Off = new(false, false, 0);
+
+    /// <summary>トレイの表示に使う、かな配列の名前。対象のかな配列がすべて NICOLA なら "NICOLA"、そうでなければ「かな配列」。</summary>
+    public static string KanaNameOf(IEnumerable<NicolaTarget> targets) =>
+        targets.Where(t => t.IsNicola).All(t => t.KanaName == "NICOLA") ? "NICOLA" : Kasane.Model.Loc.T("かな配列", "kana layout");
 
     /// <summary>NICOLAの対象があるか（トレイのツールチップに、NICOLAの状態を出すかの判定。指定が無いときは、対象があればNICOLAとみなす）。</summary>
     public bool HasNicola => Linked && (NicolaTargetCount < 0 ? TargetCount > 0 : NicolaTargetCount > 0);
@@ -142,7 +147,7 @@ public sealed class ImeLinkController
         }
         // NICOLAが入力中なのは、IMEが日本語入力モードで、レイヤーマップがONのNICOLAのキーボードがあるとき。
         int nicola = _targets.Count(t => t.IsNicola);
-        return new ImeLinkStatus(true, _imeOn && _targets.Any(t => t.IsNicola && t.MapEnabled), _targets.Count, nicola);
+        return new ImeLinkStatus(true, _imeOn && _targets.Any(t => t.IsNicola && t.MapEnabled), _targets.Count, nicola, ImeLinkStatus.KanaNameOf(_targets));
     }
 
     /// <summary>

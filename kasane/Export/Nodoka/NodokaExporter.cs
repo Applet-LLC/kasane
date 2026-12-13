@@ -669,6 +669,7 @@ public static class NodokaExporter
             var h = _kb.Helper;
             if (h?.ImeLayers != null && h.ImeLayers.IsActive) Skip(Loc.T("IME とレイヤーの連動は、のどかに書き出せません", "The IME / layer link cannot be exported to Nodoka"));
             if (_kb.Nicola != null) Skip(Loc.T("NICOLA(親指シフト)の設定は、のどかに書き出せません", "NICOLA (thumb shift) settings cannot be exported to Nodoka"));
+            if (_kb.KanaLayout != null) Skip(Loc.T("かな配列は、のどかに書き出せません", "Kana layouts cannot be exported to Nodoka"));
             if (!string.IsNullOrEmpty(_kb.UniqId))
                 Say(ConvLevel.Info, Loc.T("このキーボードだけに効く条件(K1- と def option UnitID)は付けません。のどかでは、すべてのキーボードに効く設定になります", "No condition for this keyboard only (K1- and def option UnitID) is added. In Nodoka, the settings apply to all keyboards"));
         }

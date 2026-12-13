@@ -43,9 +43,9 @@ public sealed record DriverConfig(uint TapTermMs, uint ComboTermMs, uint TapDanc
 /// <summary>KBDLAYER_DEVICE_SCOPE。Binding は KbdLayerClient.BindingModel / BindingInstance / BindingGlobal。</summary>
 public sealed record DeviceScope(uint InstanceKey, uint ModelKey, uint Binding);
 
-/// <summary>KBDLAYER_LAYER_STATE。AppLayerMaskは、アプリ（IME連動など）が立てたレイヤー。</summary>
+/// <summary>KBDLAYER_LAYER_STATE。AppLayerMaskは、アプリ（IME連動など）が立てたレイヤー。KanaActive は、かな配列（NICOLA を含む）が働いているか。</summary>
 public sealed record LayerState(uint Seq, uint ActiveLayerMask, uint AppLayerMask, uint DefaultLayer,
-    uint EffectiveLayerMask, bool LayerMapEnabled, bool NicolaActive);
+    uint EffectiveLayerMask, bool LayerMapEnabled, bool KanaActive);
 
 /// <summary>型番（ModelKey）ごとの i8042prt\Parameters の値。null の値は「書かない（削除する）」。</summary>
 public sealed record I8042Profile(uint ModelKey, uint? Type, uint? Subtype,
@@ -111,8 +111,7 @@ public sealed partial class KbdLayerClient : IDisposable
     private static readonly uint IOCTL_GET_TAPDANCE = CtlCode(0x80C, FILE_READ_ACCESS);
     private static readonly uint IOCTL_SET_CAPTURE_SUPPRESS = CtlCode(0x80D, FILE_WRITE_ACCESS);
     private static readonly uint IOCTL_GET_CONFIG = CtlCode(0x80E, FILE_READ_ACCESS);
-    private static readonly uint IOCTL_SET_NICOLA = CtlCode(0x80F, FILE_WRITE_ACCESS);
-    private static readonly uint IOCTL_GET_NICOLA = CtlCode(0x810, FILE_READ_ACCESS);
+    // 0x80F・0x810 は旧 SET_NICOLA・GET_NICOLA（廃止。NICOLA もかな配列として SET_KANA_LAYOUT で送る）。
     private static readonly uint IOCTL_GET_DEVICE_SCOPE = CtlCode(0x814, FILE_READ_ACCESS);
     private static readonly uint IOCTL_SET_DEVICE_SCOPE = CtlCode(0x815, FILE_WRITE_ACCESS);
     private static readonly uint IOCTL_GET_EMERGENCY_RELEASE = CtlCode(0x816, FILE_READ_ACCESS);
@@ -125,6 +124,8 @@ public sealed partial class KbdLayerClient : IDisposable
     private static readonly uint IOCTL_GET_KEY_OVERRIDE = CtlCode(0x81B, FILE_READ_ACCESS);
     private static readonly uint IOCTL_GET_I8042_CONFIG = CtlCode(0x81C, FILE_READ_ACCESS);
     private static readonly uint IOCTL_SET_I8042_CONFIG = CtlCode(0x81D, FILE_WRITE_ACCESS);
+    private static readonly uint IOCTL_SET_KANA_LAYOUT = CtlCode(0x828, FILE_WRITE_ACCESS);
+    private static readonly uint IOCTL_GET_KANA_LAYOUT = CtlCode(0x829, FILE_READ_ACCESS);
     public const int MaxKeyOverrideCount = 128; // KBDLAYER_MAX_KEY_OVERRIDE_COUNT（ドライバの値と必ず一致させる。旧ドライバは32）
 
     public const int MaxLayers = 16;            // KBDLAYER_MAX_LAYERS（ドライバの値と必ず一致させる）
@@ -452,8 +453,8 @@ public sealed partial class KbdLayerClient : IDisposable
     public const uint LayerOpOff = 2;     // KBDLAYER_LAYER_OP_OFF
     public const uint LayerOpToggle = 3;  // KBDLAYER_LAYER_OP_TOGGLE
     public const uint LayerOpSetMask = 4; // KBDLAYER_LAYER_OP_SET_MASK
-    /// <summary>この変更でNICOLAのON/OFFが切り替わっても、OnEnterKey/OnExitKeyを送らない（IME側の変化を起点にするとき）。</summary>
-    public const uint LayerFlagNoNicolaKeys = 1; // KBDLAYER_LAYER_STATE_FLAG_NO_NICOLA_KEYS
+    /// <summary>この変更でかな配列（NICOLA を含む）のON/OFFが切り替わっても、OnEnterKey/OnExitKeyを送らない（IME側の変化を起点にするとき）。</summary>
+    public const uint LayerFlagNoKanaKeys = 1; // KBDLAYER_LAYER_STATE_FLAG_NO_KANA_KEYS
     private const int LayerStateSize = 7 * 4;
 
     private static LayerState ParseLayerState(byte[] data)
@@ -626,25 +627,20 @@ public sealed partial class KbdLayerClient : IDisposable
         });
     }
 
-    // --- NICOLA（キーボードごと。blob = KBDLAYER_NICOLA_HEADER + KBDLAYER_NICOLA_KEY_ENTRY[]） ---
-
-    public const int NicolaHeaderSize = 44;      // sizeof(KBDLAYER_NICOLA_HEADER)
-    public const int NicolaKeyEntrySize = 160;   // sizeof(KBDLAYER_NICOLA_KEY_ENTRY)
-    public const int NicolaMaxKeys = 64;         // KBDLAYER_NICOLA_MAX_KEYS
-    public const int NicolaMaxSteps = 12;        // KBDLAYER_NICOLA_MAX_STEPS
-    private const int MaxNicolaBlobBytes = NicolaHeaderSize + NicolaMaxKeys * NicolaKeyEntrySize;
+    // --- かな配列（キーボードごと。NICOLA も含む。blob = KBDLAYER_KANA_HEADER から。中身は KanaLayoutService） ---
 
     /// <summary>未設定なら空配列。</summary>
-    public byte[] GetNicola(uint uniqId)
+    public byte[] GetKanaLayout(uint uniqId)
     {
-        var data = Ioctl(Loc.T("NICOLAの設定の取得", "Getting the NICOLA settings"), IOCTL_GET_NICOLA, BitConverter.GetBytes(uniqId), 4 + MaxNicolaBlobBytes);
+        var data = Ioctl(Loc.T("かな配列の設定の取得", "Getting the kana layout settings"), IOCTL_GET_KANA_LAYOUT, BitConverter.GetBytes(uniqId), 4 + KanaLayoutBlob.MaxBlobBytes);
         uint len = BitConverter.ToUInt32(data, 0);
+        if (len > data.Length - 4) throw new KbdLayerException(Loc.T($"かな配列の設定の取得に失敗しました: ドライバが返した長さ({len})が不正です", $"Getting the kana layout settings failed: the driver returned an invalid length ({len})"), 0, true);
         return data[4..(4 + (int)len)];
     }
 
     /// <summary>blobが空なら設定の消去。</summary>
-    public void SetNicola(uint uniqId, byte[] blob) =>
-        Ioctl(blob.Length == 0 ? Loc.T("NICOLAの設定の消去", "Clearing the NICOLA settings") : Loc.T("NICOLAの設定の書き込み", "Writing the NICOLA settings"), IOCTL_SET_NICOLA, Build(w =>
+    public void SetKanaLayout(uint uniqId, byte[] blob) =>
+        Ioctl(blob.Length == 0 ? Loc.T("かな配列の設定の消去", "Clearing the kana layout settings") : Loc.T("かな配列の設定の書き込み", "Writing the kana layout settings"), IOCTL_SET_KANA_LAYOUT, Build(w =>
         {
             w.Write(uniqId);
             w.Write((uint)blob.Length);

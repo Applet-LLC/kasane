@@ -166,18 +166,22 @@ public static class PortableImporter
                 target.EnabledFeatures = f & KbdLayerClient.FeatureAll;
                 r.Info(Loc.T("機能のON/OFFを読み込みました", "Imported feature ON/OFF"));
             }
-            if (o.Nicola && src.Nicola != null) ImportNicola(src.Nicola, target, offset, r);
+            if (o.Nicola && (src.Nicola != null || src.KanaLayout != null)) ImportKana(src, target, offset, r);
         }
         else
         {
             if ((o.Timing && src.Timing != null) || (o.Features && src.EnabledFeatures != null))
                 r.Info(Loc.T("タイミングと機能のON/OFFは、「置き換え」のときだけ読み込みます", "Timing and feature ON/OFF are imported only in Replace mode"));
-            // NICOLA は、今の設定に無いときだけ追加でも読み込む（ヘルパー設定の IME 連動と同じ。DvorakJ などの変換から戻った
-            // インポートの既定は「追加」なので、親指シフトの配列が落ちないように。2026-12-13 の試験結果から）。
-            if (o.Nicola && src.Nicola != null)
+            // NICOLA（と、NICOLA 以外のかな配列）は、今の設定にどちらも無いときだけ追加でも読み込む（ヘルパー設定の IME 連動と同じ。
+            // DvorakJ などの変換から戻ったインポートの既定は「追加」なので、親指シフトの配列が落ちないように。2026-12-13 の試験結果から）。
+            // キーボードに置けるかな配列は 1 つなので、どちらかがあれば読み込まない。
+            if (o.Nicola && (src.Nicola != null || src.KanaLayout != null))
             {
-                if (target.Nicola == null) ImportNicola(src.Nicola, target, offset, r);
-                else r.Info(Loc.T("NICOLAの設定がすでにあるため、追加では読み込みません。「置き換え」にすると読み込みます", "NICOLA settings already exist, so they are not imported in Append mode. Choose Replace to import them"));
+                if (target.Nicola == null && target.KanaLayout == null) ImportKana(src, target, offset, r);
+                else if (target.Nicola != null && src.Nicola != null && src.KanaLayout == null)
+                    r.Info(Loc.T("NICOLAの設定がすでにあるため、追加では読み込みません。「置き換え」にすると読み込みます", "NICOLA settings already exist, so they are not imported in Append mode. Choose Replace to import them"));
+                else
+                    r.Info(Loc.T("かな配列(NICOLA を含む)がすでにあるため、追加では読み込みません。「置き換え」にすると読み込みます", "A kana layout (including NICOLA) already exists, so it is not imported in Append mode. Choose Replace to import it"));
             }
         }
 
@@ -185,18 +189,36 @@ public static class PortableImporter
         return result;
     }
 
-    private static void ImportNicola(NicolaDef src, KeymapProject target, int offset, PortableReport r)
+    /// <summary>
+    /// かな配列（NICOLA と、NICOLA 以外のかな配列）を読み込む。キーボードに置けるかな配列は 1 つなので、今の設定の
+    /// NICOLA とかな配列を、読み込むもので置き換える。
+    /// </summary>
+    private static void ImportKana(PortableKeyboard src, KeymapProject target, int offset, PortableReport r)
     {
-        var nicola = src.Clone();
-        nicola.Layer += offset;
-        if (nicola.Layer >= KbdLayerClient.MaxLayers)
+        var nicola = src.Nicola?.Clone();
+        var kana = src.KanaLayout?.Clone();
+        if (nicola != null) nicola.Layer += offset;
+        if (kana != null) kana.Layer += offset;
+        if (nicola is { Layer: >= KbdLayerClient.MaxLayers })
         {
             r.Warn(Loc.T($"NICOLAのレイヤーが{nicola.Layer}になり、{KbdLayerClient.MaxLayers - 1}を超えるため、NICOLAの設定は読み込みません", $"The NICOLA layer would become {nicola.Layer}, which is more than {KbdLayerClient.MaxLayers - 1}, so the NICOLA settings are not imported"));
             return;
         }
+        if (kana is { Layer: >= KbdLayerClient.MaxLayers })
+        {
+            r.Warn(Loc.T($"かな配列のレイヤーが{kana.Layer}になり、{KbdLayerClient.MaxLayers - 1}を超えるため、かな配列は読み込みません", $"The kana layout layer would become {kana.Layer}, which is more than {KbdLayerClient.MaxLayers - 1}, so the kana layout is not imported"));
+            return;
+        }
         target.Nicola = nicola;
+        target.KanaLayout = kana;
         target.ClearNicola = false;
-        r.Info(Loc.T("NICOLAの設定を読み込みました", "Imported NICOLA settings"));
+        if (nicola != null) r.Info(Loc.T("NICOLAの設定を読み込みました", "Imported NICOLA settings"));
+        if (kana != null)
+        {
+            string name = string.IsNullOrWhiteSpace(kana.Name) ? "" : $"「{kana.Name.Trim()}」";
+            string nameEn = string.IsNullOrWhiteSpace(kana.Name) ? "" : $" \"{kana.Name.Trim()}\"";
+            r.Info(Loc.T($"かな配列{name}を読み込みました", $"Imported the kana layout{nameEn}"));
+        }
     }
 
     // ------------------------------------------------------------------

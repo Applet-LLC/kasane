@@ -15,19 +15,20 @@ public static class LayerDisplay
 {
     public const int TooltipMax = 127; // NotifyIcon.Text の上限
 
-    public static LayerBadge? Compute(IReadOnlyDictionary<uint, LayerState> states)
+    /// <param name="kanaName">かな配列が働いているときに添える名前（NICOLA か「かな配列」）。</param>
+    public static LayerBadge? Compute(IReadOnlyDictionary<uint, LayerState> states, string kanaName = "NICOLA")
     {
         int best = 0;
-        bool nicola = false;
+        bool kana = false;
         foreach (var (_, s) in states.OrderBy(p => p.Key))
         {
             if (!s.LayerMapEnabled) continue;
             int top = TopLayer(s.EffectiveLayerMask);
-            if (top > best) { best = top; nicola = s.NicolaActive; }
+            if (top > best) { best = top; kana = s.KanaActive; }
         }
         if (best == 0) return null;
         char badge = best < 10 ? (char)('0' + best) : (char)('A' + best - 10);
-        return new LayerBadge(best, badge, Loc.T($"レイヤー {best}" + (nicola ? "(NICOLA)" : ""), $"Layer {best}" + (nicola ? " (NICOLA)" : "")));
+        return new LayerBadge(best, badge, Loc.T($"レイヤー {best}" + (kana ? $"({kanaName})" : ""), $"Layer {best}" + (kana ? $" ({kanaName})" : "")));
     }
 
     /// <summary>立っているビットのうち最も上位のレイヤー番号（0〜15）。何も立っていなければ 0。</summary>

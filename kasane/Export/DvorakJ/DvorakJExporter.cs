@@ -342,6 +342,8 @@ public static class DvorakJExporter
         {
             var h = _kb.Helper;
             var nicola = _kb.Nicola;
+            if (_kb.KanaLayout != null)
+                Say(ConvLevel.Skipped, Loc.T("NICOLA 以外のかな配列は、まだ DvorakJ に書き出せません", "Kana layouts other than NICOLA cannot be exported to DvorakJ yet"));
             if (nicola != null && nicola.Enabled)
             {
                 int layer = nicola.Layer;

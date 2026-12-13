@@ -793,6 +793,7 @@ public sealed class ImportExportWindow : Window
             if (kb.TapDances is { Count: > 0 }) parts.Add(Loc.T($"タップダンス{kb.TapDances.Count}", $"Tap dances {kb.TapDances.Count}"));
             if (kb.KeyOverrides is { Count: > 0 }) parts.Add(Loc.T($"キー置換{kb.KeyOverrides.Count}", $"Key overrides {kb.KeyOverrides.Count}"));
             if (kb.Nicola != null) parts.Add("NICOLA");
+            if (kb.KanaLayout != null) parts.Add(Loc.T("かな配列", "kana layout"));
             if (kb.Helper != null) parts.Add(Loc.T("ヘルパー設定", "Helper settings"));
             lines.Add(Loc.T($"  {kb.UniqId ?? "(UniqIdなし)"} {kb.LayoutName}: {string.Join("、", parts)}", $"  {kb.UniqId ?? "(no UniqId)"} {kb.LayoutName}: {string.Join(", ", parts)}"));
         }
@@ -911,7 +912,7 @@ public sealed class ImportExportWindow : Window
         Set(_imKeyOverrides, k => k.KeyOverrides != null);
         Set(_imTiming, k => k.Timing != null);
         Set(_imFeatures, k => k.EnabledFeatures != null);
-        Set(_imNicola, k => k.Nicola != null);
+        Set(_imNicola, k => k.Nicola != null || k.KanaLayout != null);
         Set(_imMeasured, k => k.MeasuredScanCodes is { Count: > 0 });
         bool helperAvail = all ? file.Tray?.Helper != null || file.Keyboards.Any(k => k.Helper != null) : SelectedSource?.Helper != null;
         if (!helperAvail) _imHelper.IsChecked = false;

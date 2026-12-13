@@ -248,20 +248,22 @@ public static partial class ProjectService
     }
 
     /// <summary>
-    /// ドライバへ送るレイヤーマップのキーとレイヤー数。<see cref="ResolveMappedSlots"/> の結果に、NICOLAを使うときは、
-    /// NICOLAのレイヤーへ親指キーの割り当てを足す（<see cref="NicolaService.ThumbLayerEntries"/> の理由）。
-    ///  - キーマップにそのキーがあれば、NICOLAのレイヤーが透過（KC_TRNS）のときだけ入れる（利用者が割り当てていれば触らない）。
+    /// ドライバへ送るレイヤーマップのキーとレイヤー数。<see cref="ResolveMappedSlots"/> の結果に、親指キーのあるかな配列
+    /// （NICOLA など）を使うときは、そのレイヤーへ親指キーの割り当てを足す（<see cref="NicolaService.ThumbLayerEntries"/> の理由）。
+    ///  - キーマップにそのキーがあれば、かな配列のレイヤーが透過（KC_TRNS）のときだけ入れる（利用者が割り当てていれば触らない）。
     ///  - キーマップに無ければ、そのキーだけのエントリを足す。
-    /// NICOLAのレイヤーが、キーマップのレイヤー数以上でもよい（IME連動ではトレイがそのレイヤーを立てる）ので、レイヤー数を
+    /// かな配列のレイヤーが、キーマップのレイヤー数以上でもよい（IME連動ではトレイがそのレイヤーを立てる）ので、レイヤー数を
     /// その分まで広げる（足りない分は透過）。
     /// </summary>
     public static (List<BlobBuilder.KeyInput> Inputs, int LayerCount) BuildMapInputs(KeymapProject project, IReadOnlyList<SlotMapping> mapped)
     {
-        var nicola = project.Nicola is { Enabled: true } n ? n : null;
-        var thumbs = nicola != null ? NicolaService.ThumbLayerEntries(nicola) : new List<(ushort ScanCode, string Token)>();
+        int kanaLayer = -1;
+        var thumbs = new List<(ushort ScanCode, string Token)>();
+        if (project.Nicola is { Enabled: true } nicola) { kanaLayer = nicola.Layer; thumbs = NicolaService.ThumbLayerEntries(nicola); }
+        else if (project.KanaLayout is { Enabled: true } kana) { kanaLayer = kana.Layer; thumbs = KanaLayoutService.ThumbLayerEntries(kana); }
+        bool useThumbs = thumbs.Count > 0 && kanaLayer >= 0 && kanaLayer < KbdLayerClient.MaxLayers;
         int layerCount = project.Layers.Count;
-        if (nicola != null && thumbs.Count > 0 && nicola.Layer >= 0 && nicola.Layer < KbdLayerClient.MaxLayers)
-            layerCount = Math.Max(layerCount, nicola.Layer + 1);
+        if (useThumbs) layerCount = Math.Max(layerCount, kanaLayer + 1);
 
         List<string> Tokens(IEnumerable<string> own) => own.Concat(Enumerable.Repeat("KC_TRNS", Math.Max(0, layerCount - project.Layers.Count))).ToList();
 
@@ -270,18 +272,21 @@ public static partial class ProjectService
         foreach (var m in mapped)
         {
             var tokens = Tokens(project.Layers.Select(l => l[m.Slot.Index]));
-            if (nicola != null && thumbs.FirstOrDefault(t => t.ScanCode == m.ScanCode) is { ScanCode: not 0 } thumb
-                && nicola.Layer < tokens.Count && tokens[nicola.Layer] == "KC_TRNS")
-                tokens[nicola.Layer] = thumb.Token;
+            if (useThumbs && thumbs.FirstOrDefault(t => t.ScanCode == m.ScanCode) is { ScanCode: not 0 } thumb
+                && kanaLayer < tokens.Count && tokens[kanaLayer] == "KC_TRNS")
+                tokens[kanaLayer] = thumb.Token;
             inputs.Add(new BlobBuilder.KeyInput(m.ScanCode, tokens));
             present.Add(m.ScanCode);
         }
-        foreach (var (scanCode, token) in thumbs)
+        if (useThumbs)
         {
-            if (present.Contains(scanCode) || nicola == null || nicola.Layer >= layerCount) continue;
-            var tokens = Enumerable.Repeat("KC_TRNS", layerCount).ToList();
-            tokens[nicola.Layer] = token;
-            inputs.Add(new BlobBuilder.KeyInput(scanCode, tokens));
+            foreach (var (scanCode, token) in thumbs)
+            {
+                if (present.Contains(scanCode)) continue;
+                var tokens = Enumerable.Repeat("KC_TRNS", layerCount).ToList();
+                tokens[kanaLayer] = token;
+                inputs.Add(new BlobBuilder.KeyInput(scanCode, tokens));
+            }
         }
         return (inputs, layerCount);
     }
@@ -505,13 +510,24 @@ public static partial class ProjectService
         var tapDances = project.TapDances.Where(t => !t.Disabled).ToDictionary(t => t.Id, t => TapDanceToEntry(t, errors));
         var keyOverrides = project.KeyOverrides.Where(k => !k.Disabled).ToDictionary(k => k.Id, k => KeyOverrideToEntry(k, errors));
 
-        byte[]? nicolaBlob = null;
-        if (project.Nicola != null)
+        // かな配列（NICOLA を含む）。ドライバに置けるのは 1 台に 1 つ。
+        byte[]? kanaBlob = null;
+        if (project.Nicola != null && project.KanaLayout != null)
+            errors.Add(Loc.T("NICOLA と、NICOLA 以外のかな配列の両方があります。キーボードに置けるかな配列は 1 つなので、どちらかを消してください",
+                "There are both NICOLA and another kana layout. A keyboard can hold only one kana layout, so remove one of them"));
+        else if (project.Nicola != null)
         {
-            nicolaBlob = NicolaService.BuildBlob(project.Nicola, warnings, errors);
+            kanaBlob = NicolaService.BuildBlob(project.Nicola, warnings, errors);
             // IME連動（トレイ）が、IMEが日本語入力モードのときにそのレイヤーを立てる。使わない場合は、そのレイヤーに切り替えるキーが要る。
             if (project.Nicola.Layer >= project.Layers.Count && !NicolaImeLinkFor(project.UniqId))
                 warnings.Add(Loc.T($"NICOLAのレイヤー{project.Nicola.Layer}はキーマップにありません(IME 連動を使わない場合は、そのレイヤーに切り替えるキー(TG({project.Nicola.Layer})等)が無いと、親指シフトは働きません)", $"NICOLA layer {project.Nicola.Layer} is not in the keymap (if you don't use IME link, thumb shift won't work without a key that switches to that layer, such as TG({project.Nicola.Layer}))"));
+        }
+        else if (project.KanaLayout != null)
+        {
+            var kana = project.KanaLayout;
+            kanaBlob = KanaLayoutService.BuildBlob(kana, warnings, errors);
+            if (kana.Layer >= project.Layers.Count && !NicolaImeLinkFor(project.UniqId))
+                warnings.Add(Loc.T($"かな配列のレイヤー{kana.Layer}はキーマップにありません(IME 連動を使わない場合は、そのレイヤーに切り替えるキー(TG({kana.Layer})等)が無いと、かな配列は働きません)", $"Kana layout layer {kana.Layer} is not in the keymap (if you don't use IME link, the kana layout won't work without a key that switches to that layer, such as TG({kana.Layer}))"));
         }
         if (project.EnabledFeatures is uint f && (f & ~KbdLayerClient.FeatureAll) != 0)
             errors.Add(Loc.T($"機能のON/OFFの値 0x{f:X} に未知のビットがあります", $"The feature ON/OFF value 0x{f:X} contains an unknown bit"));
@@ -522,12 +538,12 @@ public static partial class ProjectService
         return new DriverSettings(blob, project.TapTermMs, project.ComboTermMs, project.TapDanceTermMs,
                                   project.TapHoldMode, project.QuickTapTermMs, project.TappingToggle,
                                   macroSteps, combos, tapDances, keyOverrides, project.EnabledFeatures,
-                                  nicolaBlob, project.ClearNicola, warnings);
+                                  kanaBlob, project.ClearNicola, warnings);
     }
 
     /// <summary>
     /// ドライバへ一括適用する: 検証 → OFF → レイヤーマップ → タイミング → マクロ/コンボ/タップダンス/キー置換
-    /// → 機能のON/OFF → NICOLA → ON。
+    /// → 機能のON/OFF → かな配列（NICOLA を含む） → ON。
     /// 検証エラーがあれば何も送らずに例外を投げる。戻り値は警告の一覧。
     /// </summary>
     public static List<string> Apply(KbdLayerClient client, KeymapProject project, KeyboardLayout layout)
@@ -538,7 +554,7 @@ public static partial class ProjectService
         var combos = settings.Combos;
         var tapDances = settings.TapDances;
         var keyOverrides = settings.KeyOverrides;
-        var nicolaBlob = settings.Nicola;
+        var kanaBlob = settings.KanaLayout;
 
         uint id = project.UniqId;
         client.SetEnabled(id, false);
@@ -595,9 +611,9 @@ public static partial class ProjectService
             }
         }
 
-        // NICOLA。null（GUIでは管理しない）ならドライバの設定はそのまま。
-        if (nicolaBlob != null) client.SetNicola(id, nicolaBlob);
-        else if (settings.ClearNicola && client.GetNicola(id).Length > 0) client.SetNicola(id, Array.Empty<byte>());
+        // かな配列（NICOLA を含む）。null（GUIでは管理しない）ならドライバの設定はそのまま。
+        if (kanaBlob != null) client.SetKanaLayout(id, kanaBlob);
+        else if (settings.ClearKanaLayout && client.GetKanaLayout(id).Length > 0) client.SetKanaLayout(id, Array.Empty<byte>());
 
         if (blob != null) client.SetEnabled(id, true);
         return settings.Warnings;

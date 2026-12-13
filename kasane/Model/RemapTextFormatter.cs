@@ -84,11 +84,20 @@ public static class RemapTextFormatter
                 $"nicola レイヤー{n.Layer} / 親指左 {KeyText(n.ThumbLeft)} / 親指右 {KeyText(n.ThumbRight)} / 文字キー {n.Keys.Count} 個 / {(n.Output == "jis-kana" ? "JISかな入力" : "ローマ字入力")}",
                 $"nicola layer {n.Layer} / left thumb {KeyText(n.ThumbLeft)} / right thumb {KeyText(n.ThumbRight)} / {n.Keys.Count} character keys / {(n.Output == "jis-kana" ? "JIS kana input" : "romaji input")}"));
         }
-        else if (project.ClearNicola)
+        if (project.KanaLayout is { } kana)
+        {
+            Line();
+            Line(Loc.T("## かな配列", "## Kana layout"));
+            string name = string.IsNullOrWhiteSpace(kana.Name) ? "" : $"{kana.Name.Trim()} / ";
+            Line(Disabled(!kana.Enabled) + Loc.T(
+                $"kana {name}レイヤー{kana.Layer} / {(kana.IsRelease ? "離鍵式" : "押下式")} / キー {kana.Keys.Count} 個 / 項目 {kana.Entries.Count} 個 / {(kana.Output == "jis-kana" ? "JISかな入力" : "ローマ字入力")}",
+                $"kana {name}layer {kana.Layer} / {(kana.IsRelease ? "release" : "press")} mode / {kana.Keys.Count} keys / {kana.Entries.Count} entries / {(kana.Output == "jis-kana" ? "JIS kana input" : "romaji input")}"));
+        }
+        if (project.Nicola == null && project.KanaLayout == null && project.ClearNicola)
         {
             Line();
             Line("## NICOLA");
-            Line(Loc.T("nicola (適用すると、ドライバの設定を消します)", "nicola (applying clears the driver's settings)"));
+            Line(Loc.T("nicola (適用すると、ドライバのかな配列(NICOLA を含む)を消します)", "nicola (applying clears the driver's kana layout, including NICOLA)"));
         }
 
         var helperLines = new List<string>();

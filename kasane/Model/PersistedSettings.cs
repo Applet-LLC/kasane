@@ -188,7 +188,8 @@ public sealed class PersistedSettings
             Dword("EnabledFeatures", f & FeatureAllV1); // 旧ドライバ向けの値（3機能のビットだけ）
             Dword("EnabledFeaturesEx", f);
         }
-        if (s.Nicola is { Length: > 0 }) Binary("Nicola", s.Nicola);
+        // かな配列（NICOLA を含む）。古い "Nicola" 値は書かない（ドライバは "KanaLayout" が無いときだけ "Nicola" を移す）。
+        if (s.KanaLayout is { Length: > 0 }) Binary("KanaLayout", s.KanaLayout);
         // これが無いと、ドライバが旧形式（LayerMaps\<DeviceId>）からの移行を試み、書いた値を上書きしうる。
         Dword("Migrated", 1);
         return values;

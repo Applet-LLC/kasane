@@ -468,7 +468,7 @@ internal sealed class DvorakJConverter
                     string text = cell.Text;
                     for (int i = block.OutputReplacements.Count - 1; i >= 0; i--) text = DvorakJText.ReplaceAll(text, block.OutputReplacements[i].From, block.OutputReplacements[i].To);
                     var steps = new List<(ushort, bool)>();
-                    if (!NicolaKana.TextToSteps(text, jisKana, steps, out string bad) || steps.Count > KbdLayerClient.NicolaMaxSteps)
+                    if (!NicolaKana.TextToSteps(text, jisKana, steps, out string bad) || steps.Count > KbdLayerClient.MaxMacroSteps)
                     {
                         // 単独の面なら、普通のキーとしてレイヤーに置く（NICOLA の表には入れない）。
                         if (which == 0 && TokenFor(layout, block, cell.Text, out _, out _) is { } token)

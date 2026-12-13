@@ -254,6 +254,72 @@ public class PortableLayerOffsetTests
         Assert.Contains(res.Report.Lines, l => l.Level == ReportLevel.Warning && l.Text.Contains("NICOLAのレイヤーが16"));
     }
 
+    // ---- NICOLA 以外のかな配列（M3。キーボードに置けるかな配列は 1 つ） ----
+
+    private static KanaLayoutDef Kana(int layer) => new()
+    {
+        Name = "テスト配列", Mode = KanaLayoutDef.ModeRelease, Layer = layer,
+        Keys = { new KanaKeyDef { Key = "KC_1" } },
+        Entries = { new KanaEntryDef { Keys = { "KC_1" }, Output = "あ" } },
+    };
+
+    private static PortableKeyboard WithKana(int layer)
+    {
+        var kb = Source();
+        kb.KanaLayout = Kana(layer);
+        return kb;
+    }
+
+    [Fact]
+    public void KanaLayout_RoundTrips_Through_Export()
+    {
+        var p = Project(2);
+        p.KanaLayout = Kana(1);
+        var kb = PortableExporter.ExportKeyboard(p, Ten, null, new ExportOptions(), new PortableReport());
+        Assert.NotNull(kb.KanaLayout);
+        Assert.NotSame(p.KanaLayout, kb.KanaLayout);
+
+        var target = Project(2);
+        var res = Run(kb, target, new ImportOptions { Mode = ImportMode.Replace });
+        Assert.Equal("テスト配列", target.KanaLayout!.Name);
+        Assert.Equal(1, target.KanaLayout.Layer);
+        Assert.Contains(res.Report.Lines, l => l.Text.Contains("かな配列「テスト配列」を読み込みました"));
+    }
+
+    [Fact]
+    public void Replace_SwapsNicola_ForTheKanaLayout()
+    {
+        var target = Project(2);
+        target.Nicola = new NicolaDef { Layer = 1 };
+        Run(WithKana(1), target, new ImportOptions { Mode = ImportMode.Replace });
+        Assert.Null(target.Nicola);
+        Assert.NotNull(target.KanaLayout);
+    }
+
+    [Fact]
+    public void Append_KeepsTheCurrentNicola_WhenTheFileHasAKanaLayout()
+    {
+        var target = Project(2);
+        target.Nicola = new NicolaDef { Layer = 1 };
+        var res = Run(WithKana(1), target, new ImportOptions { Mode = ImportMode.Append });
+        Assert.NotNull(target.Nicola);
+        Assert.Null(target.KanaLayout);
+        Assert.Contains(res.Report.Lines, l => l.Text.Contains("かな配列(NICOLA を含む)がすでにある"));
+    }
+
+    [Fact]
+    public void Append_ImportsTheKanaLayout_AndShiftsItsLayer()
+    {
+        var target = Project(1);
+        Run(WithKana(1), target, new ImportOptions { Mode = ImportMode.Append, LayerOffset = 2 });
+        Assert.Equal(3, target.KanaLayout!.Layer);
+
+        var full = Project(1);
+        var res = Run(WithKana(2), full, new ImportOptions { Mode = ImportMode.Append, LayerOffset = 14 });
+        Assert.Null(full.KanaLayout);
+        Assert.Contains(res.Report.Lines, l => l.Level == ReportLevel.Warning && l.Text.Contains("かな配列のレイヤーが16"));
+    }
+
     [Fact]
     public void Append_StillSkipsTiming()
     {

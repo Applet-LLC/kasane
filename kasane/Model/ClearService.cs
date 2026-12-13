@@ -81,8 +81,10 @@ public static class ClearService
         if (o.Features) project.EnabledFeatures = null; // GUI では管理しない（ドライバは、全機能が有効の状態に戻す）
         if (o.Nicola)
         {
+            // ドライバのかな配列は 1 台に 1 つなので、NICOLA 以外のかな配列も一緒に消す。
             project.Nicola = null;
-            project.ClearNicola = true; // 次の「適用」でも、ドライバの NICOLA を消す（ドライバをここで消せたときは、呼び出し側が false に戻す）
+            project.KanaLayout = null;
+            project.ClearNicola = true; // 次の「適用」でも、ドライバのかな配列を消す（ドライバをここで消せたときは、呼び出し側が false に戻す）
         }
         if (o.Measured) project.MeasuredScanCodes = new();
     }
@@ -164,8 +166,8 @@ public static class ClearService
         }
         if (o.Nicola)
         {
-            if (client.GetNicola(uniqId).Length > 0) client.SetNicola(uniqId, Array.Empty<byte>());
-            report.Info(Loc.T($"{tag}: ドライバのNICOLAを消しました", $"{tag}: Cleared driver NICOLA settings"));
+            if (client.GetKanaLayout(uniqId).Length > 0) client.SetKanaLayout(uniqId, Array.Empty<byte>());
+            report.Info(Loc.T($"{tag}: ドライバのかな配列(NICOLA を含む)を消しました", $"{tag}: Cleared the driver's kana layout (including NICOLA)"));
         }
     }
 

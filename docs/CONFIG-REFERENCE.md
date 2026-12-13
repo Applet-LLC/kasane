@@ -238,7 +238,8 @@ kasane の設定ファイルの、項目と値の書き方をまとめます。�
 | `TappingToggle` | 数 | `TT` の固定に要るタップの回数。0 = 既定（5）。0〜32 |
 | `EnabledFeatures` | 数 / null | 機能の ON/OFF（ビットの和）。1 = マクロ、2 = コンボ、4 = タップダンス、8 = キー置換。null = エディタでは管理しない（ドライバの値を変えない） |
 | `Nicola` | オブジェクト / null | NICOLA（親指シフト。3.8）。null = エディタでは管理しない |
-| `ClearNicola` | 真偽 | true なら、適用のときにドライバの NICOLA の設定を消す |
+| `ClearNicola` | 真偽 | true なら、適用のときにドライバのかな配列（NICOLA を含む）を消す |
+| `KanaLayout` | オブジェクト | NICOLA 以外のかな配列（3.9）。無ければ書かれない |
 
 ### 3.3 レイヤーとスロット
 
@@ -311,6 +312,26 @@ kasane の設定ファイルの、項目と値の書き方をまとめます。�
 
 `Keys` の中身は、コマンド版の `nicola.json`（`driver/KeymapTool/samples/nicola.json`）と同じ内容を、親指の左右で持ち替えたものです。
 
+### 3.9 NICOLA 以外のかな配列（`KanaLayout`）
+
+DvorakJ から取り込んだ配列など、NICOLA 以外のかな配列です。キーボードに置けるかな配列は 1 つなので、`Nicola` と両方あると、適用でエラーになります。判定の手順は [KANA-ENGINE.md](KANA-ENGINE.md) にあります。
+
+| 項目 | 意味（既定） |
+|---|---|
+| `Name` | 配列の名前。画面の表示だけに使う（空） |
+| `Output`・`Enabled`・`Layer`・`OnEnter`・`OnExit` | `Nicola` と同じ（3.8） |
+| `Mode` | `"press"`（押下式。NICOLA と同じ判定。既定）か `"release"`（離鍵式。DvorakJ と同じ判定） |
+| `TermMs` | 押下式では同時打鍵の判定の時間、離鍵式では時間の窓（ms。0 = 押下式 100、離鍵式 40。0〜1000） |
+| `RatioPercent` | 押下式では重なりの割合、離鍵式では割合（%。0 = 100。押下式は 1000 まで、離鍵式は 100 まで） |
+| `MinOverlapMs` | 押下式で、同時打鍵と判定する重なりの最小（ms。0） |
+| `RepeatDelayMs` | 離鍵式で、キーリピートが始まるまでの時間（ms。0 = 1000。0〜10000） |
+| `ContinuousShift` | 押下式で、親指キーを押し続けている間、続けてシフトする（false） |
+| `AllReleaseKeys` | 離鍵式で、すべてのキーを離鍵キーにする（DvorakJ の `proportion_mode`。false） |
+| `Keys` | 配列が使うキー（128 個まで）。各要素は `Key`（`KC_*`）、`Thumb`（押下式の親指キーなら `"left"` か `"right"`）、`Tap`（親指キーを単独で打ったときに送るキー）、`Release`（離鍵式の離鍵キーなら true） |
+| `Entries` | 項目（8192 個まで）。各要素は `State`（働く状態。0〜254）、`Keys`（同時に打つキー。`Keys` にあるキーを 1〜3 個）、`Output`（出す「かな」。空なら何も出さない）、`NextState`（引いた後の状態。0 なら前置キーの途中でなくなる） |
+
+押下式の組は、文字キー 1 つか、文字キーと親指キーの 2 つだけです。出力で打てない文字（空白など）を含む項目は、出力を空にして注意を出します。
+
 ## 4. 交換ファイル（*.kasane.json）
 
 エクスポートで書き出し、インポートで読み込むファイルです。キーはスロット番号ではなく、スキャンコード（`SC_XXXX`）で持つので、レイアウトの違うキーボードにも持っていけます。
@@ -372,7 +393,7 @@ kasane の設定ファイルの、項目と値の書き方をまとめます。�
 | `Combos` | コンボ。`Id`、`Key1`・`Key2`（スキャンコード `SC_XXXX`）、`Output`、`Disabled` |
 | `MacroNames`・`ComboNames`・`TapDanceNames`・`KeyOverrideNames` | project.json と同じ |
 | `Timing` | `TapTermMs`・`ComboTermMs`・`TapDanceTermMs`・`TapHoldMode`・`QuickTapTermMs`・`TappingToggle`（意味は 3.2） |
-| `EnabledFeatures`・`Nicola` | project.json と同じ |
+| `EnabledFeatures`・`Nicola`・`KanaLayout` | project.json と同じ |
 | `Helper` | そのキーボードの helper.json の中身（[HELPER.md](HELPER.md)） |
 | `MeasuredScanCodes` | 実測したスキャンコード。スロット番号（文字列）→ `"SC_XXXX"`。同じ機器へのバックアップのときだけ |
 

@@ -558,7 +558,7 @@ public sealed class SettingsDialog : Window
         if (IsOnline)
         {
             string driverText;
-            try { driverText = NicolaService.DescribeBlob(_client!.GetNicola(_uniqId)); }
+            try { driverText = NicolaService.DescribeBlob(_client!.GetKanaLayout(_uniqId)); }
             catch (KbdLayerException ex) { driverText = ex.Message; }
             panel.Children.Add(new TextBlock { Name = "NicolaDriverStatus", Text = Loc.T("キーボードの現在の設定: ", "Current setting on the keyboard: ") + driverText, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });
         }
@@ -567,6 +567,22 @@ public sealed class SettingsDialog : Window
         var linkPanel = new NicolaLinkPanel(_helper, this, () => _globalNicolaLink, v => _globalNicolaLink = v, () => RefreshNicola());
         _imeLink = linkPanel.LinkCheck;
         panel.Children.Add(linkPanel.Root);
+
+        // NICOLA 以外のかな配列（DvorakJ から取り込んだ配列など）。キーボードに置けるかな配列は 1 つなので、
+        // NICOLA を使うか、使わないにすると消える。
+        if (_project.KanaLayout is { } kana && _sharedMainName == null)
+        {
+            string name = string.IsNullOrWhiteSpace(kana.Name) ? "" : $"「{kana.Name.Trim()}」";
+            string nameEn = string.IsNullOrWhiteSpace(kana.Name) ? "" : $" \"{kana.Name.Trim()}\"";
+            panel.Children.Add(new TextBlock
+            {
+                Name = "KanaLayoutNote",
+                Text = Loc.T($"このキーボードには、NICOLA 以外のかな配列{name}があります。適用すると、このかな配列をキーボードに送ります。NICOLA を使うか、使わないにすると、このかな配列は消えます。",
+                    $"This keyboard has a kana layout other than NICOLA{nameEn}. Applying sends it to the keyboard. If you use NICOLA or choose not to use it, this kana layout is removed."),
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 0, 0, 8),
+            });
+        }
 
         _nicolaMode = new ComboBox { Name = "NicolaModeBox", Width = 360, ItemsSource = NicolaModeItems() };
         _nicolaMode.SelectedIndex = _project.Nicola != null ? 1 : _project.ClearNicola ? 2 : 0;
@@ -649,7 +665,7 @@ public sealed class SettingsDialog : Window
                 else ShowStatus(_nicolaSummary, text + (warnings.Count > 0 ? Loc.T("\n注意: ", "\nNote: ") + string.Join("\n", warnings) : ""), false);
                 break;
             case 2:
-                ShowStatus(_nicolaSummary, Loc.T("適用すると、キーボードのNICOLAの設定を消します。", "Applying clears the keyboard's NICOLA setting."), false);
+                ShowStatus(_nicolaSummary, Loc.T("適用すると、キーボードのかな配列(NICOLA を含む)を消します。", "Applying clears the keyboard's kana layout, including NICOLA."), false);
                 break;
             default:
                 ShowStatus(_nicolaSummary, Loc.T("適用しても、キーボードのNICOLAの設定は変わりません。", "Applying leaves the keyboard's NICOLA setting unchanged."), false);
@@ -1412,6 +1428,8 @@ public sealed class SettingsDialog : Window
 
             _project.Nicola = _nicolaMode.SelectedIndex == 1 ? _nicola : null;
             _project.ClearNicola = _nicolaMode.SelectedIndex == 2;
+            // キーボードに置けるかな配列は 1 つ。NICOLA を使う・使わないを選んだら、NICOLA 以外のかな配列は消す。
+            if (_nicolaMode.SelectedIndex != 0) _project.KanaLayout = null;
         }
 
         // ヘルパー動作・アプリ別レイヤーも、プロジェクトではなく利用者の設定（トレイが数秒ごとに読む）。変えた分だけ直接保存する。

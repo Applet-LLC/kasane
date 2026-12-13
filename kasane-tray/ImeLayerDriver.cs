@@ -20,7 +20,7 @@ public sealed class KbdLayerAppLayerDriver : ILayerStateDriver
 
     public void Set(uint uniqId, int layer, bool on) =>
         Run(c => c.SetLayerState(uniqId, on ? KbdLayerClient.LayerOpOn : KbdLayerClient.LayerOpOff,
-                                 (uint)layer, 0, KbdLayerClient.LayerFlagNoNicolaKeys));
+                                 (uint)layer, 0, KbdLayerClient.LayerFlagNoKanaKeys));
 
     public void Release()
     {
@@ -50,7 +50,7 @@ public sealed class KbdLayerAppLayerDriver : ILayerStateDriver
 ///  - <see cref="IsAppLayerOn"/>: 実際のドライバの状態（再接続で消えたときの見直しは、今までどおりに働く）。
 ///  - <see cref="SetAppLayer"/>: "ime" の希望を変える。
 ///  - <see cref="Release"/>: "ime" の希望を全部消す（ほかの入力源が何も立てていなければ、合成器がハンドルを閉じる）。
-/// 対象の一覧（NICOLAを設定したキーボード）を調べるときは、別に短く開いて閉じる（合成器のハンドルの所有を変えず、
+/// 対象の一覧（かな配列（NICOLA を含む）を設定したキーボード）を調べるときは、別に短く開いて閉じる（合成器のハンドルの所有を変えず、
 /// 対象が無いときにハンドルを持たないため）。
 /// </summary>
 public sealed class ImeLayerSource : IImeLayerDriver
@@ -62,7 +62,7 @@ public sealed class ImeLayerSource : IImeLayerDriver
     private readonly Func<uint, bool> _nicolaLinkFor;
 
     /// <param name="config">ヘルパー設定（IME連動のレイヤーの設定。無ければ、レイヤーだけの連動はしない）。</param>
-    /// <param name="nicolaLinkFor">そのキーボードで NICOLA の IME 連動を使うか（キーボードごとの設定、無ければ tray.json の ImeLink）。false なら、そのキーボードの NICOLA は調べない。</param>
+    /// <param name="nicolaLinkFor">そのキーボードで NICOLA（かな配列）の IME 連動を使うか（キーボードごとの設定、無ければ tray.json の ImeLink）。false なら、そのキーボードのかな配列は調べない。</param>
     public ImeLayerSource(AppLayerArbiter arbiter, Func<Kasane.Model.HelperConfigSet>? config = null, Func<uint, bool>? nicolaLinkFor = null)
     {
         _arbiter = arbiter;
@@ -80,16 +80,13 @@ public sealed class ImeLayerSource : IImeLayerDriver
             if (d.UniqId == 0 || !d.HasLayerMap) continue;
             if (_nicolaLinkFor(d.UniqId))
             {
-                var blob = client.GetNicola(d.UniqId);
-                // KBDLAYER_NICOLA_HEADER: Version(0) Enabled(4) Layer(8)
-                if (blob.Length >= KbdLayerClient.NicolaHeaderSize)
-                {
-                    bool enabled = BitConverter.ToUInt32(blob, 4) != 0;
-                    uint layer = BitConverter.ToUInt32(blob, 8);
-                    if (enabled && layer < KbdLayerClient.MaxLayers) targets.Add(new NicolaTarget(d.UniqId, (int)layer, d.Enabled));
-                }
+                // かな配列（NICOLA を含む）。親指キーのある押下式を NICOLA として表示する。
+                var info = KanaLayoutBlob.Parse(client.GetKanaLayout(d.UniqId));
+                if (info is { Enabled: true } && info.Layer < KbdLayerClient.MaxLayers)
+                    targets.Add(new NicolaTarget(d.UniqId, info.Layer, d.Enabled,
+                        KanaName: !info.Release && info.HasThumbs ? "NICOLA" : Loc.T("かな配列", "kana layout")));
             }
-            // NICOLAとは無関係の、レイヤーだけの連動（設定の「IME連動」タブ）。
+            // かな配列とは無関係の、レイヤーだけの連動（設定の「IME連動」タブ）。
             if (config?.ImeLinkFor(d.UniqId) is { IsActive: true } link)
                 foreach (int layer in link.Layers.Where(l => l is >= 0 and < KbdLayerClient.MaxLayers).Distinct())
                     targets.Add(new NicolaTarget(d.UniqId, layer, d.Enabled, IsNicola: false, KanaOnly: link.KanaOnly));
