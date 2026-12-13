@@ -651,11 +651,13 @@ public static class DvorakJExporter
             for (int i = 0; i < ReplaceKeys.Length; i++)
             {
                 ushort sc = ReplaceKeys[i];
+                // レイヤー0 でほかの書き出しに使ったか。直接入力時の値を書く前に読む（書くと使ったことになり、日本語入力時の値が「そのまま」になってしまう）。
+                bool usedOn0 = _usedKeys.Contains((0, sc));
                 foreach (var (suffix, layer) in new[] { ("en", 0), ("jp", jp) })
                 {
                     string key = $"key_{i + 1}_{suffix}_number";
                     string? tok = layer < 0 ? Explicit(0, sc) : Explicit(layer, sc) ?? (layer != 0 ? Explicit(0, sc) : null);
-                    bool handled = (layer > 0 && _usedKeys.Contains((layer, sc))) || (_usedKeys.Contains((0, sc)) && (layer <= 0 || Explicit(layer, sc) == null));
+                    bool handled = (layer > 0 && _usedKeys.Contains((layer, sc))) || (usedOn0 && (layer <= 0 || Explicit(layer, sc) == null));
                     if (tok == null || handled || Normalize(tok) == KeycodeTable.KeyToken(sc))
                     {
                         Ini("key", key, 1);

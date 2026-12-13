@@ -496,6 +496,28 @@ public class DvorakJTests
         Assert.Equal("MozillaUIWindowClass", Assert.Single(Kb(again2).Helper!.AppLayerRules).Match.Class);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Export_KeyReplacementIsWrittenForBothInputModes(bool imeLayer)
+    {
+        // kasane のレイヤー0 の割り当ては、IME の状態によらず効く。日本語入力用のレイヤーが無いときも、そのレイヤーで透過のときも、
+        // 日本語入力時の値を直接入力時と同じにする。
+        var kb = new PortableKeyboard
+        {
+            LayoutName = "jp109",
+            Layers = new()
+            {
+                new PortableLayer { Index = 0, Keys = new() { ["SC_003A"] = "KC_BSPACE" } },
+                new PortableLayer { Index = 1, Keys = new() { ["SC_0010"] = "KC_A" } },
+            },
+            Helper = imeLayer ? new Kasane.Model.HelperConfig { ImeLayers = new Kasane.Model.ImeLayerLink { Layers = { 1 } } } : null,
+        };
+        var e = DvorakJExporter.Export(kb, new DvorakJExportOptions());
+        Assert.Contains(e.Ini, v => v.Key == "key_4_en_number" && v.Value == "23");
+        Assert.Contains(e.Ini, v => v.Key == "key_4_jp_number" && v.Value == "23");
+    }
+
     [Fact]
     public void Export_ReportsWhatCannotBeWritten()
     {

@@ -105,6 +105,8 @@ NICOLA（同梱の「NICOLA配列規格書」版、無変換・変換）も、�
 | 同上 | a b c、無変換+H | ab |
 | F1 → z、F2 → Z | F1 F2 a | zZa |
 
+キーの置き換え（`key_N_jp_number`）は、日本語入力用配列を使っている（`nJapaneseLayoutMode=2`）ときに、IME オンで使われます。kasane のレイヤー0 の割り当ては IME の状態によらず効くので、日本語入力時の値も直接入力時と同じにします。月配列と Caps Lock → Back Space を書き出し、IME オンで は、か、Caps Lock、は と打つと「はは」になりました（日本語入力時の値を 1 にすると「はかa」）。
+
 ## 確かめていないこと
 
 - ショートカットキーの打鍵。DvorakJ は、修飾キーとの組み合わせを、物理的に押したキーのときだけ処理します（`00-get-state-of-modifier-and-key.ahk` の `GetKeyState(..., "P")`）。SendInput で送った打鍵では動かないので、手で打って確かめる必要があります。
