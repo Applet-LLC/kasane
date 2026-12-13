@@ -111,8 +111,8 @@ public sealed class ExternalExportWindow : Window
         A11y.SetLive(_summary);
 
         var tabs = new TabControl { Name = "ExternalExportTabs" };
-        tabs.Items.Add(new TabItem { Header = Loc.T("報告", "Report"), Content = _report });
-        tabs.Items.Add(new TabItem { Header = Loc.T("書き出す内容", "Content"), Content = _text });
+        tabs.Items.Add(new TabItem { Name = "ExternalExportReportTab", Header = Loc.T("報告", "Report"), Content = _report });
+        tabs.Items.Add(new TabItem { Name = "ExternalExportContentTab", Header = Loc.T("書き出す内容", "Content"), Content = _text });
         System.Windows.Automation.AutomationProperties.SetName(_text, Loc.T("書き出す内容", "Content"));
 
         DockPanel.SetDock(top, Dock.Top);

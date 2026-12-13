@@ -1,6 +1,6 @@
-﻿# GUI-T30: UI Automation test for the Kanata / Karabiner-Elements import and export (2026-12-11).
-# Opens the import/export window. On the import tab, opens "Kanata の設定を取り込む..." and "Karabiner-Elements の設定を取り込む...",
-# converts a small file written to a temp folder, and checks the summary and buttons. On the export tab, chooses
+﻿# GUI-T30: UI Automation test for the Kanata / Karabiner-Elements / DvorakJ import and export (2026-12-11, DvorakJ 2026-12-13).
+# Opens the import/export window. On the import tab, opens "Kanata の設定を取り込む...", "Karabiner-Elements の設定を取り込む..."
+# and "DvorakJ の設定...", converts small files written to a temp folder, and checks the summary and buttons. On the export tab, chooses
 # "このキーボード" and each external format, and checks that the export window converts at once. Nothing is imported or saved.
 . "$PSScriptRoot\UiaLib.ps1"
 $ErrorActionPreference = "Stop"
@@ -28,6 +28,31 @@ $json = Join-Path $tmp "karabiner.json"
     { "type": "basic", "from": { "key_code": "caps_lock" }, "to": [ { "key_code": "left_control" } ], "to_if_alone": [ { "key_code": "escape" } ] },
     { "type": "basic", "from": { "pointing_button": "button1" }, "to": [ { "key_code": "a" } ] } ] } ] } } ] }
 "@ | Set-Content -Path $json -Encoding UTF8
+# DvorakJ のフォルダ一式。setting.ini は本物と同じく UTF-16 LE (BOM 付き)、配列ファイルは UTF-8 (BOM なし)・CRLF。
+$dvj = Join-Path $tmp "dvj"
+New-Item -ItemType Directory -Path (Join-Path $dvj "user"), (Join-Path $dvj "data\lang\jpn") | Out-Null
+[System.IO.File]::WriteAllText((Join-Path $dvj "DvorakJ.ahk"), "; dummy`r`n")
+$ini = "[FilePath]`r`nUserJapaneseLayout=.\data\lang\jpn\t30.txt`r`n[key]`r`nis_SandS=1`r`nis_US_keyboard=0`r`nIs_kana_typing_mode=0`r`n"
+[System.IO.File]::WriteAllText((Join-Path $dvj "user\setting.ini"), $ini, [System.Text.Encoding]::Unicode)
+$tsuki = @"
+順に打鍵する配列
+-option-input[
+    [d] | -20
+]
+[
+１|２|３|４|５|６|７|８|９|０|  |
+そ|こ|し|て|ょ|つ|ん|い|の|り|ち|
+は|か|  |と|た|く|う|  |゛|き|れ|
+す|け|に|な|さ|っ|る|、|。|゜|・|
+]
+[d][
+  |  |  |  |  |  |  |  |  |  |  |
+ぁ|ひ|ほ|ふ|め|ぬ|え|み|や|ぇ|  |
+ぃ|を|ら|あ|よ|ま|お|も|わ|ゆ|  |
+ぅ|へ|せ|ゅ|ゃ|む|ろ|ね|ー|ぉ|  |
+]
+"@ -replace "`r?`n", "`r`n"
+[System.IO.File]::WriteAllText((Join-Path $dvj "data\lang\jpn\t30.txt"), $tsuki, (New-Object System.Text.UTF8Encoding($false)))
 
 $proc = $null
 try {
@@ -80,11 +105,33 @@ try {
     Invoke-Element (Find-ChildByAutomationId $w "ExternalCancelButton")
     Start-Sleep -Milliseconds 400
 
+    # ---- DvorakJ の取り込み ----
+    $b = Get-AllTopWindowHandles $proc.Id
+    Invoke-ImportSource $dlg "ImportSourceDvorakJ"
+    $w = Find-NewTopWindow $proc.Id $b -timeoutMs 6000
+    Start-Sleep -Milliseconds 400
+    Chk "dvorakj: has the folder button" ([bool](Find-ChildByAutomationId $w "DvorakJPickFolderButton"))
+    $ime = Find-ChildByAutomationId $w "DvorakJImeLinkCheck"
+    Chk "dvorakj: IME link is on by default" ($ime.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Current.ToggleState -eq [System.Windows.Automation.ToggleState]::On)
+    Chk "dvorakj: the layer is 1 by default" ((Get-ComboSelectedName (Find-ChildByAutomationId $w "DvorakJLayerCombo")) -eq "1")
+    Set-ElementValue (Find-ChildByAutomationId $w "ExternalPath") $dvj
+    Invoke-Element (Find-ChildByAutomationId $w "ExternalConvertButton")
+    Start-Sleep -Milliseconds 600
+    $summary = (Find-ChildByAutomationId $w "ExternalSummary").Current.Name
+    Chk "dvorakj: the summary counts the dakuten that romaji cannot type ($summary)" ($summary -match "変換できない [1-9]\d* 件")
+    Chk "dvorakj: import is enabled after converting" ((Find-ChildByAutomationId $w "ExternalAcceptButton").Current.IsEnabled)
+    Invoke-Element (Find-ChildByAutomationId $w "ExternalAcceptButton")
+    Start-Sleep -Milliseconds 600
+    $path = (Find-ChildByAutomationId $dlg "ImportPath").Current.Name
+    Chk "dvorakj: the import tab shows the folder ($path)" ($path -match "\(DvorakJ\)dvj$")
+    $sum = (Find-ChildByAutomationId $dlg "ImportSummary").Current.Name
+    Chk "dvorakj: the import summary has layers and macros ($($sum -replace "`n", " / "))" ($sum -match "レイヤー" -and $sum -match "マクロ")
+
     # ---- 書き出し ----
     Select-TabById $dlg "TabExport"
     Start-Sleep -Milliseconds 300
     Select-Radio (Find-ChildByAutomationId $dlg "ExportScopeKeyboard")
-    foreach ($fmt in @(@{ Id = "ExportFormatKanata"; Expect = "defsrc|deflayer|書き出す|\(defcfg" }, @{ Id = "ExportFormatKarabiner"; Expect = "title" }, @{ Id = "ExportFormatNodoka"; Expect = "def key" })) {
+    foreach ($fmt in @(@{ Id = "ExportFormatKanata"; Expect = "defsrc|deflayer|書き出す|\(defcfg" }, @{ Id = "ExportFormatKarabiner"; Expect = "title" }, @{ Id = "ExportFormatNodoka"; Expect = "def key" }, @{ Id = "ExportFormatDvorakJ"; Expect = "同時に打鍵する配列" })) {
         $radio = Find-ChildByAutomationId $dlg $fmt.Id
         Chk "export: $($fmt.Id) is enabled for this keyboard" $radio.Current.IsEnabled
         Select-Radio $radio
@@ -95,6 +142,12 @@ try {
         $summary = (Find-ChildByAutomationId $w "ExternalExportSummary").Current.Name
         Chk "export $($fmt.Id): converted at once ($summary)" ($summary -match "変換できた")
         Chk "export $($fmt.Id): save is enabled" ((Find-ChildByAutomationId $w "ExternalExportSaveButton").Current.IsEnabled)
+        Select-TabById $w "ExternalExportContentTab"
+        Chk "export $($fmt.Id): the text has '$($fmt.Expect)'" ((Get-ElementValue (Find-ChildByAutomationId $w "ExternalExportText")) -match $fmt.Expect)
+        if ($fmt.Id -eq "ExportFormatDvorakJ") {
+            Chk "export dvorakj: has the US keyboard option" ([bool](Find-ChildByAutomationId $w "DvorakJExportUsCheck"))
+            Chk "export dvorakj: the save button saves to a folder" ((Find-ChildByAutomationId $w "ExternalExportSaveButton").Current.Name -match "フォルダに保存")
+        }
         Invoke-Element (Find-ChildByAutomationId $w "ExternalExportCloseButton")
         Start-Sleep -Milliseconds 400
     }
@@ -102,6 +155,7 @@ try {
     Start-Sleep -Milliseconds 200
     Chk "export: the external formats are disabled for Everything" (-not (Find-ChildByAutomationId $dlg "ExportFormatKanata").Current.IsEnabled)
     Chk "export: the Nodoka format is disabled for Everything" (-not (Find-ChildByAutomationId $dlg "ExportFormatNodoka").Current.IsEnabled)
+    Chk "export: the DvorakJ format is disabled for Everything" (-not (Find-ChildByAutomationId $dlg "ExportFormatDvorakJ").Current.IsEnabled)
 
     Invoke-Element (Find-ChildByAutomationId $dlg "CloseButton")
     "=== FAIL COUNT: $fail ==="
