@@ -20,14 +20,22 @@ internal enum DvjPlaneKind
     Simul1,
     /// <summary>前置キー1つのあとに打つ（順に打鍵する配列の -25、[d],[k]）。</summary>
     Prefix,
-    /// <summary>それ以外（2つ以上のキーとの同時打鍵、2段以上の前置キー、同時と順の組み合わせ）。第2段階で扱う。</summary>
+    /// <summary>それ以外（2つ以上のキーとの同時打鍵、2段以上の前置キー、同時と順の組み合わせ、「[[」）。かな配列にだけ変換できる。</summary>
     Complex,
     /// <summary>前置きが読めない。</summary>
     Error,
 }
 
-/// <summary>前置きの選択肢1つ（「,」で区切ったもの）を分類したもの。</summary>
-internal sealed record DvjPlane(DvjPlaneKind Kind, DvjKey? Key, string Text, string? Error = null);
+/// <summary>
+/// 前置きの選択肢1つ（「,」で区切ったもの）を分類したもの。<see cref="Seq"/> は順に打つ前置キー（打つ順）、
+/// <see cref="Simul"/> は格子のキーと同時に打つキー。<see cref="FirstMode"/> は「[[」（格子のキーを先に打つ）。
+/// </summary>
+internal sealed record DvjPlane(DvjPlaneKind Kind, DvjKey? Key, string Text, string? Error = null)
+{
+    public IReadOnlyList<DvjKey> Seq { get; init; } = Array.Empty<DvjKey>();
+    public IReadOnlyList<DvjKey> Simul { get; init; } = Array.Empty<DvjKey>();
+    public bool FirstMode { get; init; }
+}
 
 internal sealed class DvjBlock
 {
@@ -218,10 +226,12 @@ internal static class DvorakJParser
             (paren ? simul : seq).Add(new DvjKey(sc, name, shift));
         }
         if (seq.Count == 0 && simul.Count == 0) return new DvjPlane(DvjPlaneKind.Base, null, alt);
-        if (firstMode) return new DvjPlane(DvjPlaneKind.Complex, null, alt);
-        if (seq.Count == 0 && simul.Count == 1) return new DvjPlane(DvjPlaneKind.Simul1, simul[0], alt);
-        if (seq.Count == 1 && simul.Count == 0) return new DvjPlane(DvjPlaneKind.Prefix, seq[0], alt);
-        return new DvjPlane(DvjPlaneKind.Complex, null, alt);
+        var kind = firstMode ? DvjPlaneKind.Complex
+                 : seq.Count == 0 && simul.Count == 1 ? DvjPlaneKind.Simul1
+                 : seq.Count == 1 && simul.Count == 0 ? DvjPlaneKind.Prefix
+                 : DvjPlaneKind.Complex;
+        DvjKey? key = kind == DvjPlaneKind.Simul1 ? simul[0] : kind == DvjPlaneKind.Prefix ? seq[0] : null;
+        return new DvjPlane(kind, key, alt) { Seq = seq, Simul = simul, FirstMode = firstMode };
     }
 }
 

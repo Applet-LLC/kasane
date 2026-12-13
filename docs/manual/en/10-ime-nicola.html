@@ -44,6 +44,7 @@
 <ul>
 <li><a href="#ime-layer">Switching layers to match the IME</a><ul><li><a href="#how-to-get-the-ime-state">How to get the IME state</a></li><li><a href="#how-to-switch-the-ime">How to switch the IME</a></li></ul></li>
 <li><a href="#nicola-thumb-shift">NICOLA (thumb-shift)</a><ul><li><a href="#nicola-table">Editing the table</a></li><li><a href="#nicola-ime-link">IME link (NICOLA)</a></li><li><a href="#example-making-muhenkan-and-henkan-into-enter-and-space">Example: making Muhenkan and Henkan into Enter and Space</a></li></ul></li>
+<li><a href="#kana-layout">Kana layouts (other than NICOLA)</a><ul><li><a href="#kana-layout-window">Viewing and editing a kana layout</a></li></ul></li>
 </ul></nav>
 
 <p>In the <strong>IME link</strong> tab of the settings dialog, layers and thumb-shift (NICOLA) are switched automatically to match the state of the Japanese input method (IME).</p>
@@ -226,6 +227,23 @@
 <li>Check that kasane's tray is running.</li>
 </ol>
 <p>The solo press of a thumb key is confirmed when the detection time for simultaneous presses (100 ms by default) passes, or when you release the key.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
+<p><a id="kana-layout"></a></p>
+<h2 id="kana-layouts-other-than-nicola">Kana layouts (other than NICOLA)</h2>
+<p>Japanese input layouts imported from DvorakJ (Tsuki, Shin-Geta, Naginata, AZIK and so on) are sent to the keyboard as a &quot;kana layout&quot;. Like NICOLA, it works on a fixed layer, so with the IME link (NICOLA) it is used only while the IME is in Japanese input mode. A keyboard can hold only one kana layout, and NICOLA counts as that one.</p>
+<p>On a keyboard that has a kana layout, the NICOLA part of the IME link tab shows a note about it and the <strong>View or edit the kana layout...</strong> button. If you choose <strong>Use this setting</strong> or <strong>Don't use</strong> in the <strong>NICOLA</strong> box, the kana layout is removed.</p>
+<p>A kana layout is a table of keystrokes and outputs. For each combination of the keys typed after prefix keys and the keys pressed together (up to three), it decides which kana to type. Whether keys were pressed together is decided the same way as in DvorakJ: when a key is released, from how long the keys were held at the same time. A key marked with <code>+</code> in DvorakJ (a release key) keeps making simultaneous presses with the following keys while it is held (continuous shift).</p>
+<p>While Shift is held, the kana layout does not work, so Shift+arrow keys and so on work as usual. DvorakJ's <code>-shift[</code> plane is imported as Shift key overrides.</p>
+<p><a id="kana-layout-window"></a></p>
+<h3 id="viewing-and-editing-a-kana-layout">Viewing and editing a kana layout</h3>
+<p>Press <strong>View or edit the kana layout...</strong> to open the &quot;Kana layout&quot; window.</p>
+<ul>
+<li><strong>List</strong> tab: shows the entries in the columns <strong>Keys before</strong> (prefix keys), <strong>Keys pressed together</strong> and <strong>Output</strong>. Right below the row of a prefix key come the rows of the keys typed after it.</li>
+<li><strong>Edit in DvorakJ format</strong> tab: shows the kana layout in the format of a DvorakJ Japanese input layout. Edit the text and press <strong>Convert again</strong> to update the list. <strong>Revert</strong> rebuilds the text from the current kana layout. If the keyboard is an English one, check <strong>English (US) keyboard</strong>.</li>
+</ul>
+<p>If you press <strong>OK</strong> with edited text, it is converted first. If it cannot be converted, the window stays open and the reason is shown in the box below. The output format (romaji input or JIS kana input), the layer, and the time and proportion of the simultaneous-press judgment stay as they are when you edit the text.</p>
+<p>Besides kana and punctuation, an output can contain a key itself, written like <code>{KC_ENTER}</code>, or <code>{LCTL(KC_V)}</code> with modifiers. DvorakJ's <code>{Enter}</code> and symbols are converted to this form when imported.</p>
+<p>A table can hold up to 128 keys, 254 states after prefix keys, and 8192 entries. One output can use up to 64 steps of key presses and releases.</p>
 
 <p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 

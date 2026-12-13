@@ -3,6 +3,7 @@ using Kasane.Export.DvorakJ;
 using Kasane.Import;
 using Kasane.Keycodes;
 using Kasane.Import.DvorakJ;
+using Kasane.Model;
 using Kasane.Model.Portable;
 
 namespace Kasane.Tests;
@@ -192,40 +193,237 @@ public class DvorakJTests
         ]
         """;
 
-    [Fact]
-    public void Japanese_SequentialPrefixKeysBecomeOslToOneLayer()
+    private static KanaLayoutDef Kana(ImportConversion c) => Kb(c).KanaLayout ?? throw new Xunit.Sdk.XunitException("KanaLayout がありません: " + string.Join(" / ", c.Lines.Select(l => l.Text)));
+
+    private static KanaEntryDef Entry(KanaLayoutDef d, int state, params string[] keys) =>
+        d.Entries.Single(e => e.State == state && e.Keys.OrderBy(k => k).SequenceEqual(keys.OrderBy(k => k)));
+
+    /// <summary>かな配列の打鍵の列 → 出力（状態の番号によらずに比べる）。</summary>
+    private static SortedSet<string> Paths(KanaLayoutDef d)
     {
-        var c = File1(Tsuki, DvorakJFileKind.Japanese);
-        var l1 = Layer(c, 1);
-        Assert.Equal(new[] { "KC_S", "KC_O" }, Macro(c, l1["SC_0010"]));   // そ → so
-        Assert.Equal("OSL(2)", l1["SC_0020"]);
-        Assert.Equal("OSL(2)", l1["SC_0025"]);
-        var l2 = Layer(c, 2);
-        Assert.Equal(new[] { "KC_H", "KC_I" }, Macro(c, l2["SC_0011"]));   // ひ
-        Assert.Equal("KC_RBRACKET", l2["SC_001A"]);                        // 「 → [（JIS の [ は 0x1B のキー）
-        var ime = Kb(c).Helper!.ImeLayers!;
-        Assert.Equal(new[] { 1 }, ime.Layers);
-        // ゛ ゜ はローマ字入力では打てない
-        Assert.Contains(c.Lines, l => l.Level == ConvLevel.Skipped && l.Text.Contains("゛"));
+        var by = d.Entries.GroupBy(e => e.State).ToDictionary(g => g.Key, g => g.ToList());
+        var r = new SortedSet<string>(StringComparer.Ordinal);
+        void Walk(int state, string prefix, int depth)
+        {
+            if (depth > 8 || !by.TryGetValue(state, out var list)) return;
+            foreach (var e in list)
+            {
+                string p = prefix + "[" + string.Join("+", e.Keys.OrderBy(k => k, StringComparer.Ordinal)) + "]";
+                if (e.Output.Length > 0 || e.NextState == 0) r.Add(p + "=" + e.Output);
+                if (e.NextState != 0) Walk(e.NextState, p, depth + 1);
+            }
+        }
+        Walk(0, "", 0);
+        return r;
+    }
+
+    /// <summary>取り込んだかな配列が、ドライバの検証（KeymapTool --dump-kana）を通ること。</summary>
+    private static void AssertDriverAccepts(KanaLayoutDef d)
+    {
+        var blob = KanaLayoutService.BuildBlob(d, new List<string>(), new List<string>());
+        Assert.NotNull(blob);
+        var exe = KanaLayoutServiceTests.FindKeymapTool();
+        if (exe == null || KanaLayoutServiceTests.DumpKana(exe, Array.Empty<byte>()).Output.Contains("Usage", StringComparison.OrdinalIgnoreCase)) return;
+        var (code, output) = KanaLayoutServiceTests.DumpKana(exe, blob!);
+        Assert.True(code == 0, output);
     }
 
     [Fact]
-    public void Japanese_RomajiHandlesYoonAndSokuon()
+    public void Japanese_SequentialLayoutBecomesKanaLayoutWithPrefixStates()
+    {
+        var c = File1(Tsuki, DvorakJFileKind.Japanese);
+        var k = Kana(c);
+        Assert.Equal(KanaLayoutDef.ModeRelease, k.Mode);
+        Assert.Equal(1, k.Layer);
+        Assert.Equal("romaji", k.Output);
+        Assert.Equal("そ", Entry(k, 0, "KC_Q").Output);
+        Assert.Equal("{KC_1}", Entry(k, 0, "KC_1").Output);          // １ はキーで送る
+        var d = Entry(k, 0, "KC_D");
+        Assert.Equal("", d.Output);                                    // 前置キー自身は何も出さない
+        Assert.NotEqual(0, d.NextState);
+        Assert.Equal("ひ", Entry(k, d.NextState, "KC_W").Output);
+        Assert.Equal("{KC_RBRACKET}", Entry(k, d.NextState, KeycodeTable.KeyToken(0x1A)).Output);   // 「 → [（JIS の [ は 0x1B のキー）
+        var kk = Entry(k, 0, "KC_K");
+        Assert.Equal("ひ", Entry(k, kk.NextState, "KC_W").Output);    // [d],[k] は同じ中身
+        Assert.Empty(Kb(c).Macros ?? new List<MacroDef>());
+        Assert.False(Kb(c).Layers!.Any(l => l.Keys.Values.Any(v => v.StartsWith("OSL("))));
+        Assert.True(Kb(c).Helper!.NicolaImeLink);
+        Assert.Null(Kb(c).Helper!.ImeLayers);
+        // ゛ ゜ はローマ字入力では打てない
+        Assert.Contains(c.Lines, l => l.Level == ConvLevel.Skipped && l.Text.Contains("゛"));
+        AssertDriverAccepts(k);
+    }
+
+    [Fact]
+    public void Japanese_KanaOutputsStayKanaAndOtherKeysGetKeyEntries()
     {
         var c = File1("""
             順に打鍵する配列
             [
-            きゃ|っか|ん|
+            きゃ|っか|ん|{Enter}|
             ]
             """, DvorakJFileKind.Japanese);
-        var l1 = Layer(c, 1);
-        Assert.Equal(new[] { "KC_K", "KC_Y", "KC_A" }, Macro(c, l1["SC_0002"]));
-        Assert.Equal(new[] { "KC_K", "KC_K", "KC_A" }, Macro(c, l1["SC_0003"]));
-        Assert.Equal(new[] { "KC_N", "KC_N" }, Macro(c, l1["SC_0004"]));
+        var k = Kana(c);
+        Assert.Equal("きゃ", Entry(k, 0, "KC_1").Output);
+        Assert.Equal("っか", Entry(k, 0, "KC_2").Output);
+        Assert.Equal(KanaOutput.Key(KeycodeTable.KeyToken(0x1C)), Entry(k, 0, "KC_4").Output);
+        var steps = new List<(ushort, bool)>();
+        Assert.True(KanaOutput.TryToSteps("{LCTL(KC_V)}か", false, steps, out _));
+        Assert.Equal(new (ushort, bool)[] { (0x1D, false), (0x2F, false), (0x2F, true), (0x1D, true), (0x25, false), (0x25, true), (0x1E, false), (0x1E, true) }, steps);
+        Assert.False(KanaOutput.TryToSteps("{KC_NOPE}", false, new List<(ushort, bool)>(), out string bad));
+        Assert.Equal("{", bad);
+    }
+
+    // 新下駄型: 文字キーどうしの同時打鍵（同時に打鍵する配列）
+    private const string Shingeta = """
+        同時に打鍵する配列
+        [
+
+          |  |  |  |  |  |  |  |  |  |  |  |
+        の|  |か|  |  |  |う|い|  |  |  |  |
+
+        ]
+        -25[
+
+          |  |  |  |  |  |  |  |  |  |  |  |
+        ほ|  |れ|  |  |  |  |  |  |  |  |  |
+
+        ]
+        """;
+
+    [Fact]
+    public void Japanese_CharacterChordsBecomeKanaEntries()
+    {
+        var c = File1(Shingeta, DvorakJFileKind.Japanese);
+        var k = Kana(c);
+        Assert.Equal("い", Entry(k, 0, "KC_K").Output);
+        Assert.Equal("ほ", Entry(k, 0, "KC_A", "KC_K").Output);
+        Assert.Equal("れ", Entry(k, 0, "KC_D", "KC_K").Output);
+        Assert.Equal(0, Entry(k, 0, "KC_A", "KC_K").NextState);
+        Assert.DoesNotContain(k.Keys, x => x.Release);
+        Assert.Null(Kb(c).Nicola);
+        AssertDriverAccepts(k);
+    }
+
+    // 薙刀式型: 離鍵キー（+）、3 キーの同時打鍵、Space との同時打鍵、Shift の面
+    private const string NaginataLike = """
+        順に打鍵する配列
+        -option-input[
+        {左濁} | +21
+        {右濁} | +24
+        {S}    | +shift
+        ]
+        [
+
+          |  |  |  |  |  |  |  |  |  |  |  |
+          |  |  |か|  |く|あ|  |  |  |  |  |
+
+        ]
+        ({左濁}[
+
+          |  |  |  |  |  |  |  |  |  |  |  |
+          |  |  |  |  |ぐ|が|  |  |  |  |  |
+
+        ]
+        ({左濁}{右濁}[
+
+          |  |  |  |  |  |  |  |  |  |  |  |
+          |  |  |  |  |  |  |ぎゃ|  |  |  |  |
+
+        ]
+        (-space[
+
+          |  |  |  |  |  |  |  |  |  |  |  |
+          |  |  |  |  |  |の|  |  |  |  |  |
+
+        ]
+        ({S}[
+
+          |  |  |  |  |  |  |  |  |  |  |  |
+          |  |  |  |  |  |ア|  |  |  |  |  |
+
+        ]
+        ({S}{左濁}[
+
+          |  |  |  |  |  |  |  |  |  |  |  |
+          |  |  |  |  |  |ガ|  |  |  |  |  |
+
+        ]
+        """;
+
+    [Fact]
+    public void Japanese_ReleaseKeysThreeKeyChordsAndCenterShift()
+    {
+        var files = new MemFiles()
+            .Add(@"C:\dvj\user\setting.ini", """
+                [FilePath]
+                UserJapaneseLayout=.\data\lang\jpn\n.txt
+                [general]
+                MaximalGT_JPN=60
+                [special_setting]
+                proportion_of_simultaneous_keydown_events_JPN=50
+                proportion_mode_JPN=0
+                key_repeat_delay_JPN=800
+                """)
+            .Add(@"C:\dvj\data\lang\jpn\n.txt", NaginataLike);
+        var c = DvorakJImporter.ImportFolder(@"C:\dvj", null, files);
+        var k = Kana(c);
+        Assert.Equal((60u, 50u, 800u, false), (k.TermMs, k.RatioPercent, k.RepeatDelayMs, k.AllReleaseKeys));
+        Assert.True(k.Keys.Single(x => x.Key == "KC_F").Release);
+        Assert.True(k.Keys.Single(x => x.Key == "KC_J").Release);
+        Assert.False(k.Keys.Single(x => x.Key == "KC_H").Release);
+        Assert.Equal("ぐ", Entry(k, 0, "KC_F", "KC_H").Output);
+        Assert.Equal("ぎゃ", Entry(k, 0, "KC_F", "KC_J", "KC_K").Output);
+        Assert.Equal("の", Entry(k, 0, KeycodeTable.KeyToken(0x39), "KC_J").Output);
+        Assert.Equal(KanaOutput.Key(KeycodeTable.KeyToken(0x39)), Entry(k, 0, KeycodeTable.KeyToken(0x39)).Output);   // Space だけなら空白
+        Assert.DoesNotContain(k.Keys, x => x.Key == KeycodeTable.KeyToken(0x2A));
+        // Shift の面はキー置換、Shift と 2 つ以上のキーは変換しない
+        Assert.Contains(Kb(c).KeyOverrides!, o => o.Mods == "MOD_LSFT" && o.Key == "KC_J");
+        Assert.Contains(c.Lines, l => l.Level == ConvLevel.Skipped && l.Text.Contains("-shift"));
+        AssertDriverAccepts(k);
+    }
+
+    // AZIK 型: 2 段の前置キー、前置キーの後の 5 段目
+    private const string AzikLike = """
+        順に打鍵する配列
+        [
+
+          |  |  |  |  |  |  |  |  |  |  |  |
+        あ|  |  |  |  |  |  |  |  |  |  |  |
+
+        ]
+        -25[
+
+          |  |  |  |  |  |  |  |  |  |  |  |
+        か|  |  |  |  |  |  |  |  |  |  |  |
+        かん|
+        ]
+        -25-15[
+
+          |  |  |  |  |  |  |  |  |  |  |  |
+        きゃ|  |  |  |  |  |  |  |  |  |  |  |
+
+        ]
+        """;
+
+    [Fact]
+    public void Japanese_MultiStepPrefixesBecomeStates()
+    {
+        var c = File1(AzikLike, DvorakJFileKind.Japanese);
+        var k = Kana(c);
+        var kk = Entry(k, 0, "KC_K");
+        Assert.NotEqual(0, kk.NextState);
+        Assert.Equal("か", Entry(k, kk.NextState, "KC_A").Output);
+        Assert.Equal("かん", Entry(k, kk.NextState, "KC_Z").Output);
+        var ky = Entry(k, kk.NextState, "KC_Y");
+        Assert.NotEqual(0, ky.NextState);
+        Assert.Equal("きゃ", Entry(k, ky.NextState, "KC_A").Output);
+        Assert.Equal("{KC_Y}", Entry(k, 0, "KC_Y").Output);   // 単独の項目が無いキーは、そのキーの通常の出力
+        AssertDriverAccepts(k);
     }
 
     [Fact]
-    public void Japanese_TooManyMacrosAreReportedPerBlock()
+    public void Japanese_ManyEntriesDoNotHitTheMacroLimit()
     {
         var sb = new StringBuilder("順に打鍵する配列\n");
         string kana = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ";
@@ -237,37 +435,109 @@ public class DvorakJTests
             sb.Append("\n]\n");
         }
         var c = File1(sb.ToString(), DvorakJFileKind.Japanese);
-        Assert.True(Kb(c).Macros!.Count <= 128);
-        Assert.Contains(c.Lines, l => l.Level == ConvLevel.Skipped && l.Text.Contains("128"));
+        var k = Kana(c);
+        Assert.Equal(12 * 12 + 12, k.Entries.Count);   // 前置キー 12 個 × 12 マス ＋ 前置キー 12 個
+        Assert.DoesNotContain(c.Lines, l => l.Level == ConvLevel.Skipped);
+        AssertDriverAccepts(k);
     }
 
     [Fact]
-    public void Japanese_SimultaneousWithCharacterKeyIsNotConverted()
+    public void Japanese_ChordsOfFourOrMoreKeysAreReported()
     {
         var c = File1("""
-            順に打鍵する配列
-            -option-input[
-            {S}   | +shift
-            {左濁}| +21
-            ]
+            同時に打鍵する配列
             [
-            １|
+
+              |  |  |  |  |  |  |  |  |  |  |  |
+            の|  |  |  |  |  |  |  |  |  |  |  |
             ]
-            ({S}[
-            ！|
-            ]
-            ({左濁}[
-            |||||||||||||
-              |  |  |  |  |  |ざ|
-            ]
-            ({S}{左濁}[
-            |||||||||||||
-              |  |  |  |  |  |ざ|
+            -10-11-12[
+
+              |  |  |  |  |  |  |  |  |  |  |  |
+              |ほ|  |  |  |  |  |  |  |  |  |  |
             ]
             """, DvorakJFileKind.Japanese);
-        Assert.Contains(c.Lines, l => l.Level == ConvLevel.Skipped && l.Text.Contains("KC_F"));
-        Assert.Contains(c.Lines, l => l.Level == ConvLevel.Skipped && l.Text.Contains("2つ以上"));
-        Assert.False(Layer(c, 1).ContainsKey("SC_0016"));
+        Assert.Contains(c.Lines, l => l.Level == ConvLevel.Skipped && l.Text.Contains("4つ以上"));
+        Assert.Equal("の", Entry(Kana(c), 0, "KC_A").Output);
+    }
+
+    [Fact]
+    public void Export_KanaLayoutRoundTrips()
+    {
+        foreach (var (text, simultaneous) in new[] { (Shingeta, true), (NaginataLike, true), (AzikLike, false), (Tsuki, false) })
+        {
+            var c = File1(text, DvorakJFileKind.Japanese);
+            var (e, again) = RoundTrip(c);
+            var a = Kana(c);
+            var b = Kana(again);
+            var pa = Paths(a);
+            var pb = Paths(b);
+            // 同時に打鍵する配列では、表に無いキーのマスにレイヤーの出力を書く（DvorakJ は空のマスで何も出さないため）。増えるのはそれだけ。
+            if (simultaneous) Assert.Subset(pb, pa);
+            else Assert.Equal(pa, pb);
+            Assert.Equal(a.Keys.Where(k => k.Release).Select(k => k.Key).OrderBy(x => x), b.Keys.Where(k => k.Release).Select(k => k.Key).OrderBy(x => x));
+            var jp = e.Files.Single(f => f.RelativePath.StartsWith(DvorakJExporter.JapaneseFolder)).Text;
+            Assert.StartsWith(simultaneous ? "同時に打鍵する配列\n" : "順に打鍵する配列\n", jp);
+            Assert.True(Kb(again).Helper!.NicolaImeLink);
+        }
+    }
+
+    [Fact]
+    public void Export_KanaLayoutWritesSettingsAndMergesSameBlocks()
+    {
+        var c = File1(Tsuki, DvorakJFileKind.Japanese);
+        var e = DvorakJExporter.Export(Kb(c), new DvorakJExportOptions { Name = "t" });
+        var jp = e.Files.Single(f => f.RelativePath.StartsWith(DvorakJExporter.JapaneseFolder)).Text;
+        Assert.Contains("\n-20,-25[\n", jp);
+        Assert.Contains(e.Ini, v => v.Section == "special_setting" && v.Key == "proportion_of_simultaneous_keydown_events_JPN" && v.Value == "100");
+        Assert.Contains(e.Ini, v => v.Key == "MaximalGT_JPN" && v.Value == "40");
+
+        var n = File1(NaginataLike, DvorakJFileKind.Japanese);
+        var jn = DvorakJExporter.Export(Kb(n), new DvorakJExportOptions { Name = "n" }).Files.Single(f => f.RelativePath.StartsWith(DvorakJExporter.JapaneseFolder)).Text;
+        // 前置キーが無いので「同時に打鍵する配列」。同時に打つキーに「(」は付けない。離鍵キーには + を付ける。
+        Assert.StartsWith("同時に打鍵する配列\n", jn);
+        Assert.Contains("\n+21[\n", jn);
+        Assert.Contains("\n+21+24[\n", jn);
+        Assert.Contains("\n-space[\n", jn);
+        Assert.Contains("\n-shift[\n", jn);
+    }
+
+    [Fact]
+    public void KanaText_RoundTripsAndKeepsSettingsAfterEditing()
+    {
+        var k = Kana(File1(AzikLike, DvorakJFileKind.Japanese));
+        k.TermMs = 77;
+        k.Name = "AZIK";
+        var lines = new List<ConvLine>();
+        string text = DvorakJExporter.KanaLayoutText(k, false, lines);
+        Assert.StartsWith("順に打鍵する配列\n", text);
+        Assert.DoesNotContain("1|2|3", text);   // 表に無いキーのマスは埋めない
+
+        var (same, report) = DvorakJImporter.ImportKanaText(text, k, false);
+        Assert.False(report.HasError);
+        Assert.Equal(Paths(k), Paths(same!));
+        Assert.Equal((77u, "AZIK", 1), (same!.TermMs, same.Name, same.Layer));
+
+        var (edited, _) = DvorakJImporter.ImportKanaText(text.Replace("\nか|", "\nこ|"), k, false);
+        var kk = Entry(edited!, 0, "KC_K");
+        Assert.Equal("こ", Entry(edited!, kk.NextState, "KC_A").Output);
+
+        // 親指シフト型のテキストでも、NICOLA にはせず、かな配列にする
+        var (thumb, r2) = DvorakJImporter.ImportKanaText(Nicola, k, false);
+        Assert.NotNull(thumb);
+        Assert.Null(r2.File.Keyboards[0].Nicola);
+        Assert.Equal("を", Entry(thumb!, 0, "KC_A", "KC_MHEN").Output);
+
+        // 画面の一覧: 前置キーの後ろに、その状態の項目が並ぶ
+        var rows = KanaLayoutService.ListRows(k);
+        int at = rows.FindIndex(r => r.Before == "" && r.Chord == "K");
+        Assert.True(at >= 0);
+        Assert.Contains(rows.Skip(at + 1), r => r.Before == "K" && r.Chord == "A" && r.Output == "か");
+        Assert.Contains(rows, r => r.Before == "K → Y" && r.Chord == "A" && r.Output == "きゃ");
+
+        var (none, r3) = DvorakJImporter.ImportKanaText("順に打鍵する配列\n", k, false);
+        Assert.Null(none);
+        Assert.True(r3.HasError);
     }
 
     // ---- 無変換・変換、ショートカットキー ----
@@ -348,7 +618,8 @@ public class DvorakJTests
         Assert.Equal("MT(MOD_LSFT,KC_SPACE)", l0["SC_0039"]);
         Assert.Equal("KC_BSPACE", l0["SC_003A"]);           // Caps Lock → Back Space
         Assert.StartsWith("HLP(", Layer(c, 1)["SC_007B"]);   // 日本語入力時の無変換 → 直接入力にする
-        Assert.Equal("OSL(2)", Layer(c, 1)["SC_0020"]);
+        Assert.NotEqual(0, Entry(Kana(c), 0, "KC_D").NextState);
+        Assert.Equal(60u, Kana(c).TermMs);
     }
 
     // ---- エクスポートと往復 ----
@@ -431,14 +702,12 @@ public class DvorakJTests
         // 日本語のレイヤーで透過だったキーは、レイヤー0 の出力を書き出すので、元のレイヤー1 にあったキーだけを比べる。
         var v1 = View(c, 1);
         Assert.Equal(v1, View(again, 1).Where(kv => v1.ContainsKey(kv.Key)).ToDictionary(kv => kv.Key, kv => kv.Value));
-        int p1 = LayerOf(Layer(c, 1)["SC_0020"]), p2 = LayerOf(Layer(again, 1)["SC_0020"]);
-        Assert.Equal(View(c, p1), View(again, p2));
-        Assert.Equal(p2, LayerOf(Layer(again, 1)["SC_0025"]));     // [d],[k] は同じレイヤーのまま
+        Assert.Equal(Paths(Kana(c)), Paths(Kana(again)));
         Assert.Contains("\n-20,-25[\n", e.Files.Single(f => f.RelativePath.StartsWith(DvorakJExporter.JapaneseFolder)).Text);
         Assert.Contains(e.Ini, v => v.Key == "is_SandS" && v.Value == "1");
         Assert.Contains(e.Ini, v => v.Key == "key_4_en_number" && v.Value == "23");
         Assert.Contains(e.Ini, v => v.Key == "key_10_jp_number" && v.Value == "5");
-        Assert.Equal(new[] { 1 }, Kb(again).Helper!.ImeLayers!.Layers);
+        Assert.True(Kb(again).Helper!.NicolaImeLink);
     }
 
     [Fact]

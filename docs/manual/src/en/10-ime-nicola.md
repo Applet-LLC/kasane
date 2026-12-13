@@ -119,3 +119,28 @@ This is an example that uses Muhenkan and Henkan as the thumb keys of thumb-shif
 4. Check that kasane's tray is running.
 
 The solo press of a thumb key is confirmed when the detection time for simultaneous presses (100 ms by default) passes, or when you release the key.
+
+<a id="kana-layout"></a>
+## Kana layouts (other than NICOLA)
+
+Japanese input layouts imported from DvorakJ (Tsuki, Shin-Geta, Naginata, AZIK and so on) are sent to the keyboard as a "kana layout". Like NICOLA, it works on a fixed layer, so with the IME link (NICOLA) it is used only while the IME is in Japanese input mode. A keyboard can hold only one kana layout, and NICOLA counts as that one.
+
+On a keyboard that has a kana layout, the NICOLA part of the IME link tab shows a note about it and the **View or edit the kana layout...** button. If you choose **Use this setting** or **Don't use** in the **NICOLA** box, the kana layout is removed.
+
+A kana layout is a table of keystrokes and outputs. For each combination of the keys typed after prefix keys and the keys pressed together (up to three), it decides which kana to type. Whether keys were pressed together is decided the same way as in DvorakJ: when a key is released, from how long the keys were held at the same time. A key marked with `+` in DvorakJ (a release key) keeps making simultaneous presses with the following keys while it is held (continuous shift).
+
+While Shift is held, the kana layout does not work, so Shift+arrow keys and so on work as usual. DvorakJ's `-shift[` plane is imported as Shift key overrides.
+
+<a id="kana-layout-window"></a>
+### Viewing and editing a kana layout
+
+Press **View or edit the kana layout...** to open the "Kana layout" window.
+
+- **List** tab: shows the entries in the columns **Keys before** (prefix keys), **Keys pressed together** and **Output**. Right below the row of a prefix key come the rows of the keys typed after it.
+- **Edit in DvorakJ format** tab: shows the kana layout in the format of a DvorakJ Japanese input layout. Edit the text and press **Convert again** to update the list. **Revert** rebuilds the text from the current kana layout. If the keyboard is an English one, check **English (US) keyboard**.
+
+If you press **OK** with edited text, it is converted first. If it cannot be converted, the window stays open and the reason is shown in the box below. The output format (romaji input or JIS kana input), the layer, and the time and proportion of the simultaneous-press judgment stay as they are when you edit the text.
+
+Besides kana and punctuation, an output can contain a key itself, written like `{KC_ENTER}`, or `{LCTL(KC_V)}` with modifiers. DvorakJ's `{Enter}` and symbols are converted to this form when imported.
+
+A table can hold up to 128 keys, 254 states after prefix keys, and 8192 entries. One output can use up to 64 steps of key presses and releases.

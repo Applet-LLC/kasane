@@ -106,7 +106,7 @@
 <li>レイヤーは、呼び方に合わせて書き分けます。MO・LT で呼ぶレイヤーは <code>M0</code>〜<code>M9</code>（<code>mod M0 = !キー</code>）、TG で呼ぶレイヤーは <code>L0</code>〜<code>LF</code>（<code>&amp;Toggle</code>）、OSL で呼ぶレイヤーは <code>keymap</code>（<code>&amp;Prefix</code>）、アプリ別レイヤーの規則に使うレイヤーは <code>window</code> にします。</li>
 <li>MT とタップダンスは <code>taphold</code> と <code>tapdance</code>、コンボは <code>combo</code>、キー置換は <code>key C-X = Home</code> の形にします。</li>
 <li>ヘルパー動作のうち、プログラムの起動、文字の入力、待ち、キー、マウスの操作は、<code>&amp;ShellExecute</code>、<code>&amp;SendText</code>、<code>&amp;Wait</code>、<code>&amp;VK</code>、<code>&amp;MouseMove</code> などにします。修飾キーつきのトリガーは <code>key W-N = …</code> の形です。</li>
-<li>MO・LT・TG・OSL のどれからも呼ばれないレイヤー、TO、DF、マーク、NICOLA、IME 連動、プログラム名での照合は書き出せません。書き出せなかったものは、ファイルの先頭にコメントで残します。</li>
+<li>MO・LT・TG・OSL のどれからも呼ばれないレイヤー、TO、DF、マーク、NICOLA とかな配列、IME 連動、プログラム名での照合は書き出せません。書き出せなかったものは、ファイルの先頭にコメントで残します。</li>
 <li>書き出したファイルを kasane で取り込み直すと、レイヤーの番号が変わることがあります。中身は同じです。</li>
 </ul>
 <h3 id="kanatakarabiner-elements">Kanata・Karabiner-Elements の形式</h3>
@@ -114,7 +114,7 @@
 <ul>
 <li>Kanata: どこかのレイヤーで割り当てのあるキーだけを <code>defsrc</code> に並べ、<code>process-unmapped-keys yes</code> を付けます。複雑な動作は <code>defalias</code> にまとめます。</li>
 <li>Karabiner-Elements: complex_modifications のルールファイルを作ります。Mac の <code>~/.config/karabiner/assets/complex_modifications/</code> に置き、Karabiner-Elements の <strong>Complex Modifications</strong> → <strong>Add predefined rule</strong> から有効にします。今の Mac の設定（<code>karabiner.json</code>）は書き換えません。修飾キーの読み替え（Win → command か、Ctrl → command か）は、変換の画面で選びます。</li>
-<li>Kanata・Karabiner-Elements の形式では、ヘルパー動作（<code>HLP</code>）、マーク、アプリ別レイヤーの規則、IME 連動、NICOLA は書き出せません。Kanata の形式では、書き出せなかったものを、ファイルの先頭にコメントで残します。</li>
+<li>Kanata・Karabiner-Elements の形式では、ヘルパー動作（<code>HLP</code>）、マーク、アプリ別レイヤーの規則、IME 連動、NICOLA とかな配列は書き出せません。Kanata の形式では、書き出せなかったものを、ファイルの先頭にコメントで残します。</li>
 </ul>
 <h3 id="dvorakj">DvorakJ の形式</h3>
 <p>形式で <strong>DvorakJ の配列ファイル一式</strong> を選ぶと、DvorakJ の配列ファイルと、<code>user\setting.ini</code> に書く値を作れます。変換の画面で、書き出せないものと近似したものを確かめてから、<strong>フォルダに保存...</strong> を押します。キーボードが英語配列なら、<strong>英語配列(US)のキーボードとして書く</strong> に印を付けます（kasane のレイアウトが英語配列なら、最初から付いています）。</p>
@@ -138,6 +138,10 @@
 <tr>
 <td>NICOLA</td>
 <td>日本語入力用配列（同時に打鍵する配列）。親指キーの単独打鍵と、同時打鍵の判定時間も書きます</td>
+</tr>
+<tr>
+<td>かな配列（<a href="10-ime-nicola.html#kana-layout">10 章</a>）</td>
+<td>日本語入力用配列。前置キーがあれば順に打鍵する配列、無ければ同時に打鍵する配列にします。離鍵キーは前置きの <code>+</code> に、判定の時間と割合は <code>setting.ini</code> に書きます</td>
 </tr>
 <tr>
 <td>無変換・変換の LT・MO</td>
@@ -164,6 +168,7 @@
 <ul>
 <li>文字キーのタップホールド、ほかのレイヤー、コンボ、タップダンス、ヘルパーのトリガー、修飾キーへの割り当て（Caps Lock → Ctrl など）は書き出せません。DvorakJ の出力は、押して離す 1 回の打鍵だからです。</li>
 <li>NICOLA の重なりの比率と連続シフトは書き出しません。DvorakJ の設定画面で合わせてください。</li>
+<li>かな配列のうち、前置キーのあとに同時に打つキーの組を、さらに前置キーにした項目（「K と J を同時に打ってから A」など）は書き出せません。DvorakJ の前置きでは、同時に打つキーは最後の打鍵にしか書けないためです。</li>
 </ul>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="import"></a></p>
@@ -178,7 +183,7 @@
 <ul>
 <li>置き換え: 選んだ項目を、ファイルの内容に置き換えます。</li>
 <li>追加: 今の設定を残して、ファイルの内容を足します。番号が重なるマクロなどは、付け直されます。</li>
-<li>タイミングと機能の ON・OFF は、置き換えのときだけ読み込みます。NICOLA は、追加でも、今の設定に NICOLA が無ければ読み込みます。</li>
+<li>タイミングと機能の ON・OFF は、置き換えのときだけ読み込みます。NICOLA とかな配列は、追加でも、今の設定にどちらも無ければ読み込みます。</li>
 </ul>
 </li>
 <li><strong>内容確認</strong> を押すと、何も変えずに、読み込んだときの結果を確かめられます。問題がなければ、<strong>読み込む</strong> を押します。</li>
@@ -229,7 +234,7 @@
 <p><img src="../img/ja/impexp-import-offset.png" alt="Emacs の設定例を選んだところ（読み込み先の先頭レイヤー）" /></p>
 <ul>
 <li>置き換えでは、ファイルのレイヤーが入る範囲（この例では、レイヤー 3〜5）だけを置き換えます。それより下と上のレイヤーは、そのまま残ります。今のレイヤーが足りないときは、間に空のレイヤーが足されます。追加では、ずらした番号のレイヤーに、ファイルのキーを足します。</li>
-<li>読み込む内容の中のレイヤー番号も、同じだけずれます。対象は、<code>MO(1)</code>、<code>OSL(1)</code>、<code>LT(1, …)</code>、<code>LM(1, …)</code> などのキー、コンボとタップダンスの出力、キー置換の置き換え先と効くレイヤー、ヘルパー設定のアプリ別レイヤーの規則・AppLayer 動作・IME 連動のレイヤーです。NICOLA のレイヤーも、読み込むときに同じだけずれます。ずらした結果が 15 を超えるものは、読み込まれずに、結果の画面に出ます。</li>
+<li>読み込む内容の中のレイヤー番号も、同じだけずれます。対象は、<code>MO(1)</code>、<code>OSL(1)</code>、<code>LT(1, …)</code>、<code>LM(1, …)</code> などのキー、コンボとタップダンスの出力、キー置換の置き換え先と効くレイヤー、ヘルパー設定のアプリ別レイヤーの規則・AppLayer 動作・IME 連動のレイヤーです。NICOLA とかな配列のレイヤーも、読み込むときに同じだけずれます。ずらした結果が 15 を超えるものは、読み込まれずに、結果の画面に出ます。</li>
 <li><strong>ファイルのレイヤー0 の、素通しのキーは透過にする</strong>（既定でチェック済み）: ファイルのレイヤー 0 には、刻印のままのキーも全部書いてあります。そのまま入れると、下のレイヤーの割り当てが隠れてしまうので、刻印のままのキーは置かずに、透過（▽）のままにします。</li>
 <li><strong>条件のないキー置換は、読み込んだレイヤーのときだけ効かせる</strong>（既定でチェック済み）: 効くレイヤーが空のキー置換に、読み込んだレイヤー（この例では、レイヤー 3、4、5）を付けます。外すと、すべてのレイヤーで効きます。</li>
 <li>常に効くのはレイヤー 0 だけです。ファイルのレイヤー 0 が入ったレイヤーを使うには、そのレイヤーを有効にする方法（アプリ別レイヤーの規則、<code>TG</code>、IME 連動など）が要ります。結果の画面にも、この注意が出ます。</li>
@@ -371,19 +376,23 @@
 <td>レイヤー 0。Shift を押したときの出力が違うキーは、Shift のキー置換</td>
 </tr>
 <tr>
-<td>日本語入力用配列（順に打鍵する配列）</td>
-<td>日本語入力用配列のレイヤー。かなは、ローマ字（かな入力の設定なら JIS かな）のキーを打つマクロ</td>
-</tr>
-<tr>
-<td>前置キー（<code>-25[</code>、<code>[d],[k][</code> など）</td>
-<td><code>OSL</code> と、前置キーのあとに読むレイヤー</td>
+<td>日本語入力用配列</td>
+<td>かな配列（<a href="10-ime-nicola.html#kana-layout">10 章</a>）。前置キー（<code>-25[</code>、<code>-25-15[</code>、<code>[d],[k][</code> など）、文字キー同士の同時打鍵、3 キーまでの同時打鍵、離鍵キー（<code>+</code>）を表せます。かなは、ローマ字（かな入力の設定なら JIS かな）のキーにして送ります</td>
 </tr>
 <tr>
 <td>親指シフトの配列（文字キー以外のキー 2 つとの同時打鍵だけ）</td>
 <td>NICOLA</td>
 </tr>
 <tr>
-<td>文字キー以外のキーとの同時打鍵（<code>-muhenkan[</code> など）</td>
+<td>日本語入力用配列の、Shift との同時打鍵（<code>-shift[</code>）</td>
+<td>Shift のキー置換</td>
+</tr>
+<tr>
+<td>直接入力用配列などの前置キー</td>
+<td><code>OSL</code> と、前置キーのあとに読むレイヤー</td>
+</tr>
+<tr>
+<td>無変換・変換の設定などの、文字キー以外のキーとの同時打鍵（<code>-muhenkan[</code> など）</td>
 <td>そのキーの <code>LT</code> と、押している間のレイヤー</td>
 </tr>
 <tr>
@@ -404,20 +413,26 @@
 </tr>
 <tr>
 <td>同時打鍵の判定時間（<code>MaximalGT_JPN</code>）</td>
-<td>NICOLA の判定時間</td>
+<td>NICOLA の判定時間、かな配列の時間の窓</td>
+</tr>
+<tr>
+<td>同時打鍵の割合とキーリピート（<code>proportion_of_simultaneous_keydown_events_JPN</code>、<code>proportion_mode_JPN</code>、<code>key_repeat_delay_JPN</code>）</td>
+<td>かな配列の判定の設定</td>
 </tr>
 </tbody>
 </table></div>
 <h3 id="section-10">変換できないもの</h3>
 <ul>
-<li>文字キー同士の同時打鍵、3 キー以上の同時打鍵、2 段以上の前置キー（新下駄配列、薙刀式など）。kasane にまだ仕組みがありません。</li>
-<li>マクロ（128 個、1 つ 64 手順まで）とレイヤー（16 枚まで）の上限を超える分。AZIK のように前置きの多い配列では、一部が変換できません。</li>
+<li>4 キー以上の同時打鍵と、日本語入力用配列の、Shift とほかの 2 つ以上のキーとの同時打鍵。</li>
+<li>かな配列の上限（<a href="10-ime-nicola.html#kana-layout">10 章</a>）を超える分。日本語入力用配列でないファイルでは、マクロ（128 個、1 つ 64 手順まで）とレイヤー（16 枚まで）の上限を超える分。</li>
 <li>キーで打てない文字（Unicode で文字を直接送る配列の、ß やキリル文字など）、マウスのホイールの設定、テンキーの設定、DvorakJ 自身の操作（<code>{reload}</code> など）、2 打以上の組み合わせのショートカットキー。</li>
 </ul>
 <h3 id="dvorakj-3">DvorakJ と少し違う動きになるもの</h3>
 <ul>
-<li>文字キー以外のキーとの同時打鍵は、そのキーを押しながら打つ動作（<code>LT</code>）になります。文字キーを先に押した場合は、同時打鍵になりません。</li>
+<li>無変換・変換の設定などの、文字キー以外のキーとの同時打鍵は、そのキーを押しながら打つ動作（<code>LT</code>）になります。文字キーを先に押した場合は、同時打鍵になりません。日本語入力用配列では、かな配列の同時打鍵になるので、押す順は問いません。</li>
 <li>同時に打鍵する配列（NICOLA など）の空のマスは、DvorakJ では何も出しませんが、kasane ではそのキーの通常の出力になります。たとえば、NICOLA で数字の段を空にしてある場合、日本語入力のときも数字を打てます。</li>
+<li>日本語入力用配列の Shift の面は、Shift のキー置換になります。Shift を先に押してから文字キーを押したときだけ、Shift の面の出力になります。</li>
+<li>かな配列で Space を使う配列では、日本語入力のときに SandS が働きません。</li>
 <li>英語配列の Shift の出力で、単独の出力が Shift つきの文字（JIS の <code>'</code> など）のキーは、Shift を押したときの出力を別にできません。</li>
 </ul>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
@@ -583,7 +598,7 @@
 <tbody>
 <tr>
 <td>項目</td>
-<td>レイヤー、マクロ、コンボ、タップダンス、キー置換、タイミング、機能の ON と OFF、NICOLA、ヘルパー設定、実測したスキャンコード。<strong>すべて選ぶ</strong> と <strong>すべて外す</strong> のボタンもある</td>
+<td>レイヤー、マクロ、コンボ、タップダンス、キー置換、タイミング、機能の ON と OFF、NICOLA とかな配列、ヘルパー設定、実測したスキャンコード。<strong>すべて選ぶ</strong> と <strong>すべて外す</strong> のボタンもある</td>
 </tr>
 <tr>
 <td>対象</td>

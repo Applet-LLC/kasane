@@ -54,7 +54,7 @@ When you choose **Nodoka settings (*.nodoka)** as the format, a Nodoka (nodoka4)
 - Layers are written differently depending on how they are called. A layer called by MO or LT becomes `M0` to `M9` (`mod M0 = !key`), a layer called by TG becomes `L0` to `LF` (`&Toggle`), a layer called by OSL becomes a `keymap` (`&Prefix`), and a layer used by a per-app layer rule becomes a `window`.
 - MT and tap dances become `taphold` and `tapdance`, combos become `combo`, and key overrides take the form `key C-X = Home`.
 - Of the helper actions, launching a program, typing text, waiting, keys, and mouse operations become `&ShellExecute`, `&SendText`, `&Wait`, `&VK`, `&MouseMove` and so on. A trigger with modifier keys takes the form `key W-N = …`.
-- Layers that no MO, LT, TG, or OSL calls, TO, DF, marks, NICOLA, the IME link, and matching by program name cannot be exported. Items that could not be exported are left as comments at the top of the file.
+- Layers that no MO, LT, TG, or OSL calls, TO, DF, marks, NICOLA and kana layouts, the IME link, and matching by program name cannot be exported. Items that could not be exported are left as comments at the top of the file.
 - If you import the exported file back into kasane, the layer numbers may change. The contents are the same.
 
 ### Kanata and Karabiner-Elements formats
@@ -63,7 +63,7 @@ When the scope is **This keyboard**, you can also choose **Kanata settings (*.kb
 
 - Kanata: only keys assigned on some layer are listed in `defsrc`, and `process-unmapped-keys yes` is added. Complex actions are collected in `defalias`.
 - Karabiner-Elements: a complex_modifications rule file is created. Put it in `~/.config/karabiner/assets/complex_modifications/` on the Mac, and enable it from **Complex Modifications** → **Add predefined rule** in Karabiner-Elements. The Mac's current settings (`karabiner.json`) are not changed. Choose how to map the modifier keys (Win → command, or Ctrl → command) in the conversion window.
-- In the Kanata and Karabiner-Elements formats, helper actions (`HLP`), marks, per-app layer rules, the IME link, and NICOLA cannot be exported. In the Kanata format, the items that could not be exported are left as comments at the top of the file.
+- In the Kanata and Karabiner-Elements formats, helper actions (`HLP`), marks, per-app layer rules, the IME link, NICOLA, and kana layouts cannot be exported. In the Kanata format, the items that could not be exported are left as comments at the top of the file.
 
 ### DvorakJ format
 
@@ -76,6 +76,7 @@ If you save to the DvorakJ folder (the one with `DvorakJ.ahk` or `DvorakJ.exe` a
 | Layer 0 | Direct input layout, including the outputs with Shift (Shift key overrides go here) |
 | The layer linked to the IME | Japanese input layout (keys typed in order). Layers called by OSL become prefix key blocks. Macros are written as the characters of the keys they type (such as romaji) |
 | NICOLA | Japanese input layout (keys typed together), with the thumb keys' own outputs and the simultaneous press time |
+| Kana layout ([chapter 10](10-ime-nicola.html#kana-layout)) | Japanese input layout: keys typed in order if it has prefix keys, otherwise keys typed together. Release keys get `+` in the prefix, and the judgment time and proportion go to `setting.ini` |
 | LT or MO on Muhenkan / Henkan | Muhenkan/Henkan settings |
 | Assignments of F1 to F12 | Function key settings |
 | Assignments of the 26 keys such as Esc, Caps Lock and the arrows | Key replacements in `setting.ini`. Helper actions that turn the IME on or off become "Japanese input" and "direct input" |
@@ -84,6 +85,7 @@ If you save to the DvorakJ folder (the one with `DvorakJ.ahk` or `DvorakJ.exe` a
 
 - Tap-hold on character keys, other layers, combos, tap dances, helper triggers and assignments to modifier keys (such as Caps Lock → Ctrl) cannot be exported, because a DvorakJ output is a single press and release.
 - The NICOLA overlap ratio and continuous shift are not exported. Set them in DvorakJ's settings.
+- Kana layout entries that make a group of keys pressed together into a prefix (such as "press K and J together, then A") cannot be exported. In a DvorakJ prefix, keys pressed together can be written only for the last keystroke.
 
 <a id="import"></a>
 ## Import
@@ -98,7 +100,7 @@ This reads in a file you exported.
 4. Choose the import mode, **Replace** or **Add**.
    - Replace: replaces the chosen items with the contents of the file.
    - Add: keeps the current settings and adds the contents of the file. Macros and the like with overlapping numbers are renumbered.
-   - Timing and feature ON/OFF are imported only with Replace. NICOLA is imported with Add too, if the current settings have no NICOLA.
+   - Timing and feature ON/OFF are imported only with Replace. NICOLA and kana layouts are imported with Add too, if the current settings have neither.
 5. Press **Preview** to check the result of importing without changing anything. If there is no problem, press **Import**.
 
 What you import only goes into the state being edited. Press **Apply to keyboard (ON)** afterward. Saving is automatic (only helper settings are saved immediately).
@@ -140,7 +142,7 @@ For a per-keyboard file, you can choose the **First layer to import into**. The 
 ![The Emacs example selected (first layer to import into)](../img/ja/impexp-import-offset.png)
 
 - With Replace, only the range the file's layers go into (layers 3 to 5 in this example) is replaced. The layers below and above it stay as they are. If you do not have enough layers, empty layers are added in between. With Add, the keys of the file are added to the layers with the shifted numbers.
-- The layer numbers inside the imported content shift by the same amount. This covers keys such as `MO(1)`, `OSL(1)`, `LT(1, …)`, and `LM(1, …)`, the outputs of combos and tap dances, the replacement and active layers of key overrides, and, in the helper settings, the per-app layer rules, AppLayer actions, and IME link layers. The NICOLA layer also shifts by the same amount when it is imported. Anything that would go over 15 after shifting is not imported and is shown in the result.
+- The layer numbers inside the imported content shift by the same amount. This covers keys such as `MO(1)`, `OSL(1)`, `LT(1, …)`, and `LM(1, …)`, the outputs of combos and tap dances, the replacement and active layers of key overrides, and, in the helper settings, the per-app layer rules, AppLayer actions, and IME link layers. The NICOLA and kana layout layer also shifts by the same amount when it is imported. Anything that would go over 15 after shifting is not imported and is shown in the result.
 - **Make the pass-through keys of file layer 0 transparent** (checked by default): layer 0 of the file also lists the keys left as they are on the keycap. If they were placed as they are, they would hide the assignments of the layers below, so keys left as they are on the keycap are not placed and stay transparent (▽).
 - **Limit key overrides without a condition to the imported layers** (checked by default): key overrides with no active layers get the imported layers (layers 3, 4, and 5 in this example). If you uncheck it, they work on all layers.
 - Only layer 0 is always on. To use the layer that file layer 0 went into, you need a way to turn that layer on (a per-app layer rule, `TG`, an IME link, or the like). The result also shows this note.
@@ -227,26 +229,30 @@ You can convert DvorakJ layouts and settings into kasane settings. If you choose
 | DvorakJ | kasane |
 |---|---|
 | Direct input layout | Layer 0. Keys with a different output with Shift get Shift key overrides |
-| Japanese input layout (keys typed in order) | The layer for the Japanese input layout. Kana become macros that type romaji (or JIS kana, if kana typing is set) |
-| Prefix keys (`-25[`, `[d],[k][` and so on) | `OSL` and the layer read after the prefix key |
+| Japanese input layout | A kana layout ([chapter 10](10-ime-nicola.html#kana-layout)). It can hold prefix keys (`-25[`, `-25-15[`, `[d],[k][` and so on), simultaneous presses of character keys, simultaneous presses of up to three keys, and release keys (`+`). Kana are sent as romaji keys (or JIS kana, if kana typing is set) |
 | Thumb-shift layouts (only simultaneous presses with two non-character keys) | NICOLA |
-| Simultaneous presses with a non-character key (`-muhenkan[` and so on) | `LT` on that key and a layer while it is held |
+| Simultaneous presses with Shift in the Japanese input layout (`-shift[`) | Shift key overrides |
+| Prefix keys in the direct input layout and other files | `OSL` and the layer read after the prefix key |
+| Simultaneous presses with a non-character key in the Muhenkan/Henkan settings and so on (`-muhenkan[` and so on) | `LT` on that key and a layer while it is held |
 | Muhenkan/Henkan, function keys | Layer 0 and layers |
 | Key replacements (the 26 keys from Esc to Pause) | Keys on layer 0 and on the Japanese input layer. "Direct input" and "Japanese input" become helper actions that turn the IME off and on |
 | SandS | `MT(MOD_LSFT,KC_SPACE)` on Space |
 | Shortcut keys | Key overrides. Window class blocks become per-app layer rules and key overrides on that layer |
-| Simultaneous press time (`MaximalGT_JPN`) | The NICOLA simultaneous press time |
+| Simultaneous press time (`MaximalGT_JPN`) | The NICOLA simultaneous press time, and the kana layout's time window |
+| Simultaneous press proportion and key repeat (`proportion_of_simultaneous_keydown_events_JPN`, `proportion_mode_JPN`, `key_repeat_delay_JPN`) | The kana layout's judgment settings |
 
 ### What cannot be converted
 
-- Simultaneous presses of character keys, of three or more keys, and prefixes of two or more steps (such as Shin-Geta and Naginata). kasane does not have a mechanism for them yet.
-- What exceeds the limits on macros (128, with up to 64 steps each) and layers (16). Layouts with many prefixes, such as AZIK, are partly not converted.
+- Simultaneous presses of four or more keys, and, in the Japanese input layout, simultaneous presses of Shift with two or more other keys.
+- What exceeds the limits of a kana layout ([chapter 10](10-ime-nicola.html#kana-layout)). In files other than the Japanese input layout, what exceeds the limits on macros (128, with up to 64 steps each) and layers (16).
 - Characters no key can type (such as ß or Cyrillic in layouts that send characters directly as Unicode), mouse wheel settings, numeric keypad settings, DvorakJ's own commands (such as `{reload}`) and shortcut keys of two or more strokes.
 
 ### What behaves a little differently from DvorakJ
 
-- Simultaneous presses with a non-character key become typing while holding that key (`LT`). Pressing the character key first does not count as simultaneous.
+- Simultaneous presses with a non-character key in the Muhenkan/Henkan settings and so on become typing while holding that key (`LT`). Pressing the character key first does not count as simultaneous. In the Japanese input layout they become simultaneous presses of the kana layout, so the order does not matter.
 - Empty cells in a layout of keys typed together (such as NICOLA) output nothing in DvorakJ, but give the key's normal output in kasane. For example, if the number row is empty in a NICOLA layout, you can still type numbers in Japanese input.
+- The Shift plane of the Japanese input layout becomes Shift key overrides. It gives its output only when Shift is pressed before the character key.
+- In a kana layout that uses Space, SandS does not work during Japanese input.
 - In English layouts, a key whose output without Shift is a shifted character (such as `'` on JIS) cannot have a separate output with Shift.
 
 <a id="kanata-karabiner"></a>
@@ -315,7 +321,7 @@ This returns only the items you choose to their initial state. Items you did not
 
 | What you choose | Contents |
 |---|---|
-| Items | Layers, macros, combos, tap dances, key overrides, timing, feature ON and OFF, NICOLA, helper settings, and measured scan codes. There are also **Select All** and **Deselect All** buttons |
+| Items | Layers, macros, combos, tap dances, key overrides, timing, feature ON and OFF, NICOLA and kana layouts, helper settings, and measured scan codes. There are also **Select All** and **Deselect All** buttons |
 | Target | **This keyboard**, **All connected keyboards**, or **Selected keyboards** (check them in the list) |
 
 - After choosing the items, press **Reset...**.

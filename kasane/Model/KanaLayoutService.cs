@@ -169,7 +169,7 @@ public static class KanaLayoutService
             }
 
             var steps = new List<(ushort, bool)>();
-            if (e.Output.Length > 0 && !NicolaKana.TextToSteps(e.Output, jisKana, steps, out var badChar))
+            if (e.Output.Length > 0 && !KanaOutput.TryToSteps(e.Output, jisKana, steps, out var badChar))
             {
                 warnings.Add($"{label}: " + Loc.T($"{chordName}の「{badChar}」は{(jisKana ? "JISかな" : "ローマ字")}入力では打てないため、空にしました",
                     $"{chordName} \"{badChar}\" can't be typed with {(jisKana ? "JIS kana" : "romaji")} input, so it was left empty"));
@@ -283,6 +283,37 @@ public static class KanaLayoutService
             if (entries.All(e => e.Item1 != thumb.Param2)) entries.Add((thumb.Param2, token));
         }
         return entries;
+    }
+
+    /// <summary>
+    /// かな配列の画面の一覧の行。打鍵の列をたどり、前置キーの項目のすぐ後ろに、その状態の項目を並べる。
+    /// Before は前に打つキー（「K → Y」）、Chord は同時に打つキー（「F + J」）、Output は出力か、前置キーなどの説明。
+    /// </summary>
+    public static List<(string Before, string Chord, string Output)> ListRows(KanaLayoutDef def)
+    {
+        static string KeyName(string token) => token.StartsWith("KC_", StringComparison.Ordinal) ? token[3..] : token;
+        var byState = def.Entries.GroupBy(e => e.State).ToDictionary(g => g.Key, g => g.ToList());
+        var rows = new List<(string, string, string)>();
+        void Walk(int state, string before, HashSet<int> seen)
+        {
+            if (!byState.TryGetValue(state, out var list)) return;
+            foreach (var e in list)
+            {
+                string chord = string.Join(" + ", e.Keys.Select(KeyName));
+                string output = e.Output.Length > 0 ? e.Output
+                              : e.NextState != 0 ? Loc.T("(前置キー)", "(prefix key)")
+                              : Loc.T("(何も出さない)", "(outputs nothing)");
+                if (e.Output.Length > 0 && e.NextState != 0) output += Loc.T("  (続けて打てる)", "  (can be followed)");
+                rows.Add((before, chord, output));
+                if (e.NextState != 0 && seen.Add(e.NextState))
+                {
+                    Walk(e.NextState, before.Length == 0 ? chord : before + " → " + chord, seen);
+                    seen.Remove(e.NextState);
+                }
+            }
+        }
+        Walk(0, "", new HashSet<int> { 0 });
+        return rows;
     }
 
     /// <summary>表を読む（<see cref="KanaLayoutBlob.Parse"/>）。形が合わなければ null。</summary>

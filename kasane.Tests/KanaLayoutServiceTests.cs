@@ -166,7 +166,7 @@ public class KanaLayoutServiceTests
     // ドライバの検証との照合（KeymapTool.exe --dump-kana）
     // ------------------------------------------------------------------
 
-    private static string? FindKeymapTool()
+    internal static string? FindKeymapTool()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "driver", "KeymapTool"))) dir = dir.Parent;
@@ -179,7 +179,7 @@ public class KanaLayoutServiceTests
         return null;
     }
 
-    private static (int ExitCode, string Output) DumpKana(string exe, byte[] blob)
+    internal static (int ExitCode, string Output) DumpKana(string exe, byte[] blob)
     {
         var path = Path.Combine(Path.GetTempPath(), $"kana-check-{Guid.NewGuid():N}.bin");
         File.WriteAllBytes(path, blob);

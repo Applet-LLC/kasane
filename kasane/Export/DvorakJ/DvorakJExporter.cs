@@ -50,6 +50,19 @@ public static class DvorakJExporter
 
     public static DvorakJExport Export(PortableKeyboard kb, DvorakJExportOptions options) => new Writer(kb, options).Run();
 
+    /// <summary>
+    /// かな配列を、DvorakJ の日本語入力用配列のテキストにする（かな配列の画面で直すため）。表に無いキーのマスは埋めない。
+    /// 書けなかったものは <paramref name="lines"/> に入る。
+    /// </summary>
+    public static string KanaLayoutText(KanaLayoutDef def, bool us, List<ConvLine> lines)
+    {
+        var kb = new PortableKeyboard { Layers = new List<PortableLayer> { new() { Index = 0 } } };
+        var w = new Writer(kb, new DvorakJExportOptions { Us = us, Name = "kana" });
+        string text = w.KanaOnly(def);
+        lines.AddRange(w.Lines);
+        return text;
+    }
+
     /// <summary>ファイル名に使えない文字を除いた名前（空なら "kasane"）。</summary>
     public static string SafeName(string? name)
     {
@@ -115,6 +128,18 @@ public static class DvorakJExporter
         }
 
         private bool Us => _o.Us;
+
+        /// <summary>かな配列の画面で直すときは、表に無いキーのマスを埋めない。</summary>
+        private bool _fillEmpty = true;
+
+        public IReadOnlyList<ConvLine> Lines => _r.Conversion.Lines;
+
+        public string KanaOnly(KanaLayoutDef def)
+        {
+            _fillEmpty = false;
+            WriteKana(def);
+            return _r.Files.Count > 0 ? _r.Files[0].Text : "";
+        }
 
         private void Say(ConvLevel level, string text) => _r.Conversion.Lines.Add(new ConvLine(level, null, text));
 
@@ -342,8 +367,17 @@ public static class DvorakJExporter
         {
             var h = _kb.Helper;
             var nicola = _kb.Nicola;
-            if (_kb.KanaLayout != null)
-                Say(ConvLevel.Skipped, Loc.T("NICOLA 以外のかな配列は、まだ DvorakJ に書き出せません", "Kana layouts other than NICOLA cannot be exported to DvorakJ yet"));
+            var kana = _kb.KanaLayout;
+            if (kana != null && kana.Enabled && (nicola == null || !nicola.Enabled))
+            {
+                WriteKana(kana);
+                if (h?.NicolaImeLink != true)
+                    Say(ConvLevel.Approximated, Loc.T($"かな配列は IME と連動していません(レイヤー{kana.Layer}で切り替え)。DvorakJ では、日本語入力のときに使う配列にしました",
+                        $"The kana layout is not linked to the IME (switched by layer {kana.Layer}). In DvorakJ it became the layout used during Japanese input"));
+                return kana.Layer;
+            }
+            if (kana != null)
+                Say(ConvLevel.Info, Loc.T("かな配列は無効にしてあるため、書き出しません", "The kana layout is disabled, so it is not exported"));
             if (nicola != null && nicola.Enabled)
             {
                 int layer = nicola.Layer;
@@ -490,16 +524,7 @@ public static class DvorakJExporter
                 list2.Add(sc);
             }
 
-            // Shift のキー置換で、このレイヤーだけのものがあれば -shift の面を書く。
-            if (_overrides.Any(o => IsShiftOnly(o.Mods) && o.Layers != null && o.Layers.Contains(jp)))
-            {
-                string? Shifted(ushort sc)
-                {
-                    string tok = Effective(jp, sc);
-                    return IsHoldOrLayer(tok) ? null : ShiftText(jp, tok, out _);
-                }
-                sb.Append('\n').Append(Block("-shift", Grid(Shifted, Us)));
-            }
+            if (ShiftBlock(jp) is { } shiftBlock) sb.Append('\n').Append(shiftBlock);
 
             foreach (var (p, keys) in prefixes)
             {
@@ -530,6 +555,159 @@ public static class DvorakJExporter
             Say(ConvLevel.Converted, Loc.T($"日本語入力用配列: レイヤー{jp}の {converted} キーを「順に打鍵する配列」にしました。マクロは、打つキーの文字(ローマ字など)で書きます",
                 $"Japanese input layout: {converted} key(s) of layer {jp} became a \"keys typed in order\" layout. Macros are written as the characters of the keys they type (such as romaji)"));
             foreach (var s in skipped) Say(ConvLevel.Skipped, Loc.T($"日本語入力用配列: {s}(書き出しません)", $"Japanese input layout: {s} (not exported)"));
+        }
+
+        /// <summary>Shift のキー置換で、このレイヤーだけのものがあれば、-shift の面のブロック。</summary>
+        private string? ShiftBlock(int jp)
+        {
+            if (!_overrides.Any(o => IsShiftOnly(o.Mods) && o.Layers != null && o.Layers.Contains(jp))) return null;
+            string? Shifted(ushort sc)
+            {
+                string tok = Effective(jp, sc);
+                return IsHoldOrLayer(tok) ? null : ShiftText(jp, tok, out _);
+            }
+            return Block("-shift", Grid(Shifted, Us));
+        }
+
+        /// <summary>かな配列の出力 → DvorakJ の出力。かなはそのまま、キー（{KC_*}）は AutoHotkey の Send の形にする。</summary>
+        private string? KanaOutputText(string output, out string why)
+        {
+            why = "";
+            var sb = new StringBuilder();
+            foreach (var p in KanaOutput.Split(output))
+            {
+                if (p.Token == null) sb.Append(EscapeText(p.Text));
+                else if (TokenText(p.Token, false, out why) is { } t) sb.Append(t);
+                else return null;
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>
+        /// NICOLA 以外のかな配列を、日本語入力用配列にする。打鍵の列をたどり、途中の打鍵を順に打つ前置キー、
+        /// 最後の打鍵を「格子のキー＋同時に打つキー」にして、前置きごとのブロックにまとめる。
+        /// 前置キーのある配列は「順に打鍵する配列」（同時に打つキーは「(」のあと）、無ければ「同時に打鍵する配列」にする。
+        /// </summary>
+        private void WriteKana(KanaLayoutDef def)
+        {
+            int layer = def.Layer;
+            _usedLayers.Add(layer);
+            var keyDefs = new Dictionary<ushort, KanaKeyDef>();
+            foreach (var k in def.Keys)
+                if (KeycodeTable.TryResolveBaseKey(k.Key, out ushort sc))
+                {
+                    keyDefs[sc] = k;
+                    _usedKeys.Add((layer, sc));
+                }
+            bool IsRelease(ushort sc) => def.IsRelease && (def.AllReleaseKeys || (keyDefs.TryGetValue(sc, out var k) && k.Release));
+
+            // 打鍵の列 → 出力
+            var byState = def.Entries.GroupBy(e => e.State).ToDictionary(g => g.Key, g => g.ToList());
+            var paths = new List<(List<List<ushort>> Path, string Output)>();
+            var skipped = new List<string>();
+            int nothing = 0;
+            void Walk(int state, List<List<ushort>> path, HashSet<int> seen)
+            {
+                if (!byState.TryGetValue(state, out var list)) return;
+                foreach (var e in list)
+                {
+                    var chord = new List<ushort>();
+                    foreach (var k in e.Keys)
+                        if (KeycodeTable.TryResolveBaseKey(k, out ushort sc)) chord.Add(sc);
+                    if (chord.Count != e.Keys.Count || chord.Count == 0) continue;
+                    var p = path.Append(chord).ToList();
+                    if (e.Output.Length > 0) paths.Add((p, e.Output));
+                    else if (e.NextState == 0) nothing++;
+                    if (e.NextState != 0 && seen.Add(e.NextState))
+                    {
+                        Walk(e.NextState, p, seen);
+                        seen.Remove(e.NextState);
+                    }
+                }
+            }
+            Walk(0, new List<List<ushort>>(), new HashSet<int> { 0 });
+
+            bool sequential = paths.Any(p => p.Path.Count > 1);
+            string Label(List<List<ushort>> path) => string.Join(" → ", path.Select(c => string.Join("+", c.Select(KeyLabel))));
+            var blocks = new SortedDictionary<string, (Dictionary<ushort, string> Cells, string? Row5)>(StringComparer.Ordinal) { [""] = (new(), null) };
+            int converted = 0;
+            foreach (var (path, output) in paths)
+            {
+                if (path.Take(path.Count - 1).Any(c => c.Count != 1))
+                {
+                    skipped.Add(Loc.T($"{Label(path)}: 途中に同時打鍵がある打鍵の列は、DvorakJ の前置きに書けません", $"{Label(path)}: a keystroke sequence with a simultaneous press in the middle cannot be written as a DvorakJ prefix"));
+                    continue;
+                }
+                var last = path[^1];
+                var grid = last.Where(sc => DvorakJKeys.IsGridKey(sc, Us)).OrderBy(sc => sc).ToList();
+                // 格子に置くキー。離鍵キーでないものを選ぶ（離鍵キーは、前置きに + を付けて書く）。
+                ushort? cell = grid.Count == 0 ? null : grid.Where(sc => !IsRelease(sc)).DefaultIfEmpty(grid[^1]).Last();
+                var simul = last.Where(sc => sc != cell).ToList();
+                string option = string.Concat(path.Take(path.Count - 1).Select(c => "-" + DvorakJKeys.OptionName(c[0])));
+                if (simul.Count > 0)
+                    option += (sequential ? "(" : "") + string.Concat(simul.Select(sc => (IsRelease(sc) ? "+" : "-") + DvorakJKeys.OptionName(sc)));
+                if (cell == null && option.Length == 0) continue;
+                if (KanaOutputText(output, out string why) is not { } text)
+                {
+                    skipped.Add($"{Label(path)}: {why}");
+                    continue;
+                }
+                if (!blocks.TryGetValue(option, out var b)) blocks[option] = b = (new Dictionary<ushort, string>(), null);
+                if (cell is ushort c0) b.Cells[c0] = text;
+                else blocks[option] = (b.Cells, text);
+                converted++;
+            }
+            // 離鍵キーだけの組では、格子に書いたキーの「+」が残らない（ほかのブロックの前置きに出てくれば残る）。
+            if (!def.AllReleaseKeys && paths.Any(p => p.Path[^1].Count > 1 && p.Path[^1].All(sc => IsRelease(sc) && DvorakJKeys.IsGridKey(sc, Us))))
+                NoteOnce(ConvLevel.Approximated, Loc.T("離鍵キーどうしの同時打鍵では、片方のキーを格子に書くため、そのキーの離鍵キーの指定は、ほかのブロックの前置きに出てくる場合だけ残ります",
+                    "In simultaneous presses of release keys, one key is written in the grid, so its release-key setting is kept only if it appears in the prefix of another block"));
+
+            // 前置きの無い面。同時に打鍵する配列では、DvorakJ は空のマスで何も出さないので、表に無いキーはレイヤーの出力を書く（NICOLA と同じ）。
+            var baseCells = blocks[""].Cells;
+            string? Base(ushort sc)
+            {
+                if (baseCells.TryGetValue(sc, out var t)) return t;
+                if (sequential || !_fillEmpty || keyDefs.ContainsKey(sc)) return null;
+                string tok = Explicit(layer, sc) ?? Effective(0, sc);
+                if (IsHoldOrLayer(tok)) return null;
+                return TokenText(tok, false, out _);
+            }
+            var sb = new StringBuilder();
+            sb.Append(sequential ? "順に打鍵する配列\n\n" : "同時に打鍵する配列\n\n")
+              .Append(Header(Loc.T($"日本語入力用配列(かな配列{(def.Name.Length > 0 ? " " + def.Name : "")})", $"Japanese input layout (kana layout{(def.Name.Length > 0 ? " " + def.Name : "")})"))).Append('\n');
+            sb.Append(Block("", Grid(Base, Us)));
+            if (ShiftBlock(layer) is { } shiftBlock) sb.Append('\n').Append(shiftBlock);
+            // 中身が同じブロックは、前置きを「,」でつないで 1 つにする（月配列の -20,-25[ など）。
+            foreach (var group in blocks.Where(kv => kv.Key.Length > 0)
+                         .GroupBy(kv => string.Join("\u0001", kv.Value.Cells.OrderBy(c => c.Key).Select(c => $"{c.Key}={c.Value}")) + "\u0002" + kv.Value.Row5))
+            {
+                var b = group.First().Value;
+                string option = string.Join(",", group.Select(kv => kv.Key));
+                sb.Append('\n').Append(Block(option, Grid(sc => b.Cells.TryGetValue(sc, out var t) ? t : null, Us), b.Row5));
+            }
+            AddFile(JapaneseFolder, sb.ToString());
+            Ini("FilePath", "UserJapaneseLayout", IniPath(JapaneseFolder, _name));
+            Ini("key", "nJapaneseLayoutMode", 2);
+            Ini("key", "Is_kana_typing_mode", def.Output == "jis-kana" ? 1 : 0);
+            Ini("key", "is_using_English_layout_on_Alphanumeric_Mode", 1);
+            Ini("general", "MaximalGT_JPN", def.TermMs != 0 ? def.TermMs : def.IsRelease ? 40u : 100u);
+            if (def.IsRelease)
+            {
+                Ini("special_setting", "proportion_mode_JPN", def.AllReleaseKeys ? 1 : 0);
+                Ini("special_setting", "proportion_of_simultaneous_keydown_events_JPN", def.RatioPercent != 0 ? def.RatioPercent : 100u);
+                Ini("special_setting", "key_repeat_delay_JPN", def.RepeatDelayMs != 0 ? def.RepeatDelayMs : 1000u);
+            }
+            else
+                Say(ConvLevel.Approximated, Loc.T("押下式のかな配列の判定(重なりの比率・最小の重なり・連続シフト)は書き出しません。DvorakJ では、時間の窓で同時打鍵を判定します",
+                    "The press-mode judgment of the kana layout (overlap ratio, minimum overlap, continuous shift) is not exported. DvorakJ judges simultaneous presses by its time window"));
+            Say(ConvLevel.Converted, Loc.T($"日本語入力用配列: かな配列の {converted} 個の出力を「{(sequential ? "順に打鍵する配列" : "同時に打鍵する配列")}」にしました({blocks.Count} ブロック)",
+                $"Japanese input layout: {converted} output(s) of the kana layout became a \"{(sequential ? "keys typed in order" : "keys typed together")}\" layout ({blocks.Count} block(s))"));
+            if (nothing > 0)
+                Say(ConvLevel.Skipped, Loc.T($"日本語入力用配列: 何も出さない項目({nothing} 個)は書き出しません。DvorakJ では、そのキーの通常の出力になることがあります",
+                    $"Japanese input layout: entries that output nothing ({nothing}) are not exported. In DvorakJ, those keys may give their normal output"));
+            if (def.OnEnter.Length > 0 || def.OnExit.Length > 0)
+                Say(ConvLevel.Skipped, Loc.T("かな配列の、判定が有効・無効になったときに送るキーは書き出しません", "The keys the kana layout sends when it turns on or off are not exported"));
+            foreach (var x in skipped) Say(ConvLevel.Skipped, Loc.T($"日本語入力用配列: {x}(書き出しません)", $"Japanese input layout: {x} (not exported)"));
         }
 
         // ------------------------------------------------------------------

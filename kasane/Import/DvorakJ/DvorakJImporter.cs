@@ -149,6 +149,11 @@ public static class DvorakJImporter
             settings.Sections["key"] = keySection;
             if (all.Get("general", "MaximalGT_JPN") is { } gt)
                 settings.Sections["general"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { ["MaximalGT_JPN"] = gt };
+            // 同時打鍵の判定（かな配列の割合・キーリピート・すべてのキーを離鍵キーにする）
+            var special = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var k in new[] { "proportion_of_simultaneous_keydown_events_JPN", "proportion_mode_JPN", "key_repeat_delay_JPN" })
+                if (all.Get("special_setting", k) is { } v) special[k] = v;
+            settings.Sections["special_setting"] = special;
             lines.Add(new ConvLine(ConvLevel.Info, null, Loc.T($"DvorakJ のフォルダ({root})の setting.ini から、キーボードの種類とかな入力の設定を使います", $"Uses the keyboard type and kana input settings from setting.ini in the DvorakJ folder ({root})")));
         }
 
@@ -168,6 +173,62 @@ public static class DvorakJImporter
         };
         src.Lines.AddRange(lines);
         return new DvorakJConverter(src, options).Convert();
+    }
+
+    /// <summary>
+    /// かな配列の画面で直した、DvorakJ の書式のテキスト（日本語入力用配列 1 つ）を、かな配列にする。
+    /// テキストに無い設定（出力の形式・レイヤー・判定の方式と時間など）は <paramref name="current"/> のまま。
+    /// 変換できなければ、Layout は null（理由は報告に入る）。
+    /// </summary>
+    public static (KanaLayoutDef? Layout, ImportConversion Report) ImportKanaText(string text, KanaLayoutDef current, bool us)
+    {
+        var settings = new DvjSettings();
+        settings.Sections["key"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["is_US_keyboard"] = us ? "1" : "0",
+            ["Is_kana_typing_mode"] = current.Output == "jis-kana" ? "1" : "0",
+        };
+        string name = string.IsNullOrWhiteSpace(current.Name) ? "kana" : current.Name.Trim();
+        var src = new DvjSources
+        {
+            Label = name,
+            Settings = settings,
+            Ctx = new DvjOutputContext { Us = us, KanaTyping = current.Output == "jis-kana" },
+            Japanese = DvorakJParser.Parse(name + ".txt", text),
+        };
+        var report = new DvorakJConverter(src, new DvorakJImportOptions { JapaneseLayer = Math.Max(1, current.Layer), ImeLink = false, KanaOnly = true }).Convert();
+        var def = report.File.Keyboards.FirstOrDefault()?.KanaLayout;
+        if (def == null)
+        {
+            if (!report.HasError) report.Lines.Add(new ConvLine(ConvLevel.Error, null, Loc.T("かな配列にできませんでした", "Could not make a kana layout")));
+            return (null, report);
+        }
+        def.Name = current.Name;
+        def.Enabled = current.Enabled;
+        def.Layer = current.Layer;
+        def.Mode = current.Mode;
+        def.OnEnter = current.OnEnter;
+        def.OnExit = current.OnExit;
+        def.TermMs = current.TermMs;
+        def.RatioPercent = current.RatioPercent;
+        def.MinOverlapMs = current.MinOverlapMs;
+        def.RepeatDelayMs = current.RepeatDelayMs;
+        def.ContinuousShift = current.ContinuousShift;
+        def.AllReleaseKeys = current.AllReleaseKeys;
+        // テキストに無い親指キーの指定は、元の表から写す（押下式）。離鍵キー（+）は、離鍵式のときだけ。
+        foreach (var k in def.Keys)
+        {
+            var old = current.Keys.FirstOrDefault(o => o.Key == k.Key);
+            if (old != null) { k.Thumb = old.Thumb; k.Tap = old.Tap; }
+            if (!def.IsRelease) k.Release = false;
+        }
+        var errors = new List<string>();
+        if (KanaLayoutService.BuildBlob(def, new List<string>(), errors) == null)
+        {
+            foreach (var e in errors) report.Lines.Add(new ConvLine(ConvLevel.Error, null, e));
+            return (null, report);
+        }
+        return (def, report);
     }
 
     /// <summary>ファイルの種類を推定する。</summary>

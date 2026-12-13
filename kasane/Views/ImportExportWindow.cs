@@ -74,7 +74,7 @@ public sealed class ImportExportWindow : Window
     private readonly CheckBox _imKeyOverrides = Check("ImportKeyOverridesCheck", Loc.T("キー置換", "Key overrides"));
     private readonly CheckBox _imTiming = Check("ImportTimingCheck", Loc.T("タイミング", "Timing"));
     private readonly CheckBox _imFeatures = Check("ImportFeaturesCheck", Loc.T("機能のON/OFF", "Feature on/off"));
-    private readonly CheckBox _imNicola = Check("ImportNicolaCheck", Loc.T("NICOLA(親指シフト)", "NICOLA (thumb shift)"));
+    private readonly CheckBox _imNicola = Check("ImportNicolaCheck", Loc.T("NICOLA・かな配列", "NICOLA / kana layout"));
     private readonly CheckBox _imHelper = Check("ImportHelperCheck", Loc.T("ヘルパー設定", "Helper settings"), Loc.T("読み込むと、すぐ helper.json に書かれます", "Written to helper.json as soon as you import"));
     private readonly CheckBox _imRecovery = Check("ImportRecoveryCheck", Loc.T("復旧用の設定", "Recovery settings"), Loc.T("トレイの設定、緊急解除、i8042prt、共有範囲、レイアウト。緊急解除・i8042prt・共有範囲は、管理者として起動しているときだけ読み込みます", "Tray settings, emergency release, i8042prt, sharing scopes and layouts. Emergency release, i8042prt and sharing scopes are imported only when running as administrator"));
     private readonly CheckBox _imMeasured = Check("ImportMeasuredCheck", Loc.T("実測したスキャンコード", "Measured scan codes"), Loc.T("同じレイアウトのときだけ読み込みます", "Imported only for the same layout"));
@@ -122,7 +122,7 @@ public sealed class ImportExportWindow : Window
     private readonly CheckBox _clKeyOverrides = Clear("ClearKeyOverridesCheck", Loc.T("キー置換", "Key overrides"));
     private readonly CheckBox _clTiming = Clear("ClearTimingCheck", Loc.T("タイミング", "Timing"));
     private readonly CheckBox _clFeatures = Clear("ClearFeaturesCheck", Loc.T("機能のON/OFF", "Feature on/off"), Loc.T("すべて ON に戻します", "Turns all features back on"));
-    private readonly CheckBox _clNicola = Clear("ClearNicolaCheck", Loc.T("NICOLA(親指シフト)", "NICOLA (thumb shift)"));
+    private readonly CheckBox _clNicola = Clear("ClearNicolaCheck", Loc.T("NICOLA・かな配列", "NICOLA / kana layout"));
     private readonly CheckBox _clHelper = Clear("ClearHelperCheck", Loc.T("ヘルパー設定", "Helper settings"), Loc.T("helper.json。接続中のすべてのキーボードのときは、全キーボード共通のヘルパー設定も", "helper.json. With all connected keyboards, also the shared helper settings"));
     private readonly CheckBox _clMeasured = Clear("ClearMeasuredCheck", Loc.T("実測したスキャンコード", "Measured scan codes"));
     private readonly TextBox _clReport = ReportBox("ClearReport");
