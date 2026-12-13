@@ -404,20 +404,26 @@ public static class DvorakJExporter
                 Say(ConvLevel.Skipped, Loc.T("NICOLA: 親指キーが分からないため、日本語入力用配列は書き出しません", "NICOLA: the thumb keys are unknown, so the Japanese input layout is not exported"));
                 return;
             }
-            int converted = 0, emptySingle = 0;
+            int converted = 0;
             var skipped = new List<string>();
             string? Single(ushort sc)
             {
                 if (keys.TryGetValue(sc, out var k))
                 {
                     _usedKeys.Add((layer, sc));
-                    if (k.Single.Length == 0) { emptySingle++; return null; }
+                    // 単独で打つと何も出さないキーは、空のマスにする。DvorakJ も、同時に打鍵する配列の空のマスでは何も出さない。
+                    if (k.Single.Length == 0) return null;
                     converted++;
                     return EscapeText(k.Single);
                 }
-                // NICOLA に無いキーは、日本語のレイヤーで決まる出力（取り込みと同じ扱い）。
-                if (Explicit(layer, sc) is not { } tok) return null;
-                _usedKeys.Add((layer, sc));
+                // NICOLA に無いキーは、日本語のレイヤーで決まる出力（取り込みと同じ扱い）。透過ならレイヤー0 の出力を書く。
+                // DvorakJ は、同時に打鍵する配列の空のマスでは何も出さないので、空にするとキーが消える（実物の DvorakJ で確かめた。2026-12-13）。
+                if (Explicit(layer, sc) is { } tok) _usedKeys.Add((layer, sc));
+                else
+                {
+                    tok = Effective(0, sc);
+                    if (IsHoldOrLayer(tok)) return null;
+                }
                 if (IsHoldOrLayer(tok)) { skipped.Add($"{KeyLabel(sc)}: {tok}"); return null; }
                 var t = TokenText(tok, false, out string why);
                 if (t == null) skipped.Add($"{KeyLabel(sc)}: {why}");
@@ -437,9 +443,6 @@ public static class DvorakJExporter
             _usedKeys.Add((layer, right));
             Say(ConvLevel.Converted, Loc.T($"日本語入力用配列: NICOLA を「同時に打鍵する配列」にしました(親指左 {def.ThumbLeft}、親指右 {def.ThumbRight}、{converted} キー)",
                 $"Japanese input layout: NICOLA became a \"keys typed together\" layout (left thumb {def.ThumbLeft}, right thumb {def.ThumbRight}, {converted} key(s))"));
-            if (emptySingle > 0)
-                Say(ConvLevel.Approximated, Loc.T($"NICOLA: 単独で打つと何も出さないキーが {emptySingle} 個あります。DvorakJ では、そのキーの通常の出力になります",
-                    $"NICOLA: {emptySingle} key(s) output nothing when typed alone. In DvorakJ they give the key's normal output"));
             if (def.OnEnter.Length > 0 || def.OnExit.Length > 0)
                 Say(ConvLevel.Skipped, Loc.T("NICOLA の、判定が有効・無効になったときに送るキーは書き出しません", "The keys NICOLA sends when it turns on or off are not exported"));
             foreach (var s in skipped) Say(ConvLevel.Skipped, Loc.T($"日本語入力用配列: {s}(書き出しません)", $"Japanese input layout: {s} (not exported)"));

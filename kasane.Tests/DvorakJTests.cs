@@ -455,6 +455,9 @@ public class DvorakJTests
         var jp = e.Files.Single(f => f.RelativePath.StartsWith(DvorakJExporter.JapaneseFolder)).Text;
         Assert.Contains("\n-muhenkan[\n", jp);
         Assert.Contains("\n{無変換}\n]", jp);
+        // NICOLA に無いキー（数字の段など）は、空のマスにしない。DvorakJ は同時に打鍵する配列の空のマスでは何も出さない。
+        Assert.Contains("\n[\n1|2|3|4|5|6|7|8|9|0|-|{^}|\\\n。|", jp);
+        Assert.Contains("|ん|:|]\n", jp);
     }
 
     [Fact]

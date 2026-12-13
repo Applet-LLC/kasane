@@ -245,7 +245,7 @@ You can convert DvorakJ layouts and settings into kasane settings. If you choose
 ### What behaves a little differently from DvorakJ
 
 - Simultaneous presses with a non-character key become typing while holding that key (`LT`). Pressing the character key first does not count as simultaneous.
-- After a prefix key, a key not in the prefix block gives its normal output. The prefix key's own output is not typed.
+- Empty cells in a layout of keys typed together (such as NICOLA) output nothing in DvorakJ, but give the key's normal output in kasane. For example, if the number row is empty in a NICOLA layout, you can still type numbers in Japanese input.
 - In English layouts, a key whose output without Shift is a shifted character (such as `'` on JIS) cannot have a separate output with Shift.
 
 <a id="kanata-karabiner"></a>
