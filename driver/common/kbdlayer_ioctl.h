@@ -619,6 +619,81 @@ typedef struct _KBDLAYER_GET_NICOLA_OUTPUT {
     // 続けて BlobLength バイトの KBDLAYER_NICOLA_HEADER + entries
 } KBDLAYER_GET_NICOLA_OUTPUT, *PKBDLAYER_GET_NICOLA_OUTPUT;
 
+// --- かな配列エンジン（第 2 段階。NICOLA を一般化したもの） ---
+//
+// 物理キーの組と「前置キーの途中」の状態から、送出するスキャンコード列を引く。カーネルは
+// 「かな」を知らない。判定の手順は docs/KANA-ENGINE.md と kbdlayer/KanaCore.c を参照。
+// ブロブは、ヘッダ、KeyCount 個の KBDLAYER_KANA_KEY、EntryCount 個の KBDLAYER_KANA_ENTRY、
+// StepCount 個の KBDLAYER_MACRO_STEP の順に並ぶ（IOCTL は M2 で足す）。
+
+#define KBDLAYER_KANA_VERSION       1
+#define KBDLAYER_KANA_MAX_KEYS      128
+#define KBDLAYER_KANA_MAX_STATES    255   // 状態は 0〜254。0 = 前置キーの途中でない
+#define KBDLAYER_KANA_MAX_ENTRIES   8192
+#define KBDLAYER_KANA_MAX_STEPS     16384 // 全項目の合計
+#define KBDLAYER_KANA_MAX_CHORD     3     // 1 つの組のキーの数
+#define KBDLAYER_KANA_NO_KEY        0xFF  // KBDLAYER_KANA_ENTRY.Keys の空き
+
+// KBDLAYER_KANA_HEADER.Mode
+#define KBDLAYER_KANA_MODE_PRESS   0 // 押下式（NICOLA の規格の判定。親指キーと文字キーの組）
+#define KBDLAYER_KANA_MODE_RELEASE 1 // 離鍵式（DvorakJ と同じ判定）
+
+// KBDLAYER_KANA_HEADER.Flags
+#define KBDLAYER_KANA_FLAG_CONTINUOUS_SHIFT 0x00000001 // 押下式: 規格 6.1 の連続シフト
+#define KBDLAYER_KANA_FLAG_ALL_RELEASE_KEYS 0x00000002 // 離鍵式: すべてのキーを離鍵キーにする（DvorakJ の proportion_mode）
+#define KBDLAYER_KANA_FLAG_MASK             0x00000003
+
+// KBDLAYER_KANA_KEY.Flags
+#define KBDLAYER_KANA_KEY_RELEASE     0x01 // 離鍵式: 離したときに同時かどうかを決めるキー（DvorakJ の +）
+#define KBDLAYER_KANA_KEY_THUMB_LEFT  0x02 // 押下式: 親指左キー
+#define KBDLAYER_KANA_KEY_THUMB_RIGHT 0x04 // 押下式: 親指右キー
+#define KBDLAYER_KANA_KEY_FLAG_MASK   0x07
+
+#define KBDLAYER_KANA_DEFAULT_WINDOW_MS       40   // 離鍵式の時間の窓（DvorakJ の MaximalGT_JPN）
+#define KBDLAYER_KANA_DEFAULT_PROPORTION_PCT  100  // 離鍵式の割合
+#define KBDLAYER_KANA_DEFAULT_REPEAT_DELAY_MS 1000 // 離鍵式のキーリピートまでの時間
+
+// 配列が使う物理キー。ScanCode の昇順に並べる。
+typedef struct _KBDLAYER_KANA_KEY {
+    USHORT ScanCode;    // 物理スキャンコード（Enc16）
+    UCHAR  Flags;       // KBDLAYER_KANA_KEY_*
+    UCHAR  MaxChord;    // このキーを含む組の最大のキー数（1〜3。組に含まれなければ 1）
+    USHORT TapScanCode; // 押下式の親指キー: 単独打鍵で送るキー（Enc16、0 = 何も送らない）
+    USHORT Reserved;
+} KBDLAYER_KANA_KEY, *PKBDLAYER_KANA_KEY;
+
+// 「状態 × キーの組」→ 出力と次の状態。(State, Keys[0], Keys[1], Keys[2]) の昇順に並べる。
+typedef struct _KBDLAYER_KANA_ENTRY {
+    UCHAR  State;     // この項目が働く状態
+    UCHAR  NextState; // 引いた後の状態（0 = 前置キーの途中でなくなる）
+    UCHAR  Keys[KBDLAYER_KANA_MAX_CHORD]; // キーの表の番号。昇順、空きは KBDLAYER_KANA_NO_KEY
+    UCHAR  Reserved;
+    USHORT StepIndex; // 出力の手順の表の先頭
+    USHORT StepCount; // 0 = 何も出さない（NextState で前置キーの続きを待つ）。KBDLAYER_MAX_MACRO_STEPS まで
+} KBDLAYER_KANA_ENTRY, *PKBDLAYER_KANA_ENTRY;
+
+typedef struct _KBDLAYER_KANA_HEADER {
+    ULONG  Version;            // KBDLAYER_KANA_VERSION
+    ULONG  Enabled;            // 0 = 設定は保持したまま判定しない
+    ULONG  Layer;              // このレイヤーがアクティブな間だけ判定する
+    ULONG  Mode;               // KBDLAYER_KANA_MODE_*
+    ULONG  Flags;              // KBDLAYER_KANA_FLAG_*
+    USHORT OnEnterKey;         // 判定が有効になったときに 1 回タップするキー（0 = なし）
+    USHORT OnExitKey;          // 判定が無効になったときに 1 回タップするキー（0 = なし）
+    ULONG  TermMs;             // 押下式: 同時打鍵の判定時間 / 離鍵式: 時間の窓。0 = 既定値
+    ULONG  RatioPercent;       // 押下式: 規格 5.5.2 の n / 離鍵式: 割合。0 = 既定値
+    ULONG  MinOverlapMs;       // 押下式: 規格 5.5.2 の最小の重なり（0 = 無効）
+    ULONG  RepeatDelayMs;      // 離鍵式: キーリピートまでの時間。0 = 既定値
+    ULONG  KeyCount;
+    ULONG  StateCount;         // 1〜KBDLAYER_KANA_MAX_STATES
+    ULONG  EntryCount;
+    ULONG  StepCount;
+} KBDLAYER_KANA_HEADER, *PKBDLAYER_KANA_HEADER;
+
+#define KBDLAYER_MAX_KANA_BLOB_BYTES \
+    (sizeof(KBDLAYER_KANA_HEADER) + (KBDLAYER_KANA_MAX_KEYS * sizeof(KBDLAYER_KANA_KEY)) + \
+     (KBDLAYER_KANA_MAX_ENTRIES * sizeof(KBDLAYER_KANA_ENTRY)) + (KBDLAYER_KANA_MAX_STEPS * sizeof(KBDLAYER_MACRO_STEP)))
+
 // --- レイヤー制御の双方向通知（Raw HID相当） ---
 //
 // アプリからレイヤーを立てる「アプリ管理レイヤー」と、レイヤー状態の取得・変化の通知。
