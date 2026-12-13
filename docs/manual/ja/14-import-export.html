@@ -42,13 +42,14 @@
 <h1 id="section">14. エクスポート／インポート</h1>
 <nav class="pagetoc" id="pagetoc" aria-label="この章の内容"><p class="pagetoc-title">この章の内容</p>
 <ul>
-<li><a href="#export">エクスポート</a><ul><li><a href="#keymaptool-json">KeymapTool 用 JSON</a></li><li><a href="#section-2">のどかの形式</a></li><li><a href="#kanatakarabiner-elements">Kanata・Karabiner-Elements の形式</a></li></ul></li>
+<li><a href="#export">エクスポート</a><ul><li><a href="#keymaptool-json">KeymapTool 用 JSON</a></li><li><a href="#section-2">のどかの形式</a></li><li><a href="#kanatakarabiner-elements">Kanata・Karabiner-Elements の形式</a></li><li><a href="#dvorakj">DvorakJ の形式</a></li></ul></li>
 <li><a href="#import">インポート</a><ul><li><a href="#import-layer">レイヤー 1 枚のファイルを読み込む</a></li><li><a href="#import-offset">読み込み先の先頭レイヤーを選ぶ</a></li><li><a href="#emacs">Emacs の設定例を読み込む</a></li></ul></li>
 <li><a href="#nodoka">のどかの設定を取り込む</a><ul><li><a href="#section-7">変換のしかた</a></li><li><a href="#section-8">変換できないもの</a></li><li><a href="#section-9">のどかと少し違う動きになるもの</a></li></ul></li>
+<li><a href="#dvorakj-import">DvorakJ の設定を取り込む</a><ul><li><a href="#dvorakj-2">変換のしかた（DvorakJ）</a></li><li><a href="#section-10">変換できないもの</a></li><li><a href="#dvorakj-3">DvorakJ と少し違う動きになるもの</a></li></ul></li>
 <li><a href="#kanata-karabiner">Kanata・Karabiner-Elements の設定を取り込む</a><ul><li><a href="#kanata">変換のしかた（Kanata）</a></li><li><a href="#karabiner-elements">変換のしかた（Karabiner-Elements）</a></li></ul></li>
 <li><a href="#reset">初期化</a></li>
-<li><a href="#section-11">取り込み前のバックアップから戻す</a></li>
-<li><a href="#section-12">ほかのキーリマップツールとの比較</a><ul><li><a href="#kanatakarabiner-elements-2">Kanata・Karabiner-Elements との比較</a></li><li><a href="#section-16">のどかとの比較</a></li></ul></li>
+<li><a href="#section-12">取り込み前のバックアップから戻す</a></li>
+<li><a href="#section-13">ほかのキーリマップツールとの比較</a><ul><li><a href="#kanatakarabiner-elements-2">Kanata・Karabiner-Elements との比較</a></li><li><a href="#section-17">のどかとの比較</a></li></ul></li>
 </ul></nav>
 
 <p>エディタの画面下の <strong>エクスポート／インポート...</strong> で、設定をファイル（<code>*.kasane.json</code>）に書き出したり、読み込んだりできます。バックアップ、別のキーボードや別のパソコンへの移行、設定の初期化に使います。</p>
@@ -114,6 +115,55 @@
 <li>Kanata: どこかのレイヤーで割り当てのあるキーだけを <code>defsrc</code> に並べ、<code>process-unmapped-keys yes</code> を付けます。複雑な動作は <code>defalias</code> にまとめます。</li>
 <li>Karabiner-Elements: complex_modifications のルールファイルを作ります。Mac の <code>~/.config/karabiner/assets/complex_modifications/</code> に置き、Karabiner-Elements の <strong>Complex Modifications</strong> → <strong>Add predefined rule</strong> から有効にします。今の Mac の設定（<code>karabiner.json</code>）は書き換えません。修飾キーの読み替え（Win → command か、Ctrl → command か）は、変換の画面で選びます。</li>
 <li>Kanata・Karabiner-Elements の形式では、ヘルパー動作（<code>HLP</code>）、マーク、アプリ別レイヤーの規則、IME 連動、NICOLA は書き出せません。Kanata の形式では、書き出せなかったものを、ファイルの先頭にコメントで残します。</li>
+</ul>
+<h3 id="dvorakj">DvorakJ の形式</h3>
+<p>形式で <strong>DvorakJ の配列ファイル一式</strong> を選ぶと、DvorakJ の配列ファイルと、<code>user\setting.ini</code> に書く値を作れます。変換の画面で、書き出せないものと近似したものを確かめてから、<strong>フォルダに保存...</strong> を押します。キーボードが英語配列なら、<strong>英語配列(US)のキーボードとして書く</strong> に印を付けます（kasane のレイアウトが英語配列なら、最初から付いています）。</p>
+<p>保存先に DvorakJ のフォルダ（<code>DvorakJ.ahk</code> か <code>DvorakJ.exe</code> と、<code>user\setting.ini</code> があるフォルダ）を選ぶと、配列ファイルを <code>data</code> の下の <code>kasane</code> という名前のフォルダなどに置き、<code>setting.ini</code> のうち関係する値だけを書き換えます。書き換える前に、<code>setting.ini</code> の控え（<code>setting.ini.日時.bak</code>）を同じフォルダに作ります。DvorakJ が動いていると、終わるときに <code>setting.ini</code> を書き戻すので、先に DvorakJ を終了してください。ほかのフォルダを選ぶと、配列ファイルを同じフォルダ構成で置き、<code>setting.ini</code> に書く値は <code>kasane-setting.ini</code> に書きます。</p>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
+<thead>
+<tr>
+<th>kasane</th>
+<th>DvorakJ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>レイヤー 0</td>
+<td>直接入力用配列。Shift を押したときの出力も書きます（Shift のキー置換は、ここに入ります）</td>
+</tr>
+<tr>
+<td>IME 連動のレイヤー</td>
+<td>日本語入力用配列（順に打鍵する配列）。OSL で呼ぶレイヤーは、前置キーのブロックになります。マクロは、打つキーの文字（ローマ字など）で書きます</td>
+</tr>
+<tr>
+<td>NICOLA</td>
+<td>日本語入力用配列（同時に打鍵する配列）。親指キーの単独打鍵と、同時打鍵の判定時間も書きます</td>
+</tr>
+<tr>
+<td>無変換・変換の LT・MO</td>
+<td>無変換・変換の設定</td>
+</tr>
+<tr>
+<td>F1〜F12 の割り当て</td>
+<td>ファンクションキーの設定</td>
+</tr>
+<tr>
+<td>Esc・Caps Lock・矢印など 26 キーの割り当て</td>
+<td><code>setting.ini</code> のキーの置き換え。IME をオン・オフするヘルパー動作は「日本語入力にする」「直接入力にする」になります</td>
+</tr>
+<tr>
+<td>Space の <code>MT(MOD_LSFT,KC_SPACE)</code></td>
+<td>SandS</td>
+</tr>
+<tr>
+<td>修飾キーつきのキー置換</td>
+<td>ショートカットキー。ウィンドウクラス 1 つで照合するアプリ別レイヤーのものは、そのクラスのブロックになります</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>文字キーのタップホールド、ほかのレイヤー、コンボ、タップダンス、ヘルパーのトリガー、修飾キーへの割り当て（Caps Lock → Ctrl など）は書き出せません。DvorakJ の出力は、押して離す 1 回の打鍵だからです。</li>
+<li>NICOLA の重なりの比率と連続シフトは書き出しません。DvorakJ の設定画面で合わせてください。</li>
 </ul>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="import"></a></p>
@@ -296,6 +346,80 @@
 <li>修飾キーを押しながらのヘルパー動作は、キーフックのトリガーです。アプリには届かず、トレイが動いている必要があります。</li>
 </ul>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
+<p><a id="dvorakj-import"></a></p>
+<h2 id="dvorakj-1">DvorakJ の設定を取り込む</h2>
+<p>DvorakJ の配列と設定を、kasane の設定に変換して取り込めます。DvorakJ のフォルダを選ぶと、<code>user\setting.ini</code> で選んでいる直接入力用配列、日本語入力用配列、無変換・変換、ファンクションキー、ショートカットキーと、キーの置き換え、SandS をまとめて読みます。配列ファイル（<code>.txt</code>）を 1 つだけ選んでも読めます。</p>
+<ol>
+<li><strong>インポート</strong> タブで、<strong>形式</strong> に <strong>DvorakJ の設定...</strong> を選んで <strong>開く</strong> を押します。</li>
+<li><strong>フォルダを選ぶ...</strong> で DvorakJ のフォルダを、または <strong>ファイルを選ぶ...</strong> で配列ファイルを指定します。</li>
+<li><strong>IME 連動にする</strong> と <strong>日本語入力用配列を置くレイヤー</strong>（既定はレイヤー 1）を選びます。IME 連動にすると、日本語入力のときだけ、日本語入力用配列のレイヤーが立ちます。</li>
+<li><strong>変換する</strong> を押します。結果は「変換できた」「近似した」「変換できない」に分かれて出ます。配列ファイルのものには <code>ファイル名:行</code> が付きます。</li>
+<li><strong>この内容で取り込む</strong> を押すと、インポート画面に戻ります。項目と行き先を選んで取り込みます。</li>
+</ol>
+<h3 id="dvorakj-2">変換のしかた（DvorakJ）</h3>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
+<thead>
+<tr>
+<th>DvorakJ</th>
+<th>kasane</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>直接入力用配列</td>
+<td>レイヤー 0。Shift を押したときの出力が違うキーは、Shift のキー置換</td>
+</tr>
+<tr>
+<td>日本語入力用配列（順に打鍵する配列）</td>
+<td>日本語入力用配列のレイヤー。かなは、ローマ字（かな入力の設定なら JIS かな）のキーを打つマクロ</td>
+</tr>
+<tr>
+<td>前置キー（<code>-25[</code>、<code>[d],[k][</code> など）</td>
+<td><code>OSL</code> と、前置キーのあとに読むレイヤー</td>
+</tr>
+<tr>
+<td>親指シフトの配列（文字キー以外のキー 2 つとの同時打鍵だけ）</td>
+<td>NICOLA</td>
+</tr>
+<tr>
+<td>文字キー以外のキーとの同時打鍵（<code>-muhenkan[</code> など）</td>
+<td>そのキーの <code>LT</code> と、押している間のレイヤー</td>
+</tr>
+<tr>
+<td>無変換・変換、ファンクションキー</td>
+<td>レイヤー 0 とレイヤー</td>
+</tr>
+<tr>
+<td>キーの置き換え（Esc〜Pause の 26 キー）</td>
+<td>レイヤー 0・日本語入力用配列のレイヤーのキー。「直接入力にする」「日本語入力にする」は、IME をオフ・オンにするヘルパー動作</td>
+</tr>
+<tr>
+<td>SandS</td>
+<td>Space の <code>MT(MOD_LSFT,KC_SPACE)</code></td>
+</tr>
+<tr>
+<td>ショートカットキー</td>
+<td>キー置換。ウィンドウクラスのブロックは、アプリ別レイヤーの規則と、そのレイヤーで働くキー置換</td>
+</tr>
+<tr>
+<td>同時打鍵の判定時間（<code>MaximalGT_JPN</code>）</td>
+<td>NICOLA の判定時間</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-10">変換できないもの</h3>
+<ul>
+<li>文字キー同士の同時打鍵、3 キー以上の同時打鍵、2 段以上の前置キー（新下駄配列、薙刀式など）。kasane にまだ仕組みがありません。</li>
+<li>マクロ（128 個、1 つ 64 手順まで）とレイヤー（16 枚まで）の上限を超える分。AZIK のように前置きの多い配列では、一部が変換できません。</li>
+<li>キーで打てない文字（Unicode で文字を直接送る配列の、ß やキリル文字など）、マウスのホイールの設定、テンキーの設定、DvorakJ 自身の操作（<code>{reload}</code> など）、2 打以上の組み合わせのショートカットキー。</li>
+</ul>
+<h3 id="dvorakj-3">DvorakJ と少し違う動きになるもの</h3>
+<ul>
+<li>文字キー以外のキーとの同時打鍵は、そのキーを押しながら打つ動作（<code>LT</code>）になります。文字キーを先に押した場合は、同時打鍵になりません。</li>
+<li>前置キーのあとに、前置キーのブロックに無いキーを押すと、そのキーの通常の出力になります。前置キー自身の出力は出ません。</li>
+<li>英語配列の Shift の出力で、単独の出力が Shift つきの文字（JIS の <code>'</code> など）のキーは、Shift を押したときの出力を別にできません。</li>
+</ul>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="kanata-karabiner"></a></p>
 <h2 id="kanatakarabiner-elements-1">Kanata・Karabiner-Elements の設定を取り込む</h2>
 <p>ほかのキーリマップソフトの設定を、kasane の設定に変換して取り込めます。</p>
@@ -445,7 +569,7 @@
 <p>アプリの条件（<code>frontmost_application_if</code>）は、Mac のアプリを Windows のアプリに読み替えられないため、変換されません。報告に出る bundle identifier を見て、<a href="11-helper-apprules.html#app-rules">アプリ別レイヤー</a> で作り直してください。<code>device_if</code>、<code>input_source_if</code>、マウスのボタン、<code>to_delayed_action</code>、<code>fn_function_keys</code> も変換されません。Karabiner-Elements では上にある manipulator が先に当たるので、同じレイヤーの同じキーに 2 つあるときは、先のものを使います。</p>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="reset"></a></p>
-<h2 id="section-10">初期化</h2>
+<h2 id="section-11">初期化</h2>
 <p>選んだ項目だけを、初期状態に戻します。選ばなかった項目は残ります。</p>
 <p><img src="../img/ja/impexp-clear.png" alt="初期化" /></p>
 <div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
@@ -474,13 +598,13 @@
 <li><strong>ヘルパー設定</strong> を消すと、キーボードごとの <code>helper.json</code> が消えます。<strong>接続中のすべてのキーボード</strong> を対象にしたときは、トレイの共通のヘルパー設定も消えます。</li>
 </ul>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
-<h2 id="section-11">取り込み前のバックアップから戻す</h2>
+<h2 id="section-12">取り込み前のバックアップから戻す</h2>
 <p>インポートや初期化の前に作られたバックアップは、設定フォルダの <code>backup</code> にあります。エクスポートしたファイルと同じ形式なので、<strong>インポート</strong> で読み込めば戻せます。</p>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
-<h2 id="section-12">ほかのキーリマップツールとの比較</h2>
+<h2 id="section-13">ほかのキーリマップツールとの比較</h2>
 <p>kasane と、ほかのキーリマップツールの、設定ファイルの書き方を比べます。読みやすさは読む人によっても変わるので、順位ではなく、考え方の違いとして見てください。kasane は、ここで取り上げるツールの設定を取り込めます（<a href="#nodoka">のどかの設定を取り込む</a>、<a href="#kanata-karabiner">Kanata・Karabiner-Elements の設定を取り込む</a>）。</p>
 <h3 id="kanatakarabiner-elements-2">Kanata・Karabiner-Elements との比較</h3>
-<h4 id="section-13">同じ設定を書いた場合</h4>
+<h4 id="section-14">同じ設定を書いた場合</h4>
 <p>例として「CapsLock をタップすると Esc、長押しすると Ctrl」を書きます。</p>
 <p><strong>Kanata</strong>（設定ファイル <code>.kbd</code>）</p>
 <pre><code class="language-lisp">(defsrc caps)
@@ -502,7 +626,7 @@
 }
 </code></pre>
 <p><code>SC_003A</code> は CapsLock のスキャンコードです。キーボード 1 台分の設定（<code>project.json</code>）では、同じ <code>&quot;MT(MOD_LCTL,KC_ESC)&quot;</code> が、レイヤー 0 の配列の、CapsLock の位置に入ります。</p>
-<h4 id="section-14">比較</h4>
+<h4 id="section-15">比較</h4>
 <div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
@@ -569,14 +693,14 @@
 </tr>
 </tbody>
 </table></div>
-<h4 id="section-15">まとめ</h4>
+<h4 id="section-16">まとめ</h4>
 <ul>
 <li><strong>Kanata</strong> は、手で読み書きするのにいちばん向いています。画面を持たず、設定ファイルで設定するツールなので、人が読むテキストとして作り込まれています。代わりに、略語と S式の括弧に慣れる必要があります。</li>
 <li><strong>Karabiner-Elements</strong> は、何でも省略せずに書くので、ルール 1 つずつは意味が明確です。ただし量が多く、全体（どのレイヤーで何が変わるか）がつかみにくい形式です。手で書かずに、ほかのツール（Goku、karabiner.ts など）で生成する利用者もいます。</li>
 <li><strong>kasane</strong> は画面で編集する前提で、設定ファイルは人が読むようには作られていません。キーを位置の番号やスキャンコードで書くので、ファイルだけでは、どのキーかがすぐにはわかりません。一方、キーの動作の書き方（<code>MT(...)</code>、<code>LT(...)</code> など）は簡潔で、QMK を知っていればすぐわかります。</li>
 </ul>
-<h3 id="section-16">のどかとの比較</h3>
-<h4 id="section-17">同じ設定を書いた場合</h4>
+<h3 id="section-17">のどかとの比較</h3>
+<h4 id="section-18">同じ設定を書いた場合</h4>
 <p>同じく「CapsLock をタップすると Esc、長押しすると Ctrl」です。</p>
 <p><strong>のどか</strong>（設定ファイル <code>.nodoka</code>。日本語キーボードの定義 <code>109.nodoka</code> を使う場合）</p>
 <pre><code class="language-text">include &quot;109.nodoka&quot;
@@ -584,7 +708,7 @@ keymap Global
 taphold 英数 = tap=Esc hold=LControl
 </code></pre>
 <p><code>109.nodoka</code> では、CapsLock の位置のキーの名前が <code>英数</code> です。kasane は、上の例を <code>MT(MOD_LCTL,KC_ESC)</code> として取り込みます（前の項の kasane の例と同じ）。</p>
-<h4 id="section-18">比較</h4>
+<h4 id="section-19">比較</h4>
 <div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
@@ -646,7 +770,7 @@ taphold 英数 = tap=Esc hold=LControl
 </tr>
 </tbody>
 </table></div>
-<h4 id="section-19">まとめ</h4>
+<h4 id="section-20">まとめ</h4>
 <ul>
 <li><strong>のどか</strong> は、手で書くテキストの設定で、キーの名前から割り当て、アプリごとの切り替え、条件による切り替えまで、1 つのファイルで細かく書けます。表現力が高い分、書き方を覚える必要があります。</li>
 <li><strong>kasane</strong> は、画面で編集します。のどかの「修飾キーの状態ごとの割り当て」は、kasane ではレイヤーとキー置換に分けて表します。そのため、取り込むときに、のどかと少し違う動きになるものがあります（<a href="#nodoka">のどかと少し違う動きになるもの</a>）。</li>

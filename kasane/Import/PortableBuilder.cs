@@ -47,6 +47,19 @@ public sealed class PortableBuilder
         return _layers.TryGetValue(layer, out var keys) && keys.TryGetValue(sc, out token!);
     }
 
+    /// <summary>置いたキーすべて（レイヤー、スキャンコード、トークン）。</summary>
+    public IEnumerable<(int Layer, ushort Sc, string Token)> AllKeys() =>
+        _layers.SelectMany(l => l.Value.Select(k => (l.Key, k.Key, k.Value)));
+
+    /// <summary>使っているレイヤーの番号（キーを置いていなくても、作ったものを含む）。</summary>
+    public IEnumerable<int> LayerNumbers => _layers.Keys;
+
+    /// <summary>キー置換の一覧（足した順）。</summary>
+    public IReadOnlyList<KeyOverrideDef> Overrides => _overrides;
+
+    /// <summary>ヘルパー設定（動作・規則を足す先）。</summary>
+    public HelperConfig HelperConfig => _helper;
+
     /// <summary>マクロのトークン（MACRO(n)）。上限を超えるか、手順が多すぎるなら null。</summary>
     public string? Macro(List<string> keys)
     {

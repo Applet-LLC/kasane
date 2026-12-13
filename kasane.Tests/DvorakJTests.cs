@@ -1,0 +1,529 @@
+using System.Text;
+using Kasane.Export.DvorakJ;
+using Kasane.Import;
+using Kasane.Keycodes;
+using Kasane.Import.DvorakJ;
+using Kasane.Model.Portable;
+
+namespace Kasane.Tests;
+
+// DvorakJ の同梱ファイルは GPL v2 なので、ここでは使わない。書式を確かめるための小さなファイルを、テストの中で作る。
+public class DvorakJTests
+{
+    private sealed class MemFiles : IDvorakJFiles
+    {
+        public readonly Dictionary<string, byte[]> Files = new(StringComparer.OrdinalIgnoreCase);
+        public MemFiles Add(string path, string text, Encoding? enc = null)
+        {
+            Files[path] = (enc ?? new UTF8Encoding(false)).GetBytes(text.Replace("\r\n", "\n").Replace("\n", "\r\n"));
+            return this;
+        }
+        public byte[]? Read(string path) => Files.TryGetValue(path, out var b) ? b : null;
+    }
+
+    private static ImportConversion File1(string text, DvorakJFileKind kind = DvorakJFileKind.Auto, string path = @"C:\x\layout.txt")
+    {
+        var files = new MemFiles().Add(path, text);
+        return DvorakJImporter.ImportFile(path, null, files, kind);
+    }
+
+    private static PortableKeyboard Kb(ImportConversion c) => c.File.Keyboards[0];
+    private static Dictionary<string, string> Layer(ImportConversion c, int layer) => Kb(c).Layers![layer].Keys;
+    private static List<string> Macro(ImportConversion c, string token)
+    {
+        int id = int.Parse(token["MACRO(".Length..^1]);
+        return Kb(c).Macros!.Single(m => m.Id == id).Keys;
+    }
+
+    // ---- 読み取り ----
+
+    [Fact]
+    public void Comments_AreRemovedAndMultiLineCommentsJoinLines()
+    {
+        var lines = DvorakJText.StripCommentsAndSplit("a/* x\ny */b\nc /* /* nested */ */d\n", out bool unclosed);
+        Assert.False(unclosed);
+        Assert.Equal("ab", lines[0].Text);
+        Assert.Equal(1, lines[0].Line);
+        Assert.Equal("c d", lines[1].Text);
+        Assert.Equal(3, lines[1].Line);
+    }
+
+    [Fact]
+    public void Grid_MapsRowsAndColumnsLikeDvorakJ()
+    {
+        Assert.Equal((ushort)0x7D, DvorakJKeys.Grid(1, 13, us: false));
+        Assert.Equal((ushort)0x2B, DvorakJKeys.Grid(1, 13, us: true));
+        Assert.Equal((ushort)0x2B, DvorakJKeys.Grid(3, 12, us: false));
+        Assert.Equal((ushort)0x29, DvorakJKeys.Grid(3, 12, us: true));
+        Assert.Equal((ushort)0x73, DvorakJKeys.Grid(4, 11, us: false));
+        Assert.Equal((ushort)0, DvorakJKeys.Grid(4, 12, us: false));
+    }
+
+    // ---- 英字配列 ----
+
+    private const string Colemakish = """
+        /* test */
+        [
+        1|2|3|4|5|6|7|8|9|0|-|^|\|
+        q|w|f|p|g|j|l|u|y|;|@|[|
+        a|r|s|t|d|h|n|e|i|o|:|]|
+        z|x|c|v|b|k|m|,|.|/|\|
+        ]
+        """;
+
+    [Fact]
+    public void English_BasePlaneBecomesLayer0_IdentityKeysAreLeftOut()
+    {
+        var c = File1(Colemakish, DvorakJFileKind.English);
+        Assert.False(c.HasError);
+        var l0 = Layer(c, 0);
+        Assert.Equal("KC_F", l0["SC_0012"]);   // e の位置 → f
+        Assert.Equal("KC_SCOLON", l0["SC_0019"]); // p の位置 → ;
+        Assert.Equal("KC_O", l0["SC_0027"]);   // ; の位置 → o
+        Assert.False(l0.ContainsKey("SC_0010")); // q はそのまま
+    }
+
+    [Fact]
+    public void English_ShiftJisFileIsDecoded()
+    {
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        var text = "直接入力用の配列\n" + Colemakish.Replace("/* test */", "/* テスト */");
+        var files = new MemFiles().Add(@"C:\x\sjis.txt", text, Encoding.GetEncoding(932));
+        var c = DvorakJImporter.ImportFile(@"C:\x\sjis.txt", null, files, DvorakJFileKind.English);
+        Assert.Equal("KC_F", Layer(c, 0)["SC_0012"]);
+    }
+
+    [Fact]
+    public void English_ShiftPlaneThatDiffersBecomesKeyOverride()
+    {
+        // JIS の Windows で、Shift+2 を @ にする（US 配列の刻印と同じ）。
+        var c = File1("""
+            [
+            1|2|
+            ]
+            -shift[
+            {!}|@|
+            ]
+            """, DvorakJFileKind.English);
+        var o = Assert.Single(Kb(c).KeyOverrides!);
+        Assert.Equal("MOD_LSFT", o.Mods);
+        Assert.Equal("KC_2", o.Key);
+        Assert.Equal("KC_LBRACKET", o.Replacement);
+    }
+
+    [Fact]
+    public void English_ShiftOnModdedBaseIsReportedNotConverted()
+    {
+        // = は JIS では Shift+- なので、単独の出力が修飾キーつきになり、Shift の出力を別にできない。
+        var c = File1("""
+            [
+            =|
+            ]
+            -shift[
+            +|
+            ]
+            """, DvorakJFileKind.English);
+        Assert.Equal("LSFT(KC_MINUS)", Layer(c, 0)["SC_0002"]);
+        Assert.Empty(Kb(c).KeyOverrides!);
+        Assert.Contains(c.Lines, l => l.Level == ConvLevel.Skipped && l.Text.Contains("Shift"));
+    }
+
+    // ---- 日本語入力用配列 ----
+
+    private const string Nicola = """
+        同時に打鍵する配列
+        [
+          |  |  |  |  |  |  |  |  |  |  |  |  |
+        。|か|た|こ|さ|ら|ち|く|つ|，|、|  |
+        う|し|て|け|せ|は|と|き|い|ん|  |  |
+        ．|ひ|す|ふ|へ|め|そ|ね|ほ|・|  |
+        ]
+        -muhenkan[
+          |  |  |  |  |  |  |  |  |  |  |  |  |
+        ぁ|え|り|ゃ|れ|ぱ|ぢ|ぐ|づ|ぴ|  |  |
+        を|あ|な|ゅ|も|ば|ど|ぎ|ぽ|  |  |  |
+        ぅ|ー|ろ|や|ぃ|ぷ|ぞ|ぺ|ぼ|  |  |
+        {無変換}|
+        ]
+        -henkan[
+          |  |  |  |  |  |  |  |  |  |  |  |  |
+          |が|だ|ご|ざ|よ|に|る|ま|ぇ|  |  |
+        ヴ|じ|で|げ|ぜ|み|お|の|ょ|っ|  |  |
+          |び|ず|ぶ|べ|ぬ|ゆ|む|わ|ぉ|  |
+        {変換}|
+        ]
+        """;
+
+    [Fact]
+    public void Japanese_ThumbShiftLayoutBecomesNicola()
+    {
+        var c = File1(Nicola, DvorakJFileKind.Japanese);
+        Assert.False(c.HasError);
+        var n = Kb(c).Nicola;
+        Assert.NotNull(n);
+        Assert.Equal("KC_MHEN", n!.ThumbLeft);
+        Assert.Equal("KC_HENK", n.ThumbRight);
+        Assert.Equal(1, n.Layer);
+        Assert.Equal("romaji", n.Output);
+        var a = n.Keys.Single(k => k.Key == "KC_A");
+        Assert.Equal("う", a.Single);
+        Assert.Equal("を", a.ThumbLeft);
+        Assert.Equal("ヴ", a.ThumbRight);
+        Assert.True(Kb(c).Helper!.NicolaImeLink);
+    }
+
+    private const string Tsuki = """
+        順に打鍵する配列
+        -option-input[
+            [d] | -20
+            [k] | -25
+        ]
+        [
+        １|２|３|４|５|６|７|８|９|０|  |
+        そ|こ|し|て|ょ|つ|ん|い|の|り|ち|
+        は|か|  |と|た|く|う|  |゛|き|れ|
+        す|け|に|な|さ|っ|る|、|。|゜|・|
+        ]
+        [d],[k][
+          |  |  |  |  |  |  |  |  |  |  |
+        ぁ|ひ|ほ|ふ|め|ぬ|え|み|や|ぇ|「|
+        ぃ|を|ら|あ|よ|ま|お|も|わ|ゆ|」|
+        ぅ|へ|せ|ゅ|ゃ|む|ろ|ね|ー|ぉ|  |
+        ]
+        """;
+
+    [Fact]
+    public void Japanese_SequentialPrefixKeysBecomeOslToOneLayer()
+    {
+        var c = File1(Tsuki, DvorakJFileKind.Japanese);
+        var l1 = Layer(c, 1);
+        Assert.Equal(new[] { "KC_S", "KC_O" }, Macro(c, l1["SC_0010"]));   // そ → so
+        Assert.Equal("OSL(2)", l1["SC_0020"]);
+        Assert.Equal("OSL(2)", l1["SC_0025"]);
+        var l2 = Layer(c, 2);
+        Assert.Equal(new[] { "KC_H", "KC_I" }, Macro(c, l2["SC_0011"]));   // ひ
+        Assert.Equal("KC_RBRACKET", l2["SC_001A"]);                        // 「 → [（JIS の [ は 0x1B のキー）
+        var ime = Kb(c).Helper!.ImeLayers!;
+        Assert.Equal(new[] { 1 }, ime.Layers);
+        // ゛ ゜ はローマ字入力では打てない
+        Assert.Contains(c.Lines, l => l.Level == ConvLevel.Skipped && l.Text.Contains("゛"));
+    }
+
+    [Fact]
+    public void Japanese_RomajiHandlesYoonAndSokuon()
+    {
+        var c = File1("""
+            順に打鍵する配列
+            [
+            きゃ|っか|ん|
+            ]
+            """, DvorakJFileKind.Japanese);
+        var l1 = Layer(c, 1);
+        Assert.Equal(new[] { "KC_K", "KC_Y", "KC_A" }, Macro(c, l1["SC_0002"]));
+        Assert.Equal(new[] { "KC_K", "KC_K", "KC_A" }, Macro(c, l1["SC_0003"]));
+        Assert.Equal(new[] { "KC_N", "KC_N" }, Macro(c, l1["SC_0004"]));
+    }
+
+    [Fact]
+    public void Japanese_TooManyMacrosAreReportedPerBlock()
+    {
+        var sb = new StringBuilder("順に打鍵する配列\n");
+        string kana = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ";
+        int n = 0;
+        foreach (var prefix in new[] { "-10", "-11", "-12", "-13", "-14", "-15", "-16", "-17", "-18", "-19", "-1A", "-1B" })
+        {
+            sb.Append(prefix).Append("[\n\n");
+            for (int col = 0; col < 12; col++, n++) sb.Append(kana[n % kana.Length]).Append(kana[n / kana.Length]).Append('|');
+            sb.Append("\n]\n");
+        }
+        var c = File1(sb.ToString(), DvorakJFileKind.Japanese);
+        Assert.True(Kb(c).Macros!.Count <= 128);
+        Assert.Contains(c.Lines, l => l.Level == ConvLevel.Skipped && l.Text.Contains("128"));
+    }
+
+    [Fact]
+    public void Japanese_SimultaneousWithCharacterKeyIsNotConverted()
+    {
+        var c = File1("""
+            順に打鍵する配列
+            -option-input[
+            {S}   | +shift
+            {左濁}| +21
+            ]
+            [
+            １|
+            ]
+            ({S}[
+            ！|
+            ]
+            ({左濁}[
+            |||||||||||||
+              |  |  |  |  |  |ざ|
+            ]
+            ({S}{左濁}[
+            |||||||||||||
+              |  |  |  |  |  |ざ|
+            ]
+            """, DvorakJFileKind.Japanese);
+        Assert.Contains(c.Lines, l => l.Level == ConvLevel.Skipped && l.Text.Contains("KC_F"));
+        Assert.Contains(c.Lines, l => l.Level == ConvLevel.Skipped && l.Text.Contains("2つ以上"));
+        Assert.False(Layer(c, 1).ContainsKey("SC_0016"));
+    }
+
+    // ---- 無変換・変換、ショートカットキー ----
+
+    [Fact]
+    public void MuhenkanFile_BecomesLayerTapWithHoldLayer()
+    {
+        var c = File1("""
+            -muhenkan[
+
+              |  |  |  |  |  |    |{↑}|    |  |
+              |  |  |  |  |  |{←}|{↓}|{→}|  |
+
+            ]
+            """, DvorakJFileKind.MuhenkanHenkan);
+        var l0 = Layer(c, 0);
+        Assert.StartsWith("LT(", l0["SC_007B"]);
+        int m = int.Parse(l0["SC_007B"][3..l0["SC_007B"].IndexOf(',')]);
+        var lm = Layer(c, m);
+        Assert.Equal("KC_UP", lm["SC_0017"]);
+        Assert.Equal("KC_LEFT", lm["SC_0024"]);
+    }
+
+    [Fact]
+    public void Shortcuts_BecomeKeyOverridesAndAppRules()
+    {
+        var c = File1("""
+            [
+                {Win}{Alt} d | {Left}
+                {Win}{Alt}{Ctrl}{Shift} ; | Test1
+                {Win}{Alt}{Ctrl}{Shift} r | {reload}
+            ]
+            [ MozillaUIWindowClass
+                {Win}{Alt} f  o            | FireFox{!}
+                {Win}{Alt} s | <ab 2>
+            ]
+            """, DvorakJFileKind.ShortcutKey);
+        var o = Kb(c).KeyOverrides!;
+        var left = o.Single(x => x.Key == "KC_D");
+        Assert.Equal("MOD_LALT|MOD_LGUI", left.Mods);
+        Assert.Equal("KC_LEFT", left.Replacement);
+        var test1 = o.Single(x => x.Key == "KC_SCOLON");
+        Assert.Equal(new[] { "LSFT(KC_T)", "KC_E", "KC_S", "KC_T", "KC_1" }, Macro(c, test1.Replacement));
+        var app = o.Single(x => x.Key == "KC_S");
+        Assert.Single(app.Layers!);
+        var rule = Assert.Single(Kb(c).Helper!.AppLayerRules);
+        Assert.Equal("MozillaUIWindowClass", rule.Match.Class);
+        Assert.Contains(c.Lines, l => l.Level == ConvLevel.Skipped && l.Text.Contains("{reload}"));
+        Assert.Contains(c.Lines, l => l.Level == ConvLevel.Skipped && l.Text.Contains("2打"));
+    }
+
+    // ---- フォルダ一式 ----
+
+    [Fact]
+    public void Folder_ReadsSettingIniAndReferencedFiles()
+    {
+        var files = new MemFiles()
+            .Add(@"C:\dvj\user\setting.ini", """
+                [FilePath]
+                UserEnglishLayout=.\data\lang\eng\c.txt
+                UserJapaneseLayout=.\data\lang\jpn\t.txt
+                [key]
+                is_SandS=1
+                is_US_keyboard=0
+                Is_kana_typing_mode=0
+                key_4_en_number=23
+                key_10_jp_number=5
+                [general]
+                MaximalGT_JPN=60
+                """)
+            .Add(@"C:\dvj\data\lang\eng\c.txt", Colemakish)
+            .Add(@"C:\dvj\data\lang\jpn\t.txt", Tsuki);
+        Assert.Equal(@"C:\dvj", DvorakJImporter.FindRoot(@"C:\dvj\data\lang\jpn\t.txt", files));
+        var c = DvorakJImporter.ImportFolder(@"C:\dvj", null, files);
+        Assert.False(c.HasError);
+        var l0 = Layer(c, 0);
+        Assert.Equal("KC_F", l0["SC_0012"]);
+        Assert.Equal("MT(MOD_LSFT,KC_SPACE)", l0["SC_0039"]);
+        Assert.Equal("KC_BSPACE", l0["SC_003A"]);           // Caps Lock → Back Space
+        Assert.StartsWith("HLP(", Layer(c, 1)["SC_007B"]);   // 日本語入力時の無変換 → 直接入力にする
+        Assert.Equal("OSL(2)", Layer(c, 1)["SC_0020"]);
+    }
+
+    // ---- エクスポートと往復 ----
+
+    /// <summary>書き出したファイルと setting.ini を、もう一度フォルダとして取り込む。</summary>
+    private static (DvorakJExport Export, ImportConversion Again) RoundTrip(ImportConversion c, bool us = false)
+    {
+        var e = DvorakJExporter.Export(Kb(c), new DvorakJExportOptions { Us = us, Name = "t" });
+        Assert.False(e.Conversion.HasError);
+        var files = new MemFiles();
+        foreach (var f in e.Files) files.Add(@"C:\rt\" + f.RelativePath, f.Text);
+        files.Add(@"C:\rt\user\setting.ini", DvorakJFolder.ApplyIni("", e.Ini));
+        var again = DvorakJImporter.ImportFolder(@"C:\rt", null, files);
+        Assert.False(again.HasError);
+        return (e, again);
+    }
+
+    /// <summary>レイヤーの割り当てを、比べられる形にする（マクロは中身、レイヤー番号は伏せる、レイヤー0 の素通しは除く）。</summary>
+    private static Dictionary<string, string> View(ImportConversion c, int layer)
+    {
+        var kb = Kb(c);
+        var r = new Dictionary<string, string>();
+        var l = kb.Layers!.SingleOrDefault(x => x.Index == layer);
+        if (l == null) return r;
+        foreach (var (k, v) in l.Keys)
+        {
+            string t = v;
+            if (t.StartsWith("MACRO(")) t = "M[" + string.Join(",", Macro(c, t)) + "]";
+            else if (t.StartsWith("OSL(")) t = "OSL";
+            else if (t.StartsWith("LT(")) t = "LT" + t[t.IndexOf(',')..];
+            else if (KeycodeTable.TryResolve(t, out var a)) t = KeycodeTable.ToToken(a);
+            if (layer == 0 && KeycodeTable.TryResolveBaseKey(k, out ushort sc) && t == KeycodeTable.KeyToken(sc)) continue;
+            r[k] = t;
+        }
+        return r;
+    }
+
+    private static int LayerOf(string token) => int.Parse(token[(token.IndexOf('(') + 1)..token.IndexOfAny(new[] { ',', ')' })]);
+
+    [Fact]
+    public void Export_EnglishWritesFullGridsAndShiftOverrides()
+    {
+        var c = File1("""
+            [
+            1|2|
+            ]
+            -shift[
+            {!}|@|
+            ]
+            """, DvorakJFileKind.English);
+        var (e, again) = RoundTrip(c);
+        var eng = e.Files.Single(f => f.RelativePath.StartsWith(DvorakJExporter.EnglishFolder)).Text;
+        Assert.StartsWith("同時に打鍵する配列\n", eng);
+        Assert.Contains("1|2|3|4|5|6|7|8|9|0|-|{^}|\\\n", eng);
+        Assert.Contains("{!}|@|{#}|", eng);   // Shift+2 は @（キー置換）。ほかは JIS の刻印のまま
+        var o = Assert.Single(Kb(again).KeyOverrides!);
+        Assert.Equal(("MOD_LSFT", "KC_2", "KC_LBRACKET"), (o.Mods, o.Key, o.Replacement));
+        Assert.Contains(e.Ini, v => v.Key == "UserEnglishLayout" && v.Value == @".\data\lang\eng\kasane\t.txt");
+    }
+
+    [Fact]
+    public void Export_FolderRoundTripKeepsLayersPrefixesAndSettings()
+    {
+        var files = new MemFiles()
+            .Add(@"C:\dvj\user\setting.ini", """
+                [FilePath]
+                UserEnglishLayout=.\data\lang\eng\c.txt
+                UserJapaneseLayout=.\data\lang\jpn\t.txt
+                [key]
+                is_SandS=1
+                key_4_en_number=23
+                key_10_jp_number=5
+                """)
+            .Add(@"C:\dvj\data\lang\eng\c.txt", Colemakish)
+            .Add(@"C:\dvj\data\lang\jpn\t.txt", Tsuki);
+        var c = DvorakJImporter.ImportFolder(@"C:\dvj", null, files);
+        var (e, again) = RoundTrip(c);
+
+        Assert.Equal(View(c, 0), View(again, 0));
+        // 日本語のレイヤーで透過だったキーは、レイヤー0 の出力を書き出すので、元のレイヤー1 にあったキーだけを比べる。
+        var v1 = View(c, 1);
+        Assert.Equal(v1, View(again, 1).Where(kv => v1.ContainsKey(kv.Key)).ToDictionary(kv => kv.Key, kv => kv.Value));
+        int p1 = LayerOf(Layer(c, 1)["SC_0020"]), p2 = LayerOf(Layer(again, 1)["SC_0020"]);
+        Assert.Equal(View(c, p1), View(again, p2));
+        Assert.Equal(p2, LayerOf(Layer(again, 1)["SC_0025"]));     // [d],[k] は同じレイヤーのまま
+        Assert.Contains("\n-20,-25[\n", e.Files.Single(f => f.RelativePath.StartsWith(DvorakJExporter.JapaneseFolder)).Text);
+        Assert.Contains(e.Ini, v => v.Key == "is_SandS" && v.Value == "1");
+        Assert.Contains(e.Ini, v => v.Key == "key_4_en_number" && v.Value == "23");
+        Assert.Contains(e.Ini, v => v.Key == "key_10_jp_number" && v.Value == "5");
+        Assert.Equal(new[] { 1 }, Kb(again).Helper!.ImeLayers!.Layers);
+    }
+
+    [Fact]
+    public void Export_NicolaRoundTrip()
+    {
+        var c = File1(Nicola, DvorakJFileKind.Japanese);
+        var (e, again) = RoundTrip(c);
+        var a = Kb(c).Nicola!;
+        var b = Kb(again).Nicola!;
+        Assert.Equal((a.ThumbLeft, a.ThumbRight, a.ThumbLeftTap, a.ThumbRightTap), (b.ThumbLeft, b.ThumbRight, b.ThumbLeftTap, b.ThumbRightTap));
+        string Keys(Kasane.Model.NicolaDef n) => string.Join(";", n.Keys.OrderBy(k => k.Key).Select(k => $"{k.Key}={k.Single}/{k.ThumbLeft}/{k.ThumbRight}"));
+        Assert.Equal(Keys(a), Keys(b));
+        Assert.Contains(e.Ini, v => v.Key == "Is_kana_typing_mode" && v.Value == "0");
+        var jp = e.Files.Single(f => f.RelativePath.StartsWith(DvorakJExporter.JapaneseFolder)).Text;
+        Assert.Contains("\n-muhenkan[\n", jp);
+        Assert.Contains("\n{無変換}\n]", jp);
+    }
+
+    [Fact]
+    public void Export_MuhenkanLayerAndShortcutsRoundTrip()
+    {
+        var m = File1("""
+            -muhenkan[
+
+              |  |  |  |  |  |    |{↑}|    |  |
+              |  |  |  |  |  |{←}|{↓}|{→}|  |
+
+            ]
+            """, DvorakJFileKind.MuhenkanHenkan);
+        var (e, again) = RoundTrip(m);
+        Assert.Contains(e.Ini, v => v.Key == "is_Muhenkan_Henkan" && v.Value == "1");
+        string lt = Layer(again, 0)["SC_007B"];
+        Assert.Equal("KC_UP", Layer(again, LayerOf(lt))["SC_0017"]);
+        Assert.Equal("KC_LEFT", Layer(again, LayerOf(lt))["SC_0024"]);
+
+        var s = File1("""
+            [
+                {Win}{Alt} d | {Left}
+                {Ctrl} h | {BS}
+            ]
+            [ MozillaUIWindowClass
+                {Win}{Alt} s | ab
+            ]
+            """, DvorakJFileKind.ShortcutKey);
+        var (e2, again2) = RoundTrip(s);
+        var text = e2.Files.Single(f => f.RelativePath.StartsWith(DvorakJExporter.ShortcutFolder)).Text;
+        Assert.Contains("{Win}{Alt} d | {Left}", text);
+        Assert.Contains("{Ctrl} h | {BS}", text);
+        Assert.Contains("[ MozillaUIWindowClass\n    {Win}{Alt} s | ab\n]", text);
+        string O(ImportConversion x) => string.Join(";", Kb(x).KeyOverrides!.Select(o => $"{o.Mods}+{o.Key}>{(o.Replacement.StartsWith("MACRO(") ? string.Join(",", Macro(x, o.Replacement)) : o.Replacement)}@{o.Layers?.Count ?? 0}").OrderBy(z => z));
+        Assert.Equal(O(s), O(again2));
+        Assert.Equal("MozillaUIWindowClass", Assert.Single(Kb(again2).Helper!.AppLayerRules).Match.Class);
+    }
+
+    [Fact]
+    public void Export_ReportsWhatCannotBeWritten()
+    {
+        var kb = new PortableKeyboard
+        {
+            Layers = new List<PortableLayer>
+            {
+                new() { Index = 0, Keys = new() { ["SC_001E"] = "MT(MOD_LCTL,KC_A)", ["SC_003A"] = "KC_LCTRL" } },
+                new() { Index = 3, Keys = new() { ["SC_0010"] = "KC_1" } },
+            },
+            Combos = new List<PortableCombo> { new() { Id = 0, Key1 = "KC_J", Key2 = "KC_K", Output = "KC_ESC" } },
+        };
+        var e = DvorakJExporter.Export(kb, new DvorakJExportOptions());
+        Assert.Contains(e.Conversion.Lines, l => l.Level == ConvLevel.Skipped && l.Text.Contains("MT(MOD_LCTL,KC_A)"));
+        Assert.Contains(e.Conversion.Lines, l => l.Level == ConvLevel.Skipped && l.Text.Contains("KC_LCTRL"));
+        Assert.Contains(e.Conversion.Lines, l => l.Level == ConvLevel.Skipped && l.Text.Contains("レイヤー3") || l.Text.Contains("Layer 3"));
+        Assert.Contains(e.Conversion.Lines, l => l.Level == ConvLevel.Skipped && (l.Text.Contains("コンボ") || l.Text.Contains("Combos")));
+        Assert.Contains(e.Ini, v => v.Key == "nJapaneseLayoutMode" && v.Value == "1");
+    }
+
+    [Fact]
+    public void ApplyIni_ReplacesExistingKeysAndKeepsTheRest()
+    {
+        string ini = "[FilePath]\r\nUserEnglishLayout=.\\old.txt\r\nhistory=x\r\n\r\n[key]\r\nis_SandS=0\r\nother=1\r\n";
+        string r = DvorakJFolder.ApplyIni(ini, new[]
+        {
+            new DvorakJIniValue("FilePath", "UserEnglishLayout", @".\new.txt"),
+            new DvorakJIniValue("FilePath", "UserJapaneseLayout", @".\jp.txt"),
+            new DvorakJIniValue("key", "is_SandS", "1"),
+            new DvorakJIniValue("general", "MaximalGT_JPN", "60"),
+        });
+        Assert.Equal("[FilePath]\r\nUserEnglishLayout=.\\new.txt\r\nhistory=x\r\nUserJapaneseLayout=.\\jp.txt\r\n\r\n[key]\r\nis_SandS=1\r\nother=1\r\n[general]\r\nMaximalGT_JPN=60\r\n", r);
+    }
+}

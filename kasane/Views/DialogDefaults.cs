@@ -41,4 +41,6 @@ internal static class DialogDefaults
     public static readonly Guid Karabiner = new("0b3f6a1e-5a3c-4d36-9a52-6f6c1d0b7a08");
     public static readonly Guid ExternalExport = new("0b3f6a1e-5a3c-4d36-9a52-6f6c1d0b7a09");
     public static readonly Guid NodokaExport = new("0b3f6a1e-5a3c-4d36-9a52-6f6c1d0b7a0a");
+    public static readonly Guid DvorakJ = new("0b3f6a1e-5a3c-4d36-9a52-6f6c1d0b7a0b");
+    public static readonly Guid DvorakJExport = new("0b3f6a1e-5a3c-4d36-9a52-6f6c1d0b7a0c");
 }

@@ -3,6 +3,7 @@ using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using Kasane.Export.DvorakJ;
 using Kasane.Export.Kanata;
 using Kasane.Export.Karabiner;
 using Kasane.Export.Nodoka;
@@ -15,7 +16,7 @@ using Microsoft.Win32;
 namespace Kasane.Views;
 
 /// <summary>
-/// このキーボードの設定を、Kanata（.kbd）・Karabiner-Elements（complex_modifications のルールファイル）・のどか（.nodoka）に書き出す。
+/// このキーボードの設定を、Kanata（.kbd）・Karabiner-Elements（complex_modifications のルールファイル）・のどか（.nodoka）・DvorakJ（配列ファイル一式）に書き出す。
 /// 開くとすぐに変換して、書き出せないもの・近似したものの報告と、書き出す内容を見せる。「保存...」で、ファイルに書く。
 /// </summary>
 public sealed class ExternalExportWindow : Window
@@ -36,7 +37,10 @@ public sealed class ExternalExportWindow : Window
         HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
     };
     private readonly Button _save = new() { Name = "ExternalExportSaveButton", Content = Loc.T("保存...", "Save..."), MinWidth = 110, Padding = new Thickness(8, 2, 8, 2), IsDefault = true, Margin = new Thickness(0, 8, 8, 0) };
+    private readonly CheckBox _dvjUs = new() { Name = "DvorakJExportUsCheck", Margin = new Thickness(0, 8, 0, 0),
+        Content = Loc.T("英語配列(US)のキーボードとして書く", "Write for a US (English) keyboard") };
     private ExportConversion? _conversion;
+    private DvorakJExport? _dvorakj;
 
     /// <summary>保存したファイル（保存しなかったら null）。</summary>
     public string? SavedPath { get; private set; }
@@ -66,6 +70,9 @@ public sealed class ExternalExportWindow : Window
             Text = format == ExternalFormat.Kanata
                 ? Loc.T("Kanata の設定ファイル(.kbd)を作ります。どこかのレイヤーで割り当てのあるキーだけを defsrc に並べます。",
                         "Creates a Kanata settings file (.kbd). Only keys assigned on some layer are listed in defsrc.")
+                : format == ExternalFormat.DvorakJ
+                ? Loc.T("DvorakJ の配列ファイル一式を作ります。保存先に DvorakJ のフォルダを選ぶと、配列ファイルを data の下に置き、user\\setting.ini のうち関係する値だけを書き換えます(書き換える前に控えを作ります)。ほかのフォルダを選ぶと、配列ファイルと、setting.ini に書く値の一覧(kasane-setting.ini)を置きます。",
+                        "Creates a set of DvorakJ layout files. If you save to the DvorakJ folder, the layout files go under data and only the related values in user\\setting.ini are changed (a backup is made first). If you choose another folder, the layout files and a list of values for setting.ini (kasane-setting.ini) are saved there.")
                 : format == ExternalFormat.Nodoka
                 ? Loc.T("のどか(nodoka4)の設定ファイル(.nodoka)を作ります。使うキーの定義も一緒に書くので、このファイルだけで読めます。レイヤーは、呼び方に合わせて M0〜M9・L0〜LF・keymap・window に書き分けます。",
                         "Creates a Nodoka (nodoka4) settings file (.nodoka). The definitions of the keys it uses are included, so the file can be read on its own. Layers are written as M0 to M9, L0 to LF, keymap or window, depending on how they are called.")
@@ -79,6 +86,15 @@ public sealed class ExternalExportWindow : Window
             top.Children.Add(_cmdCtrl);
             _cmdWin.Checked += (_, _) => Run();
             _cmdCtrl.Checked += (_, _) => Run();
+        }
+
+        if (format == ExternalFormat.DvorakJ)
+        {
+            _dvjUs.IsChecked = kb.LayoutName?.StartsWith("us", StringComparison.OrdinalIgnoreCase) == true;
+            _dvjUs.Checked += (_, _) => Run();
+            _dvjUs.Unchecked += (_, _) => Run();
+            top.Children.Add(_dvjUs);
+            _save.Content = Loc.T("フォルダに保存...", "Save to folder...");
         }
 
         var buttons = new WrapPanel();
@@ -110,7 +126,12 @@ public sealed class ExternalExportWindow : Window
 
     private void Run()
     {
-        _conversion = _format switch
+        if (_format == ExternalFormat.DvorakJ)
+        {
+            _dvorakj = DvorakJExporter.Export(_kb, new DvorakJExportOptions { Us = _dvjUs.IsChecked == true, Name = DvorakJExporter.SafeName(_label) });
+            _conversion = _dvorakj.Conversion;
+        }
+        else _conversion = _format switch
         {
             ExternalFormat.Kanata => KanataExporter.Export(_kb, _label),
             ExternalFormat.Nodoka => NodokaExporter.Export(_kb, _label),
@@ -126,6 +147,7 @@ public sealed class ExternalExportWindow : Window
     private void Save()
     {
         if (_conversion == null) return;
+        if (_format == ExternalFormat.DvorakJ) { SaveDvorakJ(); return; }
         var dlg = new SaveFileDialog
         {
             Title = Loc.T("書き出し先", "Export To"),
@@ -157,5 +179,47 @@ public sealed class ExternalExportWindow : Window
             _summary.Text = Loc.T($"保存できませんでした: {ex.Message}", $"Could not save: {ex.Message}");
             A11y.Announce(_summary, _summary.Text);
         }
+    }
+
+    private void SaveDvorakJ()
+    {
+        if (_dvorakj == null) return;
+        var dlg = new OpenFolderDialog
+        {
+            Title = Loc.T("保存先のフォルダ(DvorakJ のフォルダか、ほかのフォルダ)", "Folder to save to (the DvorakJ folder or another folder)"),
+            InitialDirectory = DialogDefaults.DataFolder,
+            ClientGuid = DialogDefaults.DvorakJExport,
+        };
+        if (dlg.ShowDialog(this) != true) return;
+        string root = dlg.FolderName;
+        bool dvorakj = DvorakJFolder.IsDvorakJFolder(root);
+        var files = _dvorakj.Files.Select(f => "  " + f.RelativePath).ToList();
+        string message = dvorakj
+            ? Loc.T($"DvorakJ のフォルダに保存します。DvorakJ を終了してから続けてください(動いていると、終わるときに setting.ini を書き戻します)。\n\n置くファイル:\n{string.Join("\n", files)}\n\nuser\\setting.ini の {_dvorakj.Ini.Count} 個の値を書き換えます(先に控えを作ります):\n{IniList()}",
+                    $"Saving to the DvorakJ folder. Quit DvorakJ before continuing (if it is running, it writes setting.ini back when it exits).\n\nFiles:\n{string.Join("\n", files)}\n\n{_dvorakj.Ini.Count} values in user\\setting.ini will be changed (a backup is made first):\n{IniList()}")
+            : Loc.T($"DvorakJ のフォルダではないため、ファイルを置くだけにします。setting.ini に書く値は {DvorakJFolder.ValuesFileName} に書きます。\n\n置くファイル:\n{string.Join("\n", files)}",
+                    $"This is not a DvorakJ folder, so the files are only saved. The values for setting.ini go to {DvorakJFolder.ValuesFileName}.\n\nFiles:\n{string.Join("\n", files)}");
+        if (MessageBox.Show(this, message, Title, MessageBoxButton.OKCancel, MessageBoxImage.Information) != MessageBoxResult.OK) return;
+        try
+        {
+            DvorakJFolder.Save(_dvorakj, root, out string? backup);
+            if (backup != null) _conversion?.Lines.Add(new ConvLine(ConvLevel.Info, null, Loc.T($"setting.ini の控え: {backup}", $"Backup of setting.ini: {backup}")));
+            SavedPath = root;
+            DialogResult = true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            _summary.Text = Loc.T($"保存できませんでした: {ex.Message}", $"Could not save: {ex.Message}");
+            A11y.Announce(_summary, _summary.Text);
+        }
+    }
+
+    // 書き換える値の一覧（キーの置き換えは数が多いので、そのまま（1）でないものだけを出す）。
+    private string IniList()
+    {
+        var shown = _dvorakj!.Ini.Where(v => !(v.Key.StartsWith("key_", StringComparison.Ordinal) && v.Value == "1")).Select(v => $"  [{v.Section}] {v.Key}={v.Value}").ToList();
+        int hidden = _dvorakj.Ini.Count - shown.Count;
+        if (hidden > 0) shown.Add(Loc.T($"  ほかに、キーの置き換え {hidden} 個を「そのまま」にします", $"  Also sets {hidden} key replacements to \"as is\""));
+        return string.Join("\n", shown);
     }
 }

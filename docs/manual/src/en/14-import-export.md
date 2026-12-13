@@ -65,6 +65,26 @@ When the scope is **This keyboard**, you can also choose **Kanata settings (*.kb
 - Karabiner-Elements: a complex_modifications rule file is created. Put it in `~/.config/karabiner/assets/complex_modifications/` on the Mac, and enable it from **Complex Modifications** → **Add predefined rule** in Karabiner-Elements. The Mac's current settings (`karabiner.json`) are not changed. Choose how to map the modifier keys (Win → command, or Ctrl → command) in the conversion window.
 - In the Kanata and Karabiner-Elements formats, helper actions (`HLP`), marks, per-app layer rules, the IME link, and NICOLA cannot be exported. In the Kanata format, the items that could not be exported are left as comments at the top of the file.
 
+### DvorakJ format
+
+Choose **DvorakJ layout files** as the format to create DvorakJ layout files and the values to write to `user\setting.ini`. Check what cannot be exported and what is approximated on the conversion screen, then press **Save to folder...**. For an English (US) keyboard, check **Write for a US (English) keyboard** (it is already checked when the kasane layout is a US one).
+
+If you save to the DvorakJ folder (the one with `DvorakJ.ahk` or `DvorakJ.exe` and `user\setting.ini`), the layout files go to folders named `kasane` under `data`, and only the related values in `setting.ini` are changed. Before changing it, a backup (`setting.ini.<date and time>.bak`) is made in the same folder. Quit DvorakJ first, because it writes `setting.ini` back when it exits. If you choose another folder, the layout files are saved with the same folder structure, and the values for `setting.ini` go to `kasane-setting.ini`.
+
+| kasane | DvorakJ |
+|---|---|
+| Layer 0 | Direct input layout, including the outputs with Shift (Shift key overrides go here) |
+| The layer linked to the IME | Japanese input layout (keys typed in order). Layers called by OSL become prefix key blocks. Macros are written as the characters of the keys they type (such as romaji) |
+| NICOLA | Japanese input layout (keys typed together), with the thumb keys' own outputs and the simultaneous press time |
+| LT or MO on Muhenkan / Henkan | Muhenkan/Henkan settings |
+| Assignments of F1 to F12 | Function key settings |
+| Assignments of the 26 keys such as Esc, Caps Lock and the arrows | Key replacements in `setting.ini`. Helper actions that turn the IME on or off become "Japanese input" and "direct input" |
+| `MT(MOD_LSFT,KC_SPACE)` on Space | SandS |
+| Key overrides with modifiers | Shortcut keys. Those on a per-app layer matched by a single window class go to the block for that class |
+
+- Tap-hold on character keys, other layers, combos, tap dances, helper triggers and assignments to modifier keys (such as Caps Lock → Ctrl) cannot be exported, because a DvorakJ output is a single press and release.
+- The NICOLA overlap ratio and continuous shift are not exported. Set them in DvorakJ's settings.
+
 <a id="import"></a>
 ## Import
 
@@ -189,6 +209,44 @@ The following are not converted and are reported with `file name:line`. Only tha
 - `mod M0 = X` without a "!" keeps the key's own action in nodoka, but in kasane it works as a layer key.
 - `&Prefix` is `OSL` (just the next one key).
 - A helper action while holding modifiers is a keyboard hook trigger. It does not reach the app, and the tray must be running.
+
+<a id="dvorakj-import"></a>
+## Importing DvorakJ settings
+
+You can convert DvorakJ layouts and settings into kasane settings. If you choose the DvorakJ folder, the direct input layout, Japanese input layout, Muhenkan/Henkan, function keys and shortcut keys selected in `user\setting.ini`, the key replacements and SandS are read together. You can also choose a single layout file (`.txt`).
+
+1. On the **Import** tab, choose **DvorakJ settings...** as the **Format** and press **Open**.
+2. Choose the DvorakJ folder with **Folder...**, or a layout file with **File...**.
+3. Choose **Link to the IME** and the **Layer for the Japanese input layout** (layer 1 by default). With the IME link, the layer of the Japanese input layout is on only during Japanese input.
+4. Press **Convert**. The results are split into converted, approximated and not converted. Items from layout files show `file name:line`.
+5. Press **Import this** to return to the import screen, then choose the items and where to import them.
+
+### How DvorakJ settings are converted
+
+| DvorakJ | kasane |
+|---|---|
+| Direct input layout | Layer 0. Keys with a different output with Shift get Shift key overrides |
+| Japanese input layout (keys typed in order) | The layer for the Japanese input layout. Kana become macros that type romaji (or JIS kana, if kana typing is set) |
+| Prefix keys (`-25[`, `[d],[k][` and so on) | `OSL` and the layer read after the prefix key |
+| Thumb-shift layouts (only simultaneous presses with two non-character keys) | NICOLA |
+| Simultaneous presses with a non-character key (`-muhenkan[` and so on) | `LT` on that key and a layer while it is held |
+| Muhenkan/Henkan, function keys | Layer 0 and layers |
+| Key replacements (the 26 keys from Esc to Pause) | Keys on layer 0 and on the Japanese input layer. "Direct input" and "Japanese input" become helper actions that turn the IME off and on |
+| SandS | `MT(MOD_LSFT,KC_SPACE)` on Space |
+| Shortcut keys | Key overrides. Window class blocks become per-app layer rules and key overrides on that layer |
+| Simultaneous press time (`MaximalGT_JPN`) | The NICOLA simultaneous press time |
+
+### What cannot be converted
+
+- Simultaneous presses of character keys, of three or more keys, and prefixes of two or more steps (such as Shin-Geta and Naginata). kasane does not have a mechanism for them yet.
+- What exceeds the limits on macros (128, with up to 64 steps each) and layers (16). Layouts with many prefixes, such as AZIK, are partly not converted.
+- Characters no key can type (such as ß or Cyrillic in layouts that send characters directly as Unicode), mouse wheel settings, numeric keypad settings, DvorakJ's own commands (such as `{reload}`) and shortcut keys of two or more strokes.
+
+### What behaves a little differently from DvorakJ
+
+- Simultaneous presses with a non-character key become typing while holding that key (`LT`). Pressing the character key first does not count as simultaneous.
+- After a prefix key, a key not in the prefix block gives its normal output. The prefix key's own output is not typed.
+- In English layouts, a key whose output without Shift is a shifted character (such as `'` on JIS) cannot have a separate output with Shift.
 
 <a id="kanata-karabiner"></a>
 ## Importing Kanata and Karabiner-Elements settings

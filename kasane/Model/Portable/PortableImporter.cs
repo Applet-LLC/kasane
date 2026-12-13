@@ -644,6 +644,17 @@ public static class HelperMerge
             result.AppLayerRules.Add(PortableExporter.CloneHelper(new HelperConfig { AppLayerRules = { rule } }).AppLayerRules[0]);
             addedRules++;
         }
+        // IME 連動は1つしか持てないので、今の設定に無いときだけ取り込む（あれば今の設定を残す）。
+        if (incoming.ImeLayers != null && result.ImeLayers == null)
+        {
+            result.ImeLayers = PortableExporter.CloneHelper(new HelperConfig { ImeLayers = incoming.ImeLayers }).ImeLayers;
+            r.Info(Loc.T("IME 連動の設定を読み込みました", "Imported the IME link settings"));
+        }
+        if (incoming.NicolaImeLink != null && result.NicolaImeLink == null)
+        {
+            result.NicolaImeLink = incoming.NicolaImeLink;
+            r.Info(Loc.T("NICOLA の IME 連動の設定を読み込みました", "Imported the NICOLA IME link setting"));
+        }
         if (incoming.TextTyping is { IsEmpty: false } && (result.TextTyping?.IsEmpty ?? true))
         {
             result.TextTyping = PortableExporter.CloneHelper(new HelperConfig { TextTyping = incoming.TextTyping }).TextTyping;

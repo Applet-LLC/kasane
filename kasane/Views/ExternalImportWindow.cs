@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using Kasane.Import;
+using Kasane.Import.DvorakJ;
 using Kasane.Import.Kanata;
 using Kasane.Import.Karabiner;
 using Kasane.Model;
@@ -11,10 +12,10 @@ using Microsoft.Win32;
 namespace Kasane.Views;
 
 /// <summary>ほかのキーリマップソフトの設定ファイルの形式。</summary>
-public enum ExternalFormat { Kanata, Karabiner, Nodoka }
+public enum ExternalFormat { Kanata, Karabiner, Nodoka, DvorakJ }
 
 /// <summary>
-/// Kanata（.kbd）・Karabiner-Elements（karabiner.json、complex_modifications のルールファイル）の設定を読み込んで、kasane の設定に変換する。
+/// Kanata（.kbd）・Karabiner-Elements（karabiner.json、complex_modifications のルールファイル）・DvorakJ（フォルダ一式か配列ファイル）の設定を読み込んで、kasane の設定に変換する。
 /// のどかの取り込み（<see cref="NodokaImportWindow"/>）と同じく、ここでは変換して結果を見せるだけで、何も書き換えない。
 /// 「この内容で取り込む」を押すと、変換結果を交換ファイルの形（<see cref="Result"/>）で返し、インポートの画面が、項目や行き先を選んで取り込む。
 /// </summary>
@@ -33,6 +34,9 @@ public sealed class ExternalImportWindow : Window
         Content = Loc.T("command → Win、control → Ctrl(キーの名前のとおり)", "command → Win, control → Ctrl (as the keys are named)") };
     private readonly RadioButton _cmdCtrl = new() { Name = "KarabinerCommandToCtrl", GroupName = "MacMods", Margin = new Thickness(0, 2, 0, 2),
         Content = Loc.T("command → Ctrl、control → Win(入れ替え。Cmd+C を Ctrl+C にする)", "command → Ctrl, control → Win (swapped; Cmd+C becomes Ctrl+C)") };
+    private readonly CheckBox _dvjImeLink = new() { Name = "DvorakJImeLinkCheck", IsChecked = true, Margin = new Thickness(0, 8, 0, 2),
+        Content = Loc.T("IME 連動にする(日本語入力のときだけ、日本語入力用配列を使う)", "Link to the IME (use the Japanese input layout only during Japanese input)") };
+    private readonly ComboBox _dvjLayer = new() { Name = "DvorakJLayerCombo", Width = 80, HorizontalAlignment = HorizontalAlignment.Left };
     private readonly Button _convert = new() { Name = "ExternalConvertButton", Content = Loc.T("変換する", "Convert"), MinWidth = 100, Padding = new Thickness(8, 2, 8, 2), IsDefault = true, Margin = new Thickness(0, 8, 8, 0) };
     private readonly Button _accept = new() { Name = "ExternalAcceptButton", Content = Loc.T("この内容で取り込む", "Import this"), MinWidth = 150, Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(0, 8, 8, 0), IsEnabled = false };
     private readonly TextBlock _summary = new() { Name = "ExternalSummary", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 4) };
@@ -45,7 +49,13 @@ public sealed class ExternalImportWindow : Window
     /// <summary>何の設定を変換したか（インポート画面に出す名前）。</summary>
     public string SourceLabel { get; private set; } = "";
 
-    public static string FormatName(ExternalFormat f) => f switch { ExternalFormat.Kanata => "Kanata", ExternalFormat.Nodoka => Loc.T("のどか", "Nodoka"), _ => "Karabiner-Elements" };
+    public static string FormatName(ExternalFormat f) => f switch
+    {
+        ExternalFormat.Kanata => "Kanata",
+        ExternalFormat.Nodoka => Loc.T("のどか", "Nodoka"),
+        ExternalFormat.DvorakJ => "DvorakJ",
+        _ => "Karabiner-Elements",
+    };
 
     public ExternalImportWindow(ExternalFormat format)
     {
@@ -64,6 +74,8 @@ public sealed class ExternalImportWindow : Window
         {
             Text = format == ExternalFormat.Kanata
                 ? Loc.T("設定ファイル(.kbd)", "Settings file (.kbd)")
+                : format == ExternalFormat.DvorakJ
+                ? Loc.T("DvorakJ のフォルダ、または配列ファイル(.txt)", "DvorakJ folder, or a layout file (.txt)")
                 : Loc.T("設定ファイル(karabiner.json、または complex_modifications のルールファイル)", "Settings file (karabiner.json, or a complex_modifications rule file)"),
         };
         A11y.BindLabel(pathLabel, _path);
@@ -73,7 +85,33 @@ public sealed class ExternalImportWindow : Window
         var pick = new Button { Name = "ExternalPickButton", Content = Loc.T("ファイルを選ぶ...", "Browse..."), MinWidth = 120, Margin = new Thickness(8, 4, 0, 0) };
         pick.Click += (_, _) => PickFile();
         pathRow.Children.Add(pick);
+        if (format == ExternalFormat.DvorakJ)
+        {
+            pick.Content = Loc.T("ファイルを選ぶ...", "File...");
+            var folder = new Button { Name = "DvorakJPickFolderButton", Content = Loc.T("フォルダを選ぶ...", "Folder..."), MinWidth = 120, Margin = new Thickness(8, 4, 0, 0) };
+            folder.Click += (_, _) => PickFolder();
+            pathRow.Children.Insert(1, folder);
+        }
         top.Children.Add(pathRow);
+
+        if (format == ExternalFormat.DvorakJ)
+        {
+            top.Children.Add(new TextBlock
+            {
+                TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0),
+                Text = Loc.T("フォルダを選ぶと、user\\setting.ini で選んでいる配列・無変換と変換・ショートカットキーなどをまとめて読みます。",
+                             "Choosing the folder reads the layouts, Muhenkan/Henkan, shortcut keys and other settings selected in user\\setting.ini together."),
+            });
+            top.Children.Add(_dvjImeLink);
+            var layerRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 0, 0) };
+            var layerLabel = new TextBlock { Text = Loc.T("日本語入力用配列を置くレイヤー", "Layer for the Japanese input layout"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
+            A11y.BindLabel(layerLabel, _dvjLayer);
+            layerRow.Children.Add(layerLabel);
+            layerRow.Children.Add(_dvjLayer);
+            for (int i = 1; i < Kasane.Interop.KbdLayerClient.MaxLayers; i++) _dvjLayer.Items.Add(i);
+            _dvjLayer.SelectedIndex = 0;
+            top.Children.Add(layerRow);
+        }
 
         if (format == ExternalFormat.Karabiner)
         {
@@ -118,15 +156,29 @@ public sealed class ExternalImportWindow : Window
         {
             Title = Loc.T($"{FormatName(_format)} の設定ファイル", $"{FormatName(_format)} settings file"),
             InitialDirectory = DialogDefaults.DataFolder,
-            ClientGuid = _format == ExternalFormat.Kanata ? DialogDefaults.Kanata : DialogDefaults.Karabiner,
+            ClientGuid = _format switch { ExternalFormat.Kanata => DialogDefaults.Kanata, ExternalFormat.DvorakJ => DialogDefaults.DvorakJ, _ => DialogDefaults.Karabiner },
             Filter = _format == ExternalFormat.Kanata
                 ? Loc.T("Kanata の設定 (*.kbd)|*.kbd|すべてのファイル|*.*", "Kanata settings (*.kbd)|*.kbd|All files|*.*")
+                : _format == ExternalFormat.DvorakJ
+                ? Loc.T("DvorakJ の配列ファイル・設定 (*.txt;*.ini)|*.txt;*.ini|すべてのファイル|*.*", "DvorakJ layout or settings files (*.txt;*.ini)|*.txt;*.ini|All files|*.*")
                 : Loc.T("Karabiner の設定 (*.json)|*.json|すべてのファイル|*.*", "Karabiner settings (*.json)|*.json|All files|*.*"),
             CheckFileExists = true,
         };
         if (dlg.ShowDialog(this) != true) return;
         _path.Text = dlg.FileName;
         if (_format == ExternalFormat.Karabiner) LoadProfiles();
+    }
+
+    private void PickFolder()
+    {
+        var dlg = new OpenFolderDialog
+        {
+            Title = Loc.T("DvorakJ のフォルダ(DvorakJ.ahk のあるフォルダ)", "DvorakJ folder (the one with DvorakJ.ahk)"),
+            InitialDirectory = DialogDefaults.DataFolder,
+            ClientGuid = DialogDefaults.DvorakJ,
+        };
+        if (dlg.ShowDialog(this) != true) return;
+        _path.Text = dlg.FolderName;
     }
 
     private string? _profilesFor;
@@ -156,12 +208,25 @@ public sealed class ExternalImportWindow : Window
     private void Convert()
     {
         string path = _path.Text.Trim();
-        if (path.Length == 0) { _summary.Text = Loc.T("設定ファイルを選んでください。", "Choose a settings file."); return; }
+        if (path.Length == 0)
+        {
+            _summary.Text = _format == ExternalFormat.DvorakJ
+                ? Loc.T("フォルダか配列ファイルを選んでください。", "Choose a folder or a layout file.")
+                : Loc.T("設定ファイルを選んでください。", "Choose a settings file.");
+            return;
+        }
         try
         {
             if (_format == ExternalFormat.Kanata)
             {
                 _conversion = KanataImporter.ImportFile(path);
+            }
+            else if (_format == ExternalFormat.DvorakJ)
+            {
+                var options = new DvorakJImportOptions { ImeLink = _dvjImeLink.IsChecked == true, JapaneseLayer = _dvjLayer.SelectedItem is int n ? n : 1 };
+                _conversion = Directory.Exists(path)
+                    ? DvorakJImporter.ImportFolder(path, options, new DvorakJDiskFiles())
+                    : DvorakJImporter.ImportFile(path, options, new DvorakJDiskFiles());
             }
             else
             {
@@ -181,7 +246,7 @@ public sealed class ExternalImportWindow : Window
             _report.Show(null);
             return;
         }
-        SourceLabel = Path.GetFileName(path);
+        SourceLabel = Path.GetFileName(Path.TrimEndingDirectorySeparator(path));
         var kb = _conversion.File.Keyboards;
         _summary.Text = ConversionReportView.Counts(_conversion) + (kb.Count > 0 ? Loc.T("", " ") + ConversionReportView.Contents(kb[0]) : "");
         _accept.IsEnabled = !_conversion.HasError && kb.Count > 0;
