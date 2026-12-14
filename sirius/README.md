@@ -20,22 +20,53 @@ kasane-tray が、前面のアプリの IME の状態を、IMM32 に加えて TS
 
 ## 仕組み
 
-`SiriusSetupHook` が、`SetWindowsHookEx` のグローバルフック（`WH_CALLWNDPROCRET`・`WH_CALLWNDPROC`・`WH_GETMESSAGE`）を入れる。
-同じデスクトップの GUI スレッドに DLL が読み込まれ、そのスレッドで TSF のコンパートメント
-（`KEYBOARD_OPENCLOSE`・`INPUTMODE_CONVERSION`）を監視して、値を共有メモリ（`CcommonValues`）に書く。
+`SiriusSetupHook` が、`SetWindowsHookEx` のグローバルフック（`WH_CALLWNDPROCRET` の 1 本）を入れる。
+同じデスクトップの GUI スレッドに DLL が読み込まれ、前面のウィンドウがフォーカスを受けたスレッドで、TSF のコンパートメント
+（`KEYBOARD_OPENCLOSE`・`INPUTMODE_CONVERSION`・`INPUTMODE_SENTENCE`）に sink を張り、値を共有メモリ（`CcommonValues`）に書く。
 別プロセスの TSF の値は、プロセスの外からは読めないため、この方式をとる。
+
+- `DllMain` は何もしない（`DisableThreadLibraryCalls` だけ）。初期化は、最初のフックの呼び出しまで遅らせている。
+- フックが見るメッセージは `WM_SETFOCUS` と `WM_IME_SETCONTEXT`・`WM_IME_NOTIFY` だけ。ほかはすぐ次へ渡す。
+- TSF の監視はスレッドごとに 1 回。そのスレッドがすでに TSF（`msctf.dll`・ThreadMgr）を使っているときだけ作る（こちらから TSF を起こさない）。
+- コンパートメントの値が空でも sink は張る。IME が OFF のあいだは変換モードが空のことがあり、ON にしたときに値が入るのを受け取るため。
+  値を読めたコンパートメントだけ「対応あり」（`m_supportTsf*`）にする。空のままのときは、ホストが IMM32 に任せる。
+- 共有メモリを開けないプロセス（AppContainer など）は、プロセスごとに 1 回だけ試して、以後は何もしない。
+  ホストは共有メモリを、ALL APPLICATION PACKAGES に読み書きを許し、整合性レベルを低にして作る（作れなければ NULL DACL）。
+- sink を張ったプロセスでは、DLL を固定する（`GetModuleHandleEx` の PIN）。フックが外れて DLL がアンロードされると、
+  TSF が持つ sink のコードが消えるため。そのため、TSF を使うプロセス（Explorer など）には、フックを外しても DLL が残る。
 
 ## のどかの元のソースとの違い
 
-取り込みのコミット（元のまま）の後に、次を変えていきます（変更は `git log -- sirius` で追えます）。
+取り込みのコミット（元のまま）の後に、次を変えました（変更は `git log -- sirius` で追えます）。
 
 - x64 だけにした（`sirius_hook.vcxproj`）。出力先は `sirius\bin\`。
-- （予定）共有メモリ名・登録メッセージ名を kasane 専用にし、のどかとの衝突を避ける。
-- （予定）のどかへの通知（`nodokaTasktray`、`WM_APP+123`）を削除。
-- （予定）Explorer の起動が遅くなる不具合を直す。
+- 共有メモリ名・登録メッセージ名を kasane 専用にした。のどかへの通知（`nodokaTasktray`）を削除した。
+- Explorer の起動の遅延の改善（調査は下記）。`DllMain` の最小化、フックを 1 本に、制御メッセージのコマンド・nature buffer・
+  composition の取得（`TsfText`・`TsfEdit`）・ファイルログ・`WH_GETMESSAGE` の削除、TSF の監視の書き直し（スレッドごとに 1 回・
+  標準の参照カウント・値が空でも sink）、解除時の待ちを `PostMessage` に。共有メモリの形（`SIRIUS_LAYOUT_VERSION` 1）は変えていない。
 
-## 既知の不具合
+## 調査の記録: Explorer の起動の遅延
 
-- **フックを入れると Explorer の起動が遅くなる**（のどか側でも既知）。原因の候補は、`DllMain` での重い初期化、
-  共有メモリの取得に失敗したプロセスでの全メッセージ再試行など。直すまでは、リリースに入れない。
+- 以前の測定（`.plans/handoff/sirius-exp-explorer-results*.md`）は、動いている Explorer で新しい窓が出るまでの時間で、
+  `DllMain` の処理を止めても差が出なかった。窓を開く時間と、`explorer.exe` の起動の時間は別。
+- 計測（`C:\Users\Public\sirius-timing.on` があるときだけ、`sirius-timing.log` に記録）では、Explorer での
+  `WM_SETFOCUS` の処理は 5 秒で約 8000 通・合計 1〜2 ms と軽く、1 通ずつの重さは原因ではない。
+- 元の `DllMain` は、ローダーロックの中で `SHGetSpecialFolderLocation(GetDesktopWindow())`・`CreateMutex`・`LoadLibrary("msctf.dll")` を
+  呼んでいた（MS の DLL Best Practices で禁止）。Explorer が自分の初期化をしているあいだに注入されると、待ちが起きうる。
+  最有力の原因として、これを取り除いた。**Explorer の再起動（強制終了）を伴う測定は、利用中の窓を閉じるため、まだ行っていない。**
+- 手順（未実施）: 設定でフックを有効にして Explorer を再起動し、トレイ（`Shell_TrayWnd`）が出るまでの時間を、フックなし・旧 DLL・新 DLL で 5 回ずつ比べる。
+
+## 調査の記録: かな入力（変換モード）が取れない
+
+- 原因は、コンパートメントが空のときに sink を張らなかったこと。IME が OFF のあいだは変換モードが空のことがあり、
+  あとで ON にしても値が更新されず、`m_supportTsfConversion` が偽のまま残った（トレイでは `ConversionUnsupported`）。
+- 修正後の実測（.NET の `TextBox` を前面に置き、OFF のまま起動して `VK_IME_ON`/`VK_IME_OFF` を送る）:
+  起動時は `supOC=0 supConv=0`、ON にすると `ime=1 conv=0x9 supOC=1 supConv=1` になった。
+- ローマ字／かな入力（`TF_CONVERSIONMODE_ROMAN`＝0x10）のビットは、この確認では切り替えていない。IME が TSF に出しているかは未確認
+  （出していなければ、DLL では直せない）。
+
+## 既知の不具合・未確認
+
+- Explorer の起動の遅延が直ったかは、再起動の測定でまだ確かめていない（上記）。
 - 32bit（x86）のプロセスには、x64 の DLL は入らない（IMM32 のみ）。
+- UWP（電卓など）は、共有メモリを開けるかを、新しい ACL で確かめていない。

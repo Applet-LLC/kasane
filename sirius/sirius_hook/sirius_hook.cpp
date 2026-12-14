@@ -1,496 +1,136 @@
 ﻿// 天狼（sirius）: MIT License, Copyright (C) 2008-2010, MATSUMOTO Reiji
-// commonValues.cpp: CcommonValues クラスのインプリメンテーション
-//
-//////////////////////////////////////////////////////////////////////
-
+// sirius_hook.cpp: グローバルフックと共有メモリ。
+// kasane: 元の実装から、kasane が使わない機能（制御メッセージのコマンド・nature buffer・composition の取得・
+// WH_GETMESSAGE と WH_CALLWNDPROC のフック・DLL の自己固定）を削った。フックは WH_CALLWNDPROCRET の 1 本で、
+// 見るメッセージは WM_SETFOCUS と IME の 2 つだけ。ほかは、すぐ次へ渡す。
 #include "stdafx.h"
-#include <stdio.h>
-#include <stdarg.h>
-#include <imm.h>
-#include <msctf.h>
+#include <stddef.h>
+#include <sddl.h>
 #include <sirius/commonValues.h>
-#include <sirius/tsfEdit.h>
-#include <sirius/tsfText.h>
 #include <sirius/siriusLogger.h>
 #include "sirius_hook.h"
 #include "tsfValues.h"
-#include "tlsDeclaration.h"
 #include "sirius_timing.h"
 
-#ifdef _DEBUG
-#undef THIS_FILE
-static char THIS_FILE[]=__FILE__;
-// #define new DEBUG_NEW
-#endif
-
 #pragma data_seg( ".HookData" )
-HHOOK hGetMessageHook = NULL;
 HHOOK hSendMessageHook = NULL;
-HHOOK hSysGetMsgHook = NULL;
 bool m_isHooked = false;
 #pragma data_seg()
+
 static HANDLE hMapping = NULL;
 static CcommonValues* pCv = NULL;
-static int bReentrantCheck= 0;
-static ITfThreadMgr* threadMgr = NULL;
+static bool g_openFailed = false; // このプロセスでは開けなかった（以後は試さない。AppContainer・低い整合性レベルなど）
 
-void insertNatureBuffer(LPCWSTR str)
+static const wchar_t kMappingName[] = L"KASANE_SIRIUS_VALUES1";
+
+// ホスト（SiriusSetupHook）: 共有メモリを作る。全アプリ（AppContainer・低い整合性レベル）から開けるように、
+// ALL APPLICATION PACKAGES に読み書きを許し、整合性レベルを低にする。SDDL が使えなければ、元と同じ NULL DACL。
+static HANDLE createMapping()
 {
-    int n = (int)wcslen(str);
-    if (NATURE_SIZE - 1 < n + pCv->m_nNaturePos) n = NATURE_SIZE - 1 - pCv->m_nNaturePos;
-    if (n) {
-        wcsncpy_s(pCv->m_strNatureBuffer + pCv->m_nNaturePos, NATURE_SIZE - pCv->m_nNaturePos, str, n);
-        pCv->m_nNaturePos += n;
-        pCv->m_strNatureBuffer[pCv->m_nNaturePos] = '\0';
-    }
-}
-
-void deleteNatureBuffer(int count)
-{
-    if (count < pCv->m_nNaturePos) pCv->m_nNaturePos -= count;
-    else pCv->m_nNaturePos = 0;
-    pCv->m_strNatureBuffer[pCv->m_nNaturePos] = '\0';
-}
-
-void clearNatureBuffer()
-{
-    pCv->m_nNaturePos = 0;
-    pCv->m_strNatureBuffer[0] = '\0';
-}
-
-static void cmdGetImeString(LPARAM)
-{
-  TsfEdit* tsfc = new TsfEdit(GetThreadMgr);
-  if (SUCCEEDED(tsfc->go(pCv->m_strImeBuffer, MAX_REPLACE_SIZE, &pCv->m_imeStringSync))) {
-    tsfc->Release();
-    return;
-  }
-  tsfc->Release();
-  pCv->m_imeStringSync = 0;
-  pCv->m_strImeBuffer[0] = 0;
-
-#ifdef NO_IMM32
-  HWND hWnd = GetFocus();
-  if (!IsWindow(hWnd)) return;
-  HIMC hImc = ImmGetContext(hWnd);
-  if (ImmGetOpenStatus(hImc)) {
-      for (int i = 0; i < MAX_REPLACE_SIZE; i++)
-          pCv->m_strImeBuffer[i] = 0;
-      ImmGetCompositionString(hImc, GCS_COMPSTR , pCv->m_strImeBuffer, (MAX_REPLACE_SIZE - 1) * sizeof(WCHAR));
-  }
-  ImmReleaseContext(hWnd, hImc);
-#endif // NO_IMM32
-}
-
-static void cmdImeClear(LPARAM)
-{
-#ifdef NO_IMM32
-    HWND hWnd = GetFocus();
-    if (!IsWindow(hWnd)) return;
-    HIMC hImc = ImmGetContext(hWnd);
-    if (ImmGetOpenStatus(hImc)) {
-        ImmSetCompositionString(hImc, SCS_SETSTR, NULL, 0, NULL, 0);
-    }
-    ImmReleaseContext(hWnd, hImc);
-#endif // NO_IMM32
-}
-
-static void cmdPeekMessage(LPARAM)
-{
-    MSG msg;
-//  pCv->m_peekMessageResult = PeekMessage(&msg, NULL, WM_KEYFIRST , WM_KEYLAST , PM_NOREMOVE) ? TRUE : FALSE;
-    pCv->m_peekMessageResult = PeekMessage(&msg, NULL, 0, 0, PM_NOREMOVE) ? TRUE : FALSE;
-}
-
-static void cmdPeekKeyMessage(LPARAM)
-{
-    MSG msg;
-    pCv->m_peekMessageResult = PeekMessage(&msg, NULL, WM_KEYFIRST , WM_KEYLAST , PM_NOREMOVE) ? TRUE : FALSE;
-}
-
-static void cmdGetFocus(LPARAM lParam)
-{
-  pCv->m_hWndFocus = GetFocus();
-#ifndef _WIN64
-  pCv->dmy1 = NULL;
-#endif
-}
-
-static void cmdImeOpen(LPARAM param)
-{
-#ifdef NO_IMM32
-    cmdGetFocus(0);
-    if (!IsWindow(pCv->m_hWndFocus)) return;
-    BOOL openStatus = param != 0 ? TRUE : FALSE;
-    HIMC hImc = ImmGetContext(pCv->m_hWndFocus);
-    ImmReleaseContext(pCv->m_hWndFocus, hImc);
-#endif // NO_IMM32
-}
-
-static bool getTsfIntValue(const GUID& guid, DWORD* result)
-{
-  ITfThreadMgr* iTMgr = NULL;
-  ITfCompartmentMgr* iCMgr = NULL;
-  ITfCompartment* iComp = NULL;
-  VARIANT v;
-  bool bTfsGet = false;
-  do {
-    if (!SUCCEEDED(GetThreadMgr(&iTMgr)) || !iTMgr) {
-      break;
-    }
-    if (!SUCCEEDED(iTMgr->QueryInterface(IID_ITfCompartmentMgr, (void**)&iCMgr))) {
-      break;
-    }
-    if (!SUCCEEDED(iCMgr->GetCompartment(guid, &iComp))) {
-      break;
-    }
-    if (!SUCCEEDED(iComp->GetValue(&v))) {
-      break;
-    }
-    if (v.vt == VT_EMPTY) {
-      break;
-    }
-    bTfsGet = true;
-  } while (0);
-  if (iComp) iComp->Release();
-  if (iCMgr) iCMgr->Release();
-  if (iTMgr) iTMgr->Release();
-
-  if (!bTfsGet) return false;
-  *result = v.ulVal;
-  return true;
-}
-
-static void cmdGetImeStatus(LPARAM)
-{
-  //return;			// what this?
-  DWORD v;
-  if (getTsfIntValue(GUID_COMPARTMENT_KEYBOARD_OPENCLOSE, &v)) {
-    pCv->m_bImeStatus = v != 0 ? TRUE : FALSE;
-    return;
-  }
-#ifdef NO_IMM32
-  cmdGetFocus(0);
-  if (!IsWindow(pCv->m_hWndFocus)) return;
-  HIMC hImc = ImmGetContext(pCv->m_hWndFocus);
-  pCv->m_bImeStatus = ImmGetOpenStatus(hImc) ? TRUE : FALSE;
-  ImmReleaseContext(pCv->m_hWndFocus, hImc);
-#endif // NO_IMM32
-}
-
-static void cmdGetImeStatusEx(LPARAM)
-{
-  cmdGetImeStatus(0);
-  DWORD v;
-  if (getTsfIntValue(GUID_COMPARTMENT_KEYBOARD_INPUTMODE_CONVERSION, &v)) {
-    pCv->m_conversion = v;
-    if (getTsfIntValue(GUID_COMPARTMENT_KEYBOARD_INPUTMODE_SENTENCE, &v)) {
-      pCv->m_sentence = v;
-    }
-    return;
-  }
-#ifdef NO_IMM32
-  cmdGetFocus(0);
-  if (!IsWindow(pCv->m_hWndFocus)) return;
-  HIMC hImc = ImmGetContext(pCv->m_hWndFocus);
-  DWORD conv = 0, sent = 0;
-  if (ImmGetConversionStatus(hImc, &conv, &sent)) {
-    pCv->m_conversion = conv;
-    pCv->m_sentence = sent;
-  }
-  COMPOSITIONFORM comp = {(DWORD)-1, {-1, -1}, {-1, -1, -1, -1}};
-  if (ImmGetCompositionWindow(hImc, &comp)) {
-     pCv->m_composition = comp;
-  }
-  CANDIDATEFORM candi = {(DWORD)-1, (DWORD)-1, {-1, -1}, {-1, -1, -1, -1}};
-  if (ImmGetCandidateWindow(hImc, 0, &candi)) {
-     pCv->m_candidate = candi;
-  }
-  LOGFONT f = {0};
-  if (ImmGetCompositionFont(hImc, &f)) {
-    pCv->m_font = f;
-  }
-  ImmReleaseContext(pCv->m_hWndFocus, hImc);
-#endif // NO_IMM32
-}
-
-
-static void doCommand(cmd command, LPARAM lParam)
-{
-/*
-#ifdef _WIN64
-  L("x1 command(64)=%d, test=%d", command, pCv->test++);
-#else
-  L("y1 command(32)=%d, test=%d", command, pCv->test++);
-#endif
-  */
-  switch (command) {
-    case e_imeClear:
-        cmdImeClear(lParam);
-        break;
-    case e_getImeString:
-        cmdGetImeString(lParam);
-        break;
-    case e_peekMessage:
-        cmdPeekMessage(lParam);
-        break;
-    case e_peekKeyMessage:
-        cmdPeekKeyMessage(lParam);
-        break;
-/*
-    case e_getFocus:
-        cmdGetFocus(lParam);
-        break;
-        */
-    case e_getImeStatus:
-        cmdGetImeStatus(lParam);
-        break;
-    case e_getImeStatusEx:
-        cmdGetImeStatusEx(lParam);
-        break;
-    case e_imeOpen:
-        cmdImeOpen(lParam);
-        break;
-    }
-}
-
-static bool allocateCommonValue(DWORD msg = 0)
-{
-  if (pCv) return true;
-  sirius_timing::Scope timing("allocateCommonValue", 0, 0.0); // 取れないプロセスでは、全メッセージで繰り返される（回数が見える）
+  SECURITY_ATTRIBUTES sa = { sizeof(sa), NULL, FALSE };
+  PSECURITY_DESCRIPTOR psd = NULL;
+  if (ConvertStringSecurityDescriptorToSecurityDescriptorW(
+        L"D:(A;;GA;;;WD)(A;;GA;;;AC)S:(ML;;NW;;;LW)", SDDL_REVISION_1, &psd, NULL))
+    sa.lpSecurityDescriptor = psd;
 
   SECURITY_DESCRIPTOR sd;
-  SECURITY_ATTRIBUTES sa;
-  bReentrantCheck++;
-  if (!InitializeSecurityDescriptor(&sd, SECURITY_DESCRIPTOR_REVISION)) {
-    LOG("InitializeSecurityDescriptor() failed. Error=%d", GetLastError());
-  }
-  if (!SetSecurityDescriptorDacl(&sd, TRUE, NULL, NULL)) {
-    LOG("SetSecurityDescriptorDacl() failed. Error=%d", GetLastError());
-  }
-  sa.nLength = sizeof(SECURITY_ATTRIBUTES);
-  sa.lpSecurityDescriptor = &sd;
-  sa.bInheritHandle = TRUE;
+  if (!sa.lpSecurityDescriptor && InitializeSecurityDescriptor(&sd, SECURITY_DESCRIPTOR_REVISION) &&
+      SetSecurityDescriptorDacl(&sd, TRUE, NULL, FALSE))
+    sa.lpSecurityDescriptor = &sd;
 
-  hMapping = ::CreateFileMapping((HANDLE)-1, &sa, PAGE_READWRITE, 0, sizeof(CcommonValues), L"KASANE_SIRIUS_VALUES1");
-  if (!hMapping) {
-    LOG("CreateFileMapping() failed. Error=%d", GetLastError());
-    return false;
+  HANDLE h = CreateFileMappingW(INVALID_HANDLE_VALUE, &sa, PAGE_READWRITE, 0, sizeof(CcommonValues), kMappingName);
+  if (!h && psd) {
+    // 上の ACL で作れなかったとき（すでに別の ACL で同名のものがある場合など）は、元と同じ NULL DACL で試す。
+    SECURITY_DESCRIPTOR open;
+    if (InitializeSecurityDescriptor(&open, SECURITY_DESCRIPTOR_REVISION) && SetSecurityDescriptorDacl(&open, TRUE, NULL, FALSE)) {
+      sa.lpSecurityDescriptor = &open;
+      h = CreateFileMappingW(INVALID_HANDLE_VALUE, &sa, PAGE_READWRITE, 0, sizeof(CcommonValues), kMappingName);
+    }
   }
+  if (!h) LOG("CreateFileMapping() failed. Error=%d", GetLastError());
+  if (psd) LocalFree(psd);
+  return h;
+}
+
+static bool mapView()
+{
   pCv = (CcommonValues*)MapViewOfFile(hMapping, FILE_MAP_ALL_ACCESS, 0, 0, sizeof(CcommonValues));
   if (!pCv) {
     LOG("MapViewOfFile() failed. Error=%d", GetLastError());
+    CloseHandle(hMapping);
+    hMapping = NULL;
     return false;
   }
-  pCv->test++;
-  pCv->m_multipleMessage = FALSE;
-
-  bReentrantCheck--;
   return true;
 }
 
-static void updateImeStatus(HWND hWnd) 
+// フックの中: 既にあるものを開く。失敗は、プロセスごとに 1 回だけ試す。
+static bool openCommonValue()
 {
-#ifdef NO_IMM32
-  if (!IsWindow(pCv->m_hWndFocus)) {
-    LOG("IsWindow() failed.");
-    return;
+  if (pCv) return true;
+  if (g_openFailed) return false;
+  sirius_timing::Scope timing("openCommonValue", 0, 0.0);
+  hMapping = OpenFileMappingW(FILE_MAP_ALL_ACCESS, FALSE, kMappingName);
+  if (!hMapping || !mapView()) {
+    g_openFailed = true;
+    return false;
   }
-  HIMC hImc = ImmGetContext(pCv->m_hWndFocus);
-  if (hImc) {
-    DWORD conv = 0, sent = 0;
-    pCv->m_bImeStatus = ImmGetOpenStatus(hImc) ? TRUE : FALSE;
-    if (ImmGetConversionStatus(hImc, &conv, &sent)) {
-      pCv->m_conversion = conv;
-      pCv->m_sentence = sent;
-    } else {
-      LOG("ImmGetConversionStatus() failed. Error=%08x", GetLastError());
-    }
-    ImmReleaseContext(pCv->m_hWndFocus, hImc);
-  } else {
-    DWORD error = GetLastError();
-    if (error) {
-      LOG("ImmGetContext() failed. Error=%08x", GetLastError());
-    } else {
-      pCv->m_bImeStatus = FALSE;
-    }
-  }
-#endif // NO_IMM32
+  return true;
 }
 
-static bool tsfInitComplete()
+CcommonValues* siriusValuesIfOpen()
 {
-    return pCv->m_supportTsfOpenClose && pCv->m_supportTsfConversion && pCv->m_supportTsfSentence; //&& pCv->m_supportTsfComposition;
+  return pCv;
 }
 
-static VOID CALLBACK TimerProc(HWND hwnd,UINT message, UINT iTimerID, DWORD dwTime)
+static void publishFocus(HWND hWnd)
 {
-  if (GetFocus() == pCv->m_hWndFocus) {
-    if (setupThreadTsfValues(pCv) && tsfInitComplete()) {
-      uninstallWatcher();
-    }
-  } else {
-    uninstallWatcher();
+  static wchar_t moduleName[MAX_PATH] = L"";
+  if (!moduleName[0]) {
+    if (!GetModuleFileNameW(NULL, moduleName, MAX_PATH - 1)) wcscpy_s(moduleName, MAX_PATH, L"[ERROR]");
   }
-}
-
-void IncrementDllRefCount()
-{
-  static BOOL fDone = FALSE;
-
-  if (!fDone)
-  {
-    TCHAR szPath[MAX_PATH];
-    if (GetModuleFileName(siriusHookModule, szPath, MAX_PATH))
-    {
-      LoadLibrary(szPath);
-      fDone = TRUE;
-    }
-  }
-}
-
-static void messageHookCore(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
-{
-
-  if (message == WM_SETFOCUS && hWnd == pCv->m_hWndFocus) {
-    if (GetModuleFileName(NULL, pCv->m_moduleName, MAX_PATH - 1)) {
-      pCv->m_moduleName[MAX_PATH - 1] = '\0';
-    } else {
-      wcscpy_s(pCv->m_moduleName, MAX_PATH, L"[ERROR]");
-    }
+  wcscpy_s(pCv->m_moduleName, MAX_PATH, moduleName);
 #ifdef _WIN64
-    pCv->m_x64 = 1;
+  pCv->m_x64 = 1;
 #else
-    pCv->m_x64 = 0;
+  pCv->m_x64 = 0;
 #endif
-    pCv->m_processId = GetCurrentProcessId();
-    pCv->m_threadId = GetCurrentThreadId();
-    sirius_timing::Scope timingSetup("WM_SETFOCUS.setup", 0, 1.0);
-    if (!setupThreadTsfValues(pCv)) {
-      updateImeStatus(hWnd);
-    } else if (!tsfInitComplete()) {
-      installWatcher(1000, (TIMERPROC)TimerProc);
-    }
-  }
-  if (bReentrantCheck) return;
-  if (pCv->m_multipleMessage) return;
-  pCv->m_multipleMessage = TRUE;
+  pCv->m_hWndFocus = hWnd;
+  pCv->m_processId = GetCurrentProcessId();
+  pCv->m_threadId = GetCurrentThreadId();
+  tsfOnFocus(pCv);
+}
 
-  switch (message) {
-  case WM_ENTERMENULOOP:
-    pCv->m_menuLoop = TRUE;
-    break;
-  case WM_EXITMENULOOP:
-    pCv->m_menuLoop = FALSE;
-    break;
-  case WM_IME_NOTIFY:
-    if (GetWindowThreadProcessId(pCv->m_hWndFocus, NULL) == GetWindowThreadProcessId(hWnd, NULL)) {
-      switch (wParam) {
-      case IMN_SETOPENSTATUS:
-      case IMN_SETSENTENCEMODE:
-      case IMN_SETCONVERSIONMODE:
-        updateImeStatus(hWnd);
-      }
-    }
-    break;
-  case WM_IME_SETCONTEXT:
-    if (GetWindowThreadProcessId(pCv->m_hWndFocus, NULL) == GetWindowThreadProcessId(hWnd, NULL)) {
-      updateImeStatus(hWnd);
-    }
-    break;
-  case WM_IME_COMPOSITION:
-      if (lParam & GCS_RESULTSTR) {
-          clearNatureBuffer();
+static LRESULT CALLBACK CallWndRetProc(int nCode, WPARAM wParam, LPARAM lParam)
+{
+  if (nCode == HC_ACTION && m_isHooked) {
+    const CWPRETSTRUCT* m = (const CWPRETSTRUCT*)lParam;
+    switch (m->message) {
+    case WM_SETFOCUS: {
+      // 前面のウィンドウ（かその子）が受けたフォーカスだけを追う。
+      HWND fg = GetForegroundWindow();
+      if (fg && (fg == m->hwnd || IsChild(fg, m->hwnd)) && openCommonValue()) {
+        sirius_timing::Scope timing("WM_SETFOCUS", 0, 1.0);
+        publishFocus(m->hwnd);
       }
       break;
-  default:
-    if (message == pCv->m_wm_sirius_controll) {
-          if ((cmd)wParam != e_null) doCommand((cmd)wParam, lParam);
-          pCv->m_commandComplete = 1;
-      }
-    break;
-  }
-  pCv->m_multipleMessage = FALSE;
-}
-
-static LRESULT CALLBACK CallWndRetProc(int nCode, WPARAM wParam, LPARAM lParam) {
-  if(nCode < 0 || nCode != HC_ACTION || !m_isHooked)
-    return ::CallNextHookEx(hSendMessageHook, nCode, wParam, lParam);
-  CWPRETSTRUCT* pmsg = (CWPRETSTRUCT*)lParam;
-  if(allocateCommonValue(pmsg->message)){
-	{
-      static sirius_timing::Agg agg;
-      sirius_timing::Scope timing("messageHookCore", (unsigned)pmsg->message, 3.0, &agg);
-      messageHookCore(pmsg->hwnd, pmsg->message, pmsg->wParam, pmsg->lParam);
+    }
+    case WM_IME_SETCONTEXT:
+    case WM_IME_NOTIFY:
+      // 監視がまだ整っていないスレッドだけ、もう一度試す（元の 1 秒タイマーの代わり）。
+      if (pCv) tsfRetryIfIncomplete(pCv);
+      break;
     }
   }
-  return ::CallNextHookEx(hSendMessageHook, nCode, wParam, lParam);
-}
-
-
-static LRESULT CALLBACK CallWndProc(int nCode, WPARAM wParam, LPARAM lParam) {
-  if(nCode < 0 || nCode != HC_ACTION || !m_isHooked)
-    return ::CallNextHookEx(hGetMessageHook, nCode, wParam, lParam);
-  CWPSTRUCT* pmsg = (CWPSTRUCT*)lParam;
-  switch (pmsg->message) {
-  case WM_SETFOCUS:
-		if(allocateCommonValue()){
-			if (GetForegroundWindow() == pmsg->hwnd || IsChild(GetForegroundWindow(), pmsg->hwnd)) {
-				pCv->m_hWndFocus = pmsg->hwnd;
-			}
-		}
-		break;
-  case WM_KILLFOCUS:
-		allocateCommonValue();
-		releaseThreadTsfValues();
-		break;
-  }
-  return ::CallNextHookEx(hGetMessageHook, nCode, wParam, lParam);
-}
-
-static LRESULT CALLBACK SysGetMsgProc(int nCode, WPARAM wParam, LPARAM lParam) {
-  if (nCode == HC_ACTION && (wParam & PM_REMOVE) && m_isHooked)
-  {
-    MSG &msg = (*(MSG *)lParam);
-
-    switch (msg.message)
-    {
-		case WM_KEYUP:
-		case WM_KEYDOWN:
-		case WM_SYSKEYDOWN:
-		case WM_SYSKEYUP:
-		    if(allocateCommonValue()){
-                {
-        sirius_timing::Scope timing("TsfText.Init", 0, 1.0);
-        TsfText::Init();
-      }
-                IncrementDllRefCount();
-            }
-          break;
-    }
-  }
-  return CallNextHookEx(hSysGetMsgHook, nCode, wParam, lParam);
-}
-
-static void ping(WPARAM wParam, LPARAM lParam)
-{
-    ::SendMessage(pCv->m_hWndFront, WM_SIRIUS_PING, wParam, lParam);
+  return CallNextHookEx(NULL, nCode, wParam, lParam);
 }
 
 void SiriusReleaseHook()
 {
   if (!pCv) return;
-  m_isHooked = false;	// フックが外れる前にフックルーチンに飛び込む可能性があるので、このフラグを先に落とす。
+  m_isHooked = false; // フックが外れる前にフックルーチンに飛び込む可能性があるので、このフラグを先に落とす。
   pCv->m_isHooked = m_isHooked;
 
-  if (hSysGetMsgHook) {
-    UnhookWindowsHookEx(hSysGetMsgHook);
-    hSysGetMsgHook = NULL;
-  }
-  if (hGetMessageHook) {
-    UnhookWindowsHookEx(hGetMessageHook);
-    hGetMessageHook = NULL;
-  }
   if (hSendMessageHook) {
     UnhookWindowsHookEx(hSendMessageHook);
     hSendMessageHook = NULL;
@@ -500,50 +140,38 @@ void SiriusReleaseHook()
   pCv = NULL;
   CloseHandle(hMapping);
   hMapping = NULL;
-  DWORD dwResult;
-  SendMessageTimeout(HWND_BROADCAST, WM_NULL, 0, 0, SMTO_ABORTIFHUNG, 5000, (PDWORD_PTR)&dwResult);
+  // 各プロセスに DLL を外させるきっかけ（メッセージを 1 通送る）。待たない。
+  PostMessageW(HWND_BROADCAST, WM_NULL, 0, 0);
 }
-
 
 CcommonValues* SiriusSetupHook(DWORD dwMessageId)
 {
-  if(allocateCommonValue() != true){
-	  return NULL;
+  if (!pCv) {
+    hMapping = createMapping();
+    if (!hMapping || !mapView()) return NULL;
+    g_openFailed = false;
   }
+  if (hSendMessageHook) return pCv; // 入れ済み
 
   if (dwMessageId) {
     ::memset(pCv, 0, sizeof(CcommonValues));
     pCv->m_wm_sirius_controll = dwMessageId;
-    pCv->test = 123456;
   }
-  hSendMessageHook = SetWindowsHookEx(WH_CALLWNDPROCRET, (HOOKPROC)CallWndRetProc, siriusHookModule, 0);
+  hSendMessageHook = SetWindowsHookExW(WH_CALLWNDPROCRET, (HOOKPROC)CallWndRetProc, siriusHookModule, 0);
   if (!hSendMessageHook) {
     LOG("SetWindowsHookEx() failed. Error=%d", GetLastError());
     SiriusReleaseHook();
     return NULL;
   }
-  hGetMessageHook = SetWindowsHookEx(WH_CALLWNDPROC, (HOOKPROC)CallWndProc, siriusHookModule, 0);
-  if (!hGetMessageHook) {
-    LOG("SetWindowsHookEx() failed. Error=%d", GetLastError());
-    SiriusReleaseHook();
-    return NULL;
-  }
-  hSysGetMsgHook = SetWindowsHookEx(WH_GETMESSAGE, (HOOKPROC)SysGetMsgProc, siriusHookModule, 0); 
-  if (!hSysGetMsgHook) {
-    LOG("SetWindowsHookEx(WH_GETMESSAGE) failed. Error=%d", GetLastError());
-    SiriusReleaseHook();
-    return NULL;
-  } 
 
-  m_isHooked = true;	// hook中であることを示す。
+  m_isHooked = true; // hook中であることを示す。
   pCv->m_isHooked = m_isHooked;
-
   return pCv;
 }
 
 CcommonValues* SiriusCommonValue()
 {
-  allocateCommonValue();
+  openCommonValue();
   return pCv;
 }
 
