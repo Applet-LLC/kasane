@@ -47,7 +47,7 @@ kasane-tray が、前面のアプリの IME の状態を、IMM32 に加えて TS
 
 ## 調査の記録: Explorer の起動の遅延
 
-- 以前の測定（`.plans/handoff/sirius-exp-explorer-results*.md`）は、動いている Explorer で新しい窓が出るまでの時間で、
+- 以前の測定は、動いている Explorer で新しい窓が出るまでの時間で、
   `DllMain` の処理を止めても差が出なかった。窓を開く時間と、`explorer.exe` の起動の時間は別。
 - 計測（`C:\Users\Public\sirius-timing.on` があるときだけ、`sirius-timing.log` に記録）では、Explorer での
   `WM_SETFOCUS` の処理は 5 秒で約 8000 通・合計 1〜2 ms と軽く、1 通ずつの重さは原因ではない。
