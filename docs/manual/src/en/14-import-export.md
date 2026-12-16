@@ -219,10 +219,20 @@ The following are not converted and are reported with `file name:line`. Only tha
 You can convert DvorakJ layouts and settings into kasane settings. If you choose the DvorakJ folder, the direct input layout, Japanese input layout, Muhenkan/Henkan, function keys and shortcut keys selected in `user\setting.ini`, the key replacements and SandS are read together. You can also choose a single layout file (`.txt`).
 
 1. On the **Import** tab, choose **DvorakJ settings...** as the **Format** and press **Open**.
-2. Choose the DvorakJ folder with **Folder...**, or a layout file with **File...**.
-3. Choose **Link to the IME** and the **Layer for the Japanese input layout** (layer 1 by default). With the IME link, the layer of the Japanese input layout is on only during Japanese input.
-4. Press **Convert**. The results are split into converted, approximated and not converted. Items from layout files show `file name:line`.
-5. Press **Import this** to return to the import screen, then choose the items and where to import them.
+2. Choose **Link to the IME** and the **Layer for the Japanese input layout** (layer 1 by default). With the IME link, the Japanese input layout works only during Japanese input.
+3. Choose the DvorakJ folder with **Folder...**, or a layout file with **File...**. It is converted as soon as you choose it. The results are split into converted, approximated and not converted. Items from layout files show `file name:line`. Changing the choices in step 2 converts it again. If you type the path yourself, press **Convert**.
+4. Press **Import this** to return to the import screen, then choose the items and where to import them.
+
+<a id="dvorakj-kana"></a>
+### Importing a single Japanese input layout file
+
+When you choose a single Japanese input layout file, such as Shin-Geta or Naginata, the button becomes **Import as kana layout**. Pressing it puts only the following into the current keyboard, without choosing items or how to import.
+
+- The kana layout (NICOLA, for a thumb-shift layout). It replaces the current kana layout; if there is one, you are asked first.
+- The Shift key overrides from the Shift plane (`-shift[`). They are added to the current key overrides. A Shift key override on the same key is replaced with the imported one. If the layer they apply to does not exist, an empty layer is added.
+- With the IME link, the **IME link** check in the Kana layout tab (this keyboard's setting). The other helper settings are not changed.
+
+Layer assignments, macros, combos, timing and so on are not touched. When the import screen shows "Imported the kana layout "name"", press **Close** to return to the editor and press **Apply to keyboard (ON)**. You can check the imported layout in the Kana layout tab of the settings dialog ([chapter 10](10-ime-nicola.html#kana-layout)).
 
 ### How DvorakJ settings are converted
 

@@ -34,7 +34,7 @@ internal sealed class NicolaLinkPanel : HelperTabBase
         LinkCheck = new CheckBox
         {
             Name = "NicolaImeLinkCheck",
-            Content = Loc.T("IME 連動: IME が日本語入力モードのときだけ NICOLA にする", "IME link: use NICOLA only in Japanese input mode"),
+            Content = Loc.T("IME 連動: IME が日本語入力モードのときだけ、かな配列を使う", "IME link: use the kana layout only in Japanese input mode"),
             ToolTip = Loc.T("トレイが動いているときだけ働きます", "Works only while the tray is running"),
             Margin = new Thickness(0, 6, 0, 0),
         };

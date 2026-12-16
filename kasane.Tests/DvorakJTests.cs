@@ -551,6 +551,110 @@ public class DvorakJTests
         Assert.Contains(r4.Lines, l => l.Level == ConvLevel.Skipped && l.Text.Contains("ブロック(「[」の行から「]」の行まで)の外"));
     }
 
+    [Fact]
+    public void LayoutText_NicolaStaysNicolaAndBecomesKanaWhenNotThumbShift()
+    {
+        var n = NicolaService.CreateStandard();
+        n.SimulTermMs = 88;
+        n.Layer = 2;
+        n.OnEnter = "KC_LANG1";
+        var lines = new List<ConvLine>();
+        string text = DvorakJExporter.NicolaText(n, false, lines);
+        Assert.DoesNotContain(lines, l => l.Level is ConvLevel.Error or ConvLevel.Skipped);   // 有効のときのキーは、読み直すときに写すので知らせない
+        Assert.StartsWith("同時に打鍵する配列\n", text);
+
+        // そのまま読み直すと NICOLA のまま。テキストに無い設定は、今の NICOLA から写す
+        var same = DvorakJImporter.ImportLayoutText(text, n, null, false);
+        Assert.False(same.Report.HasError);
+        Assert.DoesNotContain(same.Report.Lines, l => l.Level == ConvLevel.Skipped);
+        Assert.False(same.KindChanged);
+        Assert.Null(same.Kana);
+        Assert.NotNull(same.Nicola);
+        Assert.Equal((88u, 2, "KC_LANG1", n.ThumbLeft, n.ThumbRight), (same.Nicola!.SimulTermMs, same.Nicola.Layer, same.Nicola.OnEnter, same.Nicola.ThumbLeft, same.Nicola.ThumbRight));
+        foreach (var k in n.Keys)
+        {
+            static ushort Sc(string key) => KeycodeTable.TryResolveBaseKey(key, out var sc) ? sc : (ushort)0;
+            var back = same.Nicola.Keys.Single(b => Sc(b.Key) == Sc(k.Key));   // KC_LBRC と KC_LBRACKET のように、名前は別名になることがある
+            Assert.Equal((k.Single, k.ThumbLeft, k.ThumbRight), (back.Single, back.ThumbLeft, back.ThumbRight));
+        }
+        Assert.Null(same.Report.File.Keyboards[0].Helper?.NicolaImeLink);   // IME 連動には触れない
+
+        // 親指シフトの形でないテキスト: かな配列にして、種類が変わったと知らせる（出力の形式・レイヤーは写す）
+        var kana = DvorakJImporter.ImportLayoutText(AzikLike, n, null, false);
+        Assert.True(kana.KindChanged);
+        Assert.Null(kana.Nicola);
+        Assert.NotNull(kana.Kana);
+        Assert.Equal((2, "KC_LANG1"), (kana.Kana!.Layer, kana.Kana.OnEnter));
+        Assert.Contains(kana.Report.Lines, l => l.Level == ConvLevel.Info && l.Text.Contains("NICOLA(親指シフト)の形ではない"));
+
+        // 今の配列がかな配列なら、親指シフト型のテキストでもかな配列のまま
+        var k2 = DvorakJImporter.ImportLayoutText(Nicola, null, kana.Kana, false);
+        Assert.False(k2.KindChanged);
+        Assert.Null(k2.Nicola);
+        Assert.NotNull(k2.Kana);
+
+        var none = DvorakJImporter.ImportLayoutText("同時打鍵する配列\n", n, null, false);
+        Assert.Null(none.Nicola);
+        Assert.Null(none.Kana);
+        Assert.True(none.Report.HasError);
+    }
+
+    [Fact]
+    public void KanaQuickImport_ReplacesTheLayoutAddsShiftOverridesAndOnlySetsTheImeLink()
+    {
+        var c = File1(NaginataLike, DvorakJFileKind.Japanese);
+        var ten = LayoutFixture.TenKey;
+        var p = ProjectService.CreateDefault(1, null, ten, true);
+        p.Nicola = NicolaService.CreateStandard();
+        p.Macros.Add(new MacroDef { Id = 0, Keys = { "KC_A" } });
+        p.KeyOverrides.Add(new KeyOverrideDef { Id = 0, Mods = "MOD_LCTL", Key = "KC_H", Replacement = "KC_BSPC" });
+        p.KeyOverrides.Add(new KeyOverrideDef { Id = 1, Mods = "MOD_LSFT", Key = "KC_J", Replacement = "KC_X", Layers = new List<int> { 1 } });
+        var layer0 = p.Layers[0].ToList();
+        var helper = new HelperConfig { ImeLayers = new ImeLayerLink { Layers = new List<int> { 2 } } };
+
+        var res = PortableImporter.ImportKanaLayout(Kb(c), p, ten, helper);
+
+        Assert.False(res.Report.HasErrors);
+        // かな配列は置き換え（NICOLA は消える）
+        Assert.Null(p.Nicola);
+        Assert.NotNull(p.KanaLayout);
+        // レイヤーの割り当て・今のマクロ・Shift 以外のキー置換は、そのまま
+        Assert.Equal(layer0, p.Layers[0]);
+        Assert.Contains(p.Macros, m => m.Id == 0 && m.Keys.SequenceEqual(new[] { "KC_A" }));
+        Assert.Contains(p.KeyOverrides, o => o.Mods == "MOD_LCTL" && o.Key == "KC_H");
+        // 同じキーの Shift のキー置換は、読み込んだ方になる。効くレイヤー 1 が無かったので、空のレイヤーを足す
+        var j = Assert.Single(p.KeyOverrides, o => o.Mods == "MOD_LSFT" && o.Key == "KC_J");
+        Assert.NotEqual("KC_X", j.Replacement);
+        Assert.Equal(new List<int> { 1 }, j.Layers);
+        Assert.True(p.Layers.Count >= 2);
+        if (j.Replacement.StartsWith("MACRO(")) Assert.Contains(p.Macros, m => $"MACRO({m.Id})" == j.Replacement && m.Id != 0);
+        // ヘルパー設定は、IME 連動の値だけ（ほかは今のまま）
+        Assert.True(res.Helper!.NicolaImeLink);
+        Assert.Equal(new List<int> { 2 }, res.Helper.ImeLayers!.Layers);
+
+        // かな配列の無いファイルは、取り込まない
+        var none = PortableImporter.ImportKanaLayout(new PortableKeyboard(), ProjectService.CreateDefault(1, null, ten, true), ten, null);
+        Assert.True(none.Report.HasErrors);
+    }
+
+    [Theory]
+    [InlineData(KanaChoice.Unchanged, true)]
+    [InlineData(KanaChoice.Use, true)]
+    [InlineData(KanaChoice.Clear, true)]
+    [InlineData(KanaChoice.Unchanged, false)]
+    [InlineData(KanaChoice.Use, false)]
+    [InlineData(KanaChoice.Clear, false)]
+    public void SettingsKanaChoice_PutsOnlyOneLayoutIntoTheProject(KanaChoice choice, bool nicola)
+    {
+        var p = new KeymapProject { Nicola = NicolaService.CreateStandard(), KanaLayout = new KanaLayoutDef(), ClearNicola = true };
+        var n = nicola ? NicolaService.CreateStandard() : null;
+        var k = nicola ? null : new KanaLayoutDef { Name = "x" };
+        KanaLayoutService.ApplyChoice(p, choice, n, k);
+        Assert.Equal(choice == KanaChoice.Clear, p.ClearNicola);
+        Assert.Same(choice == KanaChoice.Use ? n : null, p.Nicola);
+        Assert.Same(choice == KanaChoice.Use ? k : null, p.KanaLayout);
+    }
+
     // ---- 無変換・変換、ショートカットキー ----
 
     [Fact]

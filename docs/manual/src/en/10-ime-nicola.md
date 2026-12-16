@@ -1,12 +1,10 @@
-# 10. IME Linking and NICOLA
+# 10. IME Linking and Kana Layouts
 
-In the **IME link** tab of the settings dialog, layers and thumb-shift (NICOLA) are switched automatically to match the state of the Japanese input method (IME).
+In the **IME link** tab of the settings dialog, layers are switched automatically to match the state of the Japanese input method (IME). In the **Kana layout** tab, you set up thumb-shift (NICOLA) or a layout imported from DvorakJ (Shin-Geta, Naginata, Tsuki and so on).
 
 ![The IME link tab](../img/ja/ime-tab.png)
 
-The upper part of the tab is switching layers to match the IME. The lower part is NICOLA (thumb-shift). The contents of the former "NICOLA" tab are also gathered in this tab.
-
-Both work only while kasane's tray is running.
+Switching to match the IME works only while kasane's tray is running.
 
 <a id="ime-layer"></a>
 ## Switching layers to match the IME
@@ -60,21 +58,60 @@ You choose how helper actions turn the IME on or off with **How to switch the IM
 
 The detailed behavior is in [Helper Actions and Per-App Layers](11-helper-apprules.html#helper-ime).
 
-## NICOLA (thumb-shift)
+<a id="kana-layout"></a>
+## The Kana layout tab
 
-This is the setting for using thumb-shift. It is the part you reach by scrolling down in the IME link tab.
+A keyboard can hold only one kana layout. NICOLA is treated as one kind of kana layout. A kana layout works on a fixed layer (layer 1 by default), and with the IME link it is used only while the IME is in Japanese input mode.
 
-![NICOLA](../img/ja/nicola-section.png)
+![The Kana layout tab](../img/ja/kana-tab.png)
 
-1. With **Target**, choose **This keyboard** or **All keyboards (shared)**.
-2. In the **NICOLA** box, choose **Use this setting**, and the layout from the NICOLA standard is entered. To go back to the standard layout later, press **Use standard layout**. If it stays at **Not managed by the GUI** (the driver's setting is used as it is), a setting entered with the command-line version (`--set-nicola`) does not change when you apply.
-3. If needed, change the layout with **Edit table...**. You can also load from and save to a file with **Load nicola.json...** and **Export to nicola.json...**.
+| Item | Description |
+|---|---|
+| Current setting on the keyboard | The kana layout in the keyboard (only while connected to the driver) |
+| **Kana layout on this keyboard** | Choose **Don't change (keep the keyboard's current setting)**, **Use this layout** or **Don't use (clear it from the keyboard)**. This decides what happens when you apply |
+| Layout summary | The kind (**Thumb shift (NICOLA)** or **DvorakJ style (chords and sequences)**), name, output format, layer, and the numbers of keys and entries |
+| **View or edit...** | Opens the "Kana layout" window ([Viewing and editing a kana layout](#kana-layout-window)) |
+| **Use NICOLA (standard layout)** | Makes the layout the one in the NICOLA standard |
+| **Load nicola.json...**, **Export to nicola.json...** | Loads or saves NICOLA in the same format as the command-line version. Export works only when the kind is NICOLA |
+| **IME link** | Uses the kana layout only in Japanese input mode ([IME link](#nicola-ime-link)) |
+
+With **Don't change**, applying leaves the keyboard's kana layout as it is. A setting entered with the command-line version (`--set-nicola`) also stays.
+
+If there is a DvorakJ-style kana layout and you press **Use NICOLA (standard layout)** or **Load nicola.json...**, you are asked whether to replace the current kana layout with NICOLA. Until you apply, **Cancel** in the settings dialog undoes it.
+
+DvorakJ layouts are loaded with Import in the Export / Import window ([chapter 14](14-import-export.html#dvorakj-import)).
+
+### Using NICOLA
+
+1. Press **Use NICOLA (standard layout)**. The layout from the NICOLA standard is entered, and **Use this layout** is selected.
+2. If needed, change the layout with **View or edit...**.
+3. Check the **IME link** check box, and press **OK**.
 4. Press **Apply to keyboard (ON)**.
 
-<a id="nicola-table"></a>
-### Editing the table
+<a id="kana-layout-window"></a>
+## Viewing and editing a kana layout
 
-With **Edit table...**, the "NICOLA table" window opens. In the "overall" part at the top and the list of character keys below, you can change the following.
+Press **View or edit...** to open the "Kana layout" window. The summary of the layout is shown at the top.
+
+![The Kana layout window](../img/ja/kana-window.png)
+
+- **General** tab: for a DvorakJ-style kana layout, you can change **Output format** (romaji input or JIS kana input), **Enable detection**, **Layer**, **Detection time (ms)**, **Overlap ratio (%)**, **Until key repeat (ms)**, **Make every key a release key**, **Key when enabled** and **Key when disabled**. Setting a time or the ratio to 0 uses the default (detection time 40 ms, ratio 100%, until key repeat 1000 ms). For NICOLA, **Edit in the NICOLA table...** opens the "NICOLA table" window ([Editing in the NICOLA table](#nicola-table)).
+- **List** tab: shows the entries in the columns **Keys before** (prefix keys), **Keys pressed together** and **Output**. Right below the row of a prefix key come the rows of the keys typed after it. NICOLA is listed the same way.
+- **Edit in DvorakJ format** tab: shows the layout in the format of a DvorakJ Japanese input layout. Edit the text and press **Convert again** to update the list. **Revert** rebuilds the text from the current layout. If the keyboard is an English one, check **English (US) keyboard**.
+
+If you press **OK** with edited text, it is converted first. If it cannot be converted, the window stays open and the reason is shown in the box below. Even if it can be converted, the window stays open once in the following cases and lists them below. Check them and press **OK** again to close.
+
+- Some lines were not read (lines outside a block, from a "[" line to a "]" line), or some outputs were not converted
+- Edited NICOLA text is no longer in the thumb-shift form (it becomes a DvorakJ-style kana layout)
+
+To keep NICOLA, write only chords with the two thumb keys. Settings that are not in the text, such as the output format, the layer and the timings, stay as set on the **General** tab.
+
+Besides kana and punctuation, an output can contain a key itself, written like `{KC_ENTER}`, or `{LCTL(KC_V)}` with modifiers. DvorakJ's `{Enter}` and symbols are converted to this form when imported.
+
+<a id="nicola-table"></a>
+### Editing in the NICOLA table
+
+On the **General** tab of the "Kana layout" window, press **Edit in the NICOLA table...** to open the "NICOLA table" window. In the "overall" part at the top and the list of character keys below, you can change the following.
 
 ![The NICOLA table](../img/ja/nicola-editor.png)
 
@@ -86,20 +123,20 @@ With **Edit table...**, the "NICOLA table" window opens. In the "overall" part a
 - **Continuous shift**: always shifts the character keys pressed while a thumb key is held
 - The list below: the kana that comes out when each character key is pressed alone, with the left thumb, or with the right thumb (one character each; empty sends nothing). Voiced sounds (such as が), small kana (such as ぁ), ー, and 。、・，．゛゜ can also be used. **Left hand** and **Right hand** are which of `"left"` and `"right"` in `nicola.json` the key is written in. With **Add character key** and **Delete selected key**, you can add and remove rows. **Duplicate** adds a row just below the selected one with its kana copied (the same character key cannot be written in two rows, so the character key is left empty). The character key box can also be filled with **Press to enter** and **Pick...**.
 
-You can also load and save `nicola.json` (the same format as the command-line version).
+Romaji has no spelling that types only "゛" or "゜". The "゛" and "゜" in the standard layout are left empty when sent to the keyboard, and the Kana layout tab shows a note about it.
 
 <a id="nicola-ime-link"></a>
-### IME link (NICOLA)
+### IME link
 
-When you check **IME link: use NICOLA only in Japanese input mode**, kasane's tray enables the NICOLA layer automatically only while the IME is in Japanese input mode (Hiragana, Katakana). In half-width alphanumeric mode, it does not enable it even if the IME is ON. Romaji input and kana input are not distinguished, so it works with either IME. No key is needed to switch. It is off by default.
+When you check **IME link: use the kana layout only in Japanese input mode** in the Kana layout tab, kasane's tray enables the kana layout's layer automatically only while the IME is in Japanese input mode (Hiragana, Katakana). In half-width alphanumeric mode, it does not enable it even if the IME is ON. Romaji input and kana input are not distinguished, so it works with either IME. No key is needed to switch. It is off by default. Importing a DvorakJ layout with the IME link checks it.
 
 - To stop it, clear the check.
 - When the target is **This keyboard**, it is a setting for that keyboard only. When a keyboard has no setting of its own, it follows the **All keyboards (shared)** setting. Press **Use shared setting** to clear the per-keyboard setting.
-- When you do not use it, put a key that switches to the NICOLA layer (layer 1 by default), such as `TG(1)`, in the keymap.
+- When you do not use it, put a key that switches to the kana layout's layer (layer 1 by default), such as `TG(1)`, in the keymap.
 - Once you have checked it, the choice stays. It does not change even if you reinstall.
 - If you turn IME link on and turn the IME ON on a keyboard with NICOLA set up, it switches to NICOLA after about 0.1 seconds, and the tooltip of the tray icon becomes "NICOLA on". When you turn the IME OFF (half-width alphanumeric), it goes back to ordinary keys.
 
-The solo presses of the thumb keys (`thumbLeftTap`, `thumbRightTap`; Enter, Space, and so on) are added automatically as key assignments of the NICOLA layer when you apply. While you hold Ctrl or Shift, NICOLA detection is not performed and these assignments are used. NICOLA works even when there are no key assignments at all.
+The solo presses of NICOLA's thumb keys (`thumbLeftTap`, `thumbRightTap`; Enter, Space, and so on) are added automatically as key assignments of the kana layout's layer when you apply. While you hold Ctrl or Shift, NICOLA detection is not performed and these assignments are used. NICOLA works even when there are no key assignments at all.
 
 ### Example: making Muhenkan and Henkan into Enter and Space
 
@@ -113,34 +150,19 @@ This is an example that uses Muhenkan and Henkan as the thumb keys of thumb-shif
 | When the IME is ON, press Henkan alone | Space |
 | Muhenkan or Henkan while holding Ctrl or Shift | Ctrl+Enter, Shift+Space, and so on |
 
-1. In the NICOLA part, choose **Use this setting**, and with **Load nicola.json...**, choose `samples\nicola-enter-space.json` in the installation folder. The solo presses of the thumb keys become Enter and Space. For JIS kana input, match the IME's input method with **Edit table...**. Check that **IME link** is checked, and press **OK**.
+1. In the Kana layout tab, with **Load nicola.json...**, choose `samples\nicola-enter-space.json` in the installation folder. The solo presses of the thumb keys become Enter and Space. For JIS kana input, open **View or edit...** and then **Edit in the NICOLA table...**, and match the IME's input method. Check that **IME link** is checked, and press **OK**.
 2. In the Windows settings, set the Muhenkan key to "IME-On" (in Microsoft IME's "Customize keys and touch"; the name on the screen differs slightly by Windows version). When the IME is OFF, NICOLA does not work, so Muhenkan reaches the IME and the IME turns ON. If the Henkan key is also set to "IME-On", put it back to "Convert" so that Henkan keeps working as Henkan.
 3. Press **Apply to keyboard (ON)**.
 4. Check that kasane's tray is running.
 
 The solo press of a thumb key is confirmed when the detection time for simultaneous presses (100 ms by default) passes, or when you release the key.
 
-<a id="kana-layout"></a>
-## Kana layouts (other than NICOLA)
+## DvorakJ-style kana layouts
 
-Japanese input layouts imported from DvorakJ (Tsuki, Shin-Geta, Naginata, AZIK and so on) are sent to the keyboard as a "kana layout". Like NICOLA, it works on a fixed layer, so with the IME link (NICOLA) it is used only while the IME is in Japanese input mode. A keyboard can hold only one kana layout, and NICOLA counts as that one.
-
-On a keyboard that has a kana layout, the NICOLA part of the IME link tab shows a note about it and the **View or edit the kana layout...** button. If you choose **Use this setting** or **Don't use** in the **NICOLA** box, the kana layout is removed.
+Japanese input layouts imported from DvorakJ (Tsuki, Shin-Geta, Naginata, AZIK and so on) are sent to the keyboard as a DvorakJ-style kana layout.
 
 A kana layout is a table of keystrokes and outputs. For each combination of the keys typed after prefix keys and the keys pressed together (up to three), it decides which kana to type. Whether keys were pressed together is decided the same way as in DvorakJ: when a key is released, from how long the keys were held at the same time. A key marked with `+` in DvorakJ (a release key) keeps making simultaneous presses with the following keys while it is held (continuous shift).
 
 While Shift is held, the kana layout does not work, so Shift+arrow keys and so on work as usual. DvorakJ's `-shift[` plane is imported as Shift key overrides.
-
-<a id="kana-layout-window"></a>
-### Viewing and editing a kana layout
-
-Press **View or edit the kana layout...** to open the "Kana layout" window.
-
-- **List** tab: shows the entries in the columns **Keys before** (prefix keys), **Keys pressed together** and **Output**. Right below the row of a prefix key come the rows of the keys typed after it.
-- **Edit in DvorakJ format** tab: shows the kana layout in the format of a DvorakJ Japanese input layout. Edit the text and press **Convert again** to update the list. **Revert** rebuilds the text from the current kana layout. If the keyboard is an English one, check **English (US) keyboard**.
-
-If you press **OK** with edited text, it is converted first. If it cannot be converted, the window stays open and the reason is shown in the box below. If it can be converted but some lines were not read (lines outside a block, from a "[" line to a "]" line) or some outputs were not converted, the window also stays open once and lists them below. Check them and press **OK** again to close. The output format (romaji input or JIS kana input), the layer, and the time and proportion of the simultaneous-press judgment stay as they are when you edit the text.
-
-Besides kana and punctuation, an output can contain a key itself, written like `{KC_ENTER}`, or `{LCTL(KC_V)}` with modifiers. DvorakJ's `{Enter}` and symbols are converted to this form when imported.
 
 A table can hold up to 128 keys, 254 states after prefix keys, and 8192 entries. One output can use up to 64 steps of key presses and releases.

@@ -219,7 +219,7 @@ The IME on / IME off keys and Henkan / Muhenkan are keys that specify ON or OFF 
 
 Strings (Text) are always sent with SendInput. IME keys sent through the driver and characters sent with SendInput reach the app by different paths, so their order is not guaranteed. In tests with the tray running as administrator (Notepad, Edge, and Word, 10 runs each), no problems from changed order were found even with the wait set to 0 ms. If characters get garbled, try putting IME keys on the same path as characters: set **How to switch the IME** to **IME on / IME off keys** (or **Henkan / Muhenkan**) and **How to send IME keys** to **SendInput**. IMM32 changes the IME at once without sending a key, so this combination uses it only when the key did not change the IME. With `kasane-tray.exe` (default), which has UI access, SendInput keys reach windows running as administrator, whether they are sent from the normal tray or from a tray running as administrator (a test on 2026-11-21). With `kasane-tray-nua.exe`, which does not have UI access, SendInput keys do not reach windows running as administrator. If you switch the IME in administrator windows with that edition, keep **How to switch the IME** on Automatic (IMM32 switches it).
 
-How the current state is read follows **How to get the IME state** in the same tab ([IME Linking and NICOLA](10-ime-nicola.html)).
+How the current state is read follows **How to get the IME state** in the same tab ([IME Linking and Kana Layouts](10-ime-nicola.html)).
 
 When switching fails, the reason is left in the log (`tray.log`) and the sequence continues. If you add `abort`, as in `ime off abort`, the rest of that action is stopped. When it switches too, one line is left in the log saying which method was used.
 

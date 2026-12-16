@@ -323,6 +323,46 @@ public static class KanaLayoutService
     /// ドライバに入っている表の要約（設定の画面の表示用）。親指キーのある押下式（NICOLA）は、文字キーの数と親指キーを、
     /// それ以外のかな配列は、キーの数と項目の数を出す。
     /// </summary>
+    /// <summary>
+    /// 設定の「かな配列」タブの選択を、プロジェクトに入れる。キーボードに置けるかな配列は 1 つなので、Nicola と KanaLayout の一方だけを入れる。
+    /// 変更しない: 両方 null（適用でキーボードの設定に触れない）。使う: 持っている方（NICOLA が先）。使わない: 両方 null で ClearNicola。
+    /// </summary>
+    public static void ApplyChoice(KeymapProject project, KanaChoice choice, NicolaDef? nicola, KanaLayoutDef? kana)
+    {
+        bool use = choice == KanaChoice.Use;
+        project.Nicola = use ? nicola : null;
+        project.KanaLayout = use && nicola == null ? kana : null;
+        project.ClearNicola = choice == KanaChoice.Clear;
+    }
+
+    /// <summary>配列の種類の名前（設定の「かな配列」タブと、かな配列の画面の要約）。</summary>
+    public static string KindName(NicolaDef? nicola) => nicola != null
+        ? Loc.T("親指シフト(NICOLA)", "Thumb shift (NICOLA)")
+        : Loc.T("DvorakJ 形式(同時打鍵・順打ち)", "DvorakJ style (chords and sequences)");
+
+    /// <summary>
+    /// 配列の要約（種類・名前・出力の形式・レイヤー・数）。NICOLA かかな配列のどちらか一方を渡す。両方 null なら「配列がありません」。
+    /// 言葉は <see cref="DescribeBlob"/> とそろえる。
+    /// </summary>
+    public static string Describe(NicolaDef? nicola, KanaLayoutDef? kana)
+    {
+        if (nicola != null)
+        {
+            string outJa = nicola.Output == "jis-kana" ? "JISかな入力" : "ローマ字入力", outEn = nicola.Output == "jis-kana" ? "JIS kana input" : "romaji input";
+            return Loc.T($"{KindName(nicola)}、{outJa}、レイヤー{nicola.Layer}、文字キー{nicola.Keys.Count}個、親指 {nicola.ThumbLeft} / {nicola.ThumbRight}{(nicola.Enabled ? "" : "(判定しない設定)")}",
+                         $"{KindName(nicola)}, {outEn}, layer {nicola.Layer}, {nicola.Keys.Count} character keys, thumbs {nicola.ThumbLeft} / {nicola.ThumbRight}{(nicola.Enabled ? "" : " (detection off)")}");
+        }
+        if (kana != null)
+        {
+            string name = string.IsNullOrWhiteSpace(kana.Name) ? "" : $"「{kana.Name.Trim()}」";
+            string nameEn = string.IsNullOrWhiteSpace(kana.Name) ? "" : $" \"{kana.Name.Trim()}\"";
+            string outJa = kana.Output == "jis-kana" ? "JISかな入力" : "ローマ字入力", outEn = kana.Output == "jis-kana" ? "JIS kana input" : "romaji input";
+            return Loc.T($"{KindName(null)}{name}、{outJa}、レイヤー{kana.Layer}、キー{kana.Keys.Count}個、項目{kana.Entries.Count}個{(kana.Enabled ? "" : "(判定しない設定)")}",
+                         $"{KindName(null)}{nameEn}, {outEn}, layer {kana.Layer}, {kana.Keys.Count} keys, {kana.Entries.Count} entries{(kana.Enabled ? "" : " (detection off)")}");
+        }
+        return Loc.T("配列がありません", "No layout");
+    }
+
     public static string DescribeBlob(byte[] blob)
     {
         if (blob.Length == 0) return Loc.T("未設定", "Not set");
@@ -343,3 +383,6 @@ public static class KanaLayoutService
                      $"Configured (a kana layout other than NICOLA, {onEn}, layer {info.Layer}, {info.Keys.Count} keys, {info.Entries.Count} entries)");
     }
 }
+
+/// <summary>設定の「かな配列」タブの、このキーボードのかな配列をどうするか（コンボボックスの順）。</summary>
+public enum KanaChoice { Unchanged = 0, Use = 1, Clear = 2 }

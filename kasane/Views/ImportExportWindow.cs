@@ -74,7 +74,7 @@ public sealed class ImportExportWindow : Window
     private readonly CheckBox _imKeyOverrides = Check("ImportKeyOverridesCheck", Loc.T("キー置換", "Key overrides"));
     private readonly CheckBox _imTiming = Check("ImportTimingCheck", Loc.T("タイミング", "Timing"));
     private readonly CheckBox _imFeatures = Check("ImportFeaturesCheck", Loc.T("機能のON/OFF", "Feature on/off"));
-    private readonly CheckBox _imNicola = Check("ImportNicolaCheck", Loc.T("NICOLA・かな配列", "NICOLA / kana layout"));
+    private readonly CheckBox _imNicola = Check("ImportNicolaCheck", Loc.T("かな配列(NICOLA を含む)", "Kana layout (incl. NICOLA)"));
     private readonly CheckBox _imHelper = Check("ImportHelperCheck", Loc.T("ヘルパー設定", "Helper settings"), Loc.T("読み込むと、すぐ helper.json に書かれます", "Written to helper.json as soon as you import"));
     private readonly CheckBox _imRecovery = Check("ImportRecoveryCheck", Loc.T("復旧用の設定", "Recovery settings"), Loc.T("トレイの設定、緊急解除、i8042prt、共有範囲、レイアウト。緊急解除・i8042prt・共有範囲は、管理者として起動しているときだけ読み込みます", "Tray settings, emergency release, i8042prt, sharing scopes and layouts. Emergency release, i8042prt and sharing scopes are imported only when running as administrator"));
     private readonly CheckBox _imMeasured = Check("ImportMeasuredCheck", Loc.T("実測したスキャンコード", "Measured scan codes"), Loc.T("同じレイアウトのときだけ読み込みます", "Imported only for the same layout"));
@@ -122,7 +122,7 @@ public sealed class ImportExportWindow : Window
     private readonly CheckBox _clKeyOverrides = Clear("ClearKeyOverridesCheck", Loc.T("キー置換", "Key overrides"));
     private readonly CheckBox _clTiming = Clear("ClearTimingCheck", Loc.T("タイミング", "Timing"));
     private readonly CheckBox _clFeatures = Clear("ClearFeaturesCheck", Loc.T("機能のON/OFF", "Feature on/off"), Loc.T("すべて ON に戻します", "Turns all features back on"));
-    private readonly CheckBox _clNicola = Clear("ClearNicolaCheck", Loc.T("NICOLA・かな配列", "NICOLA / kana layout"));
+    private readonly CheckBox _clNicola = Clear("ClearNicolaCheck", Loc.T("かな配列(NICOLA を含む)", "Kana layout (incl. NICOLA)"));
     private readonly CheckBox _clHelper = Clear("ClearHelperCheck", Loc.T("ヘルパー設定", "Helper settings"), Loc.T("helper.json。接続中のすべてのキーボードのときは、全キーボード共通のヘルパー設定も", "helper.json. With all connected keyboards, also the shared helper settings"));
     private readonly CheckBox _clMeasured = Clear("ClearMeasuredCheck", Loc.T("実測したスキャンコード", "Measured scan codes"));
     private readonly TextBox _clReport = ReportBox("ClearReport");
@@ -767,13 +767,74 @@ public sealed class ImportExportWindow : Window
     }
 
     // Kanata・Karabiner-Elements の設定も、のどかと同じく、変換の画面で結果を確かめてから、ここで項目と行き先を選んで取り込む。
+    // DvorakJ の日本語入力用配列のファイル 1 つは、項目を選ばずに、かな配列として取り込む（ImportKanaQuick）。
     private void PickExternal(ExternalFormat format)
     {
         var dlg = new ExternalImportWindow(format) { Owner = this };
         if (dlg.ShowDialog() != true || dlg.Result == null) return;
         _imReport.Text = "";
-        ShowLoaded(dlg.Result, $"({ExternalImportWindow.FormatName(format)})" + dlg.SourceLabel);
+        string label = $"({ExternalImportWindow.FormatName(format)})" + dlg.SourceLabel;
+        if (dlg.AsKanaLayout) { ImportKanaQuick(dlg.Result, label); return; }
+        ShowLoaded(dlg.Result, label);
         _imAppend.IsChecked = true;
+    }
+
+    /// <summary>
+    /// DvorakJ の日本語入力用配列のファイル 1 つを、今のキーボードに取り込む（<see cref="PortableImporter.ImportKanaLayout"/>）。
+    /// かな配列を置き換え、Shift のキー置換を足し、IME 連動の値だけをヘルパー設定に入れる。ほかの設定には触れない。
+    /// 今の配列を置き換えるときだけ確かめる（ヘルパー設定は IME 連動の値だけなので、書き込みの確認は出さない）。
+    /// </summary>
+    private void ImportKanaQuick(PortableFile file, string label)
+    {
+        var src = file.Keyboards[0];
+        var work = ProjectService.Clone(ResultProject ?? _project);
+        string newName = src.Nicola != null ? "NICOLA" : src.KanaLayout?.Name?.Trim() ?? "";
+        if (work.Nicola != null || work.KanaLayout != null)
+        {
+            string oldName = work.Nicola != null ? "NICOLA" : work.KanaLayout!.Name?.Trim() ?? "";
+            bool go = ChoiceBox.Confirm(this,
+                Loc.T($"今のかな配列「{oldName}」を、読み込んだ配列「{newName}」に替えます。キーボードに置けるかな配列は 1 つです。続けますか？",
+                      $"The current kana layout \"{oldName}\" will be replaced with the imported layout \"{newName}\". A keyboard holds only one kana layout. Continue?"),
+                Title, StatusKind.Warn, Loc.T("替える", "Replace"));
+            if (!go) return;
+        }
+        var device = LoadDeviceHelper(out string? helperError);
+        var res = PortableImporter.ImportKanaLayout(src, work, _layout, device);
+        if (res.Helper != null && helperError != null)
+        {
+            res.Helper = null;
+            res.Report.Warn(Loc.T($"helper.json を読めないため、IME 連動は設定しません({helperError})", $"The IME link is not set because helper.json could not be read ({helperError})"));
+        }
+        if (res.Helper != null && _uniqId == 0)
+        {
+            res.Helper = null;
+            res.Report.Warn(Loc.T("ドライバに接続していないため、IME 連動は設定しません(キーボードが決まらないため)", "The IME link is not set because the driver is not connected (the keyboard cannot be determined)"));
+        }
+        _imPath.Text = label;
+        _file = null;
+        _imPreview.IsEnabled = _imDo.IsEnabled = false;
+        SetImportChoicesEnabled(false);
+        if (res.Report.HasErrors)
+        {
+            _imSummary.Text = Loc.T("読み込めません。", "Cannot import.");
+            _imSummary.Foreground = AppTheme.Palette.ErrorText;
+            ShowReport(_imReport, res.Report, Loc.T("読み込めません。", "Cannot import."));
+            return;
+        }
+        if (res.Helper != null)
+        {
+            try { res.Helper.Save(HelperConfig.DevicePath(_uniqId)); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                res.Report.Warn(Loc.T($"helper.json に書けなかったため、IME 連動は設定していません: {ex.Message}", $"The IME link was not set because helper.json could not be written: {ex.Message}"));
+            }
+        }
+        ResultProject = work;
+        string header = Loc.T($"かな配列「{newName}」を読み込みました。「閉じる」で編集画面に戻り、「キーボードに適用」すると反映されます。",
+                              $"Imported the kana layout \"{newName}\". Click \"Close\" to return to the editor, then use \"Apply to keyboard\" to use it.");
+        _imSummary.Text = header;
+        _imSummary.Foreground = AppTheme.Palette.StrongText;
+        ShowReport(_imReport, res.Report, header);
     }
 
     private void ShowLoaded(PortableFile file, string path)

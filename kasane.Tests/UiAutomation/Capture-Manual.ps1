@@ -293,7 +293,7 @@ try {
 
     # ---- 設定ダイアログ(07, 10, 11, 12) ----
     $dlg = $null
-    if ((Want 'settings-') -or (Want 'emergency-') -or (Want 'ime-') -or (Want 'nicola-') -or (Want 'helper-tab') -or (Want 'apprules-tab')) {
+    if ((Want 'settings-') -or (Want 'emergency-') -or (Want 'ime-') -or (Want 'nicola-') -or (Want 'kana-') -or (Want 'helper-tab') -or (Want 'apprules-tab')) {
         $dlg = Open-Settings $main
         Shoot-Tabs $dlg ([ordered]@{
             TabGeneral   = 'settings-general';  TabFeatures = 'settings-features'; TabTiming  = 'settings-timing'
@@ -302,16 +302,21 @@ try {
             TabImeLayer  = 'ime-tab';           TabHelper   = 'helper-tab';        TabAppRules = 'apprules-tab'
             TabTextTyping = 'settings-typing';  TabPriority = 'settings-priority'   # 1.03 で足したタブ（2026-12-02）
         })
-        Run-Shot 'nicola-section' {
-            Select-TabById $dlg 'TabImeLayer'
-            # タブの中身はスクロールできる。下まで送って、NICOLA の部分を撮る。
-            $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::IsScrollPatternAvailableProperty, $true)
-            $sv = $dlg.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
-            if (-not $sv) { throw 'スクロールできる領域が見つかりません' }
-            $sp = $sv.GetCurrentPattern([System.Windows.Automation.ScrollPattern]::Pattern)
-            $sp.SetScrollPercent([System.Windows.Automation.ScrollPattern]::NoScroll, 100)
-            Start-Sleep -Milliseconds 400
-            Save-Shot $dlg 'nicola-section'
+        # かな配列タブ（2026-12-16。それまでの IME 連動タブの下の NICOLA の部分 nicola-section の代わり）。
+        # 「NICOLA(規格書の配列)にする」で配列を入れてから撮る（設定画面は最後に閉じるだけで、保存しない）。
+        $script:kanaReady = $false
+        function Use-StandardNicola {
+            if ($script:kanaReady) { return }
+            Select-TabById $dlg 'TabKanaLayout'
+            $before = Get-AllTopWindowHandles $script:proc.Id
+            Invoke-Element (Find-ChildByAutomationId $dlg 'NicolaStandardButton'); Start-Sleep -Milliseconds 400
+            try { Invoke-Element (Find-ChildByAutomationId (Find-NewTopWindow $script:proc.Id $before -timeoutMs 800) 'ChoiceYes'); Start-Sleep -Milliseconds 400 } catch { }   # かな配列があったときの確認
+            $script:kanaReady = $true
+        }
+        Run-Shot 'kana-tab' {
+            Use-StandardNicola
+            Select-TabById $dlg 'TabKanaLayout'; Start-Sleep -Milliseconds 400
+            Save-Shot $dlg 'kana-tab'
         }
         Run-Shot 'emergency-check' {
             Select-TabById $dlg 'TabEmergency'
@@ -320,13 +325,28 @@ try {
             $w = Find-NewTopWindow $script:proc.Id $before -timeoutMs 6000
             Save-Shot $w 'emergency-check'; Close-Top $w
         }
-        Run-Shot 'nicola-editor' {
-            Select-TabById $dlg 'TabImeLayer'
-            Select-ComboItemByIndex (Find-ChildByAutomationId $dlg 'NicolaModeBox') 1
+        Run-Shot 'kana-window' {
+            Use-StandardNicola
+            Select-TabById $dlg 'TabKanaLayout'
             $before = Get-AllTopWindowHandles $script:proc.Id
-            Invoke-Element (Find-ChildByAutomationId $dlg 'NicolaEditButton')
+            Invoke-Element (Find-ChildByAutomationId $dlg 'KanaLayoutButton')
+            $w = Find-NewTopWindow $script:proc.Id $before -timeoutMs 6000
+            Select-TabById $w 'KanaListTab'; Start-Sleep -Milliseconds 400
+            Save-Shot $w 'kana-window'
+            Close-Top $w
+        }
+        Run-Shot 'nicola-editor' {
+            Use-StandardNicola
+            Select-TabById $dlg 'TabKanaLayout'
+            $before = Get-AllTopWindowHandles $script:proc.Id
+            Invoke-Element (Find-ChildByAutomationId $dlg 'KanaLayoutButton')
+            $kw = Find-NewTopWindow $script:proc.Id $before -timeoutMs 6000
+            Select-TabById $kw 'KanaGeneralTab'
+            $before = Get-AllTopWindowHandles $script:proc.Id
+            Invoke-Element (Find-ChildByAutomationId $kw 'KanaNicolaEditButton')
             $w = Find-NewTopWindow $script:proc.Id $before -timeoutMs 6000
             Save-Shot $w 'nicola-editor'; Close-Top $w
+            Close-Top $kw
         }
         Close-Top $dlg
     }

@@ -66,7 +66,7 @@ try {
     Invoke-Element (Find-ChildByAutomationId $main "BtnSettings")
     $set = Find-NewTopWindow $proc.Id $before -timeoutMs 6000
     Start-Sleep -Milliseconds 700
-    foreach ($tab in @("TabGeneral","TabFeatures","TabTiming","TabImeLayer","TabHelper","TabAppRules","TabTextTyping","TabEmergency","TabPriority","TabScope","TabDataDir","TabI8042","TabDesktop","TabAbout")) {
+    foreach ($tab in @("TabGeneral","TabFeatures","TabTiming","TabImeLayer","TabKanaLayout","TabHelper","TabAppRules","TabTextTyping","TabEmergency","TabPriority","TabScope","TabDataDir","TabI8042","TabDesktop","TabAbout")) {
         Select-TabById $set $tab; Start-Sleep -Milliseconds 500
         $bad = @(Get-Unnamed $set)
         "  settings $tab`: unnamed = $($bad -join ', ')"
@@ -85,6 +85,23 @@ try {
         Invoke-Element (Find-ChildByAutomationId $ed "CancelButton")
         Start-Sleep -Milliseconds 500
     }
+    # かな配列の画面（NICOLA を作ってから開く。設定画面はキャンセルで閉じるので、何も残らない）。
+    Select-TabById $set "TabKanaLayout"; Start-Sleep -Milliseconds 400
+    Invoke-Element (Find-ChildByAutomationId $set "NicolaStandardButton"); Start-Sleep -Milliseconds 400
+    $before = Get-AllTopWindowHandles $proc.Id
+    try { Invoke-Element (Find-ChildByAutomationId (Find-NewTopWindow $proc.Id $before -timeoutMs 800) "ChoiceYes"); Start-Sleep -Milliseconds 400 } catch { }   # かな配列があったときの確認
+    $before = Get-AllTopWindowHandles $proc.Id
+    Invoke-Element (Find-ChildByAutomationId $set "KanaLayoutButton")
+    $kw = Find-NewTopWindow $proc.Id $before -timeoutMs 6000
+    Start-Sleep -Milliseconds 700
+    foreach ($tab in @("KanaGeneralTab","KanaListTab","KanaTextTab")) {
+        Select-TabById $kw $tab; Start-Sleep -Milliseconds 400
+        $bad = @(Get-Unnamed $kw)
+        "  kana layout $tab`: unnamed = $($bad -join ', ')"
+        Chk "kana layout $tab`: every operable element has a name" ($bad.Count -eq 0)
+    }
+    Invoke-Element (Find-ChildByAutomationId $kw "CancelButton")
+    Start-Sleep -Milliseconds 400
     Invoke-Element (Find-ChildByAutomationId $set "CancelButton")
     Start-Sleep -Milliseconds 400
 }

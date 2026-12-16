@@ -13,7 +13,7 @@ pwsh kasane.Tests/UiAutomation/Capture-Manual.ps1 -Lang en   # 英語(img/en/)
 - 前提: kasane を Debug|x64 でビルドし、kasane・トレイを終了してから、昇格していない PowerShell で実行する。
 - 設定フォルダ(環境変数 KASANE)は `C:\kasane-data` の一時フォルダになり、終わると削除される。すでに同名のフォルダがあるときは、実行しない。
 - ドライバが動いている PC では、キーボードの一覧に、実際のキーボードの名前と ID が写る。公開前に確認すること。
-- 撮影される画面ID: editor-main, editor-readonly, editor-kle, assign-main, assign-layer, assign-modtap, macro-editor, combo-editor, tapdance-editor, keyoverride-editor, calib-main, settings-general, settings-features, settings-timing, settings-scope, settings-datadir, settings-i8042, settings-desktop, settings-dark, emergency-tab, emergency-check, ime-tab, nicola-section, helper-tab, apprules-tab, nicola-editor, impexp-export, impexp-import, impexp-clear
+- 撮影される画面ID: editor-main, editor-readonly, editor-kle, assign-main, assign-layer, assign-modtap, macro-editor, combo-editor, tapdance-editor, keyoverride-editor, calib-main, settings-general, settings-features, settings-timing, settings-scope, settings-datadir, settings-i8042, settings-desktop, settings-dark, emergency-tab, emergency-check, ime-tab, kana-tab, kana-window, helper-tab, apprules-tab, nicola-editor, impexp-export, impexp-import, impexp-clear
 
 ## 番号を描き込む画像
 

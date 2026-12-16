@@ -18,7 +18,7 @@ DvorakJ の設定の中心は、「キー → かな文字列」の表です。D
 | `kasane/Export/DvorakJ/DvorakJExporter.cs` | 書き出し。配列ファイルの中身と、`setting.ini` に書く値を作る |
 | `kasane/Export/DvorakJ/DvorakJFolder.cs` | 書き出したものをフォルダに保存する。`setting.ini` の書き換えと控え |
 | `kasane/Views/ExternalImportWindow.cs` / `ExternalExportWindow.cs` | 画面 |
-| `kasane/Views/KanaLayoutWindow.cs` | かな配列の一覧と、DvorakJ の書式のテキストで直す画面（設定の画面の IME 連動のタブから開く） |
+| `kasane/Views/KanaLayoutWindow.cs` | かな配列（NICOLA を含む）の全体の設定・一覧と、DvorakJ の書式のテキストで直す画面（設定の画面のかな配列タブの「見る・直す...」から開く） |
 | `kasane.Tests/DvorakJTests.cs` | 試験 |
 
 DvorakJ に同梱の配列ファイルは GPL v2 なので、リポジトリには入れません。試験では、書式を確かめるための小さなファイルを試験の中で作ります。
@@ -82,7 +82,23 @@ DvorakJ の `src/read/ReadLayout-Keyboard.ahk` に合わせます。
 - 中身が同じブロックは、前置きを `,` でつないで 1 つにします（月配列の `-20,-25[`）。
 - 判定の値は、`setting.ini` の上の 4 つのキーに書きます。押下式のかな配列は、時間の窓だけを書き、重なりの比率などは報告します。
 
-設定の画面の「かな配列を見る・直す...」（`Views/KanaLayoutWindow.cs`）は、この 2 つを使って、かな配列を DvorakJ の書式のテキストにし、直したテキストを変換し直します（`DvorakJExporter.KanaLayoutText`、`DvorakJImporter.ImportKanaText`）。テキストから作るときは、親指シフト型でも NICOLA にせず、出力の形式・判定の方式と時間は元のかな配列のまま残します。
+設定の画面のかな配列タブの「見る・直す...」（`Views/KanaLayoutWindow.cs`）は、この 2 つを使って、配列を DvorakJ の書式のテキストにし、直したテキストを変換し直します（`DvorakJExporter.KanaLayoutText`・`NicolaText`、`DvorakJImporter.ImportLayoutText`）。テキストから作るときは、出力の形式・判定の方式と時間など、テキストに無い設定は元の配列のまま残します。種類は元の配列に合わせます。
+
+- 元がかな配列なら、親指シフト型のテキストでも NICOLA にしません（`ImportKanaText`。変換の `KanaOnly`）。
+- 元が NICOLA なら、テキストが親指シフト型なら NICOLA にし、そうでなければかな配列にして、種類が変わったと報告します（`LayoutTextResult.KindChanged`）。IME 連動には触れません（変換の `NoImeLink`）。画面は、種類が変わったときも、読まなかった行があるときと同じく、OK で一度止めます。
+- NICOLA のテキストは、NICOLA に無いキーのマスを埋めません（`Writer.NicolaOnly`）。埋めると、読み直したときに、そのキーが NICOLA の文字キーになるためです。
+
+親指シフト型を NICOLA にするとき、今の入力方式で打てなくても、もう一方の方式で打てる文字（ローマ字入力の「゛」「゜」など）は、NICOLA の表に残します。規格書の NICOLA と同じ扱いで、キーボードに送るときにその面を空にして注意を出します（`NicolaService.ToKanaLayout`）。
+
+### 配列ファイル 1 つを、かな配列として取り込む
+
+インポートの「DvorakJ の設定...」で日本語入力用配列のファイルを 1 つ選び、変換の結果に NICOLA かかな配列があると、`ExternalImportWindow` のボタンは「かな配列として取り込む」になります。押すと、インポートの画面は項目選びを通らずに `PortableImporter.ImportKanaLayout` で取り込みます。「置き換え／追加」の規則は使いません。
+
+- かな配列（NICOLA を含む）は置き換え。今の配列があれば、先に `ChoiceBox.Confirm` で確かめる。
+- Shift の面のキー置換（`MOD_LSFT` のもの）と、その置換先のマクロだけを足す。修飾キー・キー・効くレイヤーが同じ置換は、読み込んだ方にする。効くレイヤーが今のプロジェクトに無ければ、空のレイヤーを足す（足さないと、キー置換が読み込まれない）。
+- ヘルパー設定は、`NicolaImeLink` の値だけを入れる。値が変わるときだけ、このキーボードの `helper.json` に書く（ほかの値は今のまま。書き込みの確認の画面は出さない）。
+
+フォルダを選んだとき（DvorakJ の設定をまとめて移す）は、今までどおり、インポートの画面で項目と読み込み方を選びます。
 
 試験は `DvorakJTests` の `Japanese_*`・`Export_Kana*`・`KanaText_*` です。小さな自作の新下駄型・薙刀式型・AZIK 型・月配列で、取り込みから書き出し、取り込み直しまでの往復を確かめます。取り込んだ表は、`KeymapTool --dump-kana` でドライバの検証を通ることも確かめています。
 

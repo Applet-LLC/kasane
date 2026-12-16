@@ -63,6 +63,19 @@ public static class DvorakJExporter
         return text;
     }
 
+    /// <summary>
+    /// NICOLA を、DvorakJ の日本語入力用配列（親指シフトの同時打鍵の配列）のテキストにする（かな配列の画面で直すため）。
+    /// NICOLA に無いキーのマスは埋めない。書けなかったものは <paramref name="lines"/> に入る。
+    /// </summary>
+    public static string NicolaText(NicolaDef def, bool us, List<ConvLine> lines)
+    {
+        var kb = new PortableKeyboard { Layers = new List<PortableLayer> { new() { Index = 0 } } };
+        var w = new Writer(kb, new DvorakJExportOptions { Us = us, Name = "nicola" });
+        string text = w.NicolaOnly(def);
+        lines.AddRange(w.Lines);
+        return text;
+    }
+
     /// <summary>ファイル名に使えない文字を除いた名前（空なら "kasane"）。</summary>
     public static string SafeName(string? name)
     {
@@ -138,6 +151,13 @@ public static class DvorakJExporter
         {
             _fillEmpty = false;
             WriteKana(def);
+            return _r.Files.Count > 0 ? _r.Files[0].Text : "";
+        }
+
+        public string NicolaOnly(NicolaDef def)
+        {
+            _fillEmpty = false;
+            WriteNicola(def, Math.Max(1, def.Layer));
             return _r.Files.Count > 0 ? _r.Files[0].Text : "";
         }
 
@@ -452,6 +472,7 @@ public static class DvorakJExporter
                     converted++;
                     return EscapeText(k.Single);
                 }
+                if (!_fillEmpty) return null;
                 // NICOLA に無いキーは、日本語のレイヤーで決まる出力（取り込みと同じ扱い）。透過ならレイヤー0 の出力を書く。
                 // DvorakJ は、同時に打鍵する配列の空のマスでは何も出さないので、空にするとキーが消える（実物の DvorakJ で確かめた。2026-12-13）。
                 if (Explicit(layer, sc) is { } tok) _usedKeys.Add((layer, sc));
@@ -479,7 +500,8 @@ public static class DvorakJExporter
             _usedKeys.Add((layer, right));
             Say(ConvLevel.Converted, Loc.T($"日本語入力用配列: NICOLA を「同時に打鍵する配列」にしました(親指左 {def.ThumbLeft}、親指右 {def.ThumbRight}、{converted} キー)",
                 $"Japanese input layout: NICOLA became a \"keys typed together\" layout (left thumb {def.ThumbLeft}, right thumb {def.ThumbRight}, {converted} key(s))"));
-            if (def.OnEnter.Length > 0 || def.OnExit.Length > 0)
+            // かな配列の画面のテキスト（NicolaOnly。_fillEmpty が false）では、読み直すときに今の NICOLA から写すので、知らせない。
+            if (_fillEmpty && (def.OnEnter.Length > 0 || def.OnExit.Length > 0))
                 Say(ConvLevel.Skipped, Loc.T("NICOLA の、判定が有効・無効になったときに送るキーは書き出しません", "The keys NICOLA sends when it turns on or off are not exported"));
             foreach (var s in skipped) Say(ConvLevel.Skipped, Loc.T($"日本語入力用配列: {s}(書き出しません)", $"Japanese input layout: {s} (not exported)"));
         }

@@ -14,6 +14,8 @@ public sealed class DvorakJImportOptions
     public bool ImeLink { get; init; } = true;
     /// <summary>日本語入力用配列を、親指シフト型でも NICOLA にせず、かな配列にする（かな配列の画面で直したテキストの変換）。IME 連動も設定しない。</summary>
     internal bool KanaOnly { get; init; }
+    /// <summary>IME 連動を設定しない（親指シフト型は NICOLA にする。かな配列の画面で、NICOLA を直したテキストの変換）。</summary>
+    internal bool NoImeLink { get; init; }
 }
 
 /// <summary>変換するもの一式（フォルダから読んだもの、またはファイル1つ）。</summary>
@@ -87,7 +89,7 @@ internal sealed class DvorakJConverter
                 _usedLayers.Add(jp);
                 _b.SetLayerName(jp, Loc.T("日本語入力用配列", "Japanese layout"));
                 ConvertLayout(_src.Japanese, jp, Role.Japanese);
-                if (!_o.KanaOnly) LinkIme(jp, mode);
+                if (!_o.KanaOnly && !_o.NoImeLink) LinkIme(jp, mode);
             }
         }
         if (_src.MuhenkanHenkan != null) ConvertLayout(_src.MuhenkanHenkan, 0, Role.Other);
@@ -478,7 +480,15 @@ internal sealed class DvorakJConverter
                     string text = cell.Text;
                     for (int i = block.OutputReplacements.Count - 1; i >= 0; i--) text = DvorakJText.ReplaceAll(text, block.OutputReplacements[i].From, block.OutputReplacements[i].To);
                     var steps = new List<(ushort, bool)>();
-                    if (!NicolaKana.TextToSteps(text, jisKana, steps, out string bad) || steps.Count > KbdLayerClient.MaxMacroSteps)
+                    // 今の入力方式で打てなくても、もう一方の方式で打てる文字（ローマ字入力の「゛」「゜」など）は、NICOLA の表に残す。
+                    // 規格書の NICOLA と同じ扱いで、キーボードに送るときにその面を空にして、注意を出す（NicolaService.ToKanaLayout）。
+                    bool typeable = NicolaKana.TextToSteps(text, jisKana, steps, out string bad);
+                    if (!typeable)
+                    {
+                        var other = new List<(ushort, bool)>();
+                        if (NicolaKana.TextToSteps(text, !jisKana, other, out _)) { typeable = true; steps = other; }
+                    }
+                    if (!typeable || steps.Count > KbdLayerClient.MaxMacroSteps)
                     {
                         // 単独の面なら、普通のキーとしてレイヤーに置く（NICOLA の表には入れない）。
                         if (which == 0 && TokenFor(layout, block, cell.Text, out _, out _) is { } token)

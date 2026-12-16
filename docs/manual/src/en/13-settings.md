@@ -9,7 +9,8 @@ Press **Settings...** at the bottom of the editor window to open the settings di
 | General | Linking with the tray, showing the layer number, color mode, display language | This chapter |
 | Features | Turning macros, combos, tap dances, and key overrides ON and OFF | This chapter |
 | Timing | The detection times for hold, simultaneous press, and consecutive taps | This chapter |
-| IME link | Switching layers to match the IME, NICOLA | [10. IME Linking and NICOLA](10-ime-nicola.html) |
+| IME link | Switching layers to match the IME | [10. IME Linking and Kana Layouts](10-ime-nicola.html) |
+| Kana layout | Thumb-shift (NICOLA) and kana layouts imported from DvorakJ | [10. IME Linking and Kana Layouts](10-ime-nicola.html#kana-layout) |
 | Helper actions | Launching programs and the like with a key | [11. Helper Actions and Per-App Layers](11-helper-apprules.html) |
 | Per-app layers | Switching layers to match the foreground app | [11. Helper Actions and Per-App Layers](11-helper-apprules.html) |
 | Typing speed | The gap, jitter, and wait before IME operations when helper actions type text | [11. Helper Actions and Per-App Layers](11-helper-apprules.html#helper-text-speed) |
@@ -26,7 +27,7 @@ Close the dialog with **OK** and **Cancel** at the bottom. The moment when a set
 | Tab | When it takes effect |
 |---|---|
 | General, Desktop | Saved with **OK**. The tray reads it again within a few seconds |
-| Features, Timing, the NICOLA layout in IME link | When you press **Apply to keyboard (ON)** in the editor after **OK** |
+| Features, Timing, Kana layout | When you press **Apply to keyboard (ON)** in the editor after **OK** |
 | Helper actions, Per-app layers, Typing speed | Saved with **OK**. The tray reads it again within a few seconds |
 | Emergency release | When you move to another tab, or press **OK** (only when started as administrator) |
 | Priority keyboard | When you press **Save** in the tab, or when you press **OK** (only when started as administrator) |

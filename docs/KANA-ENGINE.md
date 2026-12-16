@@ -178,7 +178,7 @@ kasane は、NICOLA の設定をドライバに送る前に、押下式のかな
 
 NICOLA 以外のかな配列は、プロジェクトの `KanaLayout` に持ちます（`KanaLayoutDef`）。項目の出力は「かな」の文字列のままで、ドライバに送るときに `NicolaKana.TextToSteps` でキーの列にします。空白など、この変換で打てない文字を含む項目は、出力を空にして注意を出します。
 
-- キーボードに置けるかな配列は 1 つなので、`Nicola` と `KanaLayout` が両方あると適用でエラーにする。設定の画面で NICOLA を「この設定を使う」か「使わない」にすると、`KanaLayout` は消える。
+- キーボードに置けるかな配列は 1 つなので、`Nicola` と `KanaLayout` が両方あると適用でエラーにする。設定の画面のかな配列タブは、作業用にどちらか一方だけを持ち、保存のときに一方だけを入れる（`KanaLayoutService.ApplyChoice`）。
 - 表の検証は、ドライバの `KanaCoreValidate` と同じ規則で kasane の側でも行い、ドライバに断られる表を送らない。テストでは、`KeymapTool --dump-kana` で、組み立てた表がドライバの検証を通ることを確かめている。
 - レジストリに直接書くとき（インストール時）は `KanaLayout` に書き、`Nicola` は書かない。
 - エクスポートとインポートのファイルにも `KanaLayout` を持たせる。インポートの「NICOLA」の項目は、NICOLA と、NICOLA 以外のかな配列の両方を扱う。「追加」では、今の設定にどちらも無いときだけ読み込む。
@@ -191,4 +191,13 @@ DvorakJ の日本語入力用配列は、親指シフト型を除いて、離鍵
 
 - 項目の出力に、キーそのものを `{KC_ENTER}` のように書けるようにした。`{}` の外は、今までどおり「かな」として、IME の入力方式に合わせたキーにする（`Keycodes/KanaOutput.cs`）。ドライバの表の形式は変えていない。
 - Shift は、かな配列の表に入れない。ドライバは表にあるキーを取るので、Shift を入れると、Shift＋矢印キーなどが効かなくなる。DvorakJ の `-shift[` の面は、Shift のキー置換にする。Shift を押している間は、表にあるキーも判定を迂回するので、キー置換が働く。
-- 設定の画面の IME 連動のタブに、かな配列を見て、DvorakJ の書式のテキストで直す画面を足した。表を 1 項目ずつ編集する画面は、まだ無い。
+- 設定の画面に、かな配列を見て、DvorakJ の書式のテキストで直す画面を足した。表を 1 項目ずつ編集する画面は、まだ無い。
+
+## 画面の整理（2026-12-16）
+
+NICOLA とかな配列の画面と言葉を、1 つのかな配列として扱う形にそろえた。ドライバに送る表と、プロジェクトの `Nicola`・`KanaLayout` の持ち方は変えていない（`nicola.json` や古いファイルとの互換のため）。
+
+- 設定の画面: かな配列を「IME 連動」タブから出して、「かな配列」タブ（`TabKanaLayout`）にした。選択は「変更しない(キーボードの今の設定のまま)」「この配列を使う」「使わない(キーボードから消す)」。以前は、`KanaLayout` を送るのが「GUI では管理しない」のときだけで、名前と動きが逆だった。今は、`Nicola` か `KanaLayout` があれば「この配列を使う」で開く。
+- 「見る・直す...」の画面（`KanaLayoutWindow`）は、NICOLA とかな配列のどちらも受け取る。「全体」のタブで、かな配列の出力の形式・レイヤー・判定の時間などを直せる（NICOLA は「NICOLA の表で直す...」で `NicolaEditorWindow`）。「一覧」と「DvorakJ の書式で直す」は、NICOLA も `NicolaService.ToKanaLayout` と `DvorakJExporter.NicolaText` で同じ形にする。
+- 要約の文は `KanaLayoutService.Describe` で作り、タブと画面で同じにした。
+- インポート: DvorakJ の日本語入力用配列のファイル 1 つは、「かな配列として取り込む」で、項目選びを通らずに取り込む（`PortableImporter.ImportKanaLayout`。[IMPORT-DVORAKJ.md](IMPORT-DVORAKJ.md)）。インポートとクリアの項目の名前は「かな配列(NICOLA を含む)」。

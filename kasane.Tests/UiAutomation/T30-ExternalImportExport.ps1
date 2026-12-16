@@ -1,7 +1,9 @@
 ﻿# GUI-T30: UI Automation test for the Kanata / Karabiner-Elements / DvorakJ import and export (2026-12-11, DvorakJ 2026-12-13).
 # Opens the import/export window. On the import tab, opens "Kanata の設定を取り込む...", "Karabiner-Elements の設定を取り込む..."
 # and "DvorakJ の設定...", converts small files written to a temp folder, and checks the summary and buttons. On the export tab, chooses
-# "このキーボード" and each external format, and checks that the export window converts at once. Nothing is imported or saved.
+# "このキーボード" and each external format, and checks that the export window converts at once. Nothing is saved.
+# DvorakJ: a single Japanese layout file is converted as soon as it is chosen, and "かな配列として取り込む" imports it into the
+# working copy without the item choices (IME link off, so helper.json is not written; 2026-12-16).
 . "$PSScriptRoot\UiaLib.ps1"
 $ErrorActionPreference = "Stop"
 $EXE = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\..\kasane\bin\Debug\net8.0-windows\win-x64\kasane.exe"))
@@ -125,7 +127,32 @@ try {
     $path = (Find-ChildByAutomationId $dlg "ImportPath").Current.Name
     Chk "dvorakj: the import tab shows the folder ($path)" ($path -match "\(DvorakJ\)dvj$")
     $sum = (Find-ChildByAutomationId $dlg "ImportSummary").Current.Name
-    Chk "dvorakj: the import summary has layers and macros ($($sum -replace "`n", " / "))" ($sum -match "レイヤー" -and $sum -match "マクロ")
+    # 日本語入力用配列は、M4（2026-12-14）からマクロではなくかな配列になる
+    Chk "dvorakj: the import summary has layers and the kana layout ($($sum -replace "`n", " / "))" ($sum -match "レイヤー" -and $sum -match "かな配列")
+
+    # ---- DvorakJ の日本語入力用配列のファイル 1 つ: かな配列として取り込む ----
+    $b = Get-AllTopWindowHandles $proc.Id
+    Invoke-ImportSource $dlg "ImportSourceDvorakJ"
+    $w = Find-NewTopWindow $proc.Id $b -timeoutMs 6000
+    Start-Sleep -Milliseconds 400
+    Set-ToggleState (Find-ChildByAutomationId $w "DvorakJImeLinkCheck") $false   # helper.json に書かない
+    Set-ElementValue (Find-ChildByAutomationId $w "ExternalPath") (Join-Path $dvj "data\lang\jpn\t30.txt")
+    Invoke-Element (Find-ChildByAutomationId $w "ExternalConvertButton")
+    Start-Sleep -Milliseconds 600
+    $accept = Find-ChildByAutomationId $w "ExternalAcceptButton"
+    Chk "dvorakj file: the accept button imports as a kana layout ($($accept.Current.Name))" ($accept.Current.Name -eq "かな配列として取り込む")
+    $b = Get-AllTopWindowHandles $proc.Id
+    Invoke-Element $accept
+    Start-Sleep -Milliseconds 800
+    # 今のキーボードにかな配列があれば、置き換えの確認が出る（Enter と Esc は「戻る」）。ここでは「替える」を押す（保存はしない）。
+    $confirm = $null
+    try { $confirm = Find-NewTopWindow $proc.Id $b -timeoutMs 800 } catch { }
+    if ($confirm -and $confirm.Current.NativeWindowHandle -ne $w.Current.NativeWindowHandle) {
+        try { Invoke-Element (Find-ChildByAutomationId $confirm "ChoiceYes" -timeoutMs 1000); Start-Sleep -Milliseconds 600 } catch { }
+    }
+    $sum = (Find-ChildByAutomationId $dlg "ImportSummary").Current.Name
+    Chk "dvorakj file: the import tab says the kana layout was imported ($sum)" ($sum -match "かな配列「t30」を読み込みました")
+    Chk "dvorakj file: the item choices are not used (import button disabled)" (-not (Find-ChildByAutomationId $dlg "ImportDoButton").Current.IsEnabled)
 
     # ---- 書き出し ----
     Select-TabById $dlg "TabExport"

@@ -7,7 +7,7 @@ The tray does the following.
 - It is the entry point for opening the editor
 - It temporarily stops remapping on all keyboards
 - It switches layers by hand
-- It switches layers and NICOLA automatically to match the IME ([10. IME Linking and NICOLA](10-ime-nicola.html))
+- It switches layers and NICOLA automatically to match the IME ([10. IME Linking and Kana Layouts](10-ime-nicola.html))
 - It runs helper actions and per-app layers ([11. Helper Actions and Per-App Layers](11-helper-apprules.html))
 
 The remapping itself is done by the driver. Even when the tray is stopped, your settings keep working (with the default settings, key remapping is enabled only while the tray is running).

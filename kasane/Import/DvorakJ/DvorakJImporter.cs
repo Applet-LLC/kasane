@@ -231,6 +231,76 @@ public static class DvorakJImporter
         return (def, report);
     }
 
+    /// <summary>
+    /// かな配列の画面で直した DvorakJ の書式のテキストを、今の配列と同じ種類で読み直す。
+    /// 今の配列が NICOLA なら、テキストが親指シフト型のときは NICOLA に、そうでなければかな配列にして <c>KindChanged</c> を立てる。
+    /// 今の配列がかな配列なら、<see cref="ImportKanaText"/> と同じ（いつもかな配列）。
+    /// テキストに無い設定（出力の形式・レイヤー・判定の時間など）は、今の配列から写す。変換できなければ、両方 null。
+    /// </summary>
+    public static LayoutTextResult ImportLayoutText(string text, NicolaDef? curNicola, KanaLayoutDef? curKana, bool us)
+    {
+        if (curNicola == null)
+        {
+            var (k, r) = ImportKanaText(text, curKana ?? new KanaLayoutDef(), us);
+            return new LayoutTextResult(null, k, r, false);
+        }
+        var settings = new DvjSettings();
+        settings.Sections["key"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["is_US_keyboard"] = us ? "1" : "0",
+            ["Is_kana_typing_mode"] = curNicola.Output == "jis-kana" ? "1" : "0",
+        };
+        var src = new DvjSources
+        {
+            Label = "nicola",
+            Settings = settings,
+            Ctx = new DvjOutputContext { Us = us, KanaTyping = curNicola.Output == "jis-kana" },
+            Japanese = DvorakJParser.Parse("nicola.txt", text),
+        };
+        var report = new DvorakJConverter(src, new DvorakJImportOptions { JapaneseLayer = Math.Max(1, curNicola.Layer), ImeLink = false, NoImeLink = true }).Convert();
+        var kb = report.File.Keyboards.FirstOrDefault();
+        if (kb?.Nicola is { } n)
+        {
+            n.Output = curNicola.Output;
+            n.Enabled = curNicola.Enabled;
+            n.Layer = curNicola.Layer;
+            n.OnEnter = curNicola.OnEnter;
+            n.OnExit = curNicola.OnExit;
+            n.SimulTermMs = curNicola.SimulTermMs;
+            n.OverlapRatio = curNicola.OverlapRatio;
+            n.MinOverlapMs = curNicola.MinOverlapMs;
+            n.ContinuousShift = curNicola.ContinuousShift;
+            var errors = new List<string>();
+            if (NicolaService.BuildBlob(n, new List<string>(), errors) == null)
+            {
+                foreach (var e in errors) report.Lines.Add(new ConvLine(ConvLevel.Error, null, e));
+                return new LayoutTextResult(null, null, report, false);
+            }
+            return new LayoutTextResult(n, null, report, false);
+        }
+        if (kb?.KanaLayout is { } kana)
+        {
+            kana.Name = "";
+            kana.Output = curNicola.Output;
+            kana.Enabled = curNicola.Enabled;
+            kana.Layer = curNicola.Layer;
+            kana.OnEnter = curNicola.OnEnter;
+            kana.OnExit = curNicola.OnExit;
+            report.Lines.Add(new ConvLine(ConvLevel.Info, null, Loc.T(
+                "NICOLA(親指シフト)の形ではないため、かな配列にしました。NICOLA のままにするには、親指キー 2 つとの同時打鍵だけを書いてください",
+                "The text is not in the NICOLA (thumb shift) form, so it became a kana layout. To keep it NICOLA, write only chords with the two thumb keys")));
+            var errors = new List<string>();
+            if (KanaLayoutService.BuildBlob(kana, new List<string>(), errors) == null)
+            {
+                foreach (var e in errors) report.Lines.Add(new ConvLine(ConvLevel.Error, null, e));
+                return new LayoutTextResult(null, null, report, true);
+            }
+            return new LayoutTextResult(null, kana, report, true);
+        }
+        if (!report.HasError) report.Lines.Add(new ConvLine(ConvLevel.Error, null, Loc.T("かな配列にできませんでした", "Could not make a kana layout")));
+        return new LayoutTextResult(null, null, report, false);
+    }
+
     /// <summary>ファイルの種類を推定する。</summary>
     public static DvorakJFileKind GuessKind(string path, string text)
     {
@@ -275,3 +345,6 @@ public static class DvorakJImporter
         return ctx;
     }
 }
+
+/// <summary><see cref="DvorakJImporter.ImportLayoutText"/> の結果。Nicola と Kana は、どちらか一方だけ（変換できなければ両方 null）。</summary>
+public sealed record LayoutTextResult(NicolaDef? Nicola, KanaLayoutDef? Kana, ImportConversion Report, bool KindChanged);

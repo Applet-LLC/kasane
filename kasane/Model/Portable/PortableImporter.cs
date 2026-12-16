@@ -190,6 +190,81 @@ public static class PortableImporter
     }
 
     /// <summary>
+    /// DvorakJ の日本語入力用配列のファイル 1 つを、今のキーボードに取り込む（インポートの「かな配列として取り込む」。2026-12-16）。
+    /// 「置き換え／追加」の規則は使わず、次のものだけを変える。
+    ///  - かな配列（NICOLA を含む）: 今の配列を置き換える（キーボードに置けるかな配列は 1 つ）。
+    ///  - Shift の面のキー置換と、その置換先のマクロ: 今の設定に足す。修飾キー・キー・効くレイヤーが同じ置換が今あれば、読み込んだ方にする。
+    ///    効くレイヤーが今のプロジェクトに無ければ、空のレイヤーを足す（名前はファイルのもの）。
+    ///  - ヘルパー設定: IME 連動（<see cref="HelperConfig.NicolaImeLink"/>）の値だけを入れる。ほかの値は今のまま。
+    /// レイヤーの割り当て・コンボ・タイミング・機能などには触れない。ヘルパー設定は書き込まず、新しい内容を <see cref="ImportResult.Helper"/> に返す。
+    /// </summary>
+    public static ImportResult ImportKanaLayout(PortableKeyboard src, KeymapProject target, KeyboardLayout layout, HelperConfig? deviceHelper)
+    {
+        var result = new ImportResult();
+        var r = result.Report;
+        if (src.Nicola == null && src.KanaLayout == null)
+        {
+            r.Error(Loc.T("ファイルに、かな配列がありません", "The file has no kana layout"));
+            return result;
+        }
+        ProjectService.NormalizeShape(target, layout);
+
+        // Shift の面のキー置換（修飾キーが Shift だけのもの）。ショートカットキーなどは、このファイルからは出ないが、念のため Shift だけに絞る。
+        var overrides = (src.KeyOverrides ?? new List<KeyOverrideDef>()).Where(k => k.Mods == "MOD_LSFT").ToList();
+        if (overrides.Count > 0)
+        {
+            // 効くレイヤーが今のプロジェクトに無ければ、空のレイヤーを足す。
+            int need = overrides.SelectMany(k => k.Layers ?? new List<int>()).Where(n => n is >= 0 and < KbdLayerClient.MaxLayers).DefaultIfEmpty(0).Max();
+            while (target.Layers.Count <= need)
+            {
+                int index = target.Layers.Count;
+                target.Layers.Add(ProjectService.DefaultLayer(layout, index));
+                string? name = src.Layers?.FirstOrDefault(l => l.Index == index)?.Name;
+                if (!string.IsNullOrWhiteSpace(name)) ProjectService.SetLayerName(target, index, name);
+                r.Info(Loc.T($"Shift のキー置換が効くレイヤー{index}が無いため、空のレイヤーとして足しました", $"Layer {index}, where the Shift key overrides apply, did not exist, so it was added as an empty layer"));
+            }
+
+            // 置換先のマクロ（Shift で 2 文字以上を出すもの）。
+            var used = new HashSet<int>();
+            foreach (var k in overrides)
+                foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(k.Replacement, @"\bMACRO\(\s*(\d+)\s*\)"))
+                    used.Add(int.Parse(m.Groups[1].Value));
+            Dictionary<int, int>? macroMap = null;
+            var macros = (src.Macros ?? new List<MacroDef>()).Where(m => used.Contains(m.Id)).ToList();
+            if (macros.Count > 0)
+            {
+                macroMap = ImportMacros(macros, target, ImportMode.Append, r);
+                var names = src.MacroNames?.Where(kv => used.Contains(kv.Key)).ToDictionary(kv => kv.Key, kv => kv.Value);
+                target.MacroNames = MergeNames(names, target.MacroNames, ImportMode.Append, KbdLayerClient.MaxMacroCount, macroMap, id => target.Macros.Any(m => m.Id == id));
+            }
+
+            // 同じキーの置換は、読み込んだ方にする（先に今のものを外す）。
+            int replaced = target.KeyOverrides.RemoveAll(x => overrides.Any(k => x.Mods == k.Mods && x.Key == k.Key
+                && (x.Layers ?? new List<int>()).OrderBy(n => n).SequenceEqual((ProjectService.NormalizeOverrideLayers(k.Layers) ?? new List<int>()).OrderBy(n => n))));
+            if (replaced > 0) r.Info(Loc.T($"同じキーの Shift のキー置換{replaced}個を、読み込んだものに替えました", $"Replaced {replaced} Shift key override(s) on the same keys with the imported ones"));
+            ImportKeyOverrides(overrides, target, ImportMode.Append, token => TokenIds.Rewrite(token, macroMap, null, null, 0), 0, null, r);
+        }
+
+        ImportKana(src, target, 0, r);
+
+        if (src.Helper?.NicolaImeLink is bool link)
+        {
+            var helper = deviceHelper != null ? PortableExporter.CloneHelper(deviceHelper) : new HelperConfig();
+            if (helper.NicolaImeLink != link)
+            {
+                helper.NicolaImeLink = link;
+                result.Helper = helper;
+                r.Info(link ? Loc.T("IME 連動を、このキーボードで使うようにしました", "Turned on the IME link for this keyboard")
+                            : Loc.T("IME 連動を、このキーボードで使わないようにしました", "Turned off the IME link for this keyboard"));
+            }
+        }
+
+        result.ProjectChanged = true;
+        CheckLayerReferences(target, r);
+        return result;
+    }
+
+    /// <summary>
     /// かな配列（NICOLA と、NICOLA 以外のかな配列）を読み込む。キーボードに置けるかな配列は 1 つなので、今の設定の
     /// NICOLA とかな配列を、読み込むもので置き換える。
     /// </summary>

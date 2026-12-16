@@ -38,6 +38,7 @@ public static class HelpTopics
     public const string NicolaTable = "nicola-table";
     public const string NicolaImeLink = "nicola-ime-link";
     public const string KanaLayout = "kana-layout";
+    public const string KanaLayoutWindow = "kana-layout-window";
     public const string HelperTab = "helper-tab";
     public const string HelperAction = "helper-action";
     public const string HelperSequence = "helper-sequence";
@@ -91,6 +92,7 @@ public static class HelpTopics
         [NicolaTable] = new("10-ime-nicola.html", "nicola-table"),
         [NicolaImeLink] = new("10-ime-nicola.html", "nicola-ime-link"),
         [KanaLayout] = new("10-ime-nicola.html", "kana-layout"),
+        [KanaLayoutWindow] = new("10-ime-nicola.html", "kana-layout-window"),
         [HelperTab] = new("11-helper-apprules.html", "helper-tab"),
         [TextTyping] = new("11-helper-apprules.html", "helper-text-speed"),
         [HelperAction] = new("11-helper-apprules.html", "helper-kinds"),

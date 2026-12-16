@@ -57,7 +57,7 @@ This help walks through every feature, from installation to uninstallation, with
 | Send a fixed sequence of keys with one key | [9. Macros, Combos, Tap Dances and Key Overrides](09-advanced.html) (macros) |
 | Send another key when two keys are pressed together | [9. Macros, Combos, Tap Dances and Key Overrides](09-advanced.html) (combos) |
 | Turn a combination such as Ctrl+X into another action | [9. Macros, Combos, Tap Dances and Key Overrides](09-advanced.html) (key overrides), [12. Key Remapping Examples](12-recipes.html) |
-| Switch key layouts to match the Japanese input method (IME), or use thumb-shift | [10. IME Linking and NICOLA](10-ime-nicola.html) |
+| Switch key layouts to match the Japanese input method (IME), or use thumb-shift | [10. IME Linking and Kana Layouts](10-ime-nicola.html) |
 | Launch a program or type a string with a key | [11. Helper Actions and Per-App Layers](11-helper-apprules.html) |
 | Use a different key layout for each app, or pause kasane only while a game runs | [11. Helper Actions and Per-App Layers](11-helper-apprules.html) |
 | Change the colors or the display language | [13. Settings Dialog](13-settings.html) |
@@ -82,7 +82,7 @@ This help walks through every feature, from installation to uninstallation, with
 | [7. Emergency Release](07-emergency.html) | Releasing kasane when a wrong setting stops your input |
 | [8. Assigning Keys](08-key-assign.html) | The assignment screen, layers, Mod-Tap, Layer-Tap |
 | [9. Macros, Combos, Tap Dances and Key Overrides](09-advanced.html) | How to use each editor |
-| [10. IME Linking and NICOLA](10-ime-nicola.html) | Switching layers to match the IME, thumb-shift |
+| [10. IME Linking and Kana Layouts](10-ime-nicola.html) | Switching layers to match the IME, thumb-shift and DvorakJ kana layouts |
 | [11. Helper Actions and Per-App Layers](11-helper-apprules.html) | Launching programs, typing strings, switching by the foreground app |
 | [12. Key Remapping Examples](12-recipes.html) | Common setups, with steps |
 | [13. Settings Dialog](13-settings.html) | The tabs: General, Features, Timing, and more |

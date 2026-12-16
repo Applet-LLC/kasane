@@ -30,10 +30,10 @@ public sealed class SettingsDialog : Window
         (ModeLabels[1], Loc.T("別のキーを押して離すまで待ってから、長押しにします", "Becomes a hold once another key is pressed and released")),
         (ModeLabels[2], Loc.T("時間内に離せば短押し、時間を過ぎたら長押しにします", "A tap if released within the time; a hold after it")));
 
-    private static List<ComboBoxItem> NicolaModeItems() => Items(
-        (Loc.T("GUI では管理しない", "Not managed by the GUI"), Loc.T("ドライバの今の設定を、そのまま使います", "Keeps the driver's current setting")),
-        (Loc.T("この設定を使う", "Use this setting"), Loc.T("適用すると反映されます", "Takes effect when you apply")),
-        (Loc.T("使わない", "Don't use"), Loc.T("適用すると、ドライバの設定を消します", "Applying clears the driver's setting")));
+    private static List<ComboBoxItem> KanaModeItems() => Items(
+        (Loc.T("変更しない(キーボードの今の設定のまま)", "Don't change (keep the keyboard's current setting)"), Loc.T("適用しても、キーボードのかな配列は変わりません", "Applying leaves the keyboard's kana layout as it is")),
+        (Loc.T("この配列を使う", "Use this layout"), Loc.T("適用すると、下の配列をキーボードに送ります", "Applying sends the layout below to the keyboard")),
+        (Loc.T("使わない(キーボードから消す)", "Don't use (clear it from the keyboard)"), Loc.T("適用すると、キーボードのかな配列(NICOLA を含む)を消します", "Applying clears the keyboard's kana layout, including NICOLA")));
 
     private readonly KeymapProject _project;
     private readonly KbdLayerClient? _client;
@@ -51,12 +51,12 @@ public sealed class SettingsDialog : Window
     private TextBox _tap = null!, _combo = null!, _tapDance = null!, _quick = null!, _tt = null!;
     private ComboBox _mode = null!;
     private CheckBox _quickEnabled = null!;
-    // NICOLA
+    // かな配列（NICOLA を含む）。作業用コピーは、どちらか一方だけを持つ（キーボードに置けるかな配列は 1 つ）。
     private NicolaDef? _nicola;
-    /// <summary>NICOLA 以外のかな配列（作業用コピー）。NICOLA を使う・使わないを選ぶと、保存のときに消える。</summary>
     private KanaLayoutDef? _kana;
-    private ComboBox _nicolaMode = null!;
-    private Panel _nicolaButtons = null!;
+    private ComboBox _kanaMode = null!;
+    private Panel _kanaButtons = null!;
+    private Button _kanaOpen = null!, _nicolaSave = null!;
     private CheckBox _imeLink = null!;
     private bool _globalNicolaLink; // 全キーボード共通の、NICOLAのIME連動（tray.json の ImeLink。OK のとき保存）
     private CheckBox _showLayerOnIcon = null!;
@@ -69,7 +69,7 @@ public sealed class SettingsDialog : Window
     public bool LanguageChanged { get; private set; }
     private ComboBox _colorModeBox = null!;  // 色のモード（tray.json の ColorMode）。OK で保存して、すぐ全画面に効かせる
     private readonly TrayConfig _trayConfig = TrayConfig.Load();
-    private TextBlock _nicolaSummary = null!;
+    private TextBlock _kanaSummary = null!;
     // ヘルパー動作・アプリ別レイヤー（このキーボードの helper.json と、共通の tray.json の Helper。OKで直接保存する）
     private readonly HelperSettingsModel _helper;
 
@@ -103,7 +103,7 @@ public sealed class SettingsDialog : Window
         _uniqId = client != null ? onlineUniqId : 0;
         _canWrite = canWrite;
         _nicola = project.Nicola?.Clone();
-        _kana = project.KanaLayout?.Clone();
+        _kana = _nicola == null ? project.KanaLayout?.Clone() : null;
         _globalNicolaLink = _trayConfig.ImeLink;
         _helper = new HelperSettingsModel(project.UniqId != 0 ? project.UniqId : _uniqId, _trayConfig);
 
@@ -116,7 +116,8 @@ public sealed class SettingsDialog : Window
         AddTab("TabGeneral", Loc.T("全般", "General"), BuildGeneralTab());
         AddTab("TabFeatures", Loc.T("機能", "Features"), BuildFeaturesTab());
         AddTab("TabTiming", Loc.T("タイミング", "Timing"), BuildTimingTab());
-        AddTab("TabImeLayer", Loc.T("IME 連動", "IME link"), BuildImeTab()); // 以前の「NICOLA」タブの内容も、ここにある（2026-10-19）
+        AddTab("TabImeLayer", Loc.T("IME 連動", "IME link"), BuildImeTab());
+        AddTab("TabKanaLayout", Loc.T("かな配列", "Kana layout"), BuildKanaTab()); // 2026-10-19〜12-16 は「IME 連動」タブの中にあった
         _helperTab = new HelperActionsTab(_helper, this, project, layout);
         AddTab("TabHelper", Loc.T("ヘルパー動作", "Helper actions"), _helperTab.Root);
         AddTab("TabAppRules", Loc.T("アプリ別レイヤー", "Per-app layers"), new AppRulesTab(_helper, this).Root);
@@ -304,10 +305,11 @@ public sealed class SettingsDialog : Window
             wrap.Children.Add(content);
             tab.Content = wrap;
         }
-        _nicolaMode.IsEnabled = false;
-        _nicolaButtons.IsEnabled = false;
-        _nicolaMode.ToolTip = note;
-        ToolTipService.SetShowOnDisabled(_nicolaMode, true);
+        _kanaMode.IsEnabled = false;
+        _kanaButtons.IsEnabled = false;
+        _kanaMode.ToolTip = note;
+        ToolTipService.SetShowOnDisabled(_kanaMode, true);
+        ShowStatus(_kanaSummary, note, false);
     }
 
     /// <summary>タブを足す。選んでいないタブの中身はUI Automationのツリーに出ないので、試験ではタブを先に選ぶ。</summary>
@@ -352,6 +354,7 @@ public sealed class SettingsDialog : Window
         "TabFeatures" => HelpTopics.SettingsFeatures,
         "TabTiming" => HelpTopics.SettingsTiming,
         "TabImeLayer" => HelpTopics.ImeLayer,
+        "TabKanaLayout" => HelpTopics.KanaLayout,
         "TabHelper" => HelpTopics.HelperTab,
         "TabAppRules" => HelpTopics.AppRules,
         "TabTextTyping" => HelpTopics.TextTyping,
@@ -487,8 +490,8 @@ public sealed class SettingsDialog : Window
     // NICOLA
     // ------------------------------------------------------------------
 
-    // 「IME連動」タブ: 上に「IMEのON/OFFとレイヤーの連動」（NICOLAを使わなくても使える）、下に「NICOLA（親指シフト）」の設定。
-    // 以前は別々のタブ（IME連動・NICOLA）だった。NICOLAを使わない人も、IME連動をここだけで設定できる。
+    // 「IME連動」タブ: 「IMEのON/OFFとレイヤーの連動」と、IME の状態の読み取りと切り替え。
+    // かな配列（NICOLA を含む）は、2026-12-16 から別の「かな配列」タブ（2026-10-19〜12-16 は、このタブの下にあった）。
     private UIElement BuildImeTab()
     {
         var root = new StackPanel();
@@ -499,9 +502,6 @@ public sealed class SettingsDialog : Window
         root.Children.Add(BuildImeSourceRow());
         root.Children.Add(BuildImeSwitchRow());
         root.Children.Add(BuildImeKeyPathRow());
-        root.Children.Add(new Separator { Margin = new Thickness(0, 14, 0, 10) });
-        root.Children.Add(new TextBlock { Text = Loc.T("NICOLA(親指シフト)とかな配列", "NICOLA (thumb shift) and kana layouts"), FontWeight = FontWeights.Bold, FontSize = 14, Margin = new Thickness(0, 0, 0, 6) });
-        root.Children.Add(BuildNicolaTab());
         return root;
     }
 
@@ -554,7 +554,9 @@ public sealed class SettingsDialog : Window
         return panel;
     }
 
-    private UIElement BuildNicolaTab()
+    // 「かな配列」タブ: このキーボードのかな配列（NICOLA か、DvorakJ から取り込んだ配列）。キーボードに置けるかな配列は 1 つ。
+    // 上から、キーボードの今の設定・使うかどうか・配列の要約・ボタン・IME 連動（2026-12-16）。
+    private UIElement BuildKanaTab()
     {
         var panel = new StackPanel();
 
@@ -563,46 +565,15 @@ public sealed class SettingsDialog : Window
             string driverText;
             try { driverText = NicolaService.DescribeBlob(_client!.GetKanaLayout(_uniqId)); }
             catch (KbdLayerException ex) { driverText = ex.Message; }
-            panel.Children.Add(new TextBlock { Name = "NicolaDriverStatus", Text = Loc.T("キーボードの現在の設定: ", "Current setting on the keyboard: ") + driverText, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });
+            panel.Children.Add(new TextBlock { Name = "KanaDriverStatus", Text = Loc.T("キーボードの今の設定: ", "Current setting on the keyboard: ") + driverText, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });
         }
 
-        // IME連動（NICOLA）は、このキーボードごとか、全キーボード共通かを選べる（キーボードごとの設定が先）。
-        var linkPanel = new NicolaLinkPanel(_helper, this, () => _globalNicolaLink, v => _globalNicolaLink = v, () => RefreshNicola());
-        _imeLink = linkPanel.LinkCheck;
-        panel.Children.Add(linkPanel.Root);
+        _kanaMode = new ComboBox { Name = "KanaModeBox", Width = 360, ItemsSource = KanaModeItems() };
+        _kanaMode.SelectedIndex = _nicola != null || _kana != null ? 1 : _project.ClearNicola ? 2 : 0;
+        Row(panel, Loc.T("このキーボードのかな配列", "Kana layout on this keyboard"), _kanaMode, labelWidth: 190);
 
-        // NICOLA 以外のかな配列（DvorakJ から取り込んだ配列など）。キーボードに置けるかな配列は 1 つなので、
-        // NICOLA を使うか、使わないにすると消える。
-        if (_kana is { } kana && _sharedMainName == null)
-        {
-            string name = string.IsNullOrWhiteSpace(kana.Name) ? "" : $"「{kana.Name.Trim()}」";
-            string nameEn = string.IsNullOrWhiteSpace(kana.Name) ? "" : $" \"{kana.Name.Trim()}\"";
-            panel.Children.Add(new TextBlock
-            {
-                Name = "KanaLayoutNote",
-                Text = Loc.T($"このキーボードには、NICOLA 以外のかな配列{name}があります。適用すると、このかな配列をキーボードに送ります。NICOLA を使うか、使わないにすると、このかな配列は消えます。",
-                    $"This keyboard has a kana layout other than NICOLA{nameEn}. Applying sends it to the keyboard. If you use NICOLA or choose not to use it, this kana layout is removed."),
-                TextWrapping = TextWrapping.Wrap,
-                Margin = new Thickness(0, 0, 0, 4),
-            });
-            var open = new Button { Name = "KanaLayoutButton", Content = Loc.T("かな配列を見る・直す...", "View or edit the kana layout..."),
-                HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 8), Padding = new Thickness(8, 2, 8, 2) };
-            open.Click += (_, _) =>
-            {
-                var dlg = new KanaLayoutWindow(_kana!) { Owner = this };
-                if (dlg.ShowDialog() != true || dlg.Result == null) return;
-                _kana = dlg.Result;
-                RefreshNicola();
-            };
-            panel.Children.Add(open);
-        }
-
-        _nicolaMode = new ComboBox { Name = "NicolaModeBox", Width = 360, ItemsSource = NicolaModeItems() };
-        _nicolaMode.SelectedIndex = _project.Nicola != null ? 1 : _project.ClearNicola ? 2 : 0;
-        Row(panel, "NICOLA", _nicolaMode);
-
-        _nicolaSummary = new TextBlock { Name = "NicolaSummary", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 6) };
-        panel.Children.Add(_nicolaSummary);
+        _kanaSummary = new TextBlock { Name = "KanaLayoutSummary", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 6) };
+        panel.Children.Add(_kanaSummary);
 
         var buttons = new WrapPanel();
         Button Btn(string name, string text, RoutedEventHandler click)
@@ -612,80 +583,104 @@ public sealed class SettingsDialog : Window
             buttons.Children.Add(b);
             return b;
         }
-        Btn("NicolaEditButton", Loc.T("表を編集...", "Edit table..."), (_, _) =>
+        _kanaOpen = Btn("KanaLayoutButton", Loc.T("見る・直す...", "View or edit..."), (_, _) =>
         {
-            var dlg = new NicolaEditorWindow(_nicola ?? NicolaService.CreateStandard()) { Owner = this };
-            if (dlg.ShowDialog() != true) return;
-            _nicola = dlg.Result;
-            _nicolaMode.SelectedIndex = 1;
-            RefreshNicola();
+            if (_nicola == null && _kana == null) return;
+            var dlg = new KanaLayoutWindow(_nicola, _kana) { Owner = this };
+            if (dlg.ShowDialog() != true || (dlg.ResultNicola == null && dlg.ResultKana == null)) return;
+            SetLayout(dlg.ResultNicola, dlg.ResultKana);
+        });
+        Btn("NicolaStandardButton", Loc.T("NICOLA(規格書の配列)にする", "Use NICOLA (standard layout)"), (_, _) =>
+        {
+            if (!ConfirmReplaceKana()) return;
+            SetLayout(NicolaService.CreateStandard(), null);
         });
         Btn("NicolaLoadButton", Loc.T("nicola.json を読み込む...", "Load nicola.json..."), (_, _) =>
         {
             var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "NICOLA (*.json)|*.json", Title = Loc.T("nicola.json を開く", "Open nicola.json"), InitialDirectory = DialogDefaults.DataFolder, ClientGuid = DialogDefaults.Nicola };
             if (dlg.ShowDialog(this) != true) return;
-            try
-            {
-                _nicola = NicolaService.Load(dlg.FileName);
-                _nicolaMode.SelectedIndex = 1;
-                RefreshNicola();
-            }
-            catch (Exception ex) { ShowStatus(_nicolaSummary, Loc.T($"読み込めませんでした: {ex.Message}", $"Couldn't load: {ex.Message}"), true); }
+            NicolaDef loaded;
+            try { loaded = NicolaService.Load(dlg.FileName); }
+            catch (Exception ex) { ShowStatus(_kanaSummary, Loc.T($"読み込めませんでした: {ex.Message}", $"Couldn't load: {ex.Message}"), true); return; }
+            if (!ConfirmReplaceKana()) return;
+            SetLayout(loaded, null);
         });
-        Btn("NicolaSaveButton", Loc.T("nicola.json に書き出す...", "Export to nicola.json..."), (_, _) =>
+        _nicolaSave = Btn("NicolaSaveButton", Loc.T("nicola.json に書き出す...", "Export to nicola.json..."), (_, _) =>
         {
-            if (_nicola == null) { ShowStatus(_nicolaSummary, Loc.T("書き出す設定がありません。「表を編集...」か「規格書の配列にする」で作ってください。", "There is no setting to export. Create one with \"Edit table...\" or \"Use standard layout\"."), true); return; }
+            if (_nicola == null) return;
             var dlg = new Microsoft.Win32.SaveFileDialog { Filter = "NICOLA (*.json)|*.json", FileName = "nicola.json", Title = Loc.T("nicola.json に書き出す", "Export to nicola.json"), InitialDirectory = DialogDefaults.DataFolder, ClientGuid = DialogDefaults.Nicola };
             if (dlg.ShowDialog(this) != true) return;
-            try { NicolaService.Save(_nicola, dlg.FileName); RefreshNicola(); }
-            catch (Exception ex) { ShowStatus(_nicolaSummary, Loc.T($"書き出せませんでした: {ex.Message}", $"Couldn't export: {ex.Message}"), true); }
+            try { NicolaService.Save(_nicola, dlg.FileName); RefreshKana(); }
+            catch (Exception ex) { ShowStatus(_kanaSummary, Loc.T($"書き出せませんでした: {ex.Message}", $"Couldn't export: {ex.Message}"), true); }
         });
-        Btn("NicolaStandardButton", Loc.T("規格書の配列にする", "Use standard layout"), (_, _) =>
-        {
-            _nicola = NicolaService.CreateStandard();
-            _nicolaMode.SelectedIndex = 1;
-            RefreshNicola();
-        });
+        _nicolaSave.ToolTip = Loc.T("配列の種類が NICOLA のときに使えます", "Available when the layout is NICOLA");
+        ToolTipService.SetShowOnDisabled(_nicolaSave, true);
         panel.Children.Add(buttons);
-        _nicolaButtons = buttons;
+        _kanaButtons = buttons;
 
-        _nicolaMode.SelectionChanged += (_, _) =>
-        {
-            if (_nicolaMode.SelectedIndex == 1 && _nicola == null) _nicola = NicolaService.CreateStandard();
-            RefreshNicola();
-        };
-        RefreshNicola();
+        // IME連動は、このキーボードごとか、全キーボード共通かを選べる（キーボードごとの設定が先）。
+        panel.Children.Add(new Separator { Margin = new Thickness(0, 10, 0, 10) });
+        var linkPanel = new NicolaLinkPanel(_helper, this, () => _globalNicolaLink, v => _globalNicolaLink = v, () => RefreshKana());
+        _imeLink = linkPanel.LinkCheck;
+        panel.Children.Add(linkPanel.Root);
+
+        _kanaMode.SelectionChanged += (_, _) => RefreshKana();
+        RefreshKana();
         return panel;
     }
 
-    private void RefreshNicola()
+    /// <summary>配列を替える（どちらか一方）。「この配列を使う」にする。</summary>
+    private void SetLayout(NicolaDef? nicola, KanaLayoutDef? kana)
     {
-        switch (_nicolaMode.SelectedIndex)
+        _nicola = nicola;
+        _kana = nicola == null ? kana : null;
+        _kanaMode.SelectedIndex = 1;
+        RefreshKana();
+    }
+
+    /// <summary>NICOLA 以外のかな配列があるとき、NICOLA に替えてよいかを確かめる。無ければ true。</summary>
+    private bool ConfirmReplaceKana()
+    {
+        if (_kana == null) return true;
+        string name = string.IsNullOrWhiteSpace(_kana.Name) ? "" : $"「{_kana.Name.Trim()}」";
+        string nameEn = string.IsNullOrWhiteSpace(_kana.Name) ? "" : $" \"{_kana.Name.Trim()}\"";
+        return ChoiceBox.Confirm(this,
+            Loc.T($"今のかな配列{name}を、NICOLA に替えます。キーボードに置けるかな配列は 1 つなので、今のかな配列は消えます(適用するまでは、キャンセルで戻せます)。",
+                  $"The current kana layout{nameEn} will be replaced with NICOLA. A keyboard holds only one kana layout, so the current one is removed (until you apply, Cancel undoes this)."),
+            Loc.T("かな配列", "Kana layout"), StatusKind.Warn, Loc.T("NICOLA に替える", "Replace with NICOLA"));
+    }
+
+    private void RefreshKana()
+    {
+        bool has = _nicola != null || _kana != null;
+        _kanaOpen.IsEnabled = has;
+        _nicolaSave.IsEnabled = _nicola != null;
+        if (_sharedMainName != null) return; // 直せない（LockSharedKeymapTabs が理由を出す）
+
+        string layout = has ? KanaLayoutService.Describe(_nicola, _kana)
+            : Loc.T("配列がありません。下のボタンで NICOLA を作るか、エクスポート／インポートのインポートで DvorakJ の配列を読み込んでください。",
+                    "There is no layout. Create NICOLA with the button below, or load a DvorakJ layout with Import in Export / Import.");
+        switch (_kanaMode.SelectedIndex)
         {
-            case 1 when _nicola != null:
+            case 1 when has:
                 var warnings = new List<string>();
                 var errors = new List<string>();
-                NicolaService.BuildBlob(_nicola, warnings, errors);
-                string text = Loc.T(($"{(_nicola.Output == "jis-kana" ? "JISかな入力" : "ローマ字入力")}、レイヤー{_nicola.Layer}、" +
-                              $"文字キー{_nicola.Keys.Count}個、親指 {_nicola.ThumbLeft} / {_nicola.ThumbRight}" +
-                              (_nicola.Enabled ? "" : "(判定しない設定)")),
-                              ($"{(_nicola.Output == "jis-kana" ? "JIS kana input" : "Romaji input")}, layer {_nicola.Layer}, " +
-                              $"{_nicola.Keys.Count} character keys, thumbs {_nicola.ThumbLeft} / {_nicola.ThumbRight}" +
-                              (_nicola.Enabled ? "" : " (detection off)")));
-                if (_nicola.Layer >= _project.Layers.Count && _imeLink.IsChecked != true)
-                    warnings.Add(Loc.T($"レイヤー{_nicola.Layer}はキーマップにありません。IME 連動を使わない場合は、そのレイヤーに切り替えるキー(TG({_nicola.Layer}) など)を置いてください。", $"Layer {_nicola.Layer} is not in the keymap. If you don't use the IME link, place a key that switches to that layer (such as TG({_nicola.Layer}))."));
-                if (errors.Count > 0) ShowStatus(_nicolaSummary, text + "\n" + string.Join("\n", errors), true);
-                else ShowStatus(_nicolaSummary, text + (warnings.Count > 0 ? Loc.T("\n注意: ", "\nNote: ") + string.Join("\n", warnings) : ""), false);
+                if (_nicola != null) NicolaService.BuildBlob(_nicola, warnings, errors);
+                else KanaLayoutService.BuildBlob(_kana!, warnings, errors);
+                int layer = _nicola?.Layer ?? _kana!.Layer;
+                if (layer >= _project.Layers.Count && _imeLink.IsChecked != true)
+                    warnings.Add(Loc.T($"レイヤー{layer}はキーマップにありません。IME 連動を使わない場合は、そのレイヤーに切り替えるキー(TG({layer}) など)を置いてください。", $"Layer {layer} is not in the keymap. If you don't use the IME link, place a key that switches to that layer (such as TG({layer}))."));
+                if (errors.Count > 0) ShowStatus(_kanaSummary, layout + "\n" + string.Join("\n", errors), true);
+                else ShowStatus(_kanaSummary, layout + (warnings.Count > 0 ? Loc.T("\n注意: ", "\nNote: ") + string.Join("\n", warnings) : ""), false);
+                break;
+            case 1:
+                ShowStatus(_kanaSummary, layout, true);
                 break;
             case 2:
-                ShowStatus(_nicolaSummary, Loc.T("適用すると、キーボードのかな配列(NICOLA を含む)を消します。", "Applying clears the keyboard's kana layout, including NICOLA."), false);
+                ShowStatus(_kanaSummary, layout + Loc.T("\n適用すると、キーボードのかな配列(NICOLA を含む)を消します。", "\nApplying clears the keyboard's kana layout, including NICOLA."), false);
                 break;
             default:
-                if (_kana != null && _sharedMainName == null)
-                    ShowStatus(_nicolaSummary, Loc.T($"適用すると、NICOLA 以外のかな配列(キー{_kana.Keys.Count}個、項目{_kana.Entries.Count}個)をキーボードに送ります。",
-                        $"Applying sends the kana layout other than NICOLA ({_kana.Keys.Count} keys, {_kana.Entries.Count} entries) to the keyboard."), false);
-                else
-                    ShowStatus(_nicolaSummary, Loc.T("適用しても、キーボードのNICOLAの設定は変わりません。", "Applying leaves the keyboard's NICOLA setting unchanged."), false);
+                ShowStatus(_kanaSummary, layout + Loc.T("\n適用しても、キーボードのかな配列は変わりません。", "\nApplying leaves the keyboard's kana layout unchanged."), false);
                 break;
         }
     }
@@ -1405,13 +1400,16 @@ public sealed class SettingsDialog : Window
             Fail("TabTiming", Loc.T($"TT の回数は0〜{KbdLayerClient.MaxTappingToggle}の整数で入力してください。", $"Enter an integer from 0 to {KbdLayerClient.MaxTappingToggle} for the TT count."), _tt);
             return false;
         }
-        if (_nicolaMode.SelectedIndex == 1 && _nicola != null)
+        if (_kanaMode.SelectedIndex == 1 && _sharedMainName == null)
         {
             var errors = new List<string>();
-            NicolaService.BuildBlob(_nicola, new List<string>(), errors);
+            if (_nicola != null) NicolaService.BuildBlob(_nicola, new List<string>(), errors);
+            else if (_kana != null) KanaLayoutService.BuildBlob(_kana, new List<string>(), errors);
+            else errors.Add(Loc.T("「この配列を使う」になっていますが、配列がありません。NICOLA を作るか、「変更しない」を選んでください。",
+                                  "\"Use this layout\" is selected, but there is no layout. Create NICOLA or choose \"Don't change\"."));
             if (errors.Count > 0)
             {
-                Fail("TabImeLayer", string.Join("\n", errors));
+                Fail("TabKanaLayout", string.Join("\n", errors));
                 return false;
             }
         }
@@ -1443,10 +1441,7 @@ public sealed class SettingsDialog : Window
             uint features = SelectedFeatures();
             if (_project.EnabledFeatures != null || features != _initialFeatures) _project.EnabledFeatures = features;
 
-            _project.Nicola = _nicolaMode.SelectedIndex == 1 ? _nicola : null;
-            _project.ClearNicola = _nicolaMode.SelectedIndex == 2;
-            // キーボードに置けるかな配列は 1 つ。NICOLA を使う・使わないを選んだら、NICOLA 以外のかな配列は消す。
-            _project.KanaLayout = _nicolaMode.SelectedIndex != 0 ? null : _kana;
+            KanaLayoutService.ApplyChoice(_project, (KanaChoice)Math.Max(0, _kanaMode.SelectedIndex), _nicola, _kana);
         }
 
         // ヘルパー動作・アプリ別レイヤーも、プロジェクトではなく利用者の設定（トレイが数秒ごとに読む）。変えた分だけ直接保存する。

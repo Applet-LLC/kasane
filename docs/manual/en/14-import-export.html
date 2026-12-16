@@ -45,7 +45,7 @@
 <li><a href="#export">Export</a><ul><li><a href="#json-for-keymaptool">JSON for KeymapTool</a></li><li><a href="#nodoka-format">Nodoka format</a></li><li><a href="#kanata-and-karabiner-elements-formats">Kanata and Karabiner-Elements formats</a></li><li><a href="#dvorakj-format">DvorakJ format</a></li></ul></li>
 <li><a href="#import">Import</a><ul><li><a href="#import-layer">Importing a one-layer file</a></li><li><a href="#import-offset">Choosing the first layer to import into</a></li><li><a href="#importing-the-emacs-example">Importing the Emacs example</a></li></ul></li>
 <li><a href="#nodoka">Importing nodoka settings</a><ul><li><a href="#how-it-is-converted">How it is converted</a></li><li><a href="#what-cannot-be-converted">What cannot be converted</a></li><li><a href="#what-behaves-a-little-differently-from-nodoka">What behaves a little differently from nodoka</a></li></ul></li>
-<li><a href="#dvorakj-import">Importing DvorakJ settings</a><ul><li><a href="#how-dvorakj-settings-are-converted">How DvorakJ settings are converted</a></li><li><a href="#what-cannot-be-converted-1">What cannot be converted</a></li><li><a href="#what-behaves-a-little-differently-from-dvorakj">What behaves a little differently from DvorakJ</a></li></ul></li>
+<li><a href="#dvorakj-import">Importing DvorakJ settings</a><ul><li><a href="#dvorakj-kana">Importing a single Japanese input layout file</a></li><li><a href="#how-dvorakj-settings-are-converted">How DvorakJ settings are converted</a></li><li><a href="#what-cannot-be-converted-1">What cannot be converted</a></li><li><a href="#what-behaves-a-little-differently-from-dvorakj">What behaves a little differently from DvorakJ</a></li></ul></li>
 <li><a href="#kanata-karabiner">Importing Kanata and Karabiner-Elements settings</a><ul><li><a href="#how-kanata-settings-are-converted">How Kanata settings are converted</a></li><li><a href="#how-karabiner-elements-settings-are-converted">How Karabiner-Elements settings are converted</a></li></ul></li>
 <li><a href="#reset">Reset</a></li>
 <li><a href="#restoring-from-the-backup-made-before-an-import">Restoring from the backup made before an import</a></li>
@@ -356,11 +356,19 @@
 <p>You can convert DvorakJ layouts and settings into kasane settings. If you choose the DvorakJ folder, the direct input layout, Japanese input layout, Muhenkan/Henkan, function keys and shortcut keys selected in <code>user\setting.ini</code>, the key replacements and SandS are read together. You can also choose a single layout file (<code>.txt</code>).</p>
 <ol>
 <li>On the <strong>Import</strong> tab, choose <strong>DvorakJ settings...</strong> as the <strong>Format</strong> and press <strong>Open</strong>.</li>
-<li>Choose the DvorakJ folder with <strong>Folder...</strong>, or a layout file with <strong>File...</strong>.</li>
-<li>Choose <strong>Link to the IME</strong> and the <strong>Layer for the Japanese input layout</strong> (layer 1 by default). With the IME link, the layer of the Japanese input layout is on only during Japanese input.</li>
-<li>Press <strong>Convert</strong>. The results are split into converted, approximated and not converted. Items from layout files show <code>file name:line</code>.</li>
+<li>Choose <strong>Link to the IME</strong> and the <strong>Layer for the Japanese input layout</strong> (layer 1 by default). With the IME link, the Japanese input layout works only during Japanese input.</li>
+<li>Choose the DvorakJ folder with <strong>Folder...</strong>, or a layout file with <strong>File...</strong>. It is converted as soon as you choose it. The results are split into converted, approximated and not converted. Items from layout files show <code>file name:line</code>. Changing the choices in step 2 converts it again. If you type the path yourself, press <strong>Convert</strong>.</li>
 <li>Press <strong>Import this</strong> to return to the import screen, then choose the items and where to import them.</li>
 </ol>
+<p><a id="dvorakj-kana"></a></p>
+<h3 id="importing-a-single-japanese-input-layout-file">Importing a single Japanese input layout file</h3>
+<p>When you choose a single Japanese input layout file, such as Shin-Geta or Naginata, the button becomes <strong>Import as kana layout</strong>. Pressing it puts only the following into the current keyboard, without choosing items or how to import.</p>
+<ul>
+<li>The kana layout (NICOLA, for a thumb-shift layout). It replaces the current kana layout; if there is one, you are asked first.</li>
+<li>The Shift key overrides from the Shift plane (<code>-shift[</code>). They are added to the current key overrides. A Shift key override on the same key is replaced with the imported one. If the layer they apply to does not exist, an empty layer is added.</li>
+<li>With the IME link, the <strong>IME link</strong> check in the Kana layout tab (this keyboard's setting). The other helper settings are not changed.</li>
+</ul>
+<p>Layer assignments, macros, combos, timing and so on are not touched. When the import screen shows &quot;Imported the kana layout &quot;name&quot;&quot;, press <strong>Close</strong> to return to the editor and press <strong>Apply to keyboard (ON)</strong>. You can check the imported layout in the Kana layout tab of the settings dialog (<a href="10-ime-nicola.html#kana-layout">chapter 10</a>).</p>
 <h3 id="how-dvorakj-settings-are-converted">How DvorakJ settings are converted</h3>
 <div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
 <thead>

@@ -46,7 +46,7 @@ These are the limitations known now. Some individual limitations are written in 
 - Some of the screenshots are still from the Japanese version.
 - When you are not an administrator, "Input check" in calibration and "Test simultaneous press" in emergency release check with Windows key input (a low-level keyboard hook). There are limits such as right Shift not being handled, and the release not arriving for some keys. When you start as administrator, keys are received directly from the driver, so you can check accurately.
 - A keyboard that sends right Shift as `E0 36` may not be handled by calibration (not confirmed on real hardware).
-- The feature that reads the IME state with TSF is experimental. The problem that using it makes Explorer start slowly has not been solved ([10. IME Linking and NICOLA](10-ime-nicola.html)).
+- The feature that reads the IME state with TSF is experimental. The problem that using it makes Explorer start slowly has not been solved ([10. IME Linking and Kana Layouts](10-ime-nicola.html)).
 
 ## The environment variable KASANE
 

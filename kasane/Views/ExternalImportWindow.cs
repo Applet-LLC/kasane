@@ -17,7 +17,10 @@ public enum ExternalFormat { Kanata, Karabiner, Nodoka, DvorakJ }
 /// <summary>
 /// Kanata（.kbd）・Karabiner-Elements（karabiner.json、complex_modifications のルールファイル）・DvorakJ（フォルダ一式か配列ファイル）の設定を読み込んで、kasane の設定に変換する。
 /// のどかの取り込み（<see cref="NodokaImportWindow"/>）と同じく、ここでは変換して結果を見せるだけで、何も書き換えない。
+/// ファイルやフォルダを選ぶと、すぐに変換する（選択肢を変えたら、変換し直す）。
 /// 「この内容で取り込む」を押すと、変換結果を交換ファイルの形（<see cref="Result"/>）で返し、インポートの画面が、項目や行き先を選んで取り込む。
+/// DvorakJ の日本語入力用配列のファイル 1 つのときは「かな配列として取り込む」になり（<see cref="AsKanaLayout"/>）、
+/// インポートの画面は、項目を選ばずに、かな配列と Shift のキー置換と IME 連動だけを取り込む（2026-12-16）。
 /// </summary>
 public sealed class ExternalImportWindow : Window
 {
@@ -38,13 +41,19 @@ public sealed class ExternalImportWindow : Window
         Content = Loc.T("IME 連動にする(日本語入力のときだけ、日本語入力用配列を使う)", "Link to the IME (use the Japanese input layout only during Japanese input)") };
     private readonly ComboBox _dvjLayer = new() { Name = "DvorakJLayerCombo", Width = 80, HorizontalAlignment = HorizontalAlignment.Left };
     private readonly Button _convert = new() { Name = "ExternalConvertButton", Content = Loc.T("変換する", "Convert"), MinWidth = 100, Padding = new Thickness(8, 2, 8, 2), IsDefault = true, Margin = new Thickness(0, 8, 8, 0) };
-    private readonly Button _accept = new() { Name = "ExternalAcceptButton", Content = Loc.T("この内容で取り込む", "Import this"), MinWidth = 150, Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(0, 8, 8, 0), IsEnabled = false };
+    private readonly Button _accept = new() { Name = "ExternalAcceptButton", Content = AcceptText(false), MinWidth = 150, Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(0, 8, 8, 0), IsEnabled = false };
     private readonly TextBlock _summary = new() { Name = "ExternalSummary", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 4) };
     private readonly ConversionReportView _report = new("External");
     private ImportConversion? _conversion;
 
-    /// <summary>変換結果（「この内容で取り込む」を押したときだけ）。</summary>
+    /// <summary>変換結果（「この内容で取り込む」か「かな配列として取り込む」を押したときだけ）。</summary>
     public PortableFile? Result { get; private set; }
+
+    /// <summary>「かな配列として取り込む」を押した（DvorakJ の日本語入力用配列のファイル 1 つ）。</summary>
+    public bool AsKanaLayout { get; private set; }
+    private bool _kanaFile;
+
+    private static string AcceptText(bool kana) => kana ? Loc.T("かな配列として取り込む", "Import as kana layout") : Loc.T("この内容で取り込む", "Import this");
 
     /// <summary>何の設定を変換したか（インポート画面に出す名前）。</summary>
     public string SourceLabel { get; private set; } = "";
@@ -111,6 +120,8 @@ public sealed class ExternalImportWindow : Window
             for (int i = 1; i < Kasane.Interop.KbdLayerClient.MaxLayers; i++) _dvjLayer.Items.Add(i);
             _dvjLayer.SelectedIndex = 0;
             top.Children.Add(layerRow);
+            _dvjImeLink.Click += (_, _) => ConvertAgain();
+            _dvjLayer.SelectionChanged += (_, _) => ConvertAgain();
         }
 
         if (format == ExternalFormat.Karabiner)
@@ -127,6 +138,9 @@ public sealed class ExternalImportWindow : Window
             _profiles.Items.Add(new ProfileItem(null, Loc.T("(ファイルを選ぶと出ます)", "(Shown after choosing a file)")));
             _profiles.SelectedIndex = 0;
             _path.LostFocus += (_, _) => LoadProfiles();
+            _profiles.SelectionChanged += (_, _) => ConvertAgain();
+            _cmdWin.Click += (_, _) => ConvertAgain();
+            _cmdCtrl.Click += (_, _) => ConvertAgain();
         }
 
         var buttons = new WrapPanel();
@@ -167,6 +181,7 @@ public sealed class ExternalImportWindow : Window
         if (dlg.ShowDialog(this) != true) return;
         _path.Text = dlg.FileName;
         if (_format == ExternalFormat.Karabiner) LoadProfiles();
+        Convert();
     }
 
     private void PickFolder()
@@ -179,7 +194,16 @@ public sealed class ExternalImportWindow : Window
         };
         if (dlg.ShowDialog(this) != true) return;
         _path.Text = dlg.FolderName;
+        Convert();
     }
+
+    /// <summary>選択肢を変えたとき、一度変換していれば、変換し直す。</summary>
+    private void ConvertAgain()
+    {
+        if (_conversion != null && IsLoaded && !_converting) Convert();
+    }
+
+    private bool _converting;
 
     private string? _profilesFor;
 
@@ -206,6 +230,13 @@ public sealed class ExternalImportWindow : Window
     }
 
     private void Convert()
+    {
+        _converting = true;
+        try { ConvertCore(); }
+        finally { _converting = false; }
+    }
+
+    private void ConvertCore()
     {
         string path = _path.Text.Trim();
         if (path.Length == 0)
@@ -243,6 +274,8 @@ public sealed class ExternalImportWindow : Window
             _conversion = null;
             _summary.Text = Loc.T($"変換できませんでした: {ex.Message}", $"Could not convert: {ex.Message}");
             _accept.IsEnabled = false;
+            _kanaFile = false;
+            _accept.Content = AcceptText(false);
             _report.Show(null);
             return;
         }
@@ -250,6 +283,9 @@ public sealed class ExternalImportWindow : Window
         var kb = _conversion.File.Keyboards;
         _summary.Text = ConversionReportView.Counts(_conversion) + (kb.Count > 0 ? Loc.T("", " ") + ConversionReportView.Contents(kb[0]) : "");
         _accept.IsEnabled = !_conversion.HasError && kb.Count > 0;
+        // DvorakJ の日本語入力用配列のファイル 1 つ（フォルダではない）: かな配列として、そのまま取り込める。
+        _kanaFile = _format == ExternalFormat.DvorakJ && !Directory.Exists(path) && kb.Count == 1 && (kb[0].Nicola != null || kb[0].KanaLayout != null);
+        _accept.Content = AcceptText(_kanaFile);
         _report.Show(_conversion);
         A11y.Announce(_summary, _summary.Text);
     }
@@ -258,6 +294,7 @@ public sealed class ExternalImportWindow : Window
     {
         if (_conversion == null) return;
         Result = _conversion.File;
+        AsKanaLayout = _kanaFile;
         DialogResult = true;
     }
 }

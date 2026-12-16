@@ -55,21 +55,29 @@ try {
     Chk "the other feature checkboxes exist (Macro/TapDance/KeyOverride)" (
         (Find-ChildByAutomationId $dlg "FeatureMacro") -and (Find-ChildByAutomationId $dlg "FeatureTapDance") -and (Find-ChildByAutomationId $dlg "FeatureKeyOverride"))
 
-    # ---- NICOLA tab ----
-    Select-TabById $dlg "TabImeLayer"
+    # ---- Kana layout tab (NICOLA and DvorakJ-style kana layouts; split out of the IME link tab on 2026-12-16) ----
+    Select-TabById $dlg "TabKanaLayout"
     # IME link checkbox (saved to tray.json on OK only when changed; this test never toggles it). It reflects tray.json (default: off, TrayConfig.ImeLink).
     $imeLinkState = Get-ToggleState (Find-ChildByAutomationId $dlg "NicolaImeLinkCheck")
     $trayJson = Join-Path $env:LOCALAPPDATA "applet\kasane\tray.json"
     $expectedOn = $false
     if (Test-Path $trayJson) { try { $expectedOn = [bool](Get-Content $trayJson -Raw | ConvertFrom-Json).ImeLink } catch { $expectedOn = $false } }
     Chk "IME link checkbox exists and reflects tray.json (default off)" (($imeLinkState -eq [System.Windows.Automation.ToggleState]::On) -eq $expectedOn)
-    Select-ComboItemByIndex (Find-ChildByAutomationId $dlg "NicolaModeBox") 1   # この設定を使う
-    $summary = (Find-ChildByAutomationId $dlg "NicolaSummary").Current.Name
-    "  NICOLA summary: '$summary'"
-    Chk "choosing 'use' fills in the standard layout (romaji, 32 keys)" ($summary -match "ローマ字入力" -and $summary -match "32")
+    Invoke-Element (Find-ChildByAutomationId $dlg "NicolaStandardButton")   # NICOLA(規格書の配列)にする
+    Start-Sleep -Milliseconds 300
+    $summary = (Find-ChildByAutomationId $dlg "KanaLayoutSummary").Current.Name
+    "  kana layout summary: '$summary'"
+    Chk "the standard NICOLA button fills in the standard layout (romaji, 32 keys)" ($summary -match "NICOLA" -and $summary -match "ローマ字入力" -and $summary -match "32")
+    Chk "the standard NICOLA button selects 'use this layout'" ((Get-ComboSelectedName (Find-ChildByAutomationId $dlg "KanaModeBox")) -match "この配列を使う")
 
+    # 見る・直す... → かな配列の画面 →「全体」の「NICOLA の表で直す...」→ NICOLA の表
     $before = Get-AllTopWindowHandles $proc.Id
-    Invoke-Element (Find-ChildByAutomationId $dlg "NicolaEditButton")
+    Invoke-Element (Find-ChildByAutomationId $dlg "KanaLayoutButton")
+    $kw = Find-NewTopWindow $proc.Id $before -timeoutMs 6000
+    Start-Sleep -Milliseconds 300
+    Chk "kana layout window shows the NICOLA kind" ((Find-ChildByAutomationId $kw "KanaSummary").Current.Name -match "親指シフト")
+    $before = Get-AllTopWindowHandles $proc.Id
+    Invoke-Element (Find-ChildByAutomationId $kw "KanaNicolaEditButton")
     $ed = Find-NewTopWindow $proc.Id $before -timeoutMs 6000
     "  NICOLA editor opened: $($ed.Current.Name)"
     Start-Sleep -Milliseconds 300
@@ -98,17 +106,24 @@ try {
     Set-ElementValue (Find-ChildByAutomationId $ed "ThumbRightBox") "KC_HENK"
     Start-Sleep -Milliseconds 200
     Chk "editor closes on OK once fixed" (Close-WithOk $ed $proc.Id)
+    Start-Sleep -Milliseconds 300
+    Chk "kana layout window summary reflects jis-kana" ((Find-ChildByAutomationId $kw "KanaSummary").Current.Name -match "JISかな入力")
+    Chk "kana layout window closes on OK" (Close-WithOk $kw $proc.Id)
 
-    $summary2 = (Find-ChildByAutomationId $dlg "NicolaSummary").Current.Name
-    "  NICOLA summary after edit: '$summary2'"
+    $summary2 = (Find-ChildByAutomationId $dlg "KanaLayoutSummary").Current.Name
+    "  kana layout summary after edit: '$summary2'"
     Chk "summary reflects jis-kana" ($summary2 -match "JISかな入力")
     Chk "settings dialog closes on OK (nicola)" (Close-WithOk $dlg $proc.Id)
 
     $dlg = Open-Settings $main $proc.Id
-    Select-TabById $dlg "TabImeLayer"
-    Chk "NICOLA mode round-trips ('use')" ((Get-ComboSelectedName (Find-ChildByAutomationId $dlg "NicolaModeBox")) -match "この設定を使う")
+    Select-TabById $dlg "TabKanaLayout"
+    Chk "kana layout mode round-trips ('use')" ((Get-ComboSelectedName (Find-ChildByAutomationId $dlg "KanaModeBox")) -match "この配列を使う")
     $before = Get-AllTopWindowHandles $proc.Id
-    Invoke-Element (Find-ChildByAutomationId $dlg "NicolaEditButton")
+    Invoke-Element (Find-ChildByAutomationId $dlg "KanaLayoutButton")
+    $kw = Find-NewTopWindow $proc.Id $before -timeoutMs 6000
+    Start-Sleep -Milliseconds 300
+    $before = Get-AllTopWindowHandles $proc.Id
+    Invoke-Element (Find-ChildByAutomationId $kw "KanaNicolaEditButton")
     $ed = Find-NewTopWindow $proc.Id $before -timeoutMs 6000
     Start-Sleep -Milliseconds 300
     Chk "editor reopens with jis-kana" ((Get-ComboSelectedName (Find-ChildByAutomationId $ed "OutputBox")) -match "JIS かな")
@@ -117,9 +132,11 @@ try {
     Chk "edited kana round-trips (KC_Q single = ぬ)" ((Get-ElementValue (Find-ChildByAutomationId $ed "SingleBox")) -eq "ぬ")
     Invoke-Element (Find-ChildByAutomationId $ed "CancelButton")
     Start-Sleep -Milliseconds 400
+    Invoke-Element (Find-ChildByAutomationId $kw "CancelButton")
+    Start-Sleep -Milliseconds 400
 
-    # back to "not managed" so the project is left as it was
-    Select-ComboItemByIndex (Find-ChildByAutomationId $dlg "NicolaModeBox") 0
+    # back to "don't change" so the project is left as it was
+    Select-ComboItemByIndex (Find-ChildByAutomationId $dlg "KanaModeBox") 0
 
     # ---- Emergency tab (validation; the combination is written when leaving the tab / pressing OK, so restore the current one before leaving) ----
     Select-TabById $dlg "TabEmergency"
@@ -146,12 +163,12 @@ try {
     Invoke-Element (Find-ChildByAutomationId $dlg "EmergencyCheckButton")
     $chk = Find-NewTopWindow $proc.Id $before -timeoutMs 6000
     Start-Sleep -Milliseconds 300
-    Chk "check window opens with nothing pressed yet" ((Find-ChildByAutomationId $chk "CheckResult").Current.Name -match "まだ押されていません")
+    Chk "check window opens with nothing pressed yet" ((Find-ChildByAutomationId $chk "CheckResult").Current.Name -match "計測を開始")   # the window waits for Start (wording since the emergency check rework)
     Invoke-Element (Find-ChildByAutomationId $chk "CloseButton")
     Start-Sleep -Milliseconds 500
     Chk "after closing without pressing, status says not detected" ((Find-ChildByAutomationId $dlg "EmergencyStatus").Current.Name -match "検出できませんでした")
     Chk "emergency tab has Clear and Default buttons, and no Apply button" (
-        (Find-ChildByAutomationId $dlg "EmergencyClearButton") -and (Find-ChildByAutomationId $dlg "EmergencyDefaultButton") -and -not (Find-ChildByAutomationId $dlg "EmergencyApplyButton"))
+        (Find-ChildByAutomationId $dlg "EmergencyClearButton") -and (Find-ChildByAutomationId $dlg "EmergencyDefaultButton") -and -not $(try { Find-ChildByAutomationId $dlg "EmergencyApplyButton" -timeoutMs 500 } catch { $null }))
     Chk "each key box has capture and pick buttons" (
         (Find-ChildByAutomationId $dlg "EmergencyKey1Capture") -and (Find-ChildByAutomationId $dlg "EmergencyKey1Pick"))
     # Leaving the tab writes the combination: put the default (left/right Ctrl + left/right Shift) back so the driver is left as it was.

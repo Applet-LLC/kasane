@@ -39,20 +39,20 @@
 </nav>
 <main id="content" tabindex="-1">
 <div class="pagehead">かさね1.04 2026-12-07&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Copyright 2026 Applet LLC <a href="https://appletllc.com/">https://appletllc.com/</a> <a href="mailto:appletllc@gmail.com">appletllc@gmail.com</a> <a href="../en/10-ime-nicola.html" lang="en" hreflang="en">English</a></div>
-<h1 id="ime-nicola">10. IME 連動とNICOLA</h1>
+<h1 id="ime">10. IME 連動とかな配列</h1>
 <nav class="pagetoc" id="pagetoc" aria-label="この章の内容"><p class="pagetoc-title">この章の内容</p>
 <ul>
-<li><a href="#ime-layer">IME に合わせてレイヤーを切り替える</a><ul><li><a href="#ime-1">IME の状態の取得方法</a></li><li><a href="#ime-2">IME の切り替え方</a></li></ul></li>
-<li><a href="#nicola">NICOLA（親指シフト）</a><ul><li><a href="#nicola-table">表を編集する</a></li><li><a href="#nicola-ime-link">IME 連動（NICOLA）</a></li><li><a href="#enter-space">例: 無変換と変換を Enter と Space にする</a></li></ul></li>
-<li><a href="#kana-layout">かな配列（NICOLA 以外）</a><ul><li><a href="#kana-layout-window">かな配列を見る・直す</a></li></ul></li>
+<li><a href="#ime-layer">IME に合わせてレイヤーを切り替える</a><ul><li><a href="#ime-2">IME の状態の取得方法</a></li><li><a href="#ime-3">IME の切り替え方</a></li></ul></li>
+<li><a href="#kana-layout">かな配列タブ</a><ul><li><a href="#nicola">NICOLA を使う</a></li></ul></li>
+<li><a href="#kana-layout-window">かな配列を見る・直す</a><ul><li><a href="#nicola-table">NICOLA の表で直す</a></li><li><a href="#nicola-ime-link">IME 連動</a></li><li><a href="#enter-space">例: 無変換と変換を Enter と Space にする</a></li></ul></li>
+<li><a href="#dvorakj">DvorakJ 形式のかな配列</a></li>
 </ul></nav>
 
-<p>設定ダイアログの <strong>IME 連動</strong> タブでは、日本語入力（IME）の状態に合わせて、レイヤーや親指シフト（NICOLA）を自動で切り替えます。</p>
+<p>設定ダイアログの <strong>IME 連動</strong> タブでは、日本語入力（IME）の状態に合わせて、レイヤーを自動で切り替えます。<strong>かな配列</strong> タブでは、親指シフト（NICOLA）や、DvorakJ から取り込んだ配列（新下駄配列、薙刀式、月配列など）を設定します。</p>
 <p><img src="../img/ja/ime-tab.png" alt="IME 連動のタブ" /></p>
-<p>タブの上の部分が、IME に合わせたレイヤーの切り替えです。下の部分が、NICOLA（親指シフト）です。以前の「NICOLA」タブの内容も、このタブにまとまっています。</p>
-<p>どちらも、トレイの kasane が動いているときだけ働きます。</p>
+<p>IME に合わせた切り替えは、トレイの kasane が動いているときだけ働きます。</p>
 <p><a id="ime-layer"></a></p>
-<h2 id="ime">IME に合わせてレイヤーを切り替える</h2>
+<h2 id="ime-1">IME に合わせてレイヤーを切り替える</h2>
 <p>IME の ON と OFF に合わせて、選んだレイヤーを自動で有効にします。IME が OFF になると、無効にします。NICOLA を使わなくても使えます。</p>
 <div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
@@ -86,7 +86,7 @@
 </table></div>
 <p>有効にしたレイヤーは、キーボード側の <code>TG</code> などのレイヤーと、OR で重なります。</p>
 <p>前面のウィンドウの IME の状態が取れないとき（管理者として動いているウィンドウなど）は、直前の状態を保ちます。</p>
-<h3 id="ime-1">IME の状態の取得方法</h3>
+<h3 id="ime-2">IME の状態の取得方法</h3>
 <p>IME の状態を読む方法を、<strong>IME の状態の取得方法</strong> で選びます。IME 連動のほか、ヘルパー動作の IME 操作（<a href="11-helper-apprules.html#helper-ime">IME の ON/OFF</a>）も、この方法で状態を読みます。</p>
 <div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
@@ -119,7 +119,7 @@
 <blockquote>
 <p>TSF を含む方法を選ぶと、IME 連動を使っていなくても DLL が入ります。Explorer を開くのが遅く感じられる場合があります。原因は特定できていません。32 ビットのアプリと、ARM64 ネイティブのアプリには、この DLL は入りません。使う必要がなければ、既定の「IMM32 のみ」のままにしてください。</p>
 </blockquote>
-<h3 id="ime-2">IME の切り替え方</h3>
+<h3 id="ime-3">IME の切り替え方</h3>
 <p>ヘルパー動作で IME を ON/OFF にする方法を、<strong>IME の切り替え方</strong> で選びます。<code>ime</code> の手順と、文字列の入力の「入力の間だけ IME を OFF」に効きます。IME 連動（レイヤーを有効にする・無効にする）には関係しません。</p>
 <div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
@@ -154,18 +154,78 @@
 <p>その下の <strong>IME のキーの送り方</strong> で、IME を切り替えるキーをドライバ経由で送るか、SendInput で送るかを選べます（既定は自動。トレイが管理者として動いているときだけドライバ経由）。</p>
 <p>詳しい動きは <a href="11-helper-apprules.html#helper-ime">ヘルパー動作とアプリ別レイヤー</a> にあります。</p>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
-<h2 id="nicola">NICOLA（親指シフト）</h2>
-<p>親指シフトを使う設定です。IME 連動のタブを下へスクロールした部分にあります。</p>
-<p><img src="../img/ja/nicola-section.png" alt="NICOLA" /></p>
+<p><a id="kana-layout"></a></p>
+<h2 id="section">かな配列タブ</h2>
+<p>1 台のキーボードに置けるかな配列は 1 つです。NICOLA も、かな配列の種類の 1 つとして扱います。かな配列は決まったレイヤー（既定はレイヤー 1）で働き、IME 連動にしておけば、IME が日本語入力モードのときだけ使われます。</p>
+<p><img src="../img/ja/kana-tab.png" alt="かな配列のタブ" /></p>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>キーボードの今の設定</td>
+<td>キーボードに入っているかな配列（ドライバに接続しているときだけ）</td>
+</tr>
+<tr>
+<td><strong>このキーボードのかな配列</strong></td>
+<td><strong>変更しない(キーボードの今の設定のまま)</strong>、<strong>この配列を使う</strong>、<strong>使わない(キーボードから消す)</strong> から選ぶ。適用したときの動きが変わる</td>
+</tr>
+<tr>
+<td>配列の要約</td>
+<td>種類（<strong>親指シフト(NICOLA)</strong> か <strong>DvorakJ 形式(同時打鍵・順打ち)</strong>）、名前、出力の形式、レイヤー、キーと項目の数</td>
+</tr>
+<tr>
+<td><strong>見る・直す...</strong></td>
+<td>「かな配列」の画面を開く（<a href="#kana-layout-window">かな配列を見る・直す</a>）</td>
+</tr>
+<tr>
+<td><strong>NICOLA(規格書の配列)にする</strong></td>
+<td>NICOLA の規格書どおりの配列にする</td>
+</tr>
+<tr>
+<td><strong>nicola.json を読み込む...</strong>、<strong>nicola.json に書き出す...</strong></td>
+<td>NICOLA を、コマンド版と同じ形式のファイルと入出力する。書き出しは、種類が NICOLA のときだけ</td>
+</tr>
+<tr>
+<td><strong>IME 連動</strong></td>
+<td>IME が日本語入力モードのときだけ、かな配列を使う（<a href="#nicola-ime-link">IME 連動</a>）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>変更しない</strong> のままなら、適用しても、キーボードのかな配列は変わりません。コマンド版（<code>--set-nicola</code>）で入れた設定も、そのまま残ります。</p>
+<p>DvorakJ 形式のかな配列があるときに、<strong>NICOLA(規格書の配列)にする</strong> や <strong>nicola.json を読み込む...</strong> を押すと、今のかな配列を NICOLA に替えてよいかを確かめます。適用するまでは、設定ダイアログの <strong>キャンセル</strong> で元に戻せます。</p>
+<p>DvorakJ の配列は、エクスポート／インポートの画面のインポートから読み込みます（<a href="14-import-export.html#dvorakj-import">14 章</a>）。</p>
+<h3 id="nicola">NICOLA を使う</h3>
 <ol>
-<li><strong>対象</strong> で、<strong>このキーボード</strong> か <strong>全キーボード共通</strong> を選びます。</li>
-<li><strong>NICOLA</strong> の欄で <strong>この設定を使う</strong> を選ぶと、NICOLA の規格書どおりの配列が入ります。あとから規格書の配列に戻すには、<strong>規格書の配列にする</strong> を押します。<strong>GUI では管理しない</strong>（ドライバの設定をそのまま使う） のままなら、コマンド版（<code>--set-nicola</code>）で入れた設定は、適用しても変わりません。</li>
-<li>必要なら、<strong>表を編集...</strong> で配列を変えます。<strong>nicola.json を読み込む...</strong> と <strong>nicola.json に書き出す...</strong> で、ファイルとの入出力もできます。</li>
+<li><strong>NICOLA(規格書の配列)にする</strong> を押します。NICOLA の規格書どおりの配列が入り、<strong>この配列を使う</strong> が選ばれます。</li>
+<li>必要なら、<strong>見る・直す...</strong> で配列を変えます。</li>
+<li><strong>IME 連動</strong> のチェックを確かめて、<strong>OK</strong> を押します。</li>
 <li><strong>キーボードに適用(ON)</strong> を押します。</li>
 </ol>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
+<p><a id="kana-layout-window"></a></p>
+<h2 id="section-1">かな配列を見る・直す</h2>
+<p><strong>見る・直す...</strong> を押すと、「かな配列」の画面が開きます。上に配列の要約が出ます。</p>
+<p><img src="../img/ja/kana-window.png" alt="かな配列の画面" /></p>
+<ul>
+<li><strong>全体</strong> のタブ: DvorakJ 形式のかな配列では、<strong>出力の形式</strong>（ローマ字入力か JIS かな入力か）、<strong>判定する</strong>、<strong>レイヤー</strong>、<strong>判定時間(ms)</strong>、<strong>重なりの割合(%)</strong>、<strong>キーリピートまで(ms)</strong>、<strong>すべてのキーを離鍵キーにする</strong>、<strong>有効のときに押すキー</strong>、<strong>無効のときに押すキー</strong> を変えられます。時間と割合を 0 にすると、既定値（判定時間 40ms、割合 100%、キーリピートまで 1000ms）になります。NICOLA では、<strong>NICOLA の表で直す...</strong> で「NICOLA の表」の画面を開きます（<a href="#nicola-table">NICOLA の表で直す</a>）。</li>
+<li><strong>一覧</strong> のタブ: 項目を、<strong>前の打鍵</strong>（前置キー）、<strong>同時に打つキー</strong>、<strong>出力</strong> の列で並べます。前置キーの行のすぐ下に、そのあとに打つキーの行が続きます。NICOLA も、同じ形で並べます。</li>
+<li><strong>DvorakJ の書式で直す</strong> のタブ: 配列を、DvorakJ の日本語入力用配列の書式で表示します。テキストを直して <strong>変換し直す</strong> を押すと、一覧に反映します。<strong>元に戻す</strong> は、今の配列からテキストを作り直すボタンです。キーボードが英語配列なら、<strong>英語配列のキーボード(US)</strong> に印を付けます。</li>
+</ul>
+<p>テキストを直したまま <strong>OK</strong> を押した場合は、先に変換し直します。変換できなければ画面は閉じず、下の欄に理由が出ます。変換できても、次のときは、いったん閉じずに下の欄に出します。確かめてから、もう一度 <strong>OK</strong> を押すと閉じます。</p>
+<ul>
+<li>読まなかった行（「[」の行から「]」の行までのブロックの外にある行）や、変換しなかった出力があるとき</li>
+<li>NICOLA を直したテキストが、親指シフトの形でなくなったとき（DvorakJ 形式のかな配列になります）</li>
+</ul>
+<p>NICOLA のままにするには、親指キー 2 つとの同時打鍵だけを書きます。出力の形式、レイヤー、判定の時間など、テキストに無い設定は、<strong>全体</strong> のタブの設定のままです。</p>
+<p>出力には、かなと句読点のほかに、<code>{KC_ENTER}</code> のようにキーそのものも書けます。修飾キーつきなら <code>{LCTL(KC_V)}</code> です。DvorakJ の <code>{Enter}</code> や記号は、取り込むときにこの形になります。</p>
 <p><a id="nicola-table"></a></p>
-<h3 id="section">表を編集する</h3>
-<p><strong>表を編集...</strong> で、「NICOLAの表」の画面が開きます。上の「全体」の部分と、下の文字キーの一覧で、次の項目を変えられます。</p>
+<h3 id="nicola-1">NICOLA の表で直す</h3>
+<p>「かな配列」の画面の <strong>全体</strong> のタブで <strong>NICOLA の表で直す...</strong> を押すと、「NICOLAの表」の画面が開きます。上の「全体」の部分と、下の文字キーの一覧で、次の項目を変えられます。</p>
 <p><img src="../img/ja/nicola-editor.png" alt="NICOLA の表" /></p>
 <ul>
 <li><strong>出力の形式</strong>: IME の入力方式（ローマ字入力の IME、または JIS かな）と、<strong>レイヤー</strong></li>
@@ -176,18 +236,18 @@
 <li><strong>連続シフト</strong>: 親指キーを押している間の文字キーを、常にシフトします</li>
 <li>下の一覧: 各文字キーを、単独、親指左、親指右と同時に押したときに出る、かな（1 文字ずつ。空なら何も出しません）。濁音（が など）、小書き（ぁ など）、ー。、・，．゛゜ も使えます。<strong>左手側</strong>、<strong>右手側</strong> は、<code>nicola.json</code> の <code>&quot;left&quot;</code> と <code>&quot;right&quot;</code> の、どちらに書くかです。<strong>文字キーを追加</strong>、<strong>選んだ文字キーを削除</strong> で、一覧を増減できます。<strong>複製</strong> は、選んだ行のかなを写した行を、すぐ下に足します（同じ文字キーは 2 行に書けないので、文字キーは空になります）。文字キーの欄は、<strong>押して入力</strong> と <strong>選ぶ...</strong> でも入れられます。</li>
 </ul>
-<p><code>nicola.json</code>（コマンド版と同じ形式）の読み込みと書き出しもできます。</p>
+<p>ローマ字入力では、「゛」「゜」だけを出す綴りがありません。規格書の配列の「゛」「゜」の面は、キーボードに送るときに空になり、かな配列タブに注意が出ます。</p>
 <p><a id="nicola-ime-link"></a></p>
-<h3 id="ime-nicola-1">IME 連動（NICOLA）</h3>
-<p><strong>IME 連動: IME が日本語入力モードのときだけ NICOLA にする</strong> にチェックを付けると、IME が日本語入力モード（ひらがな、カタカナ）のときだけ、トレイの kasane が、NICOLA のレイヤーを自動で有効にします。半角英数のモードのときは、IME が ON でも有効にしません。ローマ字入力かかな入力かは区別しないので、どちらの IME でも使えます。切り替えるキーは要りません。既定はオフです。</p>
+<h3 id="ime-4">IME 連動</h3>
+<p>かな配列タブの <strong>IME 連動: IME が日本語入力モードのときだけ、かな配列を使う</strong> にチェックを付けると、IME が日本語入力モード（ひらがな、カタカナ）のときだけ、トレイの kasane が、かな配列のレイヤーを自動で有効にします。半角英数のモードのときは、IME が ON でも有効にしません。ローマ字入力かかな入力かは区別しないので、どちらの IME でも使えます。切り替えるキーは要りません。既定はオフです。DvorakJ の配列を IME 連動にして読み込むと、チェックが入ります。</p>
 <ul>
 <li>止めたいときは、チェックを外します。</li>
 <li>対象が <strong>このキーボード</strong> のときは、そのキーボードだけの設定になります。キーボードごとの設定がないときは、<strong>全キーボード共通</strong> の設定に従います。<strong>共通の設定に従う</strong> を押すと、キーボードごとの設定を消せます。</li>
-<li>使わないときは、NICOLA のレイヤー（既定はレイヤー 1）に切り替えるキー（例: <code>TG(1)</code>）を、キーマップに置きます。</li>
+<li>使わないときは、かな配列のレイヤー（既定はレイヤー 1）に切り替えるキー（例: <code>TG(1)</code>）を、キーマップに置きます。</li>
 <li>一度チェックを入れたあとは、その選択が残ります。再インストールでも変わりません。</li>
 <li>IME 連動をオンにして、NICOLA を設定したキーボードで IME を ON にすると、0.1 秒ほどあとに NICOLA に切り替わり、トレイのアイコンのツールチップが「NICOLA 入力中」になります。IME を OFF（半角英数）にすると、ふつうのキーに戻ります。</li>
 </ul>
-<p>親指キーの単独打鍵（<code>thumbLeftTap</code>、<code>thumbRightTap</code>。Enter や Space など）は、適用のときに、NICOLA のレイヤーのキー割り当てとして自動で足されます。Ctrl や Shift を押している間は、NICOLA の判定が行われず、この割り当てが使われます。キー割り当てが 1 つもなくても、NICOLA は動きます。</p>
+<p>NICOLA の親指キーの単独打鍵（<code>thumbLeftTap</code>、<code>thumbRightTap</code>。Enter や Space など）は、適用のときに、かな配列のレイヤーのキー割り当てとして自動で足されます。Ctrl や Shift を押している間は、NICOLA の判定が行われず、この割り当てが使われます。キー割り当てが 1 つもなくても、NICOLA は動きます。</p>
 <h3 id="enter-space">例: 無変換と変換を Enter と Space にする</h3>
 <p>親指シフトの親指キーに、無変換と変換を使い、IME に合わせて切り替える例です。</p>
 <div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
@@ -221,28 +281,17 @@
 </tbody>
 </table></div>
 <ol>
-<li>NICOLA の部分で <strong>この設定を使う</strong> を選び、<strong>nicola.json を読み込む...</strong> で、インストール先の <code>samples\nicola-enter-space.json</code> を選びます。親指キーの単独打鍵が Enter と Space になります。JIS かな入力のときは、<strong>表を編集...</strong> で、IME の入力方式を合わせます。<strong>IME 連動</strong> にチェックが入っていることを確かめて、<strong>OK</strong> を押します。</li>
+<li>かな配列タブの <strong>nicola.json を読み込む...</strong> で、インストール先の <code>samples\nicola-enter-space.json</code> を選びます。親指キーの単独打鍵が Enter と Space になります。JIS かな入力のときは、<strong>見る・直す...</strong> から <strong>NICOLA の表で直す...</strong> を開いて、IME の入力方式を合わせます。<strong>IME 連動</strong> にチェックが入っていることを確かめて、<strong>OK</strong> を押します。</li>
 <li>Windows の設定で、無変換キーを「IME-オン」にします（Microsoft IME の「キーとタッチのカスタマイズ」。画面の名前は、Windows の版で少し違います）。IME が OFF のときは NICOLA が働かないので、無変換が IME に届いて、IME が ON になります。変換キーも「IME-オン」になっている場合は、「変換」に戻しておくと、変換を変換のまま使えます。</li>
 <li><strong>キーボードに適用(ON)</strong> を押します。</li>
 <li>トレイの kasane が動いていることを確かめます。</li>
 </ol>
 <p>親指キーの単独打鍵は、同時打鍵の判定時間（既定は 100ms）が過ぎるか、離したときに確定します。</p>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
-<p><a id="kana-layout"></a></p>
-<h2 id="nicola-1">かな配列（NICOLA 以外）</h2>
-<p>DvorakJ から取り込んだ日本語入力用配列（月配列、新下駄配列、薙刀式、AZIK など）は、「かな配列」としてキーボードに送ります。NICOLA と同じく決まったレイヤーで働くので、IME 連動（NICOLA）にしておけば、IME が日本語入力モードのときだけ使われます。1 台のキーボードに置けるかな配列は 1 つだけで、NICOLA もその 1 つです。</p>
-<p>かな配列があるキーボードでは、IME 連動のタブの NICOLA の部分に、そのことを知らせる文と、<strong>かな配列を見る・直す...</strong> のボタンが出ます。<strong>NICOLA</strong> の欄で <strong>この設定を使う</strong> か <strong>使わない</strong> を選ぶと、かな配列は消えます。</p>
+<h2 id="dvorakj">DvorakJ 形式のかな配列</h2>
+<p>DvorakJ から取り込んだ日本語入力用配列（月配列、新下駄配列、薙刀式、AZIK など）は、DvorakJ 形式のかな配列としてキーボードに送ります。</p>
 <p>かな配列の中身は、打鍵と出力の表です。前置キーを打ったあとに打つキーと、同時に打つキー（3 つまで）の組ごとに、出すかなが決まっています。同時打鍵かどうかは DvorakJ と同じ方式で、キーを離したときに、押していた時間の重なりから決めます。DvorakJ で <code>+</code> を付けたキー（離鍵キー）を押したままにすると、続けて打つキーとも同時打鍵になります（連続シフト）。</p>
 <p>Shift を押している間は、かな配列は働きません。Shift＋矢印キーなどは、そのまま使えます。DvorakJ の <code>-shift[</code> の面は、Shift のキー置換として取り込みます。</p>
-<p><a id="kana-layout-window"></a></p>
-<h3 id="section-1">かな配列を見る・直す</h3>
-<p><strong>かな配列を見る・直す...</strong> を押すと、「かな配列」の画面が開きます。</p>
-<ul>
-<li><strong>一覧</strong> のタブ: 項目を、<strong>前の打鍵</strong>（前置キー）、<strong>同時に打つキー</strong>、<strong>出力</strong> の列で並べます。前置キーの行のすぐ下に、そのあとに打つキーの行が続きます。</li>
-<li><strong>DvorakJ の書式で直す</strong> のタブ: かな配列を、DvorakJ の日本語入力用配列の書式で表示します。テキストを直して <strong>変換し直す</strong> を押すと、一覧に反映します。<strong>元に戻す</strong> は、今のかな配列からテキストを作り直すボタンです。キーボードが英語配列なら、<strong>英語配列のキーボード(US)</strong> に印を付けます。</li>
-</ul>
-<p>テキストを直したまま <strong>OK</strong> を押した場合は、先に変換し直します。変換できなければ画面は閉じず、下の欄に理由が出ます。変換できても、読まなかった行（「[」の行から「]」の行までのブロックの外にある行）や変換しなかった出力があれば、いったん閉じずに下の欄に出します。確かめてから、もう一度 <strong>OK</strong> を押すと閉じます。出力の形式（ローマ字入力か JIS かな入力か）、レイヤー、同時打鍵の判定の時間と割合は、テキストを直しても今の設定のままです。</p>
-<p>出力には、かなと句読点のほかに、<code>{KC_ENTER}</code> のようにキーそのものも書けます。修飾キーつきなら <code>{LCTL(KC_V)}</code> です。DvorakJ の <code>{Enter}</code> や記号は、取り込むときにこの形になります。</p>
 <p>表に入るのは、キー 128 個、前置キーのあとの状態 254 個、項目 8192 個までです。出力 1 つに使えるのは、送るキーの押し離しで 64 手順までです。</p>
 
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
