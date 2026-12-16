@@ -4,10 +4,12 @@
 # 1.02 から、メニューの先頭が「設定/エディタ」（Settings/Editor）になっている。
 $root = [System.Windows.Automation.AutomationElement]::RootElement
 function Menus { $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Menu))) }
+# 1.04 から、項目の名前にアクセスキーが付く（「レイヤー(L)」）ので、前方一致で探す
 function MenuItemByName([string]$n) {
     foreach ($m in (Menus)) {
-        $i = $m.FindFirst([System.Windows.Automation.TreeScope]::Children, (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $n)))
-        if ($i) { return $i }
+        foreach ($i in $m.FindAll([System.Windows.Automation.TreeScope]::Children, [System.Windows.Automation.Condition]::TrueCondition)) {
+            if ($i.Current.Name -and $i.Current.Name.StartsWith($n)) { return $i }
+        }
     }
 }
 function Strip($id) { $t = Find-TrayButton; $r = $t.Current.BoundingRectangle; "tooltip: $($t.Current.Name)"; SnapRegion ([int]($r.X - 120)) ([int]$r.Y) 330 ([int]$r.Height) $id }

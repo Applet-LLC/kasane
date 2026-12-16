@@ -43,7 +43,7 @@ public sealed class ClearOptions
         if (KeyOverrides) n.Add(Loc.T("キー置換", "Key overrides"));
         if (Timing) n.Add(Loc.T("タイミング", "Timing"));
         if (Features) n.Add(Loc.T("機能のON/OFF", "Feature ON/OFF"));
-        if (Nicola) n.Add("NICOLA");
+        if (Nicola) n.Add(Loc.T("かな配列(NICOLA を含む)", "Kana layout (incl. NICOLA)")); // 画面の項目名（ImportExportWindow の ClearNicolaCheck）と同じ
         if (Helper) n.Add(HelperName);
         if (Measured) n.Add(Loc.T("実測したスキャンコード", "Measured scan codes"));
         return n;

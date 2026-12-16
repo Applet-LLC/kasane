@@ -13,6 +13,8 @@ function Start-Launcher([string]$exe) {
     }
     [pscustomobject]@{ Process = $p; Hwnd = $h }
 }
+# 前の実行で残ったランチャーを止める（C:\kasane-fail の exe をつかんだままだと、写せない）
+Get-Process Install-kasane, msiexec -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 1
 # 1. 正常な起動画面
 $l = Start-Launcher C:\kasane-dist\Install-kasane.exe
 Snap $l.Hwnd 'install-launcher'

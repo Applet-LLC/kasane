@@ -17,8 +17,8 @@ $cf = Find-NewTopWindow $kp $b2 -timeoutMs 8000
 if ($cf) {
     $cw = El ([System.IntPtr]$cf.Current.NativeWindowHandle)
     'confirm:'; Names $cw | ForEach-Object { '  ' + $_.Current.Name.Substring(0, [math]::Min(120, $_.Current.Name.Length)) }
-    $ok = Names $cw | Where-Object { $_.Current.Name -eq 'OK' } | Select-Object -First 1
-    if ($ok) { Click-Center $ok }
+    # 1.04 から、確認は ChoiceBox（「初期状態に戻す」「戻る」）になった
+    try { Invoke-Element (Find-ChildByAutomationId $cw 'ChoiceYes' 3000); 'clicked: reset' } catch { 'confirm: ChoiceYes not found' }
     Start-Sleep 4
     # 結果の知らせが出たら、OK で閉じる
     foreach ($hh in (Get-AllTopWindowHandles $kp)) {

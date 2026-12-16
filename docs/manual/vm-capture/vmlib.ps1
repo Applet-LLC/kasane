@@ -80,11 +80,22 @@ function Find-NewTopWindow([int]$processId, [string[]]$excludeHandles, [int]$tim
     }
     throw "no new top-level window appeared for process $processId within ${timeoutMs}ms"
 }
-function Click-ByName($win, [string]$name, [int]$timeoutMs = 8000) {
+# 1.04 から、ボタンの名前にアクセスキーが付く（「インストール(I)」「&Install」）。名前は、それを除いて比べる。
+function Normalize-AccessKey([string]$s) { if (-not $s) { return '' }; ($s -replace '\(&?[A-Za-z0-9]\)$', '' -replace '&', '').Trim() }
+function Find-ByNameLoose($win, [string]$name) {
     $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $name)
+    $el = $win.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
+    if ($el) { return $el }
+    $want = Normalize-AccessKey $name
+    foreach ($e in $win.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)) {
+        if ((Normalize-AccessKey $e.Current.Name) -eq $want) { return $e }
+    }
+    return $null
+}
+function Click-ByName($win, [string]$name, [int]$timeoutMs = 8000) {
     $sw = [System.Diagnostics.Stopwatch]::StartNew()
     while ($sw.ElapsedMilliseconds -lt $timeoutMs) {
-        $el = $win.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
+        $el = Find-ByNameLoose $win $name
         if ($el) { $el.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); return }
         Start-Sleep -Milliseconds 200
     }
@@ -100,9 +111,8 @@ function Click-Center($el) {
     Start-Sleep -Milliseconds 200; Move-CursorAway   # 押したあとのカーソルの下に、ツールチップが出ないように
 }
 function Find-ByName($win, [string]$name, [int]$timeoutMs = 8000) {
-    $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $name)
     $sw = [System.Diagnostics.Stopwatch]::StartNew()
-    while ($sw.ElapsedMilliseconds -lt $timeoutMs) { $el = $win.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond); if ($el) { return $el }; Start-Sleep -Milliseconds 200 }
+    while ($sw.ElapsedMilliseconds -lt $timeoutMs) { $el = Find-ByNameLoose $win $name; if ($el) { return $el }; Start-Sleep -Milliseconds 200 }
     return $null
 }
 # 指定した要素(AutomationElement の配列)を黒く塗りつぶして、ウィンドウを保存する。個人情報やキーを写さないため。
