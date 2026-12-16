@@ -153,9 +153,10 @@ if ($Admin) {
         # 設定ダイアログ。緊急解除のタブは、別のタブに移ると反映されるので、最後に撮って、閉じるだけにする(OK も押さない)。
         Run-Shot 'settings-admin' {
             $d = Open-Settings $main
-            foreach ($pair in @(@('TabScope', 'settings-scope-admin'), @('TabI8042', 'settings-i8042-admin'), @('TabDataDir', 'settings-datadir-admin'))) {
-                Run-Shot $pair[1] { Select-TabById $d $pair[0]; Start-Sleep -Milliseconds 400; Save-Shot $d $pair[1] }.GetNewClosure()
-            }
+            # GetNewClosure を使うと、昇格した PowerShell から -Command で呼んだときに UiaLib の関数が見えなくなるので、1 つずつ書く
+            Run-Shot 'settings-scope-admin'   { Select-TabById $d 'TabScope';   Start-Sleep -Milliseconds 400; Save-Shot $d 'settings-scope-admin' }
+            Run-Shot 'settings-i8042-admin'   { Select-TabById $d 'TabI8042';   Start-Sleep -Milliseconds 400; Save-Shot $d 'settings-i8042-admin' }
+            Run-Shot 'settings-datadir-admin' { Select-TabById $d 'TabDataDir'; Start-Sleep -Milliseconds 400; Save-Shot $d 'settings-datadir-admin' }
             # 優先キーボード（1.03）。方式を「優先順位」にして、登録の操作ができる状態を撮る。保存はしない（OK も「保存する」も押さない）。
             Run-Shot 'settings-priority-admin' {
                 Select-TabById $d 'TabPriority'; Start-Sleep -Milliseconds 600
