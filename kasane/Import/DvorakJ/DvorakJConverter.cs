@@ -133,11 +133,13 @@ internal sealed class DvorakJConverter
         var planned = layout.Blocks.Select(b => (Block: b, Planes: DvorakJParser.Planes(b, layout.Sequential))).ToList();
 
         // NICOLA（親指シフト）にできるか: 日本語入力用で、同時打鍵の配列で、文字以外のキー2つとの同時打鍵だけがあるもの。
+        // 文字キーとの同時打鍵（-25[ など）や、2 つ以上のキーとの同時打鍵があれば、かな配列にする（NICOLA にすると、そのブロックが消えるため）。
         var thumbKeys = planned.SelectMany(p => p.Planes)
             .Where(p => p.Kind == DvjPlaneKind.Simul1 && p.Key!.Sc is not (LShift or RShift) && !DvorakJKeys.IsGridKey(p.Key.Sc, Us))
             .Select(p => p.Key!.Sc).Distinct().ToList();
         bool nicola = role == Role.Japanese && !_o.KanaOnly && !layout.Sequential && thumbKeys.Count == 2
-                      && !planned.SelectMany(p => p.Planes).Any(p => p.Kind == DvjPlaneKind.Prefix);
+                      && planned.SelectMany(p => p.Planes).All(p => p.Kind is DvjPlaneKind.Base or DvjPlaneKind.Error
+                          || p.Kind == DvjPlaneKind.Simul1 && (thumbKeys.Contains(p.Key!.Sc) || p.Key!.Sc is LShift or RShift));
         if (nicola)
         {
             ConvertNicola(layout, layer, planned, thumbKeys);

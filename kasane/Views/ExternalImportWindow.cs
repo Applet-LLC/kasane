@@ -120,7 +120,9 @@ public sealed class ExternalImportWindow : Window
             for (int i = 1; i < Kasane.Interop.KbdLayerClient.MaxLayers; i++) _dvjLayer.Items.Add(i);
             _dvjLayer.SelectedIndex = 0;
             top.Children.Add(layerRow);
-            _dvjImeLink.Click += (_, _) => ConvertAgain();
+            // Click ではなく Checked・Unchecked で受ける（UI Automation の Toggle でも変換し直すように）。
+            _dvjImeLink.Checked += (_, _) => ConvertAgain();
+            _dvjImeLink.Unchecked += (_, _) => ConvertAgain();
             _dvjLayer.SelectionChanged += (_, _) => ConvertAgain();
         }
 
@@ -139,12 +141,20 @@ public sealed class ExternalImportWindow : Window
             _profiles.SelectedIndex = 0;
             _path.LostFocus += (_, _) => LoadProfiles();
             _profiles.SelectionChanged += (_, _) => ConvertAgain();
-            _cmdWin.Click += (_, _) => ConvertAgain();
-            _cmdCtrl.Click += (_, _) => ConvertAgain();
+            _cmdWin.Checked += (_, _) => ConvertAgain();
+            _cmdCtrl.Checked += (_, _) => ConvertAgain();
         }
 
         var buttons = new WrapPanel();
         _convert.Click += (_, _) => Convert();
+        // パスを手で入れたときは、Enter で変換する（「ファイルを選ぶ...」「フォルダを選ぶ...」のあとは、すぐ変換する）。
+        _path.KeyDown += (_, e) =>
+        {
+            if (e.Key != System.Windows.Input.Key.Enter) return;
+            e.Handled = true;
+            if (_format == ExternalFormat.Karabiner) LoadProfiles();
+            Convert();
+        };
         _accept.Click += (_, _) => Accept();
         buttons.Children.Add(_convert);
         buttons.Children.Add(_accept);

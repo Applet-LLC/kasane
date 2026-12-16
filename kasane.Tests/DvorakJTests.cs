@@ -587,6 +587,14 @@ public class DvorakJTests
         Assert.Equal((2, "KC_LANG1"), (kana.Kana!.Layer, kana.Kana.OnEnter));
         Assert.Contains(kana.Report.Lines, l => l.Level == ConvLevel.Info && l.Text.Contains("NICOLA(親指シフト)の形ではない"));
 
+        // 同時に打鍵する配列のまま、文字キーとの同時打鍵のブロック（-25[）を足すと、かな配列にする（NICOLA にするとブロックが消えるため）
+        var withChar = DvorakJImporter.ImportLayoutText(text.TrimEnd('\n') + "\n-25[\n\nあ\n\n\n]\n", n, null, false);
+        Assert.True(withChar.KindChanged);
+        Assert.Null(withChar.Nicola);
+        Assert.NotNull(withChar.Kana);
+        Assert.DoesNotContain(withChar.Report.Lines, l => l.Level == ConvLevel.Skipped && l.Text.Contains("-25"));
+        Assert.Contains(withChar.Kana!.Entries, e => e.Output == "あ");
+
         // 今の配列がかな配列なら、親指シフト型のテキストでもかな配列のまま
         var k2 = DvorakJImporter.ImportLayoutText(Nicola, null, kana.Kana, false);
         Assert.False(k2.KindChanged);

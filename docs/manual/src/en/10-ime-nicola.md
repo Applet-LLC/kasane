@@ -104,7 +104,7 @@ If you press **OK** with edited text, it is converted first. If it cannot be con
 - Some lines were not read (lines outside a block, from a "[" line to a "]" line), or some outputs were not converted
 - Edited NICOLA text is no longer in the thumb-shift form (it becomes a DvorakJ-style kana layout)
 
-To keep NICOLA, write only chords with the two thumb keys. Settings that are not in the text, such as the output format, the layer and the timings, stay as set on the **General** tab.
+To keep NICOLA, write only chords with the two thumb keys. If you add a chord with a character key (such as `-25[`) or a prefix block, it becomes a kana layout. Settings that are not in the text, such as the output format, the layer and the timings, stay as set on the **General** tab.
 
 Besides kana and punctuation, an output can contain a key itself, written like `{KC_ENTER}`, or `{LCTL(KC_V)}` with modifiers. DvorakJ's `{Enter}` and symbols are converted to this form when imported.
 

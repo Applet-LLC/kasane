@@ -107,7 +107,10 @@ public sealed class KanaLayoutWindow : Window
         var reset = new Button { Name = "KanaResetTextButton", Content = Loc.T("元に戻す", "Revert"), Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(6, 0, 0, 0),
             ToolTip = Loc.T("テキストを、今のかな配列から作り直します", "Rebuilds the text from the current kana layout") };
         reset.Click += (_, _) => LoadText();
-        _us.Click += (_, _) => { if (_text.Text == _converted) LoadText(); };
+        // Click ではなく Checked・Unchecked で受ける（UI Automation の Toggle でも同じように動くように）。
+        RoutedEventHandler usChanged = (_, _) => { if (IsLoaded && _text.Text == _converted) LoadText(); };
+        _us.Checked += usChanged;
+        _us.Unchecked += usChanged;
         var textButtons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 6) };
         textButtons.Children.Add(convert);
         textButtons.Children.Add(reset);
@@ -222,8 +225,11 @@ public sealed class KanaLayoutWindow : Window
         foreach (var b in new[] { _layer, _term, _ratio, _repeat, _onEnter, _onExit })
             b.TextChanged += (_, _) => { if (!_loading) ApplyGeneral(); };
         _output.SelectionChanged += (_, _) => { if (!_loading) ApplyGeneral(); };
-        _enabled.Click += (_, _) => ApplyGeneral();
-        _allRelease.Click += (_, _) => ApplyGeneral();
+        RoutedEventHandler checkChanged = (_, _) => { if (!_loading) ApplyGeneral(); };
+        _enabled.Checked += checkChanged;
+        _enabled.Unchecked += checkChanged;
+        _allRelease.Checked += checkChanged;
+        _allRelease.Unchecked += checkChanged;
         return panel;
     }
 

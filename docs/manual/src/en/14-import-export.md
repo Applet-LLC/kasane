@@ -220,7 +220,7 @@ You can convert DvorakJ layouts and settings into kasane settings. If you choose
 
 1. On the **Import** tab, choose **DvorakJ settings...** as the **Format** and press **Open**.
 2. Choose **Link to the IME** and the **Layer for the Japanese input layout** (layer 1 by default). With the IME link, the Japanese input layout works only during Japanese input.
-3. Choose the DvorakJ folder with **Folder...**, or a layout file with **File...**. It is converted as soon as you choose it. The results are split into converted, approximated and not converted. Items from layout files show `file name:line`. Changing the choices in step 2 converts it again. If you type the path yourself, press **Convert**.
+3. Choose the DvorakJ folder with **Folder...**, or a layout file with **File...**. It is converted as soon as you choose it. The results are split into converted, approximated and not converted. Items from layout files show `file name:line`. Changing the choices in step 2 converts it again. If you type the path yourself, press Enter or **Convert**.
 4. Press **Import this** to return to the import screen, then choose the items and where to import them.
 
 <a id="dvorakj-kana"></a>
