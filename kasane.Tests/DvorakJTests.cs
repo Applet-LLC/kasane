@@ -519,6 +519,7 @@ public class DvorakJTests
 
         var (same, report) = DvorakJImporter.ImportKanaText(text, k, false);
         Assert.False(report.HasError);
+        Assert.DoesNotContain(report.Lines, l => l.Level == ConvLevel.Skipped);   // 書き出したテキストに、ブロックの外の行は無い
         Assert.Equal(Paths(k), Paths(same!));
         Assert.Equal((77u, "AZIK", 1), (same!.TermMs, same.Name, same.Layer));
 
@@ -542,6 +543,12 @@ public class DvorakJTests
         var (none, r3) = DvorakJImporter.ImportKanaText("順に打鍵する配列\n", k, false);
         Assert.Null(none);
         Assert.True(r3.HasError);
+
+        // 「[」を 1 つ消すと、そのブロックはブロックの外の行になる。黙って消えないよう、行の範囲を報告する
+        int open = text.IndexOf("[\n", StringComparison.Ordinal);
+        var (lost, r4) = DvorakJImporter.ImportKanaText(text.Remove(open, 1), k, false);
+        Assert.NotNull(lost);
+        Assert.Contains(r4.Lines, l => l.Level == ConvLevel.Skipped && l.Text.Contains("ブロック(「[」の行から「]」の行まで)の外"));
     }
 
     // ---- 無変換・変換、ショートカットキー ----

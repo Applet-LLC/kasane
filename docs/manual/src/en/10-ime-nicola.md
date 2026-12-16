@@ -139,7 +139,7 @@ Press **View or edit the kana layout...** to open the "Kana layout" window.
 - **List** tab: shows the entries in the columns **Keys before** (prefix keys), **Keys pressed together** and **Output**. Right below the row of a prefix key come the rows of the keys typed after it.
 - **Edit in DvorakJ format** tab: shows the kana layout in the format of a DvorakJ Japanese input layout. Edit the text and press **Convert again** to update the list. **Revert** rebuilds the text from the current kana layout. If the keyboard is an English one, check **English (US) keyboard**.
 
-If you press **OK** with edited text, it is converted first. If it cannot be converted, the window stays open and the reason is shown in the box below. The output format (romaji input or JIS kana input), the layer, and the time and proportion of the simultaneous-press judgment stay as they are when you edit the text.
+If you press **OK** with edited text, it is converted first. If it cannot be converted, the window stays open and the reason is shown in the box below. If it can be converted but some lines were not read (lines outside a block, from a "[" line to a "]" line) or some outputs were not converted, the window also stays open once and lists them below. Check them and press **OK** again to close. The output format (romaji input or JIS kana input), the layer, and the time and proportion of the simultaneous-press judgment stay as they are when you edit the text.
 
 Besides kana and punctuation, an output can contain a key itself, written like `{KC_ENTER}`, or `{LCTL(KC_V)}` with modifiers. DvorakJ's `{Enter}` and symbols are converted to this form when imported.
 

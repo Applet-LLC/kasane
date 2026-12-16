@@ -91,10 +91,32 @@ internal static class DvorakJParser
         var aliases = new List<(string, string)>();
         var outputs = new List<(string, string)>();
         int i = 0;
+        // ブロック（「[」から「]」まで）の外にある行。DvorakJ も読まないが、「[」を消したときなどに
+        // ブロックが黙って消えないよう、続いた行ごとに 1 つ報告する（1 行目の配列の種類は除く）。
+        int strayFrom = -1, strayTo = -1;
+        void FlushStray()
+        {
+            if (strayFrom < 0) return;
+            string where = strayFrom == strayTo ? Loc.T($"{strayFrom} 行目", $"Line {strayFrom}") : Loc.T($"{strayFrom}〜{strayTo} 行目", $"Lines {strayFrom}-{strayTo}");
+            layout.Diagnostics.Add(new ConvLine(ConvLevel.Skipped, layout.At(strayFrom),
+                Loc.T($"{where}は、ブロック(「[」の行から「]」の行まで)の外にあるため読みません。「[」や「]」が抜けていないか確かめてください",
+                      $"{where} {(strayFrom == strayTo ? "is" : "are")} outside a block (from a \"[\" line to a \"]\" line), so not read. Check that no \"[\" or \"]\" is missing")));
+            strayFrom = strayTo = -1;
+        }
         while (i < lines.Count)
         {
             var m = Header.Match(lines[i].Text.TrimEnd(' ', '\t'));
-            if (!m.Success) { i++; continue; }
+            if (!m.Success)
+            {
+                if (lines[i].Text.Trim().Length > 0 && !ReferenceEquals(lines[i], first))
+                {
+                    if (strayFrom < 0) strayFrom = lines[i].Line;
+                    strayTo = lines[i].Line;
+                }
+                i++;
+                continue;
+            }
+            FlushStray();
             int end = -1;
             for (int j = i + 1; j < lines.Count; j++)
                 if (lines[j].Text.Trim() == "]") { end = j; break; }
@@ -140,6 +162,7 @@ internal static class DvorakJParser
             block.Rows.AddRange(OrgTable(rows));
             layout.Blocks.Add(block);
         }
+        FlushStray();
         return layout;
     }
 

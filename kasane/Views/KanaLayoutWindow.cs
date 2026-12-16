@@ -70,7 +70,7 @@ public sealed class KanaLayoutWindow : Window
 
         // DvorakJ の書式で直す
         var convert = new Button { Name = "KanaConvertButton", Content = Loc.T("変換し直す", "Convert again"), Padding = new Thickness(8, 2, 8, 2) };
-        convert.Click += (_, _) => Reconvert();
+        convert.Click += (_, _) => Reconvert(out _);
         var reset = new Button { Name = "KanaResetTextButton", Content = Loc.T("元に戻す", "Revert"), Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(6, 0, 0, 0),
             ToolTip = Loc.T("テキストを、今のかな配列から作り直します", "Rebuilds the text from the current kana layout") };
         reset.Click += (_, _) => LoadText();
@@ -105,7 +105,11 @@ public sealed class KanaLayoutWindow : Window
         ok.Click += (_, _) =>
         {
             // 直したまま変換していなければ、先に変換する。変換できなければ閉じない。
-            if (_text.Text != _converted && !Reconvert()) { _tabs.SelectedItem = _textTab; return; }
+            // 変換できても、読まなかった行や変換しなかった項目があれば、報告を見せるために一度止める（もう一度 OK で閉じる）。
+            if (_text.Text != _converted)
+            {
+                if (!Reconvert(out bool skipped) || skipped) { _tabs.SelectedItem = _textTab; return; }
+            }
             Result = _def;
             DialogResult = true;
         };
@@ -143,11 +147,12 @@ public sealed class KanaLayoutWindow : Window
         _report.Show(report);
     }
 
-    /// <summary>テキストを変換し直す。できれば一覧を更新して true。</summary>
-    private bool Reconvert()
+    /// <summary>テキストを変換し直す。できれば一覧を更新して true。<paramref name="skipped"/> は、読まなかった行や変換しなかった項目があったか。</summary>
+    private bool Reconvert(out bool skipped)
     {
         var (layout, report) = DvorakJImporter.ImportKanaText(_text.Text, _def, _us.IsChecked == true);
         _report.Show(report);
+        skipped = report.Lines.Any(l => l.Level == ConvLevel.Skipped);
         if (layout == null) return false;
         _def = layout;
         _converted = _text.Text;
