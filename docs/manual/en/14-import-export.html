@@ -425,6 +425,7 @@
 <li>Simultaneous presses of four or more keys, and, in the Japanese input layout, simultaneous presses of Shift with two or more other keys.</li>
 <li>What exceeds the limits of a kana layout (<a href="10-ime-nicola.html#kana-layout">chapter 10</a>). In files other than the Japanese input layout, what exceeds the limits on macros (128, with up to 64 steps each) and layers (16).</li>
 <li>Characters no key can type (such as ß or Cyrillic in layouts that send characters directly as Unicode), mouse wheel settings, numeric keypad settings, DvorakJ's own commands (such as <code>{reload}</code>) and shortcut keys of two or more strokes.</li>
+<li>In a Japanese input layout, an output of 「゛」 or 「゜」 on its own, when the IME uses romaji input. Romaji has no spelling for a voicing mark by itself. Layouts such as Geta that have entries for が, ぱ and so on work fine without these. To convert them, turn on kana input in DvorakJ's settings (<code>Is_kana_typing_mode=1</code> in the <code>[key]</code> section of <code>setting.ini</code>), import again, and set the IME to kana input as well. JIS kana input has keys for 「゛」 and 「゜」, so they can be converted.</li>
 </ul>
 <h3 id="what-behaves-a-little-differently-from-dvorakj">What behaves a little differently from DvorakJ</h3>
 <ul>

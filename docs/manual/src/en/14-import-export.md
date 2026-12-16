@@ -246,6 +246,7 @@ You can convert DvorakJ layouts and settings into kasane settings. If you choose
 - Simultaneous presses of four or more keys, and, in the Japanese input layout, simultaneous presses of Shift with two or more other keys.
 - What exceeds the limits of a kana layout ([chapter 10](10-ime-nicola.html#kana-layout)). In files other than the Japanese input layout, what exceeds the limits on macros (128, with up to 64 steps each) and layers (16).
 - Characters no key can type (such as ß or Cyrillic in layouts that send characters directly as Unicode), mouse wheel settings, numeric keypad settings, DvorakJ's own commands (such as `{reload}`) and shortcut keys of two or more strokes.
+- In a Japanese input layout, an output of 「゛」 or 「゜」 on its own, when the IME uses romaji input. Romaji has no spelling for a voicing mark by itself. Layouts such as Geta that have entries for が, ぱ and so on work fine without these. To convert them, turn on kana input in DvorakJ's settings (`Is_kana_typing_mode=1` in the `[key]` section of `setting.ini`), import again, and set the IME to kana input as well. JIS kana input has keys for 「゛」 and 「゜」, so they can be converted.
 
 ### What behaves a little differently from DvorakJ
 
