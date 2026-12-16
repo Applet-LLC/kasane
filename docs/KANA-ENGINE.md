@@ -170,6 +170,7 @@ M1 のテストでは、「実物で確かめた打鍵」の表をすべてケ�
 - NICOLA から変えた表では、親指キー側の面が空で単独の面に出力があるキーに、出力の無い項目を置く。今までの NICOLA と同じく、このキーを親指キーと同時に打っても何も出ない。
 - `KBDLAYER_LAYER_STATE` の `NicolaActive` は `KanaActive` に名前を変えた（位置と意味は同じで、かな配列が働いているかを表す）。
 - KeymapTool の `--set-nicola` は、NICOLA の設定を新しい形式に変えてから送る。表をそのまま送る `--set-kana`、取得と消去の `--get-kana`・`--clear-kana` を足した。`--dump-nicola` は、変えた後の表も表示する。`--dump-kana` は、表のファイルをドライバと同じ規則で検証して表示する（ドライバには送らない）。
+- 移行の試験のために、KeymapTool に `--write-legacy-nicola` を足した。NICOLA の設定を古い形式の表にして、そのキーボードの保存先の `Nicola` 値に直接書き、`KanaLayout` 値を消す（管理者で実行する）。ドライバには送らないので、`pnputil /restart-device` か OS の再起動で、ドライバが読み込み直すときに移行が走る。
 
 ## kasane での扱い（M3）
 

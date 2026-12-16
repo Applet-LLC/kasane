@@ -624,8 +624,14 @@ internal sealed class DvorakJConverter
                 {
                     // Shift はかな配列の表に入れない（入れると、Shift＋矢印キーなどが効かなくなる）。Shift の面はキー置換にする。
                     if (plane.Seq.Count == 0 && plane.Simul.Count == 1 && !plane.FirstMode) QueueShift(layout, block, layer);
-                    else Say(ConvLevel.Skipped, src, Loc.T($"前置き「{block.Option}」: Shift との組み合わせは、Shift と格子のキーの同時打鍵(-shift)だけを変換します。このブロックは変換しません",
-                        $"Prefix \"{block.Option}\": of the combinations with Shift, only Shift with a grid key (-shift) is converted. This block is not converted"));
+                    else
+                    {
+                        bool others = planes.Any(p => p.Kind != DvjPlaneKind.Error && !p.Seq.Concat(p.Simul).Any(k => k.Sc is LShift or RShift));
+                        Say(ConvLevel.Skipped, src, Loc.T($"前置き「{plane.Source}」: Shift を含む打鍵は、Shift と格子のキーの同時打鍵(-shift)だけを変換するため、変換しません"
+                                + (others ? "。同じブロックの、Shift を含まない前置きは変換します" : ""),
+                            $"Prefix \"{plane.Source}\": of the strokes with Shift, only Shift with a grid key (-shift) is converted, so this one is not"
+                                + (others ? ". Prefixes in the same block without Shift are converted" : "")));
+                    }
                     continue;
                 }
                 foreach (var k in keys) if (k.Shift) release.Add(k.Sc);

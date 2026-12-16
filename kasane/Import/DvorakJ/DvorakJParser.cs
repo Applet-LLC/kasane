@@ -35,6 +35,8 @@ internal sealed record DvjPlane(DvjPlaneKind Kind, DvjKey? Key, string Text, str
     public IReadOnlyList<DvjKey> Seq { get; init; } = Array.Empty<DvjKey>();
     public IReadOnlyList<DvjKey> Simul { get; init; } = Array.Empty<DvjKey>();
     public bool FirstMode { get; init; }
+    /// <summary>ファイルに書いてあるとおりの前置き（別名を置き換える前。報告に使う）。</summary>
+    public string Source { get; init; } = "";
 }
 
 internal sealed class DvjBlock
@@ -191,11 +193,15 @@ internal static class DvorakJParser
         foreach (var (from, to) in new[] { ("）", ")"), ("（", "("), ("-", "_"), ("29", "zenkaku"), ("apps", "appskey") })
             s = DvorakJText.ReplaceAll(s, from, to);
 
-        foreach (var raw in s.Split(','))
+        // 報告には、別名を置き換える前の書き方を出す（別名に「,」があって数が合わなければ、置き換えた後のもの）。
+        var parts = s.Split(',');
+        var written = DvorakJText.Iterate(block.Option).Split(',');
+        for (int i = 0; i < parts.Length; i++)
         {
-            string alt = raw.Trim();
-            if (alt.Length == 0) { result.Add(new DvjPlane(DvjPlaneKind.Base, null, "")); continue; }
-            result.Add(Classify(alt, sequentialFile, block.FirstMode));
+            string alt = parts[i].Trim();
+            string source = written.Length == parts.Length ? written[i].Trim() : alt;
+            if (alt.Length == 0) { result.Add(new DvjPlane(DvjPlaneKind.Base, null, "") { Source = source }); continue; }
+            result.Add(Classify(alt, sequentialFile, block.FirstMode) with { Source = source });
         }
         return result;
     }

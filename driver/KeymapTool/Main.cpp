@@ -516,6 +516,55 @@ int CmdSetNicola(IoctlClient* client, ULONG uniqId, const char* jsonPath) {
     return 0;
 }
 
+// --write-legacy-nicola <UniqIdHex> <nicola.json>: 試験用。旧形式のNICOLAの表を、このキーボードの永続化先の
+// レジストリ値"Nicola"に直接書き、"KanaLayout"を消す。ドライバには送らない。次にドライバが設定を読み込むとき
+// （pnputil /restart-device、OSの再起動）に、"Nicola"から"KanaLayout"への移行（D-11、D-16）が走る。
+// 永続化先はドライバのBuildLayerMapsSubKeyPathと同じ規則で決める（DeviceIdへのフォールバックは扱わない）。
+int CmdWriteLegacyNicola(IoctlClient* client, ULONG uniqId, const char* jsonPath) {
+    std::vector<unsigned char> nicola;
+    if (!BuildNicolaBlobOrReport(jsonPath, &nicola)) return 1;
+    KBDLAYER_DEVICE_SCOPE scope;
+    if (!client->GetDeviceScope(uniqId, &scope)) return 1;
+
+    wchar_t sub[64];
+    if (scope.Binding == KBDLAYER_BINDING_GLOBAL) {
+        swprintf_s(sub, L"LayerMaps\\G_All");
+    } else if (scope.Binding == KBDLAYER_BINDING_INSTANCE && scope.InstanceKey != 0) {
+        swprintf_s(sub, L"LayerMaps\\I_%08X", scope.InstanceKey);
+    } else if (scope.ModelKey != 0) {
+        swprintf_s(sub, L"LayerMaps\\M_%08X", scope.ModelKey);
+    } else if (scope.InstanceKey != 0) {
+        swprintf_s(sub, L"LayerMaps\\I_%08X", scope.InstanceKey);
+    } else {
+        fprintf(stderr, "--write-legacy-nicola: this keyboard has no InstanceKey/ModelKey (see --get-scope)\n");
+        return 1;
+    }
+    std::wstring path = L"SYSTEM\\CurrentControlSet\\Services\\kbdlayer\\Parameters\\";
+    path += sub;
+
+    HKEY key = NULL;
+    LSTATUS rc = RegCreateKeyExW(HKEY_LOCAL_MACHINE, path.c_str(), 0, NULL, 0, KEY_SET_VALUE, NULL, &key, NULL);
+    if (rc != ERROR_SUCCESS) {
+        fprintf(stderr, "--write-legacy-nicola: cannot open HKLM\\%ls (error %ld; run as administrator)\n", path.c_str(), rc);
+        return 1;
+    }
+    rc = RegSetValueExW(key, L"Nicola", 0, REG_BINARY, nicola.data(), (DWORD)nicola.size());
+    if (rc == ERROR_SUCCESS) {
+        LSTATUS del = RegDeleteValueW(key, L"KanaLayout");
+        if (del != ERROR_SUCCESS && del != ERROR_FILE_NOT_FOUND) rc = del;
+    }
+    RegCloseKey(key);
+    if (rc != ERROR_SUCCESS) {
+        fprintf(stderr, "--write-legacy-nicola: failed to write HKLM\\%ls (error %ld)\n", path.c_str(), rc);
+        return 1;
+    }
+    printf("Wrote the old-format Nicola value (%zu bytes) to HKLM\\%ls and removed KanaLayout.\n"
+           "The driver still uses its current table. Restart the device (pnputil /restart-device) or the OS\n"
+           "to make it migrate Nicola to KanaLayout, then check with --get-kana and reg query.\n",
+           nicola.size(), path.c_str());
+    return 0;
+}
+
 // --set-kana <UniqIdHex> <layout.bin>: かな配列のブロブ（KBDLAYER_KANA_HEADER から）をそのまま送る。
 int CmdSetKana(IoctlClient* client, ULONG uniqId, const char* binPath) {
     std::string bytes;
@@ -1519,6 +1568,10 @@ void PrintUsage() {
         "  KeymapTool.exe --get-kana <UniqIdHex> / --clear-kana <UniqIdHex>\n"
         "      Show / remove the kana layout (including NICOLA) loaded in the driver.\n"
         "      --get-nicola / --clear-nicola do the same.\n"
+        "  KeymapTool.exe --write-legacy-nicola <UniqIdHex> <nicola.json>\n"
+        "      Test only (administrator): write the table as the old-format registry value\n"
+        "      \"Nicola\" for this keyboard and remove \"KanaLayout\", without telling the\n"
+        "      driver. The driver migrates it at its next load (pnputil /restart-device).\n"
         "  KeymapTool.exe --dump-nicola <nicola.json>\n"
         "      Show what --set-nicola would send, without touching the driver.\n"
         "  KeymapTool.exe --dump-kana <layout.bin>\n"
@@ -1753,6 +1806,12 @@ int main(int rawArgc, char** rawArgv) {
         ULONG uniqId;
         if (argc < 4 || !ParseHexU32(argv[2], &uniqId)) { PrintUsage(); return 1; }
         return CmdSetNicola(&client, uniqId, argv[3]);
+    }
+
+    if (strcmp(cmd, "--write-legacy-nicola") == 0) {
+        ULONG uniqId;
+        if (argc < 4 || !ParseHexU32(argv[2], &uniqId)) { PrintUsage(); return 1; }
+        return CmdWriteLegacyNicola(&client, uniqId, argv[3]);
     }
 
     if (strcmp(cmd, "--set-kana") == 0) {

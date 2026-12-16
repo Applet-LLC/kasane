@@ -343,10 +343,10 @@ public class DvorakJTests
           |  |  |  |  |  |ア|  |  |  |  |  |
 
         ]
-        ({S}{左濁}[
+        ({右濁}, ({S}{左濁}[
 
           |  |  |  |  |  |  |  |  |  |  |  |
-          |  |  |  |  |  |ガ|  |  |  |  |  |
+          |  |げ|  |  |  |  |  |  |  |  |  |
 
         ]
         """;
@@ -379,7 +379,11 @@ public class DvorakJTests
         Assert.DoesNotContain(k.Keys, x => x.Key == KeycodeTable.KeyToken(0x2A));
         // Shift の面はキー置換、Shift と 2 つ以上のキーは変換しない
         Assert.Contains(Kb(c).KeyOverrides!, o => o.Mods == "MOD_LSFT" && o.Key == "KC_J");
-        Assert.Contains(c.Lines, l => l.Level == ConvLevel.Skipped && l.Text.Contains("-shift"));
+        // 変換しないと報告するのは Shift を含む前置きだけで、同じブロックの Shift を含まない前置きは変換する
+        var skipped = Assert.Single(c.Lines, l => l.Level == ConvLevel.Skipped && l.Text.Contains("-shift"));
+        Assert.Contains("「({S}{左濁}」", skipped.Text);
+        Assert.Contains("Shift を含まない前置きは変換します", skipped.Text);
+        Assert.Equal("げ", Entry(k, 0, "KC_J", "KC_D").Output);
         AssertDriverAccepts(k);
     }
 
