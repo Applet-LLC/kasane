@@ -45,7 +45,8 @@ try {
     $env:KASANE = $dataDir
     $proc = Start-Process $EXE -PassThru
     Start-Sleep -Milliseconds 6000
-    $main = Find-TopWindowByProcess $proc.Id -timeoutMs 12000
+    # 名前の無い窓（ツールチップなど）を取らないよう、タイトルで探す
+    $main = Find-TopWindowByProcess $proc.Id "かさね" -timeoutMs 12000
     Set-ForegroundWindowFor $main
 
     # ---- エクスポート／インポート ----

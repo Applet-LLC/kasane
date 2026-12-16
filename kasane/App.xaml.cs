@@ -39,6 +39,8 @@ public partial class App : System.Windows.Application
         Kasane.Model.Loc.Initialize();
         // 色のモード（ライト／ダーク）。最初の画面を作る前に適用する。
         Kasane.Views.AppTheme.Initialize(Kasane.Model.ColorModeStore.Read());
+        // キーボードの設定を直す画面のタイトルに、選んでいるキーボードの名前を付ける。
+        Kasane.Views.KeyboardCaption.Register();
         base.OnStartup(e);
     }
 }

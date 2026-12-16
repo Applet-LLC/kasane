@@ -39,7 +39,7 @@ public sealed class RemapTextWindow : Window
         ShowInTaskbar = false;
 
         var refresh = new Button { Name = "RefreshButton", Content = Loc.T("最新にする", "Refresh"), MinWidth = 90, Margin = new Thickness(0, 0, 6, 0) };
-        refresh.Click += (_, _) => { Fill(); Say(Loc.T("最新にしました。", "Refreshed.")); };
+        refresh.Click += (_, _) => { Fill(); KeyboardCaption.Refresh(this); Say(Loc.T("最新にしました。", "Refreshed.")); };
         var copy = new Button { Name = "CopyButton", Content = Loc.T("コピー", "Copy"), MinWidth = 90, Margin = new Thickness(0, 0, 6, 0) };
         copy.Click += (_, _) =>
         {

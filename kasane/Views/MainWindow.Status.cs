@@ -41,11 +41,28 @@ public partial class MainWindow
         if (text.Length > 0) A11y.Announce(TxtStatus, spoken, kind == StatusKind.Error ? A11yKind.Error : kind == StatusKind.Warn ? A11yKind.Warn : A11yKind.Info);
     }
 
-    /// <summary>タイトルバーは、名前・バージョン・未保存の印（*）だけ。状態は、ステータス欄の印に出す。</summary>
+    /// <summary>
+    /// タイトルバーは、名前・バージョン・選んでいるキーボード・未保存の印（*）だけ。状態は、ステータス欄の印に出す。
+    /// キーボードの名前は、設定などの画面のタイトルにも付ける（<see cref="KeyboardCaption"/>）。
+    /// </summary>
     private void UpdateTitle()
     {
-        Title = AppInfo.NameWithVersion + (_dirty ? " *" : "");
+        string? keyboard = KeyboardCaptionText();
+        KeyboardCaption.SetKeyboardName(this, keyboard);
+        Title = AppInfo.NameWithVersion + (keyboard != null ? KeyboardCaption.Separator + keyboard : "") + (_dirty ? " *" : "");
         UpdateIndicators();
+    }
+
+    /// <summary>タイトルに出すキーボードの名前。ほかのキーボードの設定を共有して見ているときは、共有先も書く。</summary>
+    private string? KeyboardCaptionText()
+    {
+        if (_project == null) return null;
+        uint id = SelectedDevice?.UniqId is { } sel and not 0 ? sel : _project.UniqId;
+        if (id == 0) return null;
+        string name = DeviceName(id);
+        return _sharedView is { } v
+            ? Loc.T($"{name}({v.MainName}と共有)", $"{name} (shared with {v.MainName})")
+            : name;
     }
 
     /// <summary>状態の印を作り直す: ドライバ（ON / OFF / 設定なし / 未接続）、未適用、閲覧専用、編集中。</summary>

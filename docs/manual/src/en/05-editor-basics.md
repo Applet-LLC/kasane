@@ -37,7 +37,7 @@ The numbers in the figure match the numbers in the table below.
 
 | No. | Part | Contents |
 |---|---|---|
-| 1 | Title bar | The product name, the version, and the mark for unsaved changes (`*`) |
+| 1 | Title bar | The product name, the version, the selected keyboard, and the mark for unsaved changes (`*`) |
 | 2 | Keyboard row and layout | Choose the keyboard to configure (**Rename...**, **Press to identify...**, **Refresh list**). On the right, choose the keyboard's layout (**Add from KLE...**) |
 | 3 | Layer row | The list of layers. **+ Add**, **− Remove last** |
 | 4 | Keyboard diagram | Click to change a key's assignment. Right-click for a menu |
@@ -46,7 +46,9 @@ The numbers in the figure match the numbers in the table below.
 
 ### Title bar
 
-The product name and the version are shown (for example, `kasane 1.04`). A `*` is added when there are unsaved changes.
+The product name, the version and the name of the selected keyboard are shown (for example, `kasane 1.04 - 55F70000 ThinkPad keyboard`). The keyboard name is the UniqId and the name you gave it (or the Windows display name). A `*` is added when there are unsaved changes. When you are viewing settings shared with another keyboard, that keyboard is also shown, as in `1A2B0000 External (shared with 55F70000 ThinkPad keyboard)`.
+
+The same name is added to the title of the windows that change the keyboard's settings: Settings, Export / Import, key assignment, the macro and other editors, the kana layout, the assignment list, calibration, and so on (for example, `Settings - 55F70000 ThinkPad keyboard`). Even when the main window is hidden behind other windows, you can tell which keyboard you are changing. "This keyboard" in these windows means the keyboard with this name.
 
 <a id="status-indicators"></a>
 ### The status marks in the status bar

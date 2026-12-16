@@ -35,6 +35,12 @@ try {
 
     # ---- General tab (the tray runs-only remap mode; the default is ON when tray.json has no value) ----
     $dlg = Open-Settings $main $proc.Id
+    # タイトルに、エディタで選んでいるキーボードの名前が付く（メイン画面のタイトルの「 - 」のあとと同じ）
+    $mainTitle = $main.Current.Name
+    $kbName = if ($mainTitle -match ' - (.+?)( \*)?$') { $Matches[1] } else { $null }
+    "  main title: '$mainTitle' / settings title: '$($dlg.Current.Name)'"
+    Chk "main window title names the selected keyboard" ($null -ne $kbName)
+    Chk "settings title is '設定 - <keyboard>'" ($null -ne $kbName -and $dlg.Current.Name -eq "設定 - $kbName")
     Select-TabById $dlg "TabGeneral"
     $gen = Find-ChildByAutomationId $dlg "GeneralRemapOnlyWhileTrayCheck"
     Chk "general tab has the remap-only-while-tray-runs checkbox" ($null -ne $gen)
@@ -81,6 +87,8 @@ try {
     $ed = Find-NewTopWindow $proc.Id $before -timeoutMs 6000
     "  NICOLA editor opened: $($ed.Current.Name)"
     Start-Sleep -Milliseconds 300
+    Chk "kana layout window title is 'かな配列 - <keyboard>'" ($kw.Current.Name -eq "かな配列 - $kbName")
+    Chk "NICOLA table (opened from the kana layout window) inherits the keyboard name" ($ed.Current.Name -eq "NICOLAの表 - $kbName")
     Chk "editor starts valid ('OK' or warnings only)" ((Find-ChildByAutomationId $ed "ValidationText").Current.Name -notmatch "^NICOLA:")
 
     Select-ComboItemByIndex (Find-ChildByAutomationId $ed "OutputBox") 1    # jis-kana
