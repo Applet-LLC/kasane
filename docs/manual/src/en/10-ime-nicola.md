@@ -99,6 +99,9 @@ Press **View or edit...** to open the "Kana layout" window. The summary of the l
 - **List** tab: shows the entries in the columns **Keys before** (prefix keys), **Keys pressed together** and **Output**. Right below the row of a prefix key come the rows of the keys typed after it. NICOLA is listed the same way.
 - **Edit in DvorakJ format** tab: shows the layout in the format of a DvorakJ Japanese input layout. Edit the text and press **Convert again** to update the list. **Revert** rebuilds the text from the current layout. If the keyboard is an English one, check **English (US) keyboard**.
 
+<a id="kana-output"></a>
+Match **Output format** to the IME's input method (romaji input or kana input). kasane does not detect the IME's input method, so it does not match it for you. If they differ, different characters come out. For example, "か" for romaji input is sent as the K and A keys, so an IME in kana input types "のち". When you change the IME's input method, change this too.
+
 If you press **OK** with edited text, it is converted first. If it cannot be converted, the window stays open and the reason is shown in the box below. Even if it can be converted, the window stays open once in the following cases and lists them below. Check them and press **OK** again to close.
 
 - Some lines were not read (lines outside a block, from a "[" line to a "]" line), or some outputs were not converted
@@ -115,7 +118,7 @@ On the **General** tab of the "Kana layout" window, press **Edit in the NICOLA t
 
 ![The NICOLA table](../img/ja/nicola-editor.png)
 
-- **Output format**: the IME's input method (a romaji-input IME, or JIS kana), and the **Layer**
+- **Output format**: the IME's input method (a romaji-input IME, or JIS kana; [match it to the IME's input method](#kana-output)), and the **Layer**
 - **Enable detection**: when OFF, the settings stay on the keyboard but thumb-shift is not performed
 - **Left thumb**, **Right thumb**, and the **Solo press** key of each (for example, `KC_MHEN`, `KC_HENK`). If you leave a solo press box empty, pressing the thumb key alone sends nothing.
 - **When enabled**, **When disabled**: the key pressed once when detection becomes enabled or disabled (such as IME on and off; empty means none)
@@ -137,6 +140,13 @@ When you check **IME link: use the kana layout only in Japanese input mode** in 
 - If you turn IME link on and turn the IME ON on a keyboard with NICOLA set up, it switches to NICOLA after about 0.1 seconds, and the tooltip of the tray icon becomes "NICOLA on". When you turn the IME OFF (half-width alphanumeric), it goes back to ordinary keys.
 
 The solo presses of NICOLA's thumb keys (`thumbLeftTap`, `thumbRightTap`; Enter, Space, and so on) are added automatically as key assignments of the kana layout's layer when you apply. While you hold Ctrl or Shift, NICOLA detection is not performed and these assignments are used. NICOLA works even when there are no key assignments at all.
+
+<a id="kana-english"></a>
+#### Typing English letters with a kana layout
+
+Even while the IME stays in Japanese input mode, typing a character key while holding Shift gives an English letter. While Ctrl, Alt, Win or Shift is held, the kana layout does no detection and sends the keys as they are.
+
+With Microsoft IME, typing a letter while holding Shift switches the IME to half-width alphanumeric mode. If the IME link is on, the kana layout also stops there, so the keys you type after releasing Shift come out in lowercase. When you commit the text, the IME returns to Japanese input mode and the kana layout works again. For example, with Shin-Geta, hold Shift and type S, release Shift, type H, I, F and T, and commit: you get "Shift".
 
 ### Example: making Muhenkan and Henkan into Enter and Space
 

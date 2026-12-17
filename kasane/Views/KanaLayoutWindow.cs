@@ -211,6 +211,7 @@ public sealed class KanaLayoutWindow : Window
         _layer.ToolTip = Loc.T("このレイヤーがアクティブな間だけ、かな配列を使います", "The kana layout is used only while this layer is active");
         _onEnter.ToolTip = Loc.T("判定が有効になったときに 1 回押すキー(IME のオンなど)。空なら押しません", "Pressed once when detection becomes enabled (for example IME on). Empty means none");
         _onExit.ToolTip = Loc.T("判定が無効になったときに 1 回押すキー(IME のオフなど)。空なら押しません", "Pressed once when detection becomes disabled (for example IME off). Empty means none");
+        _output.ToolTip = Loc.T("IME の入力方式(ローマ字入力・かな入力)に合わせます。かさねは IME の入力方式を見分けないので、IME の設定を変えたときは、ここも変えてください", "Match the IME's input method (romaji or kana input). kasane does not detect the IME's input method, so change this too when you change the IME setting");
         var panel = new StackPanel();
         panel.Children.Add(Line((Loc.T("出力の形式", "Output format"), _output), ("", _enabled)));
         panel.Children.Add(Line((Loc.T("レイヤー", "Layer"), _layer)));

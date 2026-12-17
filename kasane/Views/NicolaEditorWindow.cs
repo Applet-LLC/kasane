@@ -59,6 +59,7 @@ public sealed class NicolaEditorWindow : Window
         _thumbLeftTap.ToolTip = _thumbRightTap.ToolTip = tapTip;
         _onEnter.ToolTip = Loc.T("判定が有効になったときに 1 回押すキー(IME のオンなど)", "Pressed once when detection becomes enabled (for example IME on)");
         _onExit.ToolTip = Loc.T("判定が無効になったときに 1 回押すキー(IME のオフなど)", "Pressed once when detection becomes disabled (for example IME off)");
+        _output.ToolTip = Loc.T("IME の入力方式(ローマ字入力・かな入力)に合わせます。かさねは IME の入力方式を見分けないので、IME の設定を変えたときは、ここも変えてください", "Match the IME's input method (romaji or kana input). kasane does not detect the IME's input method, so change this too when you change the IME setting");
         header.Children.Add(Line((Loc.T("出力の形式", "Output format"), _output), (Loc.T("レイヤー", "Layer"), _layer)));
         header.Children.Add(Line(("", _enabled)));
         header.Children.Add(Line((Loc.T("親指左", "Left thumb"), _thumbLeft), (Loc.T("単独打鍵", "Solo press"), _thumbLeftTap), (Loc.T("親指右", "Right thumb"), _thumbRight), (Loc.T("単独打鍵", "Solo press"), _thumbRightTap)));

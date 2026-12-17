@@ -67,7 +67,7 @@
     </ClCompile>
     <Link>
       <AdditionalOptions>/SECTION:.HookData,RWS %(AdditionalOptions)</AdditionalOptions>
-      <AdditionalDependencies>imm32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>oleaut32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>$(WindowsSdkDir)Lib\10.0.26100.0\um\x64;$(WindowsSdkDir)Lib\10.0.26100.0\ucrt\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <OutputFile>$(OutDir)sirius_hook_for_kasane_x64.dll</OutputFile>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -90,7 +90,7 @@
     </ClCompile>
     <Link>
       <AdditionalOptions>/SECTION:.HookData,RWS %(AdditionalOptions)</AdditionalOptions>
-      <AdditionalDependencies>imm32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>oleaut32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>$(WindowsSdkDir)Lib\10.0.26100.0\um\x64;$(WindowsSdkDir)Lib\10.0.26100.0\ucrt\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <OutputFile>$(OutDir)sirius_hook_for_kasane_x64.dll</OutputFile>
       <UACUIAccess>false</UACUIAccess>
@@ -116,19 +116,15 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="tsfText.cpp" />
     <ClCompile Include="tsfValues.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\include\sirius\commonValues.h" />
-    <ClInclude Include="..\include\sirius\simpleLogger.h" />
+    <ClInclude Include="..\include\sirius\siriusLogger.h" />
     <ClInclude Include="sirius_hook.h" />
     <ClInclude Include="stdafx.h" />
     <ClInclude Include="targetver.h" />
-    <ClInclude Include="tlsDeclaration.h" />
     <ClInclude Include="..\include\sirius\tsfCompartment.h" />
-    <ClInclude Include="..\include\sirius\tsfEdit.h" />
-    <ClInclude Include="..\include\sirius\tsfText.h" />
     <ClInclude Include="tsfValues.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

@@ -1,36 +1,14 @@
 ﻿// 天狼（sirius）: MIT License, Copyright (C) 2008-2010, MATSUMOTO Reiji
 #pragma once
-#include <sirius/tsfCompartment.h>
-#include <sirius/tsfText.h>
+#include <windows.h>
 #include <sirius/commonValues.h>
 
-class tsfValues {
-protected:
-  tsfCompartment* m_openClose;
-  tsfCompartment* m_comversion;
-  tsfCompartment* m_sentence;
-  TsfText* m_TsfComposition;
-  BOOL m_Composition;
-  BOOL m_supportTsf;
-  BOOL m_supportTsfOpenClose;
-  BOOL m_supportTsfConversion;
-  BOOL m_supportTsfSentence;
-  BOOL m_supportTsfComposition;
+// いまのスレッドの TSF のコンパートメント（OPENCLOSE・CONVERSION・SENTENCE）を監視して、フォーカスのスレッドの値を共有メモリに書く。
+// スレッドごとに 1 回だけ作る（フォーカスのたびに作り直さない）。このスレッドが TSF を使っていなければ、何もしない
+// （TSF を新しく起こさない）。
 
-  BOOL m_bEffective;
-  UINT_PTR m_timer;
-public:
-  tsfValues(ITfThreadMgr* iMgr, CcommonValues* pCv);
-  virtual ~tsfValues();
-  bool update(ITfThreadMgr* iMgr, CcommonValues* pCv);
-  void installWatcher(UINT msec, TIMERPROC proc);
-  void uninstallWatcher();
-};
+// フォーカスを受けたスレッドの値を、共有メモリに書く。必要なら、このスレッドの監視を（まだなら）始める。
+void tsfOnFocus(CcommonValues* pCv);
 
-void setupTsfValues();
-void releaseTsfValues();
-bool setupThreadTsfValues(CcommonValues* pCv);
-void releaseThreadTsfValues();
-bool installWatcher(UINT msec, TIMERPROC proc);
-bool uninstallWatcher();
-CcommonValues* SiriusCommonValue();
+// IME のメッセージのとき。このスレッドの監視が未完了なら、もう一度試す。
+void tsfRetryIfIncomplete(CcommonValues* pCv);

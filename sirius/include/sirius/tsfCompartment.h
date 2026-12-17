@@ -1,148 +1,109 @@
 ﻿// 天狼（sirius）: MIT License, Copyright (C) 2008-2010, MATSUMOTO Reiji
 #pragma once
+#include <windows.h>
+#include <oleauto.h>
 #include <msctf.h>
-#include <sirius/siriusLogger.h>
 
-// clas tsfCompartment a.k.a tsfValue at sirius original
-
+// TSF のコンパートメント 1 つの値を読み、変更を受け取る（ITfCompartmentEventSink）。
+// kasane で書き直した。MS の Windows-classic-samples（SampleIME の CCompartment）と同じ作法:
+//  - 値が VT_EMPTY でも、先に AdviseSink する（IME が OFF の間は空のことがあり、あとで値が入ったときに受け取るため）。
+//  - 参照カウントは標準どおり。解放の前に、持ち主が Detach() で Unadvise する。
+//  - 値を読めたかは hasValue()（空のあいだは false）。
 class tsfCompartment : public ITfCompartmentEventSink {
-protected:
-  bool m_bEffective;
-  DWORD m_dwRefCount;
-  DWORD m_dwCookie;
-  DWORD* m_pAddr;
-  wchar_t* m_name;
-  ITfCompartment* m_iComp;
-  virtual ~tsfCompartment() {
-    if (m_iComp) {
-      m_iComp->Release();
-      m_iComp = NULL;
-    }
-  }
 public:
-  tsfCompartment(ITfThreadMgr* iTMgr, const GUID& guid, wchar_t* name, DWORD* pAddr) {
-    m_dwRefCount = 1;
-    m_bEffective = false;
-    ITfCompartmentMgr* iCMgr = NULL;
-    m_iComp = NULL;
-    ITfSource* iSource = NULL;
-    m_pAddr = pAddr;
-    *m_pAddr = 0;
-    m_name = name;
+  typedef void (*ChangedFn)(void* context);
 
-    VARIANT v;
-    HRESULT hr = S_OK;
-    do {
-      if (!SUCCEEDED(hr = iTMgr->QueryInterface(IID_ITfCompartmentMgr, (void**)&iCMgr))) {
-        break;
+  tsfCompartment(const GUID& guid, ChangedFn onChanged, void* context)
+    : m_ref(1), m_guid(guid), m_comp(NULL), m_cookie(TF_INVALID_COOKIE), m_hasValue(false), m_value(0),
+      m_onChanged(onChanged), m_context(context) {}
+
+  // 持ち主が、スレッドの TSF を使い終えたときに呼ぶ。そのあと Release() する。
+  void Detach() {
+    m_onChanged = NULL;
+    if (m_comp) {
+      if (m_cookie != TF_INVALID_COOKIE) {
+        ITfSource* src = NULL;
+        if (SUCCEEDED(m_comp->QueryInterface(IID_ITfSource, (void**)&src))) {
+          src->UnadviseSink(m_cookie);
+          src->Release();
+        }
+        m_cookie = TF_INVALID_COOKIE;
       }
-      if (!SUCCEEDED(hr = iCMgr->GetCompartment(guid, &m_iComp))) {
-        break;
-      }
-      if (!SUCCEEDED(hr = m_iComp->GetValue(&v))) {
-        break;
-      }
-      if (v.vt == VT_EMPTY) {
-        break;
-      }
-      *m_pAddr = v.ulVal;
-      if (!SUCCEEDED(hr = m_iComp->QueryInterface(&iSource))) {
-        break;
-      }
-      if (!SUCCEEDED(hr = iSource->AdviseSink(IID_ITfCompartmentEventSink, this, &m_dwCookie))){
-        break;
-      }
-      m_bEffective = true;
-    } while (0);
-    if (iSource) iSource->Release();
-    if (!m_bEffective && m_iComp) {
-      m_iComp->Release();
-      m_iComp = NULL;
+      m_comp->Release();
+      m_comp = NULL;
     }
-    if (iCMgr) iCMgr->Release();
   }
 
-  bool effective() {
-    return m_bEffective;
-  }
-
-  bool update() {
-    bool result = false;
-    HRESULT hr;
-    VARIANT v;
-    do {
-      if (!m_bEffective || !m_iComp) {
-        LOG("'%S': Not effective but call update(). m_bEffective=%d, m_iComp=%08x", m_name, m_bEffective, m_iComp);
-        break;
+  // スレッドの ThreadMgr からコンパートメントを得て、いまの値を読み、sink を張る。
+  bool Init(ITfThreadMgr* tm) {
+    ITfCompartmentMgr* mgr = NULL;
+    bool ok = false;
+    if (SUCCEEDED(tm->QueryInterface(IID_ITfCompartmentMgr, (void**)&mgr))) {
+      if (SUCCEEDED(mgr->GetCompartment(m_guid, &m_comp))) {
+        readValue();
+        ITfSource* src = NULL;
+        if (SUCCEEDED(m_comp->QueryInterface(IID_ITfSource, (void**)&src))) {
+          ok = SUCCEEDED(src->AdviseSink(IID_ITfCompartmentEventSink, this, &m_cookie));
+          src->Release();
+        }
       }
-      if (!SUCCEEDED(hr = m_iComp->GetValue(&v))) {
-        LOG("'%S': could not succeeded GetValue(). result = %08x", m_name, hr);
-        break;
-      }
-      if (v.vt == VT_EMPTY) {
-        LOG("'%S': is empty");
-        break;
-      }
-      *m_pAddr = v.ulVal;
-      result = true;
-    } while (0);
-    return result;
-  }
-
-  //IUnknown methods
-  STDMETHODIMP QueryInterface(REFIID riid, LPVOID *ppReturn) {
-    if (ppReturn == NULL)
-      return E_INVALIDARG;
-   *ppReturn = NULL;
-    if(IsEqualIID(riid, IID_IUnknown) || IsEqualIID(riid, IID_ITfCompartmentEventSink)) {
-        *ppReturn = (ITfCompartmentEventSink*)this;
-        AddRef();
-        return S_OK;
+      mgr->Release();
     }
+    if (!ok) Detach();
+    return ok;
+  }
+
+  bool advised() const { return m_cookie != TF_INVALID_COOKIE; }
+  bool hasValue() const { return m_hasValue; }
+  DWORD value() const { return m_value; }
+
+  // IUnknown
+  STDMETHODIMP QueryInterface(REFIID riid, void** ppv) {
+    if (!ppv) return E_INVALIDARG;
+    if (IsEqualIID(riid, IID_IUnknown) || IsEqualIID(riid, IID_ITfCompartmentEventSink)) {
+      *ppv = static_cast<ITfCompartmentEventSink*>(this);
+      AddRef();
+      return S_OK;
+    }
+    *ppv = NULL;
     return E_NOINTERFACE;
   }
-  STDMETHOD_ (DWORD, AddRef)() {
-    return ++m_dwRefCount;
-  }
-  STDMETHOD_ (DWORD, Release)() {
-    m_dwRefCount--;
-    if (m_iComp) {
-      if (m_dwRefCount == 1) {
-        HRESULT hr = S_OK;
-        ITfSource* iSource = NULL;
-        if (SUCCEEDED(hr = m_iComp->QueryInterface(&iSource))) {
-          if (SUCCEEDED(hr = iSource->UnadviseSink(m_dwCookie))) {
-            ;
-          } else {
-            ;
-          }
-          iSource->Release();
-        } else {
-          ;
-        }
-        delete this;
-        return 0;
-      }
-    } else {
-      if(m_dwRefCount == 0) {
-        delete this;
-        return 0;
-      }
-    }
-    return m_dwRefCount;
+  STDMETHODIMP_(ULONG) AddRef() { return ++m_ref; }
+  STDMETHODIMP_(ULONG) Release() {
+    ULONG r = --m_ref;
+    if (r == 0) delete this;
+    return r;
   }
 
-  // ITfCompartmentEventSink methods
+  // ITfCompartmentEventSink
   STDMETHODIMP OnChange(REFGUID rguid) {
-    if (m_pAddr && m_bEffective && m_iComp) {
-      VARIANT v;
-      HRESULT hr;
-      if (SUCCEEDED(hr = m_iComp->GetValue(&v))) {
-        if (v.vt != VT_EMPTY) {
-          *m_pAddr = v.ulVal;
-        }
-      }
-    }
+    if (IsEqualGUID(rguid, m_guid) && m_comp && readValue() && m_onChanged) m_onChanged(m_context);
     return S_OK;
   }
+
+private:
+  ~tsfCompartment() {}
+
+  // 整数の値が入っていれば取り込む（空・整数以外は、前の値のまま）。
+  bool readValue() {
+    VARIANT v;
+    VariantInit(&v);
+    bool got = false;
+    if (m_comp && SUCCEEDED(m_comp->GetValue(&v)) && (v.vt == VT_I4 || v.vt == VT_UI4)) {
+      m_value = v.ulVal;
+      m_hasValue = true;
+      got = true;
+    }
+    VariantClear(&v);
+    return got;
+  }
+
+  ULONG m_ref;
+  GUID m_guid;
+  ITfCompartment* m_comp;
+  DWORD m_cookie;
+  bool m_hasValue;
+  DWORD m_value;
+  ChangedFn m_onChanged;
+  void* m_context;
 };
