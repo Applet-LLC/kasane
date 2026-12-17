@@ -1,4 +1,4 @@
-using Kasane.Interop;
+﻿using Kasane.Interop;
 using Microsoft.Win32;
 using Kasane.Model;
 using Kasane.Model.Portable;
@@ -45,7 +45,7 @@ public class RecoveryTests : IDisposable
     {
         var tray = new TrayConfig();
         edit(tray);
-        tray.Save(Path.Combine(_dir, "tray.json"));
+        tray.Save(PortableService.TrayPath(_dir));
     }
 
     private void WriteLayout(string name, string json = "[]")
@@ -120,7 +120,7 @@ public class RecoveryTests : IDisposable
 
         RecoveryImporter.ApplyFiles(recovery, _dir, report);
 
-        var tray = TrayConfig.Load(Path.Combine(_dir, "tray.json"));
+        var tray = TrayConfig.Load(PortableService.TrayPath(_dir));
         Assert.Equal(4, tray.DesktopViewMode);
         Assert.Equal("Dark", tray.ColorModeName);
         Assert.Equal("Ja", tray.UiLanguageName);         // ファイルに無い項目は、今のまま
@@ -140,13 +140,13 @@ public class RecoveryTests : IDisposable
 
         // 以前のエクスポート（項目なし）は、今の値を変えない。
         RecoveryImporter.ApplyFiles(new PortableRecovery { TraySettings = new PortableTraySettings { ColorMode = "Dark" } }, _dir, new PortableReport());
-        Assert.Equal(ImeSwitch.Henkan, TrayConfig.Load(Path.Combine(_dir, "tray.json")).ImeSwitchValue);
+        Assert.Equal(ImeSwitch.Henkan, TrayConfig.Load(PortableService.TrayPath(_dir)).ImeSwitchValue);
 
         // 既定（Auto）に戻すときは、項目を書かない。知らない値は読み込まない。
         RecoveryImporter.ApplyFiles(new PortableRecovery { TraySettings = new PortableTraySettings { ImeSwitch = "NoSuch" } }, _dir, new PortableReport());
-        Assert.Equal(ImeSwitch.Henkan, TrayConfig.Load(Path.Combine(_dir, "tray.json")).ImeSwitchValue);
+        Assert.Equal(ImeSwitch.Henkan, TrayConfig.Load(PortableService.TrayPath(_dir)).ImeSwitchValue);
         RecoveryImporter.ApplyFiles(new PortableRecovery { TraySettings = new PortableTraySettings { ImeSwitch = "Auto" } }, _dir, new PortableReport());
-        var tray = TrayConfig.Load(Path.Combine(_dir, "tray.json"));
+        var tray = TrayConfig.Load(PortableService.TrayPath(_dir));
         Assert.Equal(ImeSwitch.Auto, tray.ImeSwitchValue);
         Assert.Null(tray.ImeSwitchName);
     }
@@ -354,15 +354,15 @@ public class RecoveryInstallImportTests : IDisposable
         var first = PendingImport.Run(_dir, Array.Empty<PortableService.TargetDevice>(), new PortableReport());
 
         Assert.True(first.TrayImported);
-        Assert.Equal(3, TrayConfig.Load(Path.Combine(_dir, "tray.json")).DesktopViewMode);
+        Assert.Equal(3, TrayConfig.Load(PortableService.TrayPath(_dir)).DesktopViewMode);
         Assert.Equal("KEEP", File.ReadAllText(Path.Combine(_dir, "Layouts", "kle-MY-LAYOUT.json"))); // 同名のレイアウトは触らない
 
         // tray.json ができたあとは、トレイの設定を上書きしない。
-        var tray = TrayConfig.Load(Path.Combine(_dir, "tray.json"));
+        var tray = TrayConfig.Load(PortableService.TrayPath(_dir));
         tray.DesktopViewMode = 1;
-        tray.Save(Path.Combine(_dir, "tray.json"));
+        tray.Save(PortableService.TrayPath(_dir));
         PendingImport.Run(_dir, Array.Empty<PortableService.TargetDevice>(), new PortableReport());
-        Assert.Equal(1, TrayConfig.Load(Path.Combine(_dir, "tray.json")).DesktopViewMode);
+        Assert.Equal(1, TrayConfig.Load(PortableService.TrayPath(_dir)).DesktopViewMode);
     }
 
     [Fact]

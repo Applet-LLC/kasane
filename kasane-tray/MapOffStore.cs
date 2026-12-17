@@ -1,20 +1,23 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 
 namespace Kasane.Tray;
 
 /// <summary>
-/// 前面のアプリの規則でリマップを OFF にしたキーボードの ID を、%LOCALAPPDATA%\applet\kasane\tray-mapoff.json に残す
+/// 前面のアプリの規則でリマップを OFF にしたキーボードの ID を、設定フォルダの _state\tray-mapoff.json に残す
 /// （<see cref="JsonPauseStateStore"/> と同じ形）。壊れていたら「記録なし」として扱う。
 /// </summary>
 public sealed class JsonMapOffStore : IMapOffStore
 {
     private sealed class State { public List<uint> MapOffDevices { get; set; } = new(); }
 
-    private readonly string _path;
+    private readonly Kasane.Model.DataFile? _file;
+    private readonly string? _explicitPath;
+    private string _path => _file?.Resolved ?? _explicitPath!;
 
     public JsonMapOffStore(string? path = null)
     {
-        _path = path ?? Path.Combine(Kasane.Model.HelperConfig.BaseDirectory, "tray-mapoff.json");
+        _explicitPath = path;
+        if (path == null) _file = Kasane.Model.DataPaths.TrayMapOff();
     }
 
     public IReadOnlyList<uint> Load()
@@ -35,7 +38,7 @@ public sealed class JsonMapOffStore : IMapOffStore
     {
         if (uniqIds.Count == 0)
         {
-            try { File.Delete(_path); }
+            try { if (_file is { } f) f.DeleteAll(); else File.Delete(_path); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             return;
         }

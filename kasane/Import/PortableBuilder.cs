@@ -72,6 +72,19 @@ public sealed class PortableBuilder
         return $"MACRO({id})";
     }
 
+    /// <summary>
+    /// 番号を指定してマクロを置く（QMK の QK_MACRO_n の n と、MACRO(n) の番号をそろえるため。<see cref="Macro"/> のように同じ中身をまとめない）。
+    /// 番号が範囲外、または手順が多すぎるときは false。同じ番号があれば置き換える。
+    /// </summary>
+    public bool AddMacroAt(int id, List<string> keys)
+    {
+        if (id < 0 || id >= KbdLayerClient.MaxMacroCount || MacroStepCount(keys) > KbdLayerClient.MaxMacroSteps) return false;
+        _macros.RemoveAll(m => m.Id == id);
+        _macros.Add(new MacroDef { Id = id, Keys = new List<string>(keys) });
+        _macros.Sort((a, b) => a.Id.CompareTo(b.Id));
+        return true;
+    }
+
     /// <summary>マクロの手順の数（1キーで押す・離すの2手順。修飾キーつきなら、修飾キーの分も）。読めないキーがあれば int.MaxValue。</summary>
     public static int MacroStepCount(IEnumerable<string> tokens)
     {

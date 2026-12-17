@@ -21,6 +21,11 @@ public partial class App : System.Windows.Application
             return;
         }
 
+        // 設定フォルダの構造を整える（無いフォルダを作り、以前の版で直下に置いたファイルを新しい場所へ移す）。
+        // 画面を出さないコマンドのあとに行う（SYSTEM で動くインストーラーのコマンドが、SYSTEM の %LOCALAPPDATA% にフォルダを作らないように）。
+        // 失敗しても続ける（読み書きは、旧い場所も見るので、設定は失われない）。
+        Kasane.Model.DataFolderLayout.Ensure();
+
         // 設定画面は1つだけ。2つ目は先のウィンドウを前面に出して終わる（保存の取り合いを防ぐ）。
         _singleInstance = Kasane.Interop.SingleInstance.TryAcquire(@"Local\kasane-editor", e.Args);
         if (_singleInstance == null)

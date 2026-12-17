@@ -128,8 +128,7 @@ public sealed class TrayContext : ApplicationContext
     {
         try
         {
-            string file = Path.Combine(Kasane.Model.HelperConfig.BaseDirectory, "kasane-import.json");
-            if (!File.Exists(file)) return;
+            if (!Kasane.Model.DataPaths.PendingImport().Exists) return; // _pending\kasane-import.json（旧い版では直下）
             string? exe = AppLauncher.FindEditor();
             if (exe == null) return;
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe, "--import-pending")

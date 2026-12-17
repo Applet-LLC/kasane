@@ -43,6 +43,7 @@
 <nav class="pagetoc" id="pagetoc" aria-label="On this page"><p class="pagetoc-title">On this page</p>
 <ul>
 <li><a href="#ll-hook">How is kasane different from remapping tools that use a low-level keyboard hook?</a><ul><li><a href="#key-combinations-reserved-by-windows">Key combinations reserved by Windows</a></li><li><a href="#the-sign-in-screen-the-lock-screen-and-uac-prompts">The sign-in screen, the lock screen, and UAC prompts</a></li><li><a href="#windows-running-as-administrator">Windows running as administrator</a></li><li><a href="#apps-that-ignore-keys-put-in-by-programs">Apps that ignore keys put in by programs</a></li><li><a href="#different-remaps-for-each-keyboard">Different remaps for each keyboard</a></li><li><a href="#keys-that-are-hard-to-handle-with-a-hook">Keys that are hard to handle with a hook</a></li><li><a href="#what-kasane-cannot-do-either">What kasane cannot do either</a></li></ul></li>
+<li><a href="#faq-data-folder">What are the folders starting with <code>_</code> in the settings folder?</a><ul><li><a href="#there-have-always-been-tray.json-and.kbd-files-directly-in-the-settings-folder">There have always been <code>tray.json</code> and <code>*.kbd</code> files directly in the settings folder</a></li><li><a href="#i-went-back-to-an-older-version-of-kasane-and-my-settings-are-gone">I went back to an older version of kasane and my settings are gone</a></li></ul></li>
 </ul></nav>
 
 <p><a id="ll-hook"></a></p>
@@ -84,6 +85,14 @@
 <li>On many keyboards, the Fn key is handled inside the keyboard (on a laptop, by its embedded controller) and never reaches Windows. kasane cannot change it either.</li>
 <li>BIOS and UEFI setup screens, and the BitLocker PIN entry before startup, come before Windows starts, so the driver is not running yet. Remapping does not work there.</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
+<p><a id="faq-data-folder"></a></p>
+<h2 id="what-are-the-folders-starting-with_in-the-settings-folder">What are the folders starting with <code>_</code> in the settings folder?</h2>
+<p>In the settings folder (by default <code>%LOCALAPPDATA%\applet\kasane</code>), <code>_config</code>, <code>_keyboards</code>, <code>_state</code>, <code>_logs</code>, <code>_recovery</code>, <code>_pending</code>, <code>_exports</code> and <code>_imports</code> are folders kasane creates to keep things apart by purpose. Their names start with <code>_</code> so you can tell them from the per-keyboard folders (named with 8 hexadecimal digits). If they are missing, they are created automatically at installation and whenever the editor and the tray start. What each one holds, and whether it needs to be backed up, is in the table in <a href="15-backup-migrate.html#data-folder">15. Backup and Migration</a>.</p>
+<h3 id="there-have-always-been-tray.json-and.kbd-files-directly-in-the-settings-folder">There have always been <code>tray.json</code> and <code>*.kbd</code> files directly in the settings folder</h3>
+<p>App files such as <code>tray.json</code> are moved automatically to <code>_config\</code> and so on the first time this version starts. kasane does not move the <code>*.kbd</code>, <code>*.nodoka</code>, <code>*.kasane.json</code> and other files you exported yourself. Feel free to move them under <code>_exports\</code>.</p>
+<h3 id="i-went-back-to-an-older-version-of-kasane-and-my-settings-are-gone">I went back to an older version of kasane and my settings are gone</h3>
+<p>Older versions cannot read the files in the new locations. Before going back, export <strong>Everything</strong> in this version, then import it in the older one (<a href="15-backup-migrate.html#data-folder">15. Backup and Migration</a>).</p>
 
 <p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 

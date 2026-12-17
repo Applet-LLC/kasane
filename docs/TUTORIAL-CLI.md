@@ -581,7 +581,7 @@ GUI（kasane）の **設定...** →「かな配列」タブでも同じ設定�
 - IMEが半角英数モードのとき、IMEがOFFのとき、前面のウィンドウのIMEの状態が取れないとき（管理者として動いている
   ウィンドウなど。直前の状態を保ちます）の扱いは、トレイのツールチップ（「NICOLA 入力中」「NICOLA 待機」）で確認できます。
 - この連動は、既定ではオフです（2026-10-19 から。以前はオン）。使うときは、GUIの **設定...** →「かな配列」タブの「IME 連動」にチェックを入れます
-  （`%LOCALAPPDATA%\applet\kasane\tray.json` の `"ImeLink": true`。環境変数 `KASANE` を設定しているときは、そのフォルダの `tray.json`。数秒でトレイに反映されます）。
+  （`%LOCALAPPDATA%\applet\kasane\_config\tray.json` の `"ImeLink": true`。環境変数 `KASANE` を設定しているときは、そのフォルダの `_config\tray.json`。数秒でトレイに反映されます）。
   一度設定した値は、再インストールでも変わりません（インストーラーは `tray.json` を書き換えません）。やめるときは、チェックを外します（`"ImeLink": false`）。トレイを終了しても止まります。
 - NICOLAを使わずに、IMEのON/OFFとレイヤーだけを連動させたいときは、GUIの **設定...** →「IME 連動」を使います（`helper.json` または `tray.json` の
   `Helper` の `ImeLayers`。かさね ヘルプの第10章）。

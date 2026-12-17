@@ -323,6 +323,41 @@ Because they work differently, features that kasane does not have cannot be impo
 
 App conditions (`frontmost_application_if`) are not converted, because Mac apps cannot be mapped to Windows apps. Use the bundle identifiers shown in the report to recreate them with [per-app layers](11-helper-apprules.html#app-rules). `device_if`, `input_source_if`, mouse buttons, `to_delayed_action`, and `fn_function_keys` are not converted either. In Karabiner-Elements the manipulator higher up wins, so when the same key on the same layer has two, the earlier one is used.
 
+<a id="qmk"></a>
+## QMK keymap.json and keymap.c
+
+You can import a QMK keyboard's settings into kasane, and export kasane's settings for QMK. The export formats are **QMK keymap.json** and **QMK keymap.c files**; the import format is **QMK keymap.json...**.
+
+### Key positions (the template)
+
+A QMK keymap lists keys by their position in `LAYOUT`. kasane keeps keys by scan code, so positions have to be mapped to physical keys. Under **Key positions** in the screen, choose one of these:
+
+- **Layer 0 of this file** (import only): the layer 0 layout of the file you import is taken as the physical keys. You need nothing else, but if layer 0 has been rearranged, positions and physical keys will not match.
+- **A template keymap.json**: the keyboard's default keymap.json. You can export it from QMK Configurator after choosing the keyboard. If you put it in `_imports\qmk\templates\`, the file picker opens there. Export needs a template that has `keyboard` and `layout`.
+
+Keys that are not physical keys, such as `MO(1)` and `QK_BOOT` (firmware-only keys), are not imported and are listed in the report. On export, the template's values are kept (turn off **Keep the template's firmware-only keys** to drop them; without `QK_BOOT`, the next flash needs boot magic or the reset button).
+
+### Import
+
+- Keycodes are read in both today's QMK names and the names from before the QMK 0.19 (November 2022) renames. An old name is noted in the report.
+- Mod-Tap such as `LT`, `MT` and `LCTL_T`; `MO`, `TG`, `TO`, `TT`, `DF`, `OSL`, `OSM`, `LM`; keys with modifiers such as `LCTL(kc)`; and shifted symbols such as `KC_EXLM` are read.
+- Macros (`macros`, up to 32) become kasane macros under the same number as `QK_MACRO_n`. Text becomes a series of US-layout keys, and `tap` becomes a key (with modifiers). `down`, `up`, `delay` and `beep` do not exist in kasane macros, so they are left out and reported.
+- What cannot be converted (`QK_BOOT`, mouse keys, lighting, `UC()` and so on) and what is approximated (such as `KC_NUHS`) is reported with the reason. The list and the reasons are in the developer document `docs/QMK-KEYCODES.md`.
+- `config` and language-specific keycodes (such as `JP_xxx` for `host_language`) are not read.
+
+### Exporting keymap.json
+
+For each position, kasane's assignment is written as a QMK name. Macros become `QK_MACRO_n` and `macros`. These cannot be written in keymap.json and are reported: tap dances, combos, key overrides, timing, helper actions, NICOLA and kana layouts.
+
+### Exporting keymap.c files
+
+This creates `keymap.c`, `config.h` and `rules.mk`. Put the chosen folder in `keyboards/<keyboard>/keymaps/<name>/` of QMK and build with `qmk compile -kb <keyboard> -km <name>`.
+
+- Tap dances, combos, key overrides and macros become definitions in keymap.c.
+- Tap-hold times, the decision mode, the combo time and so on go to `config.h`. The features they need (such as `COMBO_ENABLE`) are turned on in `rules.mk`.
+- `SPDX-License-Identifier: GPL-2.0-or-later` is added at the top of the files (firmware built with QMK is GPL; you can turn it off).
+- The code follows the way QMK 0.19 and later is written (matched to QMK's public documentation). **It has not yet been compiled against a real QMK.**
+
 <a id="reset"></a>
 ## Reset
 

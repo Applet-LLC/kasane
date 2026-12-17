@@ -1,17 +1,20 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 
 namespace Kasane.Tray;
 
-/// <summary>止めたキーボードのIDを、%LOCALAPPDATA%\applet\kasane\tray-state.json に残す。壊れていたら「記録なし」として扱う。</summary>
+/// <summary>止めたキーボードのIDを、設定フォルダの _state\tray-state.json に残す。壊れていたら「記録なし」として扱う。</summary>
 public sealed class JsonPauseStateStore : IPauseStateStore
 {
     private sealed class State { public List<uint> PausedDevices { get; set; } = new(); }
 
-    private readonly string _path;
+    private readonly Kasane.Model.DataFile? _file;
+    private string _path => _file?.Resolved ?? _explicitPath!;
+    private readonly string? _explicitPath;
 
     public JsonPauseStateStore(string? path = null)
     {
-        _path = path ?? Path.Combine(Kasane.Model.HelperConfig.BaseDirectory, "tray-state.json");
+        _explicitPath = path;
+        if (path == null) _file = Kasane.Model.DataPaths.TrayState();
     }
 
     public IReadOnlyList<uint> Load()
@@ -43,7 +46,7 @@ public sealed class JsonPauseStateStore : IPauseStateStore
 
     public void Clear()
     {
-        try { File.Delete(_path); }
+        try { if (_file is { } f) f.DeleteAll(); else File.Delete(_path); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 }

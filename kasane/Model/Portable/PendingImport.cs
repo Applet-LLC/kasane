@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using Kasane.Interop;
 
 namespace Kasane.Model.Portable;
@@ -18,8 +18,8 @@ public static class PendingImport
 {
     public const string FileName = "kasane-import.json";
 
-    public static string FilePath(string? baseDirectory = null) =>
-        Path.Combine(baseDirectory ?? HelperConfig.BaseDirectory, FileName);
+    /// <summary>_pending\kasane-import.json。旧い場所（設定フォルダの直下）にしか無いあいだは、そこを返す。</summary>
+    public static string FilePath(string? baseDirectory = null) => DataPaths.PendingImport(baseDirectory).Resolved;
 
     public sealed record Result(bool FileFound, int KeyboardsImported, bool TrayImported);
 

@@ -217,8 +217,8 @@ public static class ClearService
 
                 if (o.Helper)
                 {
-                    string helperPath = HelperConfig.DevicePath(uniq, baseDirectory);
-                    if (File.Exists(helperPath)) { File.Delete(helperPath); report.Info(Loc.T($"{tag}: ヘルパー設定(helper.json)を消しました", $"{tag}: Deleted helper settings (helper.json)")); }
+                    var helperFile = DataPaths.Helper(uniq, baseDirectory); // 新旧どちらの場所のものも消す（旧い方が復活しないように）
+                    if (helperFile.Exists) { helperFile.DeleteAll(); report.Info(Loc.T($"{tag}: ヘルパー設定(helper.json)を消しました", $"{tag}: Deleted helper settings (helper.json)")); }
                 }
                 cleared.Add(uniq);
             }

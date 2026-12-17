@@ -56,7 +56,8 @@ try {
     Start-Sleep -Milliseconds 800
     $status = (Find-ChildByAutomationId $main "TxtStatus").Current.Name
     Chk "Ctrl+S saves and reports it ('$status')" ($status -match "保存しました|Saved")
-    $files = @(Get-ChildItem -Path $dataDir -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne "tray.json" })
+    # 設定フォルダには、構造のフォルダと README.txt も作られる。ここで確かめるのは、project.json が（_keyboards\<UniqId>\ に）書かれたこと。
+    $files = @(Get-ChildItem -Path $dataDir -Recurse -File -Filter "project.json" -ErrorAction SilentlyContinue)
     Chk "a project file was written to the temporary data folder ($($files.Count) files)" ($files.Count -gt 0)
 }
 catch { "EXCEPTION: $($_ | Out-String)"; $fail++ }

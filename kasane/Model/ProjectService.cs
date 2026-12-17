@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Text;
 using System.Text.Json;
 using Kasane.Interop;
@@ -13,8 +13,9 @@ public static partial class ProjectService
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
     /// <param name="baseDirectory">%LOCALAPPDATA%\applet\kasane の代わりの場所（単体テスト用。null なら既定）。</param>
+    /// <remarks>_keyboards\&lt;UniqId&gt;\project.json。旧い場所（直下の &lt;UniqId&gt;\）にしか無いあいだは、そこを返す（<see cref="DataPaths"/>）。</remarks>
     public static string ProjectPath(uint uniqId, string? baseDirectory = null) =>
-        Path.Combine(baseDirectory ?? HelperConfig.BaseDirectory, uniqId.ToString("X8"), "project.json");
+        DataPaths.Project(uniqId, baseDirectory).Resolved;
 
     /// <summary>名前を kasane に変える前（2026-10まで）の保存先。%LOCALAPPDATA%\LayerDriver\&lt;UniqId&gt;\project.json。</summary>
     public static string LegacyProjectPath(uint uniqId) =>

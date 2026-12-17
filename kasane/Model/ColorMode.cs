@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Text.Json;
 
 namespace Kasane.Model;
@@ -35,7 +35,10 @@ public static class ColorModeStore
             string dir = !string.IsNullOrEmpty(value) && Path.IsPathFullyQualified(value)
                 ? Path.GetFullPath(value)
                 : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "applet", "kasane");
-            return Path.Combine(dir, "tray.json");
+            // _config\tray.json。旧い場所（直下）にしか無いあいだは、そこを読む（DataPaths と同じ規則。ライセンス管理が使えるよう、ここは単独で書く）。
+            string current = Path.Combine(dir, "_config", "tray.json");
+            string legacy = Path.Combine(dir, "tray.json");
+            return !File.Exists(current) && File.Exists(legacy) ? legacy : current;
         }
     }
 

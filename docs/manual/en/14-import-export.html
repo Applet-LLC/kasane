@@ -47,6 +47,7 @@
 <li><a href="#nodoka">Importing nodoka settings</a><ul><li><a href="#how-it-is-converted">How it is converted</a></li><li><a href="#what-cannot-be-converted">What cannot be converted</a></li><li><a href="#what-behaves-a-little-differently-from-nodoka">What behaves a little differently from nodoka</a></li></ul></li>
 <li><a href="#dvorakj-import">Importing DvorakJ settings</a><ul><li><a href="#dvorakj-kana">Importing a single Japanese input layout file</a></li><li><a href="#how-dvorakj-settings-are-converted">How DvorakJ settings are converted</a></li><li><a href="#what-cannot-be-converted-1">What cannot be converted</a></li><li><a href="#what-behaves-a-little-differently-from-dvorakj">What behaves a little differently from DvorakJ</a></li></ul></li>
 <li><a href="#kanata-karabiner">Importing Kanata and Karabiner-Elements settings</a><ul><li><a href="#how-kanata-settings-are-converted">How Kanata settings are converted</a></li><li><a href="#how-karabiner-elements-settings-are-converted">How Karabiner-Elements settings are converted</a></li></ul></li>
+<li><a href="#qmk">QMK keymap.json and keymap.c</a><ul><li><a href="#key-positions-the-template">Key positions (the template)</a></li><li><a href="#import-1">Import</a></li><li><a href="#exporting-keymap.json">Exporting keymap.json</a></li><li><a href="#exporting-keymap.c-files">Exporting keymap.c files</a></li></ul></li>
 <li><a href="#reset">Reset</a></li>
 <li><a href="#restoring-from-the-backup-made-before-an-import">Restoring from the backup made before an import</a></li>
 </ul></nav>
@@ -591,6 +592,35 @@
 </tbody>
 </table></div>
 <p>App conditions (<code>frontmost_application_if</code>) are not converted, because Mac apps cannot be mapped to Windows apps. Use the bundle identifiers shown in the report to recreate them with <a href="11-helper-apprules.html#app-rules">per-app layers</a>. <code>device_if</code>, <code>input_source_if</code>, mouse buttons, <code>to_delayed_action</code>, and <code>fn_function_keys</code> are not converted either. In Karabiner-Elements the manipulator higher up wins, so when the same key on the same layer has two, the earlier one is used.</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
+<p><a id="qmk"></a></p>
+<h2 id="qmk-keymap.json-and-keymap.c">QMK keymap.json and keymap.c</h2>
+<p>You can import a QMK keyboard's settings into kasane, and export kasane's settings for QMK. The export formats are <strong>QMK keymap.json</strong> and <strong>QMK keymap.c files</strong>; the import format is <strong>QMK keymap.json...</strong>.</p>
+<h3 id="key-positions-the-template">Key positions (the template)</h3>
+<p>A QMK keymap lists keys by their position in <code>LAYOUT</code>. kasane keeps keys by scan code, so positions have to be mapped to physical keys. Under <strong>Key positions</strong> in the screen, choose one of these:</p>
+<ul>
+<li><strong>Layer 0 of this file</strong> (import only): the layer 0 layout of the file you import is taken as the physical keys. You need nothing else, but if layer 0 has been rearranged, positions and physical keys will not match.</li>
+<li><strong>A template keymap.json</strong>: the keyboard's default keymap.json. You can export it from QMK Configurator after choosing the keyboard. If you put it in <code>_imports\qmk\templates\</code>, the file picker opens there. Export needs a template that has <code>keyboard</code> and <code>layout</code>.</li>
+</ul>
+<p>Keys that are not physical keys, such as <code>MO(1)</code> and <code>QK_BOOT</code> (firmware-only keys), are not imported and are listed in the report. On export, the template's values are kept (turn off <strong>Keep the template's firmware-only keys</strong> to drop them; without <code>QK_BOOT</code>, the next flash needs boot magic or the reset button).</p>
+<h3 id="import-1">Import</h3>
+<ul>
+<li>Keycodes are read in both today's QMK names and the names from before the QMK 0.19 (November 2022) renames. An old name is noted in the report.</li>
+<li>Mod-Tap such as <code>LT</code>, <code>MT</code> and <code>LCTL_T</code>; <code>MO</code>, <code>TG</code>, <code>TO</code>, <code>TT</code>, <code>DF</code>, <code>OSL</code>, <code>OSM</code>, <code>LM</code>; keys with modifiers such as <code>LCTL(kc)</code>; and shifted symbols such as <code>KC_EXLM</code> are read.</li>
+<li>Macros (<code>macros</code>, up to 32) become kasane macros under the same number as <code>QK_MACRO_n</code>. Text becomes a series of US-layout keys, and <code>tap</code> becomes a key (with modifiers). <code>down</code>, <code>up</code>, <code>delay</code> and <code>beep</code> do not exist in kasane macros, so they are left out and reported.</li>
+<li>What cannot be converted (<code>QK_BOOT</code>, mouse keys, lighting, <code>UC()</code> and so on) and what is approximated (such as <code>KC_NUHS</code>) is reported with the reason. The list and the reasons are in the developer document <code>docs/QMK-KEYCODES.md</code>.</li>
+<li><code>config</code> and language-specific keycodes (such as <code>JP_xxx</code> for <code>host_language</code>) are not read.</li>
+</ul>
+<h3 id="exporting-keymap.json">Exporting keymap.json</h3>
+<p>For each position, kasane's assignment is written as a QMK name. Macros become <code>QK_MACRO_n</code> and <code>macros</code>. These cannot be written in keymap.json and are reported: tap dances, combos, key overrides, timing, helper actions, NICOLA and kana layouts.</p>
+<h3 id="exporting-keymap.c-files">Exporting keymap.c files</h3>
+<p>This creates <code>keymap.c</code>, <code>config.h</code> and <code>rules.mk</code>. Put the chosen folder in <code>keyboards/&lt;keyboard&gt;/keymaps/&lt;name&gt;/</code> of QMK and build with <code>qmk compile -kb &lt;keyboard&gt; -km &lt;name&gt;</code>.</p>
+<ul>
+<li>Tap dances, combos, key overrides and macros become definitions in keymap.c.</li>
+<li>Tap-hold times, the decision mode, the combo time and so on go to <code>config.h</code>. The features they need (such as <code>COMBO_ENABLE</code>) are turned on in <code>rules.mk</code>.</li>
+<li><code>SPDX-License-Identifier: GPL-2.0-or-later</code> is added at the top of the files (firmware built with QMK is GPL; you can turn it off).</li>
+<li>The code follows the way QMK 0.19 and later is written (matched to QMK's public documentation). <strong>It has not yet been compiled against a real QMK.</strong></li>
+</ul>
 <p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="reset"></a></p>
 <h2 id="reset-section">Reset</h2>

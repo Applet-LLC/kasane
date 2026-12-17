@@ -133,7 +133,7 @@ public sealed class NodokaImportWindow : Window
         var dlg = new OpenFileDialog
         {
             Title = Loc.T("のどかの設定ファイル", "Nodoka settings file"),
-            InitialDirectory = DialogDefaults.DataFolder,
+            InitialDirectory = DialogDefaults.ImportFolder("nodoka"),
             ClientGuid = DialogDefaults.Nodoka,
             Filter = Loc.T("のどかの設定 (*.nodoka)|*.nodoka|すべてのファイル|*.*", "Nodoka settings (*.nodoka)|*.nodoka|All files|*.*"),
             CheckFileExists = true,

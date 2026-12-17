@@ -46,7 +46,10 @@ function Run([string[]]$ToolArgs, [switch]$IgnoreError) {
 
 # トレイの設定の置き場所（環境変数 KASANE が絶対パスならそれ、なければ %LOCALAPPDATA%\applet\kasane）。
 $dataDir = if ($env:KASANE -and [IO.Path]::IsPathRooted($env:KASANE)) { $env:KASANE } else { Join-Path $env:LOCALAPPDATA 'applet\kasane' }
-$helperPath = Join-Path $dataDir (Join-Path $Id 'helper.json')
+# キーボードごとの設定は _keyboards\<UniqId>\ にある。以前の版の場所（設定フォルダの直下の <UniqId>\）にしか無いときは、そこを使う。
+$helperPath = Join-Path $dataDir (Join-Path '_keyboards' (Join-Path $Id 'helper.json'))
+$oldHelperPath = Join-Path $dataDir (Join-Path $Id 'helper.json')
+if (-not (Test-Path -LiteralPath $helperPath) -and (Test-Path -LiteralPath $oldHelperPath)) { $helperPath = $oldHelperPath }
 $KillLineId = 100
 # このファイルが helper.json に足すアプリ別レイヤーの規則（emacs-excel.kasane.json の Helper.AppLayerRules）。
 $fileRules = @($kb.Helper.AppLayerRules | Where-Object { $_ })

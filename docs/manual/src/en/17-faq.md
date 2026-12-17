@@ -53,3 +53,16 @@ So if you make these keys work only while held (as modifiers or layer keys), a h
 
 - On many keyboards, the Fn key is handled inside the keyboard (on a laptop, by its embedded controller) and never reaches Windows. kasane cannot change it either.
 - BIOS and UEFI setup screens, and the BitLocker PIN entry before startup, come before Windows starts, so the driver is not running yet. Remapping does not work there.
+
+<a id="faq-data-folder"></a>
+## What are the folders starting with `_` in the settings folder?
+
+In the settings folder (by default `%LOCALAPPDATA%\applet\kasane`), `_config`, `_keyboards`, `_state`, `_logs`, `_recovery`, `_pending`, `_exports` and `_imports` are folders kasane creates to keep things apart by purpose. Their names start with `_` so you can tell them from the per-keyboard folders (named with 8 hexadecimal digits). If they are missing, they are created automatically at installation and whenever the editor and the tray start. What each one holds, and whether it needs to be backed up, is in the table in [15. Backup and Migration](15-backup-migrate.html#data-folder).
+
+### There have always been `tray.json` and `*.kbd` files directly in the settings folder
+
+App files such as `tray.json` are moved automatically to `_config\` and so on the first time this version starts. kasane does not move the `*.kbd`, `*.nodoka`, `*.kasane.json` and other files you exported yourself. Feel free to move them under `_exports\`.
+
+### I went back to an older version of kasane and my settings are gone
+
+Older versions cannot read the files in the new locations. Before going back, export **Everything** in this version, then import it in the older one ([15. Backup and Migration](15-backup-migrate.html#data-folder)).

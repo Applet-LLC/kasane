@@ -43,6 +43,7 @@
 <nav class="pagetoc" id="pagetoc" aria-label="この章の内容"><p class="pagetoc-title">この章の内容</p>
 <ul>
 <li><a href="#ll-hook">低レベルキーフックを使うリマップツールと、何が違いますか</a><ul><li><a href="#windows">Windows が予約しているキーの組み合わせ</a></li><li><a href="#uac">サインイン画面、ロック画面、UAC の確認画面</a></li><li><a href="#section-2">管理者として動くウィンドウ</a></li><li><a href="#section-3">入れ直したキーを無視するアプリ</a></li><li><a href="#section-4">キーボードごとに違うリマップ</a></li><li><a href="#section-5">フックでは扱いにくいキー</a></li><li><a href="#section-6">かさねでもできないこと</a></li></ul></li>
+<li><a href="#faq-data-folder">設定フォルダの中の、<code>_</code> で始まるフォルダは何ですか</a><ul><li><a href="#tray.json.kbd">設定フォルダの直下に、前から <code>tray.json</code> や <code>*.kbd</code> があります</a></li><li><a href="#kasane">古い版の kasane に戻したら、設定が見つかりません</a></li></ul></li>
 </ul></nav>
 
 <p><a id="ll-hook"></a></p>
@@ -84,6 +85,14 @@
 <li>Fn キーは、多くのキーボードで、キーボードの中（ノートパソコンでは組み込みのコントローラー）で処理されていて、Windows に届きません。かさねでも変えられません。</li>
 <li>BIOS や UEFI の設定画面、BitLocker の起動前の PIN の入力は、Windows が起動する前なので、ドライバはまだ動いていません。ここでは、リマップは効きません。</li>
 </ul>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
+<p><a id="faq-data-folder"></a></p>
+<h2 id="section-7">設定フォルダの中の、<code>_</code> で始まるフォルダは何ですか</h2>
+<p>設定フォルダ（既定は <code>%LOCALAPPDATA%\applet\kasane</code>）の中のうち、<code>_config</code>、<code>_keyboards</code>、<code>_state</code>、<code>_logs</code>、<code>_recovery</code>、<code>_pending</code>、<code>_exports</code>、<code>_imports</code> は、kasane が目的ごとに分けて作るフォルダです。キーボードごとのフォルダ（8 桁の 16 進数の名前）と見分けられるように、名前を <code>_</code> で始めています。無ければ、インストールのときや、エディタとトレイの起動のときに、自動で作られます。何が入っていて、バックアップに要るかどうかは、<a href="15-backup-migrate.html#data-folder">15. バックアップと移行</a>の表にあります。</p>
+<h3 id="tray.json.kbd">設定フォルダの直下に、前から <code>tray.json</code> や <code>*.kbd</code> があります</h3>
+<p><code>tray.json</code> などのアプリのファイルは、この版で初めて起動したときに、<code>_config\</code> などへ自動で移ります。自分で書き出した <code>*.kbd</code>、<code>*.nodoka</code>、<code>*.kasane.json</code> などは、kasane は動かしません。<code>_exports\</code> の下へ移してかまいません。</p>
+<h3 id="kasane">古い版の kasane に戻したら、設定が見つかりません</h3>
+<p>古い版は、新しい場所のファイルを読めません。戻す前に、この版で <strong>全体一括</strong> をエクスポートし、古い版でインポートしてください（<a href="15-backup-migrate.html#data-folder">15. バックアップと移行</a>）。</p>
 
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 

@@ -31,14 +31,12 @@ public sealed class HelperConfigStore
         var sb = new System.Text.StringBuilder(config.Helper?.ToJson() ?? "");
         try
         {
-            string dir = HelperConfig.BaseDirectory;
-            if (Directory.Exists(dir))
+            foreach (uint id in DataPaths.KeyboardIds())
             {
-                foreach (var path in Directory.EnumerateFiles(dir, HelperConfig.FileName, SearchOption.AllDirectories).OrderBy(p => p))
-                {
-                    var info = new FileInfo(path);
-                    sb.Append('|').Append(path).Append('@').Append(info.LastWriteTimeUtc.Ticks).Append(':').Append(info.Length);
-                }
+                string path = HelperConfig.DevicePath(id);
+                if (!File.Exists(path)) continue;
+                var info = new FileInfo(path);
+                sb.Append('|').Append(path).Append('@').Append(info.LastWriteTimeUtc.Ticks).Append(':').Append(info.Length);
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
