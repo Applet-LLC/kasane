@@ -250,6 +250,10 @@
 <li>IME 連動をオンにして、NICOLA を設定したキーボードで IME を ON にすると、0.1 秒ほどあとに NICOLA に切り替わり、トレイのアイコンのツールチップが「NICOLA 入力中」になります。IME を OFF（半角英数）にすると、ふつうのキーに戻ります。</li>
 </ul>
 <p>NICOLA の親指キーの単独打鍵（<code>thumbLeftTap</code>、<code>thumbRightTap</code>。Enter や Space など）は、適用のときに、かな配列のレイヤーのキー割り当てとして自動で足されます。Ctrl や Shift を押している間は、NICOLA の判定が行われず、この割り当てが使われます。キー割り当てが 1 つもなくても、NICOLA は動きます。</p>
+<p><a id="kana-english"></a></p>
+<h4 id="section-2">かな配列のまま英字を打つ</h4>
+<p>IME が日本語入力モードのままでも、Shift を押しながら文字キーを打つと英字になります。Ctrl・Alt・Win・Shift を押している間は、かな配列の判定をせず、キーをそのまま送るためです。</p>
+<p>Microsoft IME では、Shift を押しながら英字を打つと、IME が半角英数のモードに変わります。IME 連動がオンなら、かな配列もそこで止まるので、Shift を離して続けて打つと小文字になります。確定すると日本語入力モードに戻り、かな配列がまた働きます。たとえば新下駄配列で、Shift を押しながら S、Shift を離して H、I、F、T と打ち、確定すると「Shift」になります。</p>
 <h3 id="enter-space">例: 無変換と変換を Enter と Space にする</h3>
 <p>親指シフトの親指キーに、無変換と変換を使い、IME に合わせて切り替える例です。</p>
 <div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>

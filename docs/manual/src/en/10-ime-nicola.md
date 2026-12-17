@@ -141,6 +141,13 @@ When you check **IME link: use the kana layout only in Japanese input mode** in 
 
 The solo presses of NICOLA's thumb keys (`thumbLeftTap`, `thumbRightTap`; Enter, Space, and so on) are added automatically as key assignments of the kana layout's layer when you apply. While you hold Ctrl or Shift, NICOLA detection is not performed and these assignments are used. NICOLA works even when there are no key assignments at all.
 
+<a id="kana-english"></a>
+#### Typing English letters with a kana layout
+
+Even while the IME stays in Japanese input mode, typing a character key while holding Shift gives an English letter. While Ctrl, Alt, Win or Shift is held, the kana layout does no detection and sends the keys as they are.
+
+With Microsoft IME, typing a letter while holding Shift switches the IME to half-width alphanumeric mode. If the IME link is on, the kana layout also stops there, so the keys you type after releasing Shift come out in lowercase. When you commit the text, the IME returns to Japanese input mode and the kana layout works again. For example, with Shin-Geta, hold Shift and type S, release Shift, type H, I, F and T, and commit: you get "Shift".
+
 ### Example: making Muhenkan and Henkan into Enter and Space
 
 This is an example that uses Muhenkan and Henkan as the thumb keys of thumb-shift, and switches to match the IME.
