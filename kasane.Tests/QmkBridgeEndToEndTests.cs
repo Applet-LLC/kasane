@@ -5,7 +5,7 @@ namespace Kasane.Tests;
 
 /// <summary>
 /// kasane の QmkBridgeClient から、実際にビルドしたブリッジの exe（別フォルダ kasane-qmk-bridge。GPL の別プロジェクト）を起動して、プロトコルが合うことを確かめる。
-/// ブリッジのフォルダは kasane の外にあるので、環境変数 KASANE_QMK_BRIDGE_DIR（そのフォルダ。build.ps1 で build\exe にできた exe を使う）を設定したときだけ動く。
+/// ブリッジのフォルダは kasane の外にあるので、環境変数 KASANE_QMK_BRIDGE_DIR（そのフォルダ。build.ps1 が dist\ に作った win-x64 の zip から exe を取り出して使う）を設定したときだけ動く。
 /// 本物の QMK ではなく、ブリッジの tests\fake_qmk.py（偽の qmk）と手で作ったフォルダを使うので、QMK との動作の確認にはならない。
 /// </summary>
 public class QmkBridgeEndToEndTests : IDisposable
@@ -24,11 +24,19 @@ public class QmkBridgeEndToEndTests : IDisposable
     {
         exe = home = "";
         if (string.IsNullOrEmpty(_bridgeDir)) return false;
-        // build.ps1 が作った exe（build の下のどこか）。環境変数を設定したのに見つからないときは、黙って通さず、失敗にする。
-        string buildDir = Path.Combine(_bridgeDir, "build");
-        exe = Directory.Exists(buildDir) ? Directory.GetFiles(buildDir, "kasane-qmk-bridge.exe", SearchOption.AllDirectories).FirstOrDefault() ?? "" : "";
+        // 配布するものと同じ zip（dist\kasane-qmk-bridge-<版>-win-x64.zip のうち、更新日時が最も新しいもの）から exe を取り出して使う。
+        // build\ の下のばらの exe は、ウイルス対策ソフトに消されることがあり、配布物の確認にもならない。
+        // 環境変数を設定したのに見つからないときは、黙って通さず、失敗にする。
+        string distDir = Path.Combine(_bridgeDir, "dist");
+        string? zip = Directory.Exists(distDir)
+            ? Directory.GetFiles(distDir, "kasane-qmk-bridge-*-win-x64.zip").OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault()
+            : null;
+        Assert.True(zip != null, $"ブリッジの zip が見つかりません（先に build.ps1 を実行してください）: {distDir}");
+        string extracted = Path.Combine(_tmp, "bridge");
+        System.IO.Compression.ZipFile.ExtractToDirectory(zip!, extracted);
+        exe = Path.Combine(extracted, "kasane-qmk-bridge.exe");
         string fake = Path.Combine(_bridgeDir, "tests", "fake_qmk.py");
-        Assert.True(File.Exists(exe), $"ブリッジの exe が見つかりません（先に build.ps1 を実行してください）: {buildDir}");
+        Assert.True(File.Exists(exe), $"zip に kasane-qmk-bridge.exe がありません: {zip}");
         Assert.True(File.Exists(fake), $"fake_qmk.py が見つかりません: {fake}");
 
         home = Path.Combine(_tmp, "qmk_firmware");
@@ -56,7 +64,6 @@ public class QmkBridgeEndToEndTests : IDisposable
 
         var client = new QmkBridgeClient(exe, home);
         Assert.True(client.Version().Ok);
-        Assert.Equal("0123456789ab".Length, 12);
         var d = client.Describe("kasane_test/mini");
 
         Assert.Equal("LAYOUT_mini", d.Layout);
