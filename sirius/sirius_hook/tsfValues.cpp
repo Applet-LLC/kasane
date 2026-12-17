@@ -1,185 +1,154 @@
 ﻿// 天狼（sirius）: MIT License, Copyright (C) 2008-2010, MATSUMOTO Reiji
 #include "stdafx.h"
-#include <stdio.h>
-#include <imm.h>
+#include <new>
 #include <msctf.h>
-#include <map>
 #include <sirius/commonValues.h>
 #include <sirius/tsfCompartment.h>
-#include <sirius/tsfText.h>
+#include <sirius/siriusLogger.h>
 #include "tsfValues.h"
 #include "sirius_hook.h"
-#include <sirius/siriusLogger.h>
 #include "sirius_timing.h"
 
-tsfValues::tsfValues(ITfThreadMgr* iTMgr, CcommonValues* pCv) {
-  m_openClose = NULL;
-  m_comversion = NULL;
-  m_sentence = NULL;
-  m_TsfComposition = NULL;
-  m_timer = 0;
-  if (iTMgr) {
-    m_openClose = new tsfCompartment(iTMgr, GUID_COMPARTMENT_KEYBOARD_OPENCLOSE, L"GUID_COMPARTMENT_KEYBOARD_OPENCLOSE", &pCv->m_bImeStatus);
-    m_comversion = new tsfCompartment(iTMgr, GUID_COMPARTMENT_KEYBOARD_INPUTMODE_CONVERSION, L"GUID_COMPARTMENT_KEYBOARD_INPUTMODE_CONVERSION", &pCv->m_conversion);
-    m_sentence = new tsfCompartment(iTMgr, GUID_COMPARTMENT_KEYBOARD_INPUTMODE_SENTENCE, L"GUID_COMPARTMENT_KEYBOARD_INPUTMODE_SENTENCE", &pCv->m_sentence);
-    m_TsfComposition = new TsfText();
-    m_supportTsf = TRUE;
-    m_supportTsfOpenClose = m_openClose->effective() ? TRUE : FALSE;
-    m_supportTsfConversion = m_comversion->effective() ? TRUE : FALSE;
-    m_supportTsfSentence = m_sentence->effective() ? TRUE : FALSE;
-    m_supportTsfComposition = m_TsfComposition->m_support_composition_now() ? TRUE : FALSE;
-    m_Composition = m_TsfComposition->m_composition_now() ? TRUE : FALSE;
-    m_bEffective = m_TsfComposition->effective() ? TRUE : FALSE;
-  } else {
-    m_supportTsf = FALSE;
-    m_supportTsfOpenClose = FALSE;
-    m_supportTsfConversion = FALSE;
-    m_supportTsfSentence = FALSE;
-    m_supportTsfComposition = FALSE;
-    m_Composition = FALSE;
-    m_bEffective = FALSE;
-  }
-  pCv->m_supportTsf = m_supportTsf;
-  pCv->m_supportTsfOpenClose = m_supportTsfOpenClose;
-  pCv->m_supportTsfConversion = m_supportTsfConversion;
-  pCv->m_supportTsfSentence = m_supportTsfSentence;
-  pCv->m_supportTsfComposition = m_supportTsfComposition;
-  pCv->m_Composition = m_Composition;
-  pCv->m_bEffective = m_bEffective;
-}
+namespace {
 
-tsfValues::~tsfValues() {
-  uninstallWatcher();
-  if (m_openClose) m_openClose->Release();
-  if (m_comversion) m_comversion->Release();
-  if (m_sentence) m_sentence->Release();
-  if (m_TsfComposition) m_TsfComposition->Release();
-}
+typedef HRESULT (WINAPI *PTF_GETTHREADMGR)(ITfThreadMgr** pptim);
 
-bool tsfValues::update(ITfThreadMgr* iTMgr, CcommonValues* pCv)
+// このスレッドの監視の状態。スレッドの終了では解放しない（スレッドの終了時の通知を受けないため。小さな漏れで、スレッドごとに 1 回きり）。
+struct ThreadTsf {
+  tsfCompartment* openClose;
+  tsfCompartment* conversion;
+  tsfCompartment* sentence;
+  bool hasThreadMgr; // このスレッドで ThreadMgr が取れた（TSF を使っている）
+  int attempts;      // ThreadMgr が取れなかった回数
+};
+
+thread_local ThreadTsf* t_tsf = NULL;
+
+const int kMaxAttempts = 8; // TSF を使わないスレッドで、IME のメッセージのたびに探し続けない
+
+// msctf.dll は、すでに読み込まれているプロセスでだけ使う（こちらからは読み込まない）。
+PTF_GETTHREADMGR getThreadMgrFn()
 {
-  if (m_openClose) m_openClose->Release();
-  if (m_comversion) m_comversion->Release();
-  if (m_sentence) m_sentence->Release();
-  if (m_TsfComposition) m_TsfComposition->Release();
-    m_openClose = NULL;
-    m_comversion = NULL;
-    m_sentence = NULL;
-    m_TsfComposition = NULL;
-  if (iTMgr) {
-    m_openClose = new tsfCompartment(iTMgr, GUID_COMPARTMENT_KEYBOARD_OPENCLOSE, L"GUID_COMPARTMENT_KEYBOARD_OPENCLOSE", &pCv->m_bImeStatus);
-    m_comversion = new tsfCompartment(iTMgr, GUID_COMPARTMENT_KEYBOARD_INPUTMODE_CONVERSION, L"GUID_COMPARTMENT_KEYBOARD_INPUTMODE_CONVERSION", &pCv->m_conversion);
-    m_sentence = new tsfCompartment(iTMgr, GUID_COMPARTMENT_KEYBOARD_INPUTMODE_SENTENCE, L"GUID_COMPARTMENT_KEYBOARD_INPUTMODE_SENTENCE", &pCv->m_sentence);
-    m_TsfComposition = new TsfText();
-    m_supportTsf = TRUE;
-    m_supportTsfOpenClose = m_openClose->effective() ? TRUE : FALSE;
-    m_supportTsfConversion = m_comversion->effective() ? TRUE : FALSE;
-    m_supportTsfSentence = m_sentence->effective() ? TRUE : FALSE;
-    m_supportTsfComposition = m_TsfComposition->m_support_composition_now() ? TRUE : FALSE;
-    m_Composition = m_TsfComposition->m_composition_now() ? TRUE : FALSE;
-    m_bEffective = m_TsfComposition->effective() ? TRUE : FALSE;
-  } else {
-    m_supportTsf = FALSE;
-    m_supportTsfOpenClose = FALSE;
-    m_supportTsfConversion = FALSE;
-    m_supportTsfSentence = FALSE;
-    m_supportTsfComposition = FALSE;
-    m_Composition = FALSE;
-    m_bEffective = FALSE;
+  static PTF_GETTHREADMGR fn = NULL;
+  if (!fn) {
+    HMODULE m = GetModuleHandleW(L"msctf.dll");
+    if (m) fn = (PTF_GETTHREADMGR)GetProcAddress(m, "TF_GetThreadMgr");
   }
-  pCv->m_supportTsf = m_supportTsf;
-  pCv->m_supportTsfOpenClose = m_supportTsfOpenClose;
-  pCv->m_supportTsfConversion = m_supportTsfConversion;
-  pCv->m_supportTsfSentence = m_supportTsfSentence;
-  pCv->m_supportTsfComposition = m_supportTsfComposition;
-  pCv->m_Composition = m_Composition;
-  pCv->m_bEffective = m_bEffective;
-  return true;
+  return fn;
 }
 
-void tsfValues::installWatcher(UINT msec, TIMERPROC proc) {
-  m_timer = SetTimer(NULL, 0, msec, proc);
-}
-
-void tsfValues::uninstallWatcher() {
-  if (m_timer) KillTimer(NULL, m_timer);
-  m_timer = 0;
-}
-
-typedef std::map<tsfValues*, bool> tsfValuesTable;
-
-static DWORD dwTlsIndex = 0;
-static tsfValuesTable* pValuesTable = NULL;
-static CRITICAL_SECTION cs;
-
-void setupTsfValues()
+// sink を張ったら、DLL をこのプロセスに固定する。フックが外れて DLL がアンロードされると、TSF が持っている sink の
+// コードが消えるため。TSF を使うスレッドがあるプロセスだけが、固定される。
+void pinModuleOnce()
 {
-  dwTlsIndex = TlsAlloc();
-  InitializeCriticalSection(&cs);
-  pValuesTable = new tsfValuesTable;
+  static bool done = false;
+  if (done) return;
+  HMODULE self = NULL;
+  if (GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_PIN, (LPCWSTR)&pinModuleOnce, &self))
+    done = true;
 }
 
-void releaseTsfValues()
+void logCompartment(const char* what, const tsfCompartment* c)
 {
-  if (!pValuesTable) return; // kasane: 準備していない・解放済み（スレッドの終了で、解放後の表を触らない）
-  EnterCriticalSection(&cs);
-  for (tsfValuesTable::iterator i = pValuesTable->begin(); i != pValuesTable->end(); i++) {
-    delete i->first;
-  }
-  delete pValuesTable;
-  pValuesTable = NULL;
-  LeaveCriticalSection(&cs);
-  DeleteCriticalSection(&cs);
-  TlsFree(dwTlsIndex);
+  if (!sirius_timing::Enabled()) return;
+  char note[100];
+  _snprintf_s(note, sizeof(note), _TRUNCATE, "advised=%d hasValue=%d value=0x%X", c->advised() ? 1 : 0, c->hasValue() ? 1 : 0, c->value());
+  sirius_timing::Write(what, 0.0, 0, note);
 }
 
-bool installWatcher(UINT msec, TIMERPROC proc)
+// このスレッドがフォーカスのスレッドか（共有メモリがそう言っているか）。
+bool isFocusThread(const CcommonValues* pCv)
 {
-  if (TlsGetValue(dwTlsIndex)) {
-    ((tsfValues*)TlsGetValue(dwTlsIndex))->installWatcher(msec, proc);
-    return true;
-  }
-  return false;
+  return pCv->m_processId == GetCurrentProcessId() && pCv->m_threadId == GetCurrentThreadId();
 }
 
-bool uninstallWatcher()
+void publish(CcommonValues* pCv, const ThreadTsf* t)
 {
-  if (TlsGetValue(dwTlsIndex)) {
-    ((tsfValues*)TlsGetValue(dwTlsIndex))->uninstallWatcher();
-    return true;
-  }
-  return false;
+  pCv->m_supportTsf = t->hasThreadMgr ? TRUE : FALSE;
+  // 「値を読めた」ときだけ対応ありにする。空のままのコンパートメントは、IME が出していないのか閉じているのか区別できないので、
+  // ホストは IMM32 に任せる。
+  pCv->m_supportTsfOpenClose = (t->openClose && t->openClose->hasValue()) ? TRUE : FALSE;
+  pCv->m_supportTsfConversion = (t->conversion && t->conversion->hasValue()) ? TRUE : FALSE;
+  pCv->m_supportTsfSentence = (t->sentence && t->sentence->hasValue()) ? TRUE : FALSE;
+  pCv->m_supportTsfComposition = FALSE;
+  pCv->m_Composition = FALSE;
+  pCv->m_bEffective = FALSE;
+  pCv->m_bImeStatus = t->openClose ? t->openClose->value() : 0;
+  pCv->m_conversion = t->conversion ? t->conversion->value() : 0;
+  pCv->m_sentence = t->sentence ? t->sentence->value() : 0;
 }
 
-bool setupThreadTsfValues(CcommonValues* pCv)
+void onCompartmentChanged(void* context)
 {
-  sirius_timing::Scope timingAll("setupThreadTsfValues", 0, 1.0);
-  ITfThreadMgr* iTMgr = NULL;
-  if (!SUCCEEDED(GetThreadMgr(&iTMgr))) {
-    iTMgr = NULL;
+  CcommonValues* pCv = siriusValuesIfOpen();
+  if (!pCv) return;
+  const ThreadTsf* t = (const ThreadTsf*)context;
+  if (isFocusThread(pCv)) publish(pCv, t); // フォーカスではないスレッドの変化では、共有メモリを書き換えない
+  if (sirius_timing::Enabled()) {
+    if (t->openClose) logCompartment("OnChange.openClose", t->openClose);
+    if (t->conversion) logCompartment("OnChange.conversion", t->conversion);
   }
-  if (TlsGetValue(dwTlsIndex)) {
-    ((tsfValues*)TlsGetValue(dwTlsIndex))->update(iTMgr, pCv);
-    return pCv->m_supportTsf ? true : false;
-  }
-  tsfValues* pTv = new tsfValues(iTMgr, pCv);
-  TlsSetValue(dwTlsIndex, pTv);
-  EnterCriticalSection(&cs);
-  (*pValuesTable)[pTv] = true;
-  LeaveCriticalSection(&cs);
-  return pCv->m_supportTsf ? true : false;
 }
 
-void releaseThreadTsfValues()
+tsfCompartment* attach(ITfThreadMgr* tm, const GUID& guid, ThreadTsf* t)
 {
-  sirius_timing::Scope timing("releaseThreadTsfValues", 0, 1.0);
-  if (!pValuesTable) return; // kasane: 準備していない・解放済み
-  EnterCriticalSection(&cs);
-  if (pValuesTable->find((tsfValues*)TlsGetValue(dwTlsIndex)) != pValuesTable->end()) {
-    pValuesTable->erase((tsfValues*)TlsGetValue(dwTlsIndex));
-    delete (tsfValues*)TlsGetValue(dwTlsIndex);
-    TlsSetValue(dwTlsIndex, NULL);
+  tsfCompartment* c = new (std::nothrow) tsfCompartment(guid, onCompartmentChanged, t);
+  if (!c) return NULL;
+  if (!c->Init(tm)) {
+    c->Release();
+    return NULL;
   }
-  LeaveCriticalSection(&cs);
+  pinModuleOnce();
+  return c;
 }
 
+// 足りないコンパートメントを作る。
+void setup(ThreadTsf* t)
+{
+  if (t->openClose && t->conversion && t->sentence) return;
+  sirius_timing::Scope timing("tsf.setup", 0, 1.0);
+  PTF_GETTHREADMGR fn = getThreadMgrFn();
+  ITfThreadMgr* tm = NULL;
+  if (fn) fn(&tm);
+  if (!tm) {
+    t->attempts++;
+    return;
+  }
+  t->hasThreadMgr = true;
+  if (!t->openClose) t->openClose = attach(tm, GUID_COMPARTMENT_KEYBOARD_OPENCLOSE, t);
+  if (!t->conversion) t->conversion = attach(tm, GUID_COMPARTMENT_KEYBOARD_INPUTMODE_CONVERSION, t);
+  if (!t->sentence) t->sentence = attach(tm, GUID_COMPARTMENT_KEYBOARD_INPUTMODE_SENTENCE, t);
+  tm->Release();
+  if (!(t->openClose && t->conversion && t->sentence)) t->attempts++;
+  if (sirius_timing::Enabled()) {
+    if (t->openClose) logCompartment("tsf.openClose", t->openClose);
+    if (t->conversion) logCompartment("tsf.conversion", t->conversion);
+    if (t->sentence) logCompartment("tsf.sentence", t->sentence);
+  }
+}
+
+ThreadTsf* threadState()
+{
+  if (!t_tsf) t_tsf = (ThreadTsf*)LocalAlloc(LPTR, sizeof(ThreadTsf));
+  return t_tsf;
+}
+
+} // namespace
+
+void tsfOnFocus(CcommonValues* pCv)
+{
+  ThreadTsf* t = threadState();
+  if (!t) return;
+  setup(t);
+  publish(pCv, t);
+}
+
+void tsfRetryIfIncomplete(CcommonValues* pCv)
+{
+  ThreadTsf* t = t_tsf;
+  if (!t || t->attempts >= kMaxAttempts) return;
+  if (t->openClose && t->conversion && t->sentence) return;
+  if (!isFocusThread(pCv)) return;
+  setup(t);
+  publish(pCv, t);
+}

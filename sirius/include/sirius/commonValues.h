@@ -21,19 +21,6 @@
 #define MAX_REPLACE_SIZE 256
 #define NATURE_SIZE 256
 
-enum cmd {
-        e_null = 0,
-        e_imeClear,
-        e_getImeString,
-        e_peekMessage,
-        e_peekKeyMessage,
-//      e_getFocus,
-        e_getImeStatus,
-        e_getImeStatusEx,
-        e_imeOpen,
-        e_getImeStatus2 = 10
-};
-
 struct CcommonValues  
 {
     HWND m_hWndFocus;
@@ -48,7 +35,7 @@ struct CcommonValues
     WCHAR m_strImeBuffer[MAX_REPLACE_SIZE];
     BOOL m_multipleMessage;
     DWORD m_wm_sirius_controll;
-    cmd m_command;
+    DWORD m_command;      // kasane: 未使用（元は cmd の列挙。構造体の位置を変えないため残す）
     BOOL m_menuLoop;
     int m_nNaturePos;
     BOOL m_peekMessageResult;
@@ -101,9 +88,6 @@ struct SiriusLayout
 #endif
 
 extern "C" {
-  SIRIUS_HOOK_API void insertNatureBuffer(LPCWSTR str);
-  SIRIUS_HOOK_API void deleteNatureBuffer(int count);
-  SIRIUS_HOOK_API void clearNatureBuffer();
   SIRIUS_HOOK_API void SiriusReleaseHook();
   SIRIUS_HOOK_API CcommonValues* SiriusSetupHook(DWORD dwMessageId);
   SIRIUS_HOOK_API CcommonValues* SiriusCommonValue();
