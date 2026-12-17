@@ -100,16 +100,16 @@ public sealed class ImeSourceSelector : IImeSource
         _log!(text);
     }
 
-    // IME_CMODE_ROMAN。立っていればローマ字入力、立っていなければかな入力（キーボードの「かな」で打つ方式）。
-    private const uint CModeRoman = 0x10;
-
-    /// <summary>ログ用の文字列。「ON ローマ字入力」「ON カナ入力」「OFF」「取得できず」など。</summary>
+    /// <summary>ログ用の文字列。「ON 日本語(変換モード 0x9)」「OFF」「取得できず」など。</summary>
+    /// <remarks>
+    /// ローマ字入力かかな入力かは書かない。今の Microsoft IME は、IMM32 でも TSF でも IME_CMODE_ROMAN（0x10）を変えず、
+    /// カナのロック（VK_KANA）も立てないので、見分けられない（2026-12-17 に実測。かさねでは入力方式を見ないことにした）。
+    /// </remarks>
     public static string Describe(ImeState state)
     {
         if (!state.Known) return Kasane.Model.Loc.T("取得できず", "unavailable");
         if (!state.Open) return "OFF";
-        string method = (state.ConversionMode & CModeRoman) != 0 ? Kasane.Model.Loc.T("ローマ字入力", "romaji input") : Kasane.Model.Loc.T("カナ入力", "kana input");
         string mode = (state.ConversionMode & ImeConversion.Native) != 0 ? Kasane.Model.Loc.T("日本語", "Japanese") : Kasane.Model.Loc.T("半角英数", "half-width alphanumeric");
-        return Kasane.Model.Loc.T($"ON {method}({mode}、変換モード 0x{state.ConversionMode:X})", $"ON {method} ({mode}, conversion mode 0x{state.ConversionMode:X})");
+        return Kasane.Model.Loc.T($"ON {mode}(変換モード 0x{state.ConversionMode:X})", $"ON {mode} (conversion mode 0x{state.ConversionMode:X})");
     }
 }

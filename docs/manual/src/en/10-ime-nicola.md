@@ -99,6 +99,9 @@ Press **View or edit...** to open the "Kana layout" window. The summary of the l
 - **List** tab: shows the entries in the columns **Keys before** (prefix keys), **Keys pressed together** and **Output**. Right below the row of a prefix key come the rows of the keys typed after it. NICOLA is listed the same way.
 - **Edit in DvorakJ format** tab: shows the layout in the format of a DvorakJ Japanese input layout. Edit the text and press **Convert again** to update the list. **Revert** rebuilds the text from the current layout. If the keyboard is an English one, check **English (US) keyboard**.
 
+<a id="kana-output"></a>
+Match **Output format** to the IME's input method (romaji input or kana input). kasane does not detect the IME's input method, so it does not match it for you. If they differ, different characters come out. For example, "か" for romaji input is sent as the K and A keys, so an IME in kana input types "のち". When you change the IME's input method, change this too.
+
 If you press **OK** with edited text, it is converted first. If it cannot be converted, the window stays open and the reason is shown in the box below. Even if it can be converted, the window stays open once in the following cases and lists them below. Check them and press **OK** again to close.
 
 - Some lines were not read (lines outside a block, from a "[" line to a "]" line), or some outputs were not converted
@@ -115,7 +118,7 @@ On the **General** tab of the "Kana layout" window, press **Edit in the NICOLA t
 
 ![The NICOLA table](../img/ja/nicola-editor.png)
 
-- **Output format**: the IME's input method (a romaji-input IME, or JIS kana), and the **Layer**
+- **Output format**: the IME's input method (a romaji-input IME, or JIS kana; [match it to the IME's input method](#kana-output)), and the **Layer**
 - **Enable detection**: when OFF, the settings stay on the keyboard but thumb-shift is not performed
 - **Left thumb**, **Right thumb**, and the **Solo press** key of each (for example, `KC_MHEN`, `KC_HENK`). If you leave a solo press box empty, pressing the thumb key alone sends nothing.
 - **When enabled**, **When disabled**: the key pressed once when detection becomes enabled or disabled (such as IME on and off; empty means none)

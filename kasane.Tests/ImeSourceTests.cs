@@ -128,13 +128,14 @@ public class FallbackImeSourceTests
     }
 
     [Fact]
-    public void Describe_OffOnRomajiKanaAndUnknown()
+    public void Describe_OffOnAndUnknown()
     {
         Assert.Equal("取得できず", ImeSourceSelector.Describe(ImeState.Unknown));
         Assert.Equal("OFF", ImeSourceSelector.Describe(Off));
-        Assert.StartsWith("ON ローマ字入力(日本語、", ImeSourceSelector.Describe(new ImeState(true, true, 0x19))); // NATIVE|FULLSHAPE|ROMAN
-        Assert.StartsWith("ON カナ入力(日本語、", ImeSourceSelector.Describe(new ImeState(true, true, 0x09)));
-        Assert.StartsWith("ON ローマ字入力(半角英数、", ImeSourceSelector.Describe(new ImeState(true, true, 0x10)));
+        // ローマ字入力かかな入力か（IME_CMODE_ROMAN）は書かない（今の Microsoft IME では見分けられない）
+        Assert.Equal("ON 日本語(変換モード 0x19)", ImeSourceSelector.Describe(new ImeState(true, true, 0x19))); // NATIVE|FULLSHAPE|ROMAN
+        Assert.Equal("ON 日本語(変換モード 0x9)", ImeSourceSelector.Describe(new ImeState(true, true, 0x09)));
+        Assert.Equal("ON 半角英数(変換モード 0x10)", ImeSourceSelector.Describe(new ImeState(true, true, 0x10)));
         Assert.Contains("0x19", ImeSourceSelector.Describe(new ImeState(true, true, 0x19)));
     }
 
