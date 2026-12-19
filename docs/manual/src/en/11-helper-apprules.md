@@ -290,6 +290,7 @@ In the editor's keyboard diagram, you can tell them apart by these marks.
 - With Alt or Win, the menu or Start may open when you release the key alone. When a sequence hides and restores modifiers, an input with no assigned key (scan code 0x74) is put in between to prevent this. For other actions, the combination of Shift and Ctrl is recommended.
 - If you choose F16 in a trigger that includes Win, a slide-to-shut-down screen may appear in some environments. When you use Win, choose another key, such as F13 to F15 or F17 to F24.
 - For a sequence whose trigger modifiers include Alt or Win, input that presses and releases scan code 0x74 once is sent to the app before and after the run. This key has no virtual key and types nothing, so it does not match any shortcut. Triggers with only Ctrl and Shift do not send it. If you do not want it sent, check **Send held modifier keys while running**.
+- A modifier key that a sequence hid is not pressed again until 600 ms have passed since it was released. This keeps software that starts on a double press of Ctrl (such as Clibor) from seeing a double press. During that time, if you press another key right after the trigger while still holding Ctrl, Ctrl is not applied to that key (Ctrl+C types `c`). If this is a problem, check **Send held modifier keys while running**.
 
 ## Pausing and resuming with a key
 
