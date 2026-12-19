@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Kasane.Keycodes;
 
 namespace Kasane.Model;
@@ -848,20 +849,44 @@ public sealed class ActionExecutor
     private void RunSuppressed(ActionRequest r, List<HelperStep>? steps, TextTypingProfile typing, ImeWrap? wrap = null, bool isText = false)
     {
         byte keys = r.SuppressKeys;
+        long releasedAt = 0;
         try
         {
             NeutralizeIfNeeded(keys);
             SendMods(keys, up: true);
+            releasedAt = Stopwatch.GetTimestamp();
             RunSteps(steps, typing, wrap, isText);
         }
         finally
         {
+            if (releasedAt != 0) WaitBeforeRepress(keys, releasedAt);
             byte restore = (byte)(keys & _env.PhysicalKeys());
             SendMods(restore, up: false);
             NeutralizeIfNeeded(restore);
             r.Done?.Invoke();
         }
     }
+
+    /// <summary>
+    /// 隠した修飾キーを、離してから <see cref="ModifierRepressDelayMs"/> が過ぎるまで押し直さない。Ctrl の 2 回押しで起動するソフト（Clibor は、1 回目を離してから 2 回目を離すまでが 500ms 未満なら 2 回押しと見る）に、
+    /// 離した→押し直した→ユーザーが離した、が 2 回押しに見えるのを防ぐ（のどか #35 と同じ考え）。待っている間にユーザーが修飾キーを離せば、押し直さない（呼び出し側が PhysicalKeys で決める）。
+    /// 止めるよう頼まれたときは、待たずに戻す。
+    /// </summary>
+    private void WaitBeforeRepress(byte keys, long releasedAt)
+    {
+        int delay = ModifierRepressDelayMs;
+        if (delay <= 0) return;
+        while ((keys & _env.PhysicalKeys()) != 0)
+        {
+            long elapsed = (long)((Stopwatch.GetTimestamp() - releasedAt) * 1000.0 / Stopwatch.Frequency);
+            long remain = delay - elapsed;
+            if (remain <= 0) return;
+            if (!_env.Sleep((int)Math.Min(remain, 20))) return;
+        }
+    }
+
+    /// <summary>隠した修飾キーを押し直すまでの最短の間隔（ミリ秒）。既定は 600（Clibor の既定 500ms に、タイマーの精度の分を足した値）。0 なら待たない。</summary>
+    public static int ModifierRepressDelayMs { get; set; } = 600;
 
     private void SendMods(byte keys, bool up)
     {

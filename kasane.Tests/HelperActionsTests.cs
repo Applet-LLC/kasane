@@ -304,7 +304,8 @@ public class HelperActionsTests
         public bool SetIme(ImeTarget target, ImeMethod method) { Imes.Add((target, method)); return true; }
 
         public void Send(InputOp op) => Sent.Add(op);
-        public bool Sleep(int milliseconds) { Sleeps.Add(milliseconds); return SleepResult; }
+        public Action? OnSleep;
+        public bool Sleep(int milliseconds) { Sleeps.Add(milliseconds); OnSleep?.Invoke(); return SleepResult; }
         public void Shell(string path, string? args, string? workDir) => Shells.Add((path, args, workDir));
         public void TogglePause() => PauseToggles++;
         public void Layer(LayerRequest request) => Layers.Add(request);
@@ -530,6 +531,41 @@ public class HelperActionsTests
         var dummyUp = dummy with { Up = true };
         Assert.Equal(new[] { dummy, dummyUp, Mod(2, up: true) }, env.Sent.Take(3));
         Assert.Equal(new[] { Mod(2, up: false), dummy, dummyUp }, env.Sent.TakeLast(3));
+    }
+
+    [Fact]
+    public void Sequence_Suppressed_WaitsBeforeRepressingModifier()
+    {
+        var env = new FakeEnv { Physical = LCtrlBit };
+        new ActionExecutor(env).Execute(Press(KeyA()) with { SuppressKeys = LCtrlBit });
+
+        Assert.NotEmpty(env.Sleeps); // 離してから押し直すまで、間隔をあける（Clibor の Ctrl 2 回押し対策）
+        Assert.Equal(Mod(0, up: false), env.Sent.Last());
+    }
+
+    [Fact]
+    public void Sequence_Suppressed_DoesNotRepressWhenUserReleasedDuringWait()
+    {
+        var env = new FakeEnv { Physical = LCtrlBit };
+        env.OnSleep = () => env.Physical = 0;
+        new ActionExecutor(env).Execute(Press(KeyA()) with { SuppressKeys = LCtrlBit });
+
+        Assert.DoesNotContain(Mod(0, up: false), env.Sent);
+    }
+
+    [Fact]
+    public void Sequence_Suppressed_NoWaitWhenDelayIsZero()
+    {
+        var old = ActionExecutor.ModifierRepressDelayMs;
+        try
+        {
+            ActionExecutor.ModifierRepressDelayMs = 0;
+            var env = new FakeEnv { Physical = LCtrlBit };
+            new ActionExecutor(env).Execute(Press(KeyA()) with { SuppressKeys = LCtrlBit });
+            Assert.Empty(env.Sleeps);
+            Assert.Equal(Mod(0, up: false), env.Sent.Last());
+        }
+        finally { ActionExecutor.ModifierRepressDelayMs = old; }
     }
 
     [Fact]
