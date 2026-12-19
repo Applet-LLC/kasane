@@ -76,6 +76,8 @@ typedef struct _KBDLAYER_HELD_KEY {
 
 #define KBDLAYER_DEFAULT_TAP_TERM_MS 200
 #define KBDLAYER_DEFAULT_COMBO_TERM_MS 50
+// Key Overrideが離した修飾キーを押し直すまでの最短の間隔（ミリ秒）。Cliborの既定500msに、タイマーの精度の分を足した値。
+#define KBDLAYER_DEFAULT_REPRESS_DELAY_MS 600
 #define KBDLAYER_DEFAULT_TAPDANCE_TERM_MS 200
 
 typedef struct _DEVICE_EXTENSION {
@@ -160,6 +162,19 @@ typedef struct _DEVICE_EXTENSION {
     // マクロの各キーも「置き換え中に別のキーが押された」に当たるので、ForwardToClassの、離していた修飾キーを
     // 先に戻す処理を、この間は止める（止めないと、マクロの最初のキーの直前にCtrlが戻り、出力にCtrlが掛かる）。
     BOOLEAN KeyOverrideMacroSending;
+    // 修飾キーの押し直しの間隔（2026-12-19。のどか #35 と同じ考え）。Key Overrideが離した修飾キーを、離してから
+    // RepressDelayMs が過ぎるまで押し直さない。Ctrl の2回押しで起動するソフト（Clibor は、1回目を離してから
+    // 2回目を離すまでが500ms未満なら2回押しと見る）に、離す→押し直す→ユーザーが離す、が2回押しに見えるのを防ぐ。
+    // ModBreakTimeは、修飾キー（KBDLAYER_MOD_*の各ビット）のbreakをOSへ最後に送った時刻（KeQueryInterruptTime）。
+    // RepressModsは、押し直しを待っている修飾キー（SuppressedModsにも残す。待つ間の規則はSuppressedModsの規則のまま）。
+    // RepressDeadlineが期限、RepressTimer/RepressDpcが期限に押し直す。すべてOutputLockで保護する。
+    // RepressDelayMs が0なら待たない。
+    ULONGLONG ModBreakTime[8];
+    UCHAR RepressMods;
+    ULONGLONG RepressDeadline;
+    ULONG RepressDelayMs;
+    KTIMER RepressTimer;
+    KDPC RepressDpc;
 
     // --- One Shot Mod（OSM、2026-10-02。LayerEngine.cのResolveModdedKey参照） ---
     // OneShotMods: OSMをタップした（別のキーを押さずに離した）後、次のキーのために押したままにしている

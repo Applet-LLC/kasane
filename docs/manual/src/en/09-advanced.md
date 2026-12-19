@@ -190,6 +190,8 @@ Only during the run, the Ctrl you are holding is released from the OS, and if yo
 
 When Alt or Win is the condition, an input with no assigned key (scan code 0x74) is inserted in between so that the menu or Start does not open.
 
+A modifier key that was released is not pressed again until 600 ms have passed since it was released. This keeps software that starts on a double press of Ctrl (such as Clibor) from seeing a double press. If you press another key in that time, the modifier is pressed again just before that key.
+
 If you keep holding the key, the macro does not repeat by default. If you want it to repeat, check **Repeat the macro while the key is held**, which appears when the replacement is `MACRO(n)`.
 
 When the macro feature is OFF, this replacement does not work, and Ctrl+F1 reaches the app as it is.

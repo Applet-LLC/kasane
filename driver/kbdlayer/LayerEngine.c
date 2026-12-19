@@ -1079,6 +1079,7 @@ SendAddedModifiers(
             SendRawModifierEvent(devExt, s_ModifierScanCodes[bit], BreakBit);
             if (BreakBit == KEY_BREAK) {
                 devExt->OutputModsDown &= (UCHAR)~m;
+                devExt->ModBreakTime[bit] = KeQueryInterruptTime();
             } else {
                 devExt->OutputModsDown |= m;
                 devExt->LastOutputWasModifier = TRUE;
@@ -1248,10 +1249,120 @@ RestoreSuppressedModifiers(
 
     devExt->SuppressedMods = 0;
     devExt->SuppressOwnerScanCode = 0;
+    devExt->RepressMods = 0; // 押し直しを待っていた分も、ここで戻す
     if (restore != 0) {
         SendAddedModifiers(devExt, restore, KEY_MAKE); // OSで押されていないビットだけを送る
     }
     return sent;
+}
+
+// 押し直しの期限（KeQueryInterruptTime基準）。Modsの各修飾キーを最後にOSへ離した時刻 + RepressDelayMs の最大。
+_IRQL_requires_max_(DISPATCH_LEVEL)
+static ULONGLONG
+RepressDueTime(
+    _In_ PDEVICE_EXTENSION devExt,
+    _In_ UCHAR Mods
+    )
+{
+    ULONGLONG due = 0;
+
+    for (ULONG bit = 0; bit < RTL_NUMBER_OF(devExt->ModBreakTime); bit++) {
+        if ((Mods & (1u << bit)) && devExt->ModBreakTime[bit] > due) {
+            due = devExt->ModBreakTime[bit];
+        }
+    }
+    return due + (ULONGLONG)devExt->RepressDelayMs * 10000ULL;
+}
+
+// 押し直しの期限のタイマーを仕掛ける（OutputLock保持中に呼ぶ）。期限はRepressDeadlineに記録してからKeSetTimerする
+// ので、正規のDPCは必ず期限以降に走る（D-5。古いDPCが遅れて届いても、期限前なら何もしない）。
+_IRQL_requires_max_(DISPATCH_LEVEL)
+static VOID
+ArmRepressTimer(
+    _In_ PDEVICE_EXTENSION devExt,
+    _In_ ULONGLONG Due
+    )
+{
+    LARGE_INTEGER dueTime;
+    ULONGLONG now = KeQueryInterruptTime();
+
+    devExt->RepressDeadline = Due;
+    dueTime.QuadPart = (Due > now) ? -(LONGLONG)(Due - now) : -1;
+    KeSetTimer(&devExt->RepressTimer, dueTime, &devExt->RepressDpc);
+}
+
+// Key Overrideが離した修飾キー（Mods。SuppressedModsとRealModsDownの両方に残っているもの）を、押し直す時期か。
+// 離してからRepressDelayMsが過ぎていれば TRUE（呼び出し側がすぐ戻す）。過ぎていなければ、SuppressedModsに
+// 残したまま押し直しを待たせて FALSE を返す（期限になればRepressDpcRoutineが戻す。待つ間に別のキーのmake・
+// 物理の修飾キーの押下と解放・別の置き換えが来れば、ForwardToClass・ResolveModdedKeyが先に始末する）。
+// OutputLock保持中・EngineLock非保持で呼ぶこと。
+_IRQL_requires_max_(DISPATCH_LEVEL)
+static BOOLEAN
+RepressNowOrDefer(
+    _In_ PDEVICE_EXTENSION devExt,
+    _In_ UCHAR Mods
+    )
+{
+    ULONGLONG due;
+
+    if (Mods == 0 || devExt->RepressDelayMs == 0) {
+        return TRUE;
+    }
+    due = RepressDueTime(devExt, Mods);
+    if (KeQueryInterruptTime() >= due) {
+        return TRUE;
+    }
+    devExt->SuppressOwnerScanCode = 0; // どのキーのmakeも「別のキー」として、先に戻させる
+    if (devExt->RepressMods != 0 && devExt->RepressDeadline > due) {
+        due = devExt->RepressDeadline; // すでに待っているものがあれば、遅いほうに合わせる
+    }
+    devExt->RepressMods = (UCHAR)(devExt->RepressMods | Mods);
+    ArmRepressTimer(devExt, due);
+    return FALSE;
+}
+
+// RepressTimerの満了で起動されるDPC。待たせていた修飾キーのうち、まだ物理的に押されているものを戻す。
+_IRQL_requires_max_(DISPATCH_LEVEL)
+static VOID
+RepressDpcRoutine(
+    _In_ PKDPC Dpc,
+    _In_opt_ PVOID DeferredContext,
+    _In_opt_ PVOID SystemArgument1,
+    _In_opt_ PVOID SystemArgument2
+    )
+{
+    PDEVICE_EXTENSION devExt = (PDEVICE_EXTENSION)DeferredContext;
+    const UCHAR menuMods = KBDLAYER_MOD_LALT | KBDLAYER_MOD_RALT | KBDLAYER_MOD_LGUI | KBDLAYER_MOD_RGUI;
+
+    UNREFERENCED_PARAMETER(Dpc);
+    UNREFERENCED_PARAMETER(SystemArgument1);
+    UNREFERENCED_PARAMETER(SystemArgument2);
+
+    if (devExt == NULL) {
+        return;
+    }
+
+    // 状態の決定から送出までを、ServiceCallbackと直列化する（OutputLockの説明参照）。
+    KeAcquireSpinLockAtDpcLevel(&devExt->OutputLock);
+    // RepressModsが0なら、別のキー・物理の修飾キー・別の置き換えがもう始末している。期限前なら、
+    // 仕掛け直す前のタイマーのDPCが遅れて届いただけ。
+    if (devExt->RepressMods != 0 && KeQueryInterruptTime() >= devExt->RepressDeadline) {
+        UCHAR repress = (UCHAR)(devExt->RepressMods & devExt->SuppressedMods & devExt->RealModsDown);
+        UCHAR sent = (UCHAR)(repress & ~devExt->OutputModsDown);
+
+        devExt->SuppressedMods &= (UCHAR)~devExt->RepressMods;
+        if (devExt->SuppressedMods == 0) {
+            devExt->SuppressOwnerScanCode = 0;
+        }
+        devExt->RepressMods = 0;
+        if (repress != 0) {
+            SendAddedModifiers(devExt, repress, KEY_MAKE); // OSで押されていないビットだけを送る
+            if ((sent & menuMods) != 0) {
+                SendNeutralizerKey(devExt); // 戻したAlt・Winを何も押さずに離しても、メニュー・スタートは開かない
+            }
+        }
+    }
+    KeReleaseSpinLockFromDpcLevel(&devExt->OutputLock);
 }
 
 // kbdclassへの送出の入口。普通の出力（素通し・置き換え・MTのホールド・マクロ・コンボ・
@@ -1320,6 +1431,7 @@ ForwardToClass(
                     // Key Overrideが一時的に離している修飾キーの解放。OSではもう離れているので
                     // 送らない（二重のbreakにしない）。置き換えを離したときにも戻さない。
                     devExt->SuppressedMods &= (UCHAR)~mod;
+                    devExt->RepressMods &= (UCHAR)~mod; // 押し直しを待っていたなら、もう要らない
                     keep = FALSE;
                 } else {
                     devExt->OutputModsDown &= (UCHAR)~mod;
@@ -1328,6 +1440,7 @@ ForwardToClass(
                 devExt->RealModsDown |= mod;
                 devExt->OutputModsDown |= mod;
                 devExt->SuppressedMods &= (UCHAR)~mod; // 押し直したら、もう離しておかない
+                devExt->RepressMods &= (UCHAR)~mod;
             }
         }
         if (keep) {
@@ -2327,9 +2440,14 @@ SendKeyOverrideMacro(
     devExt->RealModsDown = (UCHAR)((devExt->RealModsDown & ~Hide) | (realBefore & Hide));
     restore = (UCHAR)(Hide & devExt->RealModsDown);
     if (restore != 0) {
-        SendAddedModifiers(devExt, restore, KEY_MAKE);
-        if ((restore & menuMods) != 0) {
-            SendMenuNeutralizer(devExt);
+        if (RepressNowOrDefer(devExt, restore)) {
+            SendAddedModifiers(devExt, restore, KEY_MAKE);
+            if ((restore & menuMods) != 0) {
+                SendMenuNeutralizer(devExt);
+            }
+        } else {
+            // 待たせる分は、SuppressedModsに戻す（上でPreviousに戻したので、足し直す）。
+            devExt->SuppressedMods = (UCHAR)(devExt->SuppressedMods | restore);
         }
     }
 }
@@ -2424,10 +2542,13 @@ ResolveModdedKey(
         if (action.Type == KBDLAYER_ACTION_INTERNAL_KEY_OVERRIDE &&
             devExt->SuppressedMods != 0 && devExt->SuppressOwnerScanCode == action.Param2) {
             const UCHAR menuMods = KBDLAYER_MOD_LALT | KBDLAYER_MOD_RALT | KBDLAYER_MOD_LGUI | KBDLAYER_MOD_RGUI;
-            UCHAR restored = RestoreSuppressedModifiers(devExt);
+            // 離してから RepressDelayMs が過ぎていなければ、すぐには戻さない（RepressNowOrDefer）。
+            if (RepressNowOrDefer(devExt, (UCHAR)(devExt->SuppressedMods & devExt->RealModsDown))) {
+                UCHAR restored = RestoreSuppressedModifiers(devExt);
 
-            if ((restored & menuMods) != 0) {
-                SendMenuNeutralizer(devExt);
+                if ((restored & menuMods) != 0) {
+                    SendMenuNeutralizer(devExt);
+                }
             }
         }
         if (SystemArgument3 != NULL) {
@@ -2594,6 +2715,7 @@ ResolveModdedKey(
             previousSuppressed = devExt->SuppressedMods;
             devExt->SuppressedMods = suppress;
             devExt->SuppressOwnerScanCode = action.Param2;
+            devExt->RepressMods = 0; // 待たせていた押し直しは、下で戻す（離したままにするものは、この置き換えが持つ）
         }
 
         if (action.Type == KBDLAYER_ACTION_LAYER_MOD) {
@@ -4983,6 +5105,12 @@ InitializeComboState(
 {
     KeInitializeTimer(&devExt->ComboTimer);
     KeInitializeDpc(&devExt->ComboDpc, ComboDpcRoutine, devExt);
+    KeInitializeTimer(&devExt->RepressTimer);
+    KeInitializeDpc(&devExt->RepressDpc, RepressDpcRoutine, devExt);
+    devExt->RepressDelayMs = KBDLAYER_DEFAULT_REPRESS_DELAY_MS;
+    devExt->RepressMods = 0;
+    devExt->RepressDeadline = 0;
+    RtlZeroMemory(devExt->ModBreakTime, sizeof(devExt->ModBreakTime));
     devExt->ComboTermMs = KBDLAYER_DEFAULT_COMBO_TERM_MS;
     devExt->ComboPendingActive = FALSE;
     devExt->ComboConfirmed = FALSE;

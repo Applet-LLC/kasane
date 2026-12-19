@@ -509,6 +509,7 @@ NTSTATUS DispatchPnp(IN PDEVICE_OBJECT DeviceObject, IN PIRP Irp) {
         KeCancelTimer(&devExt->HoldTimer);
         // Phase 4: ComboTimer/ComboDpcも同じ理由で明示的に無害化する。
         KeCancelTimer(&devExt->ComboTimer);
+        KeCancelTimer(&devExt->RepressTimer);
         // Phase 5: TapDanceTimer/TapDanceDpcも同様。
         KeCancelTimer(&devExt->TapDanceTimer);
         // KanaTimer/KanaDpcも同様。
@@ -1012,6 +1013,7 @@ VOID Unload(IN PDRIVER_OBJECT DriverObject) {
             KeCancelTimer(&devExt->HoldTimer);
             // Phase 4: ComboTimer/ComboDpcも同様。
             KeCancelTimer(&devExt->ComboTimer);
+            KeCancelTimer(&devExt->RepressTimer);
             // Phase 5: TapDanceTimer/TapDanceDpcも同様。
             KeCancelTimer(&devExt->TapDanceTimer);
             // KanaTimer/KanaDpcも同様。
