@@ -65,7 +65,10 @@ QMK の keymap は `LAYOUT` の位置で並び、kasane はスキャンコード
 ## 確かめたこと・確かめていないこと
 
 - **確かめた**: キーコードの往復（kasane の全キー → QMK の名前 → 同じキー）、取り込み・書き出しの往復、keymap.c の構造（括弧の釣り合い、位置の数、機能ごとの有効化）。これらは単体試験にある。
-- **確かめていない**: 書き出した keymap.c を、実際の QMK でコンパイルすること（この PC に QMK が無い）。実機への書き込み。表の「未確認」の行（docs.qmk.fm に無い、古い名前の改名の一覧など）。docs.qmk.fm に書かれていない次の点: `COMBO_COUNT` の有無（使わない書き方にした）、`tap_dance_state_t` の定義、keymap.json の `macros` と手書きの keymap.c の併用。
+- **実際の QMK で確かめた**（2026-12-19。QMK MSYS 1.2.0 の CLI、qmk_firmware の commit 8c04f471f6dd、キーボードは `planck/rev6`）:
+  - ブリッジの `env`・`list-keyboards`・`describe`（位置・別名のレイアウト・既定の keymap.c）・`c2json`・`normalize`・`keycodes`・`validate`（json2c）が、kasane の `QmkBridgeClient` から動く（`QmkBridgeRealQmkTests`。環境変数 `KASANE_QMK_REAL_EXE` を設定したときだけ動く）。
+  - kasane が書き出した keymap.c 一式（タップダンス・コンボ・キー置換・マクロ・判定方式を含む）を、`qmk compile` でファームウェア（約 66 KB）にできる。
+- **確かめていない**: 実機への書き込み（レイヤー・タップダンス・コンボの動き）。`planck/rev6` 以外のキーボード（分割型、`keyboard.json` だけのもの、別名で改名されたもの）、`QMK_USERSPACE`、ほかの版の QMK。表の「未確認」の行（docs.qmk.fm に無い、古い名前の改名の一覧など）。docs.qmk.fm に書かれていない次の点: `COMBO_COUNT` の有無（使わない書き方にした）、keymap.json の `macros` と手書きの keymap.c の併用。
 - 確かめる手順: ブリッジで `describe` → kasane で読み込み → keymap.json を書き出して `qmk json2c` → keymap.c 一式を `keyboards/<kb>/keymaps/kasane/` に置いて `qmk compile -kb <kb> -km kasane`。ブリッジの `validate` が、前の 2 つを行う。
 
 ## 対象外
