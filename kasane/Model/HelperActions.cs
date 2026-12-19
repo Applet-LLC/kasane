@@ -866,16 +866,15 @@ public sealed class ActionExecutor
         }
         finally
         {
-            if (releasedAt != 0)
-            {
-                WaitBeforeRepress(keys, releasedAt);
-                _env.ModifiersHidden(keys, false); // これ以降の物理の解放は、そのまま OS に届く（下で、まだ押している分だけ押し直す）
-            }
+            if (releasedAt != 0) WaitBeforeRepress(keys, releasedAt);
             byte restore = (byte)(keys & _env.PhysicalKeys());
             SendMods(restore, up: false);
             NeutralizeIfNeeded(restore);
-            // 押し直すかを決めたあと、送るまでの間に、ユーザーが離していたら、離れた分をすぐ離す。
-            // 離した解放が、押し直しより先に OS へ届いていると、押し直した修飾キーが次に離すまで残る（再試験 R4、約 230 回に 1 回）。
+            // 隠す印は、押し直しとダミーのキー（Alt・Win の単独押しを防ぐ 0x74）を送ったあとで下ろす。先に下ろすと、物理の解放が
+            // 押し直しと 0x74 の間に届いて、Alt・Win が単独で押されて離される（再試験 S4、Win で 72 回に 5 回、スタートが開いた）。
+            // 印を立てている間に離された解放は届かないので、離れていた分は、ここで離す。押し直すかを決めたあとに離された場合も同じ
+            // （離した解放が押し直しより先に届くと、押し直した修飾キーが次に離すまで残る。再試験 R4、約 230 回に 1 回）。
+            if (releasedAt != 0) _env.ModifiersHidden(keys, false);
             byte gone = (byte)(restore & ~_env.PhysicalKeys());
             if (gone != 0) SendMods(gone, up: true);
             r.Done?.Invoke();

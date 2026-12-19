@@ -307,7 +307,8 @@ public class HelperActionsTests
         public void Send(InputOp op) { Sent.Add(op); OnSend?.Invoke(op); }
         public Action? OnSleep;
         public List<(byte Keys, bool Hidden)> HiddenCalls = new();
-        public void ModifiersHidden(byte keys, bool hidden) => HiddenCalls.Add((keys, hidden));
+        public Action<byte, bool>? OnHidden;
+        public void ModifiersHidden(byte keys, bool hidden) { HiddenCalls.Add((keys, hidden)); OnHidden?.Invoke(keys, hidden); }
         public bool Sleep(int milliseconds) { Sleeps.Add(milliseconds); OnSleep?.Invoke(); return SleepResult; }
         public void Shell(string path, string? args, string? workDir) => Shells.Add((path, args, workDir));
         public void TogglePause() => PauseToggles++;
@@ -575,6 +576,29 @@ public class HelperActionsTests
         new ActionExecutor(env).Execute(Press(KeyA()) with { SuppressKeys = LCtrlBit });
 
         Assert.Equal(new[] { Mod(0, up: false), Mod(0, up: true) }, env.Sent.TakeLast(2));
+    }
+
+    [Fact]
+    public void Sequence_Suppressed_AltReleasedWhileRepressing_NeutralizerComesBeforeRelease()
+    {
+        var env = new FakeEnv { Physical = LAltBit };
+        env.OnSend = op => { if (op.Equals(Mod(2, up: false))) env.Physical = 0; };
+        new ActionExecutor(env).Execute(Press(KeyA()) with { SuppressKeys = LAltBit });
+
+        var dummy = new InputOp(InputKind.Key, 0x0074);
+        Assert.Equal(new[] { Mod(2, up: false), dummy, dummy with { Up = true }, Mod(2, up: true) }, env.Sent.TakeLast(4));
+    }
+
+    [Fact]
+    public void Sequence_Suppressed_HiddenMarkIsLoweredAfterRepressAndNeutralizer()
+    {
+        var env = new FakeEnv { Physical = LAltBit };
+        int sentWhenLowered = -1;
+        env.OnHidden = (keys, hidden) => { if (!hidden) sentWhenLowered = env.Sent.Count; };
+        new ActionExecutor(env).Execute(Press(KeyA()) with { SuppressKeys = LAltBit });
+
+        // 押し直し・0x74↓↑ を送ったあとで下ろす
+        Assert.Equal(env.Sent.Count, sentWhenLowered);
     }
 
     [Fact]
