@@ -526,10 +526,10 @@ public class HelperActionsTests
         var env = new FakeEnv { Physical = LAltBit };
         new ActionExecutor(env).Execute(Press(KeyA()) with { SuppressKeys = LAltBit });
 
-        var f24 = new InputOp(InputKind.Key, 0x0076);
-        var f24Up = f24 with { Up = true };
-        Assert.Equal(new[] { f24, f24Up, Mod(2, up: true) }, env.Sent.Take(3));
-        Assert.Equal(new[] { Mod(2, up: false), f24, f24Up }, env.Sent.TakeLast(3));
+        var dummy = new InputOp(InputKind.Key, 0x0074);
+        var dummyUp = dummy with { Up = true };
+        Assert.Equal(new[] { dummy, dummyUp, Mod(2, up: true) }, env.Sent.Take(3));
+        Assert.Equal(new[] { Mod(2, up: false), dummy, dummyUp }, env.Sent.TakeLast(3));
     }
 
     [Fact]

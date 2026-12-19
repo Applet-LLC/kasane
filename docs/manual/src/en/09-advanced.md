@@ -188,7 +188,7 @@ It is processed by the driver, so it works even when the tray is not running.
 
 Only during the run, the Ctrl you are holding is released from the OS, and if you are still holding it when it ends, it is put back. This is so that Ctrl is not applied to the macro's output. If you want to use Ctrl inside the macro, write it in the macro's contents, like `LCTL(KC_C)`.
 
-When Alt or Win is the condition, a Ctrl tap is inserted in between so that the menu or Start does not open.
+When Alt or Win is the condition, an input with no assigned key (scan code 0x74) is inserted in between so that the menu or Start does not open.
 
 If you keep holding the key, the macro does not repeat by default. If you want it to repeat, check **Repeat the macro while the key is held**, which appears when the replacement is `MACRO(n)`.
 

@@ -1030,6 +1030,19 @@ SendRawModifierEvent(
         &dummyConsumed);
 }
 
+// Alt・Winの単独押し（メニューバー・スタートメニュー）を防ぐために間に挟むダミーのキー。
+// 仮想キーが割り当てられていないスキャンコード0x74（VK 0xFFとして届き、文字は入らない。
+// のどかの#36と同じ。日本語・US・韓国語のレイアウトで確認済みの値）。
+// 以前はCtrlのタップを使っていたが、Ctrlの2回押しで起動するソフト（Clibor・PowerToysのマウスの検索）や、
+// Ctrl+Shiftのレイアウト切替に見えるおそれがあった。OSで押されているキーの状態を見る必要もない。
+#define KBDLAYER_NEUTRALIZER_SCANCODE 0x0074
+
+_IRQL_requires_max_(DISPATCH_LEVEL)
+static VOID
+SendNeutralizerKey(
+    _In_ PDEVICE_EXTENSION devExt
+    );
+
 // 修飾付きキー・LMが「足す／戻す」修飾キー（Modsの各ビット）のmake/breakを送る。
 // RealModsDownは変えない（ForwardToClassを通さない）。どのビットを送るべきかは呼び出し側が
 // RealModsDownとAddedModsUnionから決める（ResolveModdedKey参照）。OutputLock保持中・
@@ -1037,9 +1050,9 @@ SendRawModifierEvent(
 // OutputModsDownを見て、OSが既に押されていると思っているビットのmake、既に離されていると
 // 思っているビットのbreakは送らない（二重送信の防止。のどかのgenerateKeyEventと同じ考え方）。
 // Alt・Winのbreakで、直前のmakeが修飾キー（=間に何も押していない単独押し）なら、先に
-// Ctrlのタップを挟む。こうしないと、LM(n,LALT)を押して何も押さずに離しただけで
-// メニューバーが開く（Winならスタートメニュー）。Shiftでなく Ctrl を使うのは、
-// Alt+Shift が入力言語の切り替えに割り当てられていることがあるため。
+// ダミーのキー（SendNeutralizerKey）を挟む。こうしないと、LM(n,LALT)を押して何も押さずに離しただけで
+// メニューバーが開く（Winならスタートメニュー）。ダミーにShiftを使うと
+// Alt+Shift の入力言語の切り替えになるので、使わない。
 _IRQL_requires_max_(DISPATCH_LEVEL)
 static VOID
 SendAddedModifiers(
@@ -1053,16 +1066,7 @@ SendAddedModifiers(
     if (BreakBit == KEY_BREAK) {
         Mods &= devExt->OutputModsDown;
         if ((Mods & menuMods) != 0 && devExt->LastOutputWasModifier) {
-            USHORT ctrl = 0;
-            if (!(devExt->OutputModsDown & KBDLAYER_MOD_LCTL)) {
-                ctrl = s_ModifierScanCodes[0];
-            } else if (!(devExt->OutputModsDown & KBDLAYER_MOD_RCTL)) {
-                ctrl = s_ModifierScanCodes[4];
-            }
-            if (ctrl != 0) {
-                SendRawModifierEvent(devExt, ctrl, KEY_MAKE);
-                SendRawModifierEvent(devExt, ctrl, KEY_BREAK);
-            }
+            SendNeutralizerKey(devExt);
             devExt->LastOutputWasModifier = FALSE;
         }
     } else {
@@ -2204,8 +2208,19 @@ MatchKeyOverrideLocked(
     return TRUE;
 }
 
+_IRQL_requires_max_(DISPATCH_LEVEL)
+static VOID
+SendNeutralizerKey(
+    _In_ PDEVICE_EXTENSION devExt
+    )
+{
+    SendRawModifierEvent(devExt, KBDLAYER_NEUTRALIZER_SCANCODE, KEY_MAKE);
+    SendRawModifierEvent(devExt, KBDLAYER_NEUTRALIZER_SCANCODE, KEY_BREAK);
+    devExt->LastOutputWasModifier = FALSE;
+}
+
 // Alt・Winを「戻す」makeを送った直後に、何も押さずに離されると、メニューやスタートが開く。
-// 間にCtrlのタップを挟んで防ぐ（SendAddedModifiersのbreak側と同じ考え。OSで押されていないほうのCtrlを使う）。
+// 間にダミーのキー（SendNeutralizerKey）を挟んで防ぐ（SendAddedModifiersのbreak側と同じ）。
 // OutputLock保持中・EngineLock非保持で呼ぶこと。
 _IRQL_requires_max_(DISPATCH_LEVEL)
 static VOID
@@ -2213,17 +2228,7 @@ SendMenuNeutralizer(
     _In_ PDEVICE_EXTENSION devExt
     )
 {
-    USHORT ctrl = 0;
-
-    if (!(devExt->OutputModsDown & KBDLAYER_MOD_LCTL)) {
-        ctrl = s_ModifierScanCodes[0];
-    } else if (!(devExt->OutputModsDown & KBDLAYER_MOD_RCTL)) {
-        ctrl = s_ModifierScanCodes[4];
-    }
-    if (ctrl != 0) {
-        SendRawModifierEvent(devExt, ctrl, KEY_MAKE);
-        SendRawModifierEvent(devExt, ctrl, KEY_BREAK);
-    }
+    SendNeutralizerKey(devExt);
     devExt->LastOutputWasModifier = FALSE;
 }
 

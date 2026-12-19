@@ -836,8 +836,9 @@ public sealed class ActionExecutor
 
     private static string? Expand(string? s) => string.IsNullOrEmpty(s) ? null : Environment.ExpandEnvironmentVariables(s);
 
-    // Alt・Win を離す／戻すと、単独で押して離したことになり、メニューやスタートが開く。間に入れるキー（F24。QMK の DUMMY_MOD_NEUTRALIZER と同じ考え）。
-    private const ushort NeutralizerScanCode = 0x0076;
+    // Alt・Win を離す／戻すと、単独で押して離したことになり、メニューやスタートが開く。間に入れるキー。
+    // 仮想キーが割り当てられていないスキャンコード 0x74（VK 0xFF として届き、文字は入らない。ドライバと同じ値）。F24 だと、F24 を割り当てた他のソフトの設定とぶつかる。
+    private const ushort NeutralizerScanCode = 0x0074;
     private const byte AltWinKeys = 0xCC; // ModifierScanCodes の LALT(2)・LGUI(3)・RALT(6)・RGUI(7)
 
     /// <summary>

@@ -287,9 +287,9 @@ In the editor's keyboard diagram, you can tell them apart by these marks.
 
 - When there is even one trigger, the tray uses a keyboard hook. A key that matches no longer reaches the app. Keys you do not normally use, such as F13 to F24, are suitable.
 - Modifiers match only when they exactly agree with what is held, with nothing extra or missing. Left and right are not distinguished.
-- With Alt or Win, the menu or Start may open when you release the key alone. When a sequence hides and restores modifiers, an F24 input is put in between to prevent this. For other actions, the combination of Shift and Ctrl is recommended.
+- With Alt or Win, the menu or Start may open when you release the key alone. When a sequence hides and restores modifiers, an input with no assigned key (scan code 0x74) is put in between to prevent this. For other actions, the combination of Shift and Ctrl is recommended.
 - If you choose F16 in a trigger that includes Win, a slide-to-shut-down screen may appear in some environments. When you use Win, choose another key, such as F13 to F15 or F17 to F24.
-- For a sequence whose trigger modifiers include Alt or Win, input that presses and releases F24 once is sent to the app before and after the run. If an app or tool has a shortcut assigned to F24, it will fire. Triggers with only Ctrl and Shift do not use F24. If you do not want this, do not include Alt and Win in the trigger, or check **Send held modifier keys while running**.
+- For a sequence whose trigger modifiers include Alt or Win, input that presses and releases scan code 0x74 once is sent to the app before and after the run. This key has no virtual key and types nothing, so it does not match any shortcut. Triggers with only Ctrl and Shift do not send it. If you do not want it sent, check **Send held modifier keys while running**.
 
 ## Pausing and resuming with a key
 

@@ -224,7 +224,7 @@ This is a list of the short names you write in assignment boxes, macros, combos,
 2. Choose **Function** in the list on the left, and press `F13`. For the browser "Back" key, choose it from **Media / System**.
 3. Press **OK**, and then press **Apply to keyboard (ON)**.
 
-F13 to F24 are handy to use with other tools, and as triggers for helper actions. However, F24 may be used internally by kasane ([11. Helper Actions and Per-App Layers](11-helper-apprules.html)).
+F13 to F24 are handy to use with other tools, and as triggers for helper actions.
 
 <a id="reserved-keys"></a>
 ## Warnings for reserved keys
