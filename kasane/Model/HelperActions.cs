@@ -874,6 +874,10 @@ public sealed class ActionExecutor
             byte restore = (byte)(keys & _env.PhysicalKeys());
             SendMods(restore, up: false);
             NeutralizeIfNeeded(restore);
+            // 押し直すかを決めたあと、送るまでの間に、ユーザーが離していたら、離れた分をすぐ離す。
+            // 離した解放が、押し直しより先に OS へ届いていると、押し直した修飾キーが次に離すまで残る（再試験 R4、約 230 回に 1 回）。
+            byte gone = (byte)(restore & ~_env.PhysicalKeys());
+            if (gone != 0) SendMods(gone, up: true);
             r.Done?.Invoke();
         }
     }

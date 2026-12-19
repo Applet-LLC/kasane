@@ -303,7 +303,8 @@ public class HelperActionsTests
         public TextTypingProfile TypingFor(ActionRequest r) { TypingRequests.Add(r); return Typing; }
         public bool SetIme(ImeTarget target, ImeMethod method) { Imes.Add((target, method)); return true; }
 
-        public void Send(InputOp op) => Sent.Add(op);
+        public Action<InputOp>? OnSend;
+        public void Send(InputOp op) { Sent.Add(op); OnSend?.Invoke(op); }
         public Action? OnSleep;
         public List<(byte Keys, bool Hidden)> HiddenCalls = new();
         public void ModifiersHidden(byte keys, bool hidden) => HiddenCalls.Add((keys, hidden));
@@ -563,6 +564,17 @@ public class HelperActionsTests
         new ActionExecutor(env).Execute(Press(KeyA()) with { SuppressKeys = LCtrlBit });
 
         Assert.DoesNotContain(Mod(0, up: false), env.Sent);
+    }
+
+    [Fact]
+    public void Sequence_Suppressed_ReleasesAgainWhenUserReleasedWhileRepressing()
+    {
+        var env = new FakeEnv { Physical = LCtrlBit };
+        // 押し直しを送った瞬間に、ユーザーが離していた（物理の解放が、押し直しの直前に届いた）
+        env.OnSend = op => { if (op.Equals(Mod(0, up: false))) env.Physical = 0; };
+        new ActionExecutor(env).Execute(Press(KeyA()) with { SuppressKeys = LCtrlBit });
+
+        Assert.Equal(new[] { Mod(0, up: false), Mod(0, up: true) }, env.Sent.TakeLast(2));
     }
 
     [Fact]
