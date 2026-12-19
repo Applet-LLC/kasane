@@ -37,6 +37,9 @@ public sealed class ActionRunner : IDisposable
     /// <summary>ドライバ経由でキーを送る直前に呼ぶ（キーフックが、そのキーをトリガーとして拾わないように）。フックを作ったあとに設定する。</summary>
     public Action<ushort>? SelfSentKey { get; set; }
 
+    /// <summary>修飾キーを隠した・押し直す直前に呼ぶ（キーフックが、隠している間の物理の押下と解放を OS に届けないように）。フックを作ったあとに設定する。</summary>
+    public Action<byte, bool>? ModifiersHidden { get; set; }
+
     /// <summary>動作の結果を利用者に知らせる（文面, 警告か）。どのスレッドから呼ばれてもよい（UI スレッドへ渡すのは設定する側）。</summary>
     public Action<string, bool>? Notify { set => _env.Notify = value; }
 
@@ -47,7 +50,7 @@ public sealed class ActionRunner : IDisposable
         Func<Win32ImeSource, IImeSource> createImeSource, Func<ImeSwitchSetting> imeSwitch, Func<HelperConfigSet> config)
     {
         _allow = allow;
-        _env = new Win32ActionEnvironment(_cts.Token, layer, togglePause, () => PhysicalKeys?.Invoke() ?? 0, createImeSource, imeSwitch, scan => SelfSentKey?.Invoke(scan), config);
+        _env = new Win32ActionEnvironment(_cts.Token, layer, togglePause, () => PhysicalKeys?.Invoke() ?? 0, createImeSource, imeSwitch, scan => SelfSentKey?.Invoke(scan), config, (keys, hidden) => ModifiersHidden?.Invoke(keys, hidden));
         _thread = new Thread(Loop) { IsBackground = true, Name = "kasane-actions" };
         _thread.Start();
     }
@@ -115,6 +118,7 @@ internal sealed class Win32ActionEnvironment : IActionEnvironment, IDisposable
     private readonly Action<LayerRequest> _layer;
     private readonly Action _togglePause;
     private readonly Func<byte> _physicalKeys;
+    private readonly Action<byte, bool> _modifiersHidden;
 
     private readonly ImeController _ime;
     private readonly DriverKeyInjector _driverKey = new();
@@ -122,7 +126,7 @@ internal sealed class Win32ActionEnvironment : IActionEnvironment, IDisposable
     private readonly PreciseSleeper _sleeper;
 
     public Win32ActionEnvironment(CancellationToken token, Action<LayerRequest> layer, Action togglePause, Func<byte> physicalKeys,
-        Func<Win32ImeSource, IImeSource> createImeSource, Func<ImeSwitchSetting> imeSwitch, Action<ushort> selfSentKey, Func<HelperConfigSet> config)
+        Func<Win32ImeSource, IImeSource> createImeSource, Func<ImeSwitchSetting> imeSwitch, Action<ushort> selfSentKey, Func<HelperConfigSet> config, Action<byte, bool> modifiersHidden)
     {
         _typing = new TextTypingResolver(config, ListLayerKeyboards, EffectiveLayers, TrayLog.Write);
         _sleeper = new PreciseSleeper(token.WaitHandle);
@@ -136,6 +140,7 @@ internal sealed class Win32ActionEnvironment : IActionEnvironment, IDisposable
             ? Loc.T("IME: トレイは管理者として動いています(ヘルパー動作が IME を切り替えるキーは、ドライバ経由で送ります)", "IME: The tray is running as administrator (keys that helper actions send to switch the IME go through the driver)")
             : Loc.T("IME: トレイは通常の権限で動いています(ヘルパー動作が IME を切り替えるキーは、SendInput で送ります)", "IME: The tray is running with normal rights (keys that helper actions send to switch the IME use SendInput)"));
         _physicalKeys = physicalKeys;
+        _modifiersHidden = modifiersHidden;
         _token = token;
         _layer = layer;
         _togglePause = togglePause;
@@ -160,6 +165,8 @@ internal sealed class Win32ActionEnvironment : IActionEnvironment, IDisposable
 
     // キーフックの値に、KillLine 用の見張りの値を足す（見張りは、初めて使うまで張らない）。
     public byte PhysicalKeys() => (byte)(_physicalKeys() | _monitor.PhysicalKeys);
+
+    public void ModifiersHidden(byte keys, bool hidden) => _modifiersHidden(keys, hidden);
 
     private readonly KeyActivityMonitor _monitor = new();
 

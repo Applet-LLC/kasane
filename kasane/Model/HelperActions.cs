@@ -591,6 +591,12 @@ public interface IActionEnvironment
     /// <summary>いま物理的に押されている修飾キー（<see cref="KeycodeTable.ModifierScanCodes"/> の並びのビット）。隠した修飾キーを戻すかの判断に使う。</summary>
     byte PhysicalKeys() => 0;
     /// <summary>
+    /// 修飾キーを OS から隠した直後（<paramref name="hidden"/> が true）と、押し直す直前（false）に呼ぶ。隠している間は、
+    /// 物理のキーの押下（オートリピートを含む）と解放を OS に届けない（届けると、隠してあるのに解放が 2 回届き、
+    /// Ctrl の 2 回押しで起動するソフトが反応する）ために、キーフックが使う。既定の実装は何もしない。
+    /// </summary>
+    void ModifiersHidden(byte keys, bool hidden) { }
+    /// <summary>
     /// この動作で使う、文字の入力の速さ（設定と、そのキーボードでいま有効なレイヤーから決める。<see cref="TextTyping.Resolve"/>）。
     /// 既定の実装は、内蔵の既定。
     /// </summary>
@@ -855,11 +861,16 @@ public sealed class ActionExecutor
             NeutralizeIfNeeded(keys);
             SendMods(keys, up: true);
             releasedAt = Stopwatch.GetTimestamp();
+            _env.ModifiersHidden(keys, true);
             RunSteps(steps, typing, wrap, isText);
         }
         finally
         {
-            if (releasedAt != 0) WaitBeforeRepress(keys, releasedAt);
+            if (releasedAt != 0)
+            {
+                WaitBeforeRepress(keys, releasedAt);
+                _env.ModifiersHidden(keys, false); // これ以降の物理の解放は、そのまま OS に届く（下で、まだ押している分だけ押し直す）
+            }
             byte restore = (byte)(keys & _env.PhysicalKeys());
             SendMods(restore, up: false);
             NeutralizeIfNeeded(restore);

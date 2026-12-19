@@ -33,6 +33,7 @@ public sealed class HelperHost : IDisposable
         _hook = new KeyHookService(() => _table, Allow, _runner.Enqueue);
         _runner.PhysicalKeys = () => _hook.PhysicalKeys;
         _runner.SelfSentKey = scan => _hook.PassThroughSelfSent(scan);
+        _runner.ModifiersHidden = (keys, hidden) => _hook.SetHidden(keys, hidden);
         _ime.StateChanged += OnStateChanged;
         _lockWatcher.Locked += _hook.ResetOnLock;
 

@@ -34,6 +34,10 @@ public sealed class KeyHookService : IDisposable
     // 物理的に押している修飾キー（KeycodeTable.ModifierScanCodes の並びのビット）。フックが見る、注入でないイベントから追う。
     // 実行中に修飾キーを OS から隠す（注入で離す）と GetAsyncKeyState の値が変わるため、そちらは使えない。
     private volatile byte _physKeys;
+    // 実行が OS から隠している修飾キー（同じ並びのビット）。隠している間の物理の押下（オートリピートを含む）と解放は、OS に届けない
+    // （届けると、OS ではもう離れているのに解放がもう一度届き、Ctrl の 2 回押しで起動するソフトが反応する）。
+    // 実行（実行スレッド 1 本）が隠した直後に立て、押し直す直前に下ろす。
+    private volatile byte _hiddenKeys;
     private int _suppressActive; // 修飾キーを隠している実行の数。0 のときだけ、OS の状態で追跡を直す
     // トレイがドライバ経由で送ったキー（スキャンコード → 素通しにする期限）。ドライバ経由のキーには注入の印が付かないので、
     // 無変換などをトリガーにしていると、送ったキーで動作がもう一度起きてしまう。期限までは、トリガーとして拾わない。
@@ -57,6 +61,9 @@ public sealed class KeyHookService : IDisposable
 
     /// <summary>いま物理的に押している修飾キー（どのスレッドからでも読める）。</summary>
     public byte PhysicalKeys => _physKeys;
+
+    /// <summary>修飾キーを隠した・押し直す直前（どのスレッドからでもよい）。隠している間、そのキーの物理の押下と解放を OS に届けない。</summary>
+    public void SetHidden(byte keys, bool hidden) => _hiddenKeys = hidden ? (byte)(_hiddenKeys | keys) : (byte)(_hiddenKeys & ~keys);
 
     /// <summary>
     /// これからドライバ経由で送るキー（Enc16）を、しばらくトリガーとして拾わないようにする（どのスレッドからでもよい）。
@@ -130,6 +137,7 @@ public sealed class KeyHookService : IDisposable
             if (ActionExecutor.NeedsRelease(pressed.Body)) _dispatch(pressed with { IsBreak = true, IsRepeat = false, SuppressKeys = 0, Done = null });
         _swallowed.Clear();
         _physKeys = ReadPhysicalKeys();
+        _hiddenKeys = 0;
     }
 
     private void Install()
@@ -172,7 +180,11 @@ public sealed class KeyHookService : IDisposable
         ushort scan = (ushort)(((info.flags & NativeMethods.LLKHF_EXTENDED) != 0 ? 0xE000 : 0) | (int)(info.scanCode & 0xFF));
 
         int modBit = Array.IndexOf(Kasane.Keycodes.KeycodeTable.ModifierScanCodes, scan);
-        if (modBit >= 0) _physKeys = down ? (byte)(_physKeys | (1 << modBit)) : (byte)(_physKeys & ~(1 << modBit)); // 修飾キー自身は飲み込まない
+        if (modBit >= 0)
+        {
+            _physKeys = down ? (byte)(_physKeys | (1 << modBit)) : (byte)(_physKeys & ~(1 << modBit));
+            if ((_hiddenKeys & (1 << modBit)) != 0) return true; // 隠している修飾キー: OS ではもう離れている。物理の押下・解放は届けない
+        }
 
         if (_swallowed.TryGetValue(scan, out var pressed))
         {

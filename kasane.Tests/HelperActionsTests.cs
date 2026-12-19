@@ -305,6 +305,8 @@ public class HelperActionsTests
 
         public void Send(InputOp op) => Sent.Add(op);
         public Action? OnSleep;
+        public List<(byte Keys, bool Hidden)> HiddenCalls = new();
+        public void ModifiersHidden(byte keys, bool hidden) => HiddenCalls.Add((keys, hidden));
         public bool Sleep(int milliseconds) { Sleeps.Add(milliseconds); OnSleep?.Invoke(); return SleepResult; }
         public void Shell(string path, string? args, string? workDir) => Shells.Add((path, args, workDir));
         public void TogglePause() => PauseToggles++;
@@ -541,6 +543,16 @@ public class HelperActionsTests
 
         Assert.NotEmpty(env.Sleeps); // 離してから押し直すまで、間隔をあける（Clibor の Ctrl 2 回押し対策）
         Assert.Equal(Mod(0, up: false), env.Sent.Last());
+    }
+
+    [Fact]
+    public void Sequence_Suppressed_TellsEnvironmentWhileModifiersAreHidden()
+    {
+        var env = new FakeEnv { Physical = LCtrlBit };
+        new ActionExecutor(env).Execute(Press(KeyA()) with { SuppressKeys = LCtrlBit });
+
+        // 隠した直後に true、押し直す直前に false（その後で押し直す）。待ちの間は隠したまま。
+        Assert.Equal(new[] { (LCtrlBit, true), (LCtrlBit, false) }, env.HiddenCalls);
     }
 
     [Fact]
