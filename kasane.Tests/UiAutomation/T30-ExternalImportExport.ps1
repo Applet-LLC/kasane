@@ -1,4 +1,4 @@
-﻿# GUI-T30: UI Automation test for the Kanata / Karabiner-Elements / DvorakJ import and export (2026-12-11, DvorakJ 2026-12-13).
+﻿# GUI-T30: UI Automation test for the Kanata / Karabiner-Elements / DvorakJ / QMK import and export (2026-12-11, DvorakJ 2026-12-13, QMK 2026-12-19).
 # Opens the import/export window. On the import tab, opens "Kanata の設定を取り込む...", "Karabiner-Elements の設定を取り込む..."
 # and "DvorakJ の設定...", converts small files written to a temp folder, and checks the summary and buttons. On the export tab, chooses
 # "このキーボード" and each external format, and checks that the export window converts at once. Nothing is saved.
@@ -30,6 +30,12 @@ $json = Join-Path $tmp "karabiner.json"
     { "type": "basic", "from": { "key_code": "caps_lock" }, "to": [ { "key_code": "left_control" } ], "to_if_alone": [ { "key_code": "escape" } ] },
     { "type": "basic", "from": { "pointing_button": "button1" }, "to": [ { "key_code": "a" } ] } ] } ] } } ] }
 "@ | Set-Content -Path $json -Encoding UTF8
+# QMK の keymap.json（架空のキーボード。レイヤー0 は取り込む側が物理キーの並びとみなす。レイヤー1 の QK_BOOT は変換できない）
+$qmk = Join-Path $tmp "qmk.json"
+@"
+{ "keyboard": "kasane_test/mini", "keymap": "default", "layout": "LAYOUT_mini",
+  "layers": [ ["KC_ESC","KC_A","KC_B","MO(1)","KC_LSFT","KC_SPC"], ["KC_TRNS","KC_1","KC_2","KC_TRNS","KC_TRNS","QK_BOOT"] ] }
+"@ | Set-Content -Path $qmk -Encoding UTF8
 # DvorakJ のフォルダ一式。setting.ini は本物と同じく UTF-16 LE (BOM 付き)、配列ファイルは UTF-8 (BOM なし)・CRLF。
 $dvj = Join-Path $tmp "dvj"
 New-Item -ItemType Directory -Path (Join-Path $dvj "user"), (Join-Path $dvj "data\lang\jpn") | Out-Null
@@ -107,6 +113,26 @@ try {
     Invoke-Element (Find-ChildByAutomationId $w "ExternalCancelButton")
     Start-Sleep -Milliseconds 400
 
+    # ---- QMK の keymap.json の取り込み（ファイル自身のレイヤー0 を位置の対応にする） ----
+    $b = Get-AllTopWindowHandles $proc.Id
+    Invoke-ImportSource $dlg "ImportSourceQmk"
+    $w = Find-NewTopWindow $proc.Id $b -timeoutMs 6000
+    Start-Sleep -Milliseconds 400
+    Chk "qmk: has the position-map choices" ((Find-ChildByAutomationId $w "QmkMapSelf") -and (Find-ChildByAutomationId $w "QmkMapTemplate") -and (Find-ChildByAutomationId $w "QmkMapBridge"))
+    Chk "qmk: the file itself is selected by default" ((Find-ChildByAutomationId $w "QmkMapSelf").GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected)
+    Chk "qmk: import is disabled before converting" (-not (Find-ChildByAutomationId $w "ExternalAcceptButton").Current.IsEnabled)
+    Set-ElementValue (Find-ChildByAutomationId $w "ExternalPath") $qmk
+    Invoke-Element (Find-ChildByAutomationId $w "ExternalConvertButton")
+    Start-Sleep -Milliseconds 800
+    $summary = (Find-ChildByAutomationId $w "ExternalSummary").Current.Name
+    # 変換できない 2 件: レイヤー1 の QK_BOOT と、物理キーに当たらない位置（レイヤー0 の MO(1)。ファームウェアだけのキー）
+    Chk "qmk: the summary counts QK_BOOT and the firmware-only MO(1) as unsupported ($summary)" ($summary -match "変換できない 2 件")
+    Chk "qmk: import is enabled after converting" ((Find-ChildByAutomationId $w "ExternalAcceptButton").Current.IsEnabled)
+    Invoke-Element (Find-ChildByAutomationId $w "ExternalAcceptButton")
+    Start-Sleep -Milliseconds 600
+    $path = (Find-ChildByAutomationId $dlg "ImportPath").Current.Name
+    Chk "qmk: the import tab shows the converted file ($path)" ($path -match "qmk\.json")
+
     # ---- DvorakJ の取り込み ----
     $b = Get-AllTopWindowHandles $proc.Id
     Invoke-ImportSource $dlg "ImportSourceDvorakJ"
@@ -178,11 +204,32 @@ try {
         Invoke-Element (Find-ChildByAutomationId $w "ExternalExportCloseButton")
         Start-Sleep -Milliseconds 400
     }
+    # QMK の書き出し: 位置の対応（テンプレートの keymap.json）が要る。テンプレートを入れると変換する。
+    foreach ($fmt in @(@{ Id = "ExportFormatQmkJson"; Expect = '"layers"' }, @{ Id = "ExportFormatQmkC"; Expect = "QMK_KEYBOARD_H|keymaps" })) {
+        $radio = Find-ChildByAutomationId $dlg $fmt.Id
+        Chk "export: $($fmt.Id) is enabled for this keyboard" $radio.Current.IsEnabled
+        Select-Radio $radio
+        $b = Get-AllTopWindowHandles $proc.Id
+        Invoke-Element (Find-ChildByAutomationId $dlg "ExportDoButton")
+        $w = Find-NewTopWindow $proc.Id $b -timeoutMs 6000
+        Start-Sleep -Milliseconds 600
+        Chk "export $($fmt.Id): has the position-map choices" ((Find-ChildByAutomationId $w "QmkMapTemplate") -and (Find-ChildByAutomationId $w "QmkMapBridge"))
+        Chk "export $($fmt.Id): has the keep-firmware-keys option" ([bool](Find-ChildByAutomationId $w "QmkKeepFirmwareKeys"))
+        if ($fmt.Id -eq "ExportFormatQmkC") { Chk "export qmk-c: has the SPDX option" ([bool](Find-ChildByAutomationId $w "QmkSpdxHeader")) }
+        Select-Radio (Find-ChildByAutomationId $w "QmkMapTemplate")
+        Set-ElementValue (Find-ChildByAutomationId $w "QmkTemplatePath") $qmk
+        Start-Sleep -Milliseconds 1200
+        Select-TabById $w "ExternalExportContentTab"
+        Chk "export $($fmt.Id): the text has '$($fmt.Expect)'" ((Get-ElementValue (Find-ChildByAutomationId $w "ExternalExportText")) -match $fmt.Expect)
+        Invoke-Element (Find-ChildByAutomationId $w "ExternalExportCloseButton")
+        Start-Sleep -Milliseconds 400
+    }
     Select-Radio (Find-ChildByAutomationId $dlg "ExportScopeAll")
     Start-Sleep -Milliseconds 200
     Chk "export: the external formats are disabled for Everything" (-not (Find-ChildByAutomationId $dlg "ExportFormatKanata").Current.IsEnabled)
     Chk "export: the Nodoka format is disabled for Everything" (-not (Find-ChildByAutomationId $dlg "ExportFormatNodoka").Current.IsEnabled)
     Chk "export: the DvorakJ format is disabled for Everything" (-not (Find-ChildByAutomationId $dlg "ExportFormatDvorakJ").Current.IsEnabled)
+    Chk "export: the QMK formats are disabled for Everything" (-not (Find-ChildByAutomationId $dlg "ExportFormatQmkJson").Current.IsEnabled -and -not (Find-ChildByAutomationId $dlg "ExportFormatQmkC").Current.IsEnabled)
 
     Invoke-Element (Find-ChildByAutomationId $dlg "CloseButton")
     "=== FAIL COUNT: $fail ==="
