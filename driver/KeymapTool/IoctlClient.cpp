@@ -209,7 +209,11 @@ bool IoctlClient::SetConfig(ULONG uniqId, ULONG tapTermMs, ULONG comboTermMs, UL
         input.TapHoldMode = tapHold->TapHoldMode;
         input.QuickTapTermMs = tapHold->QuickTapTermMs;
         input.TappingToggle = tapHold->TappingToggle;
-        inputSize = sizeof(input);
+        inputSize = KBDLAYER_SET_CONFIG_INPUT_V2_SIZE; // 押し直しの待ちは、指定したときだけ送る（v2のサイズなら変わらない）
+        if (tapHold->SetRepress) {
+            input.RepressDelayMs = tapHold->RepressDelayMs;
+            inputSize = sizeof(input);
+        }
     }
 
     DWORD bytesReturned = 0;
@@ -224,7 +228,8 @@ bool IoctlClient::SetConfig(ULONG uniqId, ULONG tapTermMs, ULONG comboTermMs, UL
     return true;
 }
 
-bool IoctlClient::GetConfig(ULONG uniqId, KBDLAYER_GET_CONFIG_OUTPUT* out, bool* outHasTapHoldOptions) {
+bool IoctlClient::GetConfig(ULONG uniqId, KBDLAYER_GET_CONFIG_OUTPUT* out, bool* outHasTapHoldOptions,
+                            bool* outHasRepressDelay) {
     KBDLAYER_TARGET input;
     input.UniqId = uniqId;
     // METHOD_BUFFEREDなので入力と出力は同じバッファを共有する。出力用のバッファは、入力より
@@ -240,15 +245,18 @@ bool IoctlClient::GetConfig(ULONG uniqId, KBDLAYER_GET_CONFIG_OUTPUT* out, bool*
         fprintf(stderr, "IOCTL_KBDLAYER_GET_CONFIG failed. Error: %lu\n", GetLastError());
         return false;
     }
-    // 古いドライバは先頭の3項目（v1）だけを返す。そのときは追加した項目を既定値にしておく。
-    bool hasV2 = bytesReturned >= sizeof(output);
+    // 古いドライバは先頭の3項目（v1）または6項目（v2）だけを返す。そのときは追加した項目を既定値にしておく。
+    bool hasV2 = bytesReturned >= KBDLAYER_GET_CONFIG_OUTPUT_V2_SIZE;
+    bool hasV3 = bytesReturned >= sizeof(output);
     if (!hasV2) {
         output.TapHoldMode = KBDLAYER_TAPHOLD_MODE_HOLD_ON_OTHER_KEY;
         output.QuickTapTermMs = 0;
         output.TappingToggle = KBDLAYER_DEFAULT_TAPPING_TOGGLE;
     }
+    if (!hasV3) output.RepressDelayMs = 600; // KBDLAYER_DEFAULT_REPRESS_DELAY_MS（ドライバの内部の定義）
     *out = output;
     if (outHasTapHoldOptions != nullptr) *outHasTapHoldOptions = hasV2;
+    if (outHasRepressDelay != nullptr) *outHasRepressDelay = hasV3;
     return true;
 }
 

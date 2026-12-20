@@ -54,6 +54,10 @@ public:
         ULONG TapHoldMode;    // KBDLAYER_TAPHOLD_MODE_*
         ULONG QuickTapTermMs; // 0 = TapTermMsと同じ、KBDLAYER_QUICK_TAP_TERM_DISABLED = 使わない
         ULONG TappingToggle;  // 0 = 既定(5)
+        // v3: 修飾キーを押し直すまでの待ち。SetRepressがtrueのときだけ送る（falseなら、ドライバの値は変えない）。
+        // 0 = 既定(600ms)、KBDLAYER_REPRESS_DELAY_NONE = 待たない、1〜KBDLAYER_REPRESS_DELAY_MAX_MS = その値。
+        bool SetRepress;
+        ULONG RepressDelayMs;
     };
 
     // Phase 2/4/5: TapTermMs（Mod-Tap/Layer-Tap判定閾値）・ComboTermMs（コンボ判定閾値）・
@@ -63,9 +67,10 @@ public:
     // nullptrなら旧サイズで送り、それらは変えない。
     bool SetConfig(ULONG uniqId, ULONG tapTermMs, ULONG comboTermMs, ULONG tapDanceTermMs,
                    const TapHoldOptions* tapHold = nullptr);
-    // 現在の実効値を取得する。古いドライバは先頭の3項目だけを返す。そのときは追加した項目を
-    // 既定値にし、*outHasTapHoldOptionsをfalseにする。
-    bool GetConfig(ULONG uniqId, KBDLAYER_GET_CONFIG_OUTPUT* out, bool* outHasTapHoldOptions = nullptr);
+    // 現在の実効値を取得する。古いドライバは先頭の3項目（v1）または6項目（v2）だけを返す。そのときは追加した
+    // 項目を既定値にし、*outHasTapHoldOptions（v2以降）・*outHasRepressDelay（v3）をfalseにする。
+    bool GetConfig(ULONG uniqId, KBDLAYER_GET_CONFIG_OUTPUT* out, bool* outHasTapHoldOptions = nullptr,
+                   bool* outHasRepressDelay = nullptr);
 
     // キャリブレーション用の入力抑止（オフモード）。有効中は対象デバイスのキー入力が
     // Windowsへ届かない。このハンドル（IoctlClient）をCloseすると（プロセス終了・
