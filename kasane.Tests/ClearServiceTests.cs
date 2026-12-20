@@ -31,6 +31,7 @@ public class ClearServiceTests : IDisposable
         p.TapHoldMode = 1;
         p.QuickTapTermMs = 90;
         p.TappingToggle = 3;
+        p.RepressDelayMs = 1200;
         p.EnabledFeatures = 5;
         p.MeasuredScanCodes = new() { [0] = 0x1234 };
         return p;
@@ -78,6 +79,7 @@ public class ClearServiceTests : IDisposable
         Assert.Equal(0u, p.TapHoldMode);
         Assert.Equal(0u, p.QuickTapTermMs);
         Assert.Equal(0u, p.TappingToggle);
+        Assert.Null(p.RepressDelayMs);
         Assert.Null(p.EnabledFeatures);
         Assert.Null(p.Nicola);
         Assert.True(p.ClearNicola); // 次の「適用」でも、ドライバの NICOLA を消す

@@ -301,7 +301,13 @@ public sealed partial class KbdLayerClient : IDisposable
     public void SetConfig(uint uniqId, uint tapTermMs, uint comboTermMs, uint tapDanceTermMs,
                           uint tapHoldMode = TapHoldModes.HoldOnOtherKey, uint quickTapTermMs = 0, uint tappingToggle = 0,
                           uint? repressDelayMs = null) =>
-        Ioctl(Loc.T("タイミング設定の書き込み", "Writing the timing settings"), IOCTL_SET_CONFIG, Build(w =>
+        Ioctl(Loc.T("タイミング設定の書き込み", "Writing the timing settings"), IOCTL_SET_CONFIG,
+              BuildSetConfigRequest(uniqId, tapTermMs, comboTermMs, tapDanceTermMs, tapHoldMode, quickTapTermMs, tappingToggle, repressDelayMs), 0);
+
+    /// <summary>SET_CONFIG v3 の入力（32バイト）。repressDelayMs: null = 既定(ドライバへは0)、0 = 待たない(0xFFFFFFFF)、それ以外はその値。</summary>
+    public static byte[] BuildSetConfigRequest(uint uniqId, uint tapTermMs, uint comboTermMs, uint tapDanceTermMs,
+                                               uint tapHoldMode, uint quickTapTermMs, uint tappingToggle, uint? repressDelayMs) =>
+        Build(w =>
         {
             w.Write(uniqId);
             w.Write(tapTermMs);
@@ -312,7 +318,7 @@ public sealed partial class KbdLayerClient : IDisposable
             w.Write(tappingToggle);
             // ドライバの要求値は 0 = 既定、0xFFFFFFFF = 待たない。ここの 0 は「待たない」なので、読み替える。
             w.Write(repressDelayMs is null ? 0u : repressDelayMs.Value == 0 ? RepressDelayNone : repressDelayMs.Value);
-        }), 0);
+        });
 
     /// <summary>古いドライバは先頭の3項目（v2は6項目）だけを返す。そのときは追加した項目を既定値にする（HasTapHoldOptions / HasRepressDelay=false）。</summary>
     public DriverConfig GetConfig(uint uniqId)

@@ -306,6 +306,8 @@ public class HelperActionsTests
         public Action<InputOp>? OnSend;
         public void Send(InputOp op) { Sent.Add(op); OnSend?.Invoke(op); }
         public Action? OnSleep;
+        public int? Repress; // null = 既定の実装（ActionExecutor.ModifierRepressDelayMs）
+        public int RepressDelayMs() => Repress ?? ActionExecutor.ModifierRepressDelayMs;
         public List<(byte Keys, bool Hidden)> HiddenCalls = new();
         public Action<byte, bool>? OnHidden;
         public void ModifiersHidden(byte keys, bool hidden) { HiddenCalls.Add((keys, hidden)); OnHidden?.Invoke(keys, hidden); }
@@ -544,6 +546,28 @@ public class HelperActionsTests
         new ActionExecutor(env).Execute(Press(KeyA()) with { SuppressKeys = LCtrlBit });
 
         Assert.NotEmpty(env.Sleeps); // 離してから押し直すまで、間隔をあける（Clibor の Ctrl 2 回押し対策）
+        Assert.Equal(Mod(0, up: false), env.Sent.Last());
+    }
+
+    [Fact]
+    public void Sequence_Suppressed_UsesTheDelayFromTheEnvironment_ZeroMeansNoWait()
+    {
+        var env = new FakeEnv { Physical = LCtrlBit, Repress = 0 };
+        new ActionExecutor(env).Execute(Press(KeyA()) with { SuppressKeys = LCtrlBit });
+
+        Assert.Empty(env.Sleeps);
+        Assert.Equal(Mod(0, up: false), env.Sent.Last());
+    }
+
+    [Fact]
+    public void Sequence_Suppressed_UsesTheDelayFromTheEnvironment_ShortDelayEndsQuickly()
+    {
+        // 既定の 600ms なら、最初の待ちは 20ms 刻み。環境が 15ms と答えれば、15ms 以内で終わる。
+        var env = new FakeEnv { Physical = LCtrlBit, Repress = 15 };
+        new ActionExecutor(env).Execute(Press(KeyA()) with { SuppressKeys = LCtrlBit });
+
+        Assert.NotEmpty(env.Sleeps);
+        Assert.All(env.Sleeps, s => Assert.InRange(s, 1, 15));
         Assert.Equal(Mod(0, up: false), env.Sent.Last());
     }
 
