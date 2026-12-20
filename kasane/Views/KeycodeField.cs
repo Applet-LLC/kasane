@@ -14,12 +14,16 @@ public static class KeycodeField
 {
     /// <param name="append">true なら、欄の末尾に空白区切りで足す（マクロのように複数のキーを並べる欄）。false なら置き換える。</param>
     /// <param name="allowMods">選ぶ画面に修飾キー（Ctrl+C のような形）のチェックを出す。</param>
+    /// <param name="putOverride">入れ方を変える（テキストマクロの欄は、カーソルの位置に {KC_…} の形で入れる）。省略すると欄全体に入れる（append なら末尾に足す）。</param>
     /// <param name="acceptsMacro">true なら、MACRO(n) を入れられる欄（コンボ・タップダンス・キー置換の出力など）。「マクロ...」ボタンを足し、
     /// マクロの編集画面の「他の画面の入力欄に挿入」の入れ先にもなる（<see cref="MacroInsert"/>）。</param>
-    public static StackPanel Wrap(TextBox box, bool append = false, bool allowMods = true, bool acceptsMacro = false)
+    public static StackPanel Wrap(TextBox box, bool append = false, bool allowMods = true, bool acceptsMacro = false, Action<string>? putOverride = null)
     {
-        void Put(string token) =>
+        void Put(string token)
+        {
+            if (putOverride != null) { putOverride(token); return; }
             box.Text = append && box.Text.Trim().Length > 0 ? box.Text.TrimEnd() + " " + token : token;
+        }
 
         var capture = new Button
         {

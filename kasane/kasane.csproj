@@ -30,6 +30,8 @@
          Layouts\ に配置され、実行時にそこから読み込む（ユーザーが独自のKLEを追加できるように
          埋め込みリソースにはしない）。 -->
     <Content Include="Layouts\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- テキストマクロの組み込みの翻訳表（jis / us）。 -->
+    <EmbeddedResource Include="Keycodes\TextLayouts\*.json" />
   </ItemGroup>
 
 </Project>

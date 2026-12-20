@@ -81,6 +81,17 @@ With **Macros...**, you make a sequence of keys to type in order. A macro you ma
 - **Press to enter** keeps capturing. Each key you press is added after the previous key, with a space between. Esc, or pressing the button again, ends it.
 - **Pick...** adds to the end of the box with **Add**. You can keep choosing with the window open. End with **Close**.
 
+### Text macros
+
+When the characters to type are fixed, such as an email address, set **Mode** to **Text** and write the characters as they are (for example, `user@example.com{KC_ENTER}`). Written as keys, `@` is `KC_LBRACKET` on a JIS layout and `LSFT(KC_2)` on a US layout. As text, you do not have to care about the layout.
+
+- You can mix keys into the text by wrapping them in `{}`, such as `{KC_ENTER}` or `{LCTL(KC_V)}`. **Press to enter** and **Pick...** insert the key with `{}` at the cursor. A line break becomes Enter, and a tab character becomes the Tab key.
+- The characters are translated into keys by the **Text layout**, and sent to the keyboard when you apply. The **Text layout** is a setting for the whole keyboard. Choose **Auto** (JIS if the layout name contains `jp`, otherwise US), JIS, US, or a layout you added. How to add a layout is in section 3.10 of [CONFIG-REFERENCE.md](https://github.com/Applet-LLC/kasane/blob/main/docs/CONFIG-REFERENCE.md).
+- The window shows the resulting keys and the number of steps used (up to 64). A character that needs Shift uses 4 steps, and one that does not uses 2.
+- A character that is not in the layout (kana, kanji, and so on) cannot be typed, and applying fails with an error.
+- Switching the **Mode** converts the contents. Keys to text turns keys that produce a character into that character and leaves the rest as `{KC_…}`. Text to keys translates with the text layout.
+- There are limits. If you start the macro while holding Shift, Shift also applies to characters that do not need it. With CapsLock on, upper and lower case letters are swapped. With the IME on, the input goes to the IME, so turn Japanese input off. The literal text `{KC_A}` cannot be written.
+
 ### Putting in MACRO(n)
 
 You can put in `MACRO(n)` without typing the number.

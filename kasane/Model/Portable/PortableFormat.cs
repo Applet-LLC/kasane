@@ -167,6 +167,10 @@ public sealed class PortableKeyboard
     /// <summary>利用者がつけた、このキーボードの名前（任意）。</summary>
     public string? Name { get; set; }
     public string? LayoutName { get; set; }
+    /// <summary>テキストマクロを翻訳する出力配列の Id（<see cref="KeymapProject.TextLayout"/>）。テキストマクロが無いときは書かない。</summary>
+    public string? TextLayout { get; set; }
+    /// <summary>利用者が足した翻訳表のファイルの中身（Id → JSON）。組み込み（jis / us）は含めない。</summary>
+    public Dictionary<string, string>? TextLayoutFiles { get; set; }
 
     public List<PortableLayer>? Layers { get; set; }
     public List<MacroDef>? Macros { get; set; }

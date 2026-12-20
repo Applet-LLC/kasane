@@ -293,9 +293,9 @@ public static class NodokaExporter
                 case ActionType.Macro:
                 {
                     var m = _kb.Macros?.FirstOrDefault(x => x.Id == a.Param1 && !x.Disabled);
-                    if (m == null || m.Keys.Count == 0) { reason = Loc.T($"MACRO({a.Param1}) の中身がありません", $"MACRO({a.Param1}) has no content"); return null; }
+                    if (m == null || !m.HasContent) { reason = Loc.T($"MACRO({a.Param1}) の中身がありません", $"MACRO({a.Param1}) has no content"); return null; }
                     var parts = new List<string>();
-                    foreach (var k in m.Keys)
+                    foreach (var k in ProjectService.EffectiveMacroTokens(_kb.TextLayout, _kb.LayoutName, m))
                     {
                         var p = KeyItem(k);
                         if (p == null) { reason = Loc.T("マクロの中にキー以外があります", "The macro contains something other than keys"); return null; }

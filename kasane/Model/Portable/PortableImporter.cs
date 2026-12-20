@@ -1,3 +1,4 @@
+using System.IO;
 using System.Text.Json;
 using Kasane.Interop;
 using Kasane.Keycodes;
@@ -110,7 +111,11 @@ public static class PortableImporter
             r.Info(Loc.T("ヘルパー設定は読み込みません(HLP(n) のキーは、番号のまま取り込みます)", "Helper settings are not imported (HLP(n) keys are imported with their original numbers)"));
 
         Dictionary<int, int>? macroMap = null, tdMap = null;
-        if (o.Macros && src.Macros != null) macroMap = ImportMacros(src.Macros, target, mode, r);
+        if (o.Macros && src.Macros != null)
+        {
+            macroMap = ImportMacros(src.Macros, target, mode, r);
+            ImportTextLayout(src, target, mode, r);
+        }
         if (o.TapDances && src.TapDances != null) tdMap = ImportTapDances(src.TapDances, target, mode, macroMap, helperMap, offset, r);
 
         string Fix(string token) => TokenIds.Rewrite(token, macroMap, tdMap, helperMap, offset);
@@ -474,6 +479,46 @@ public static class PortableImporter
         return -1;
     }
 
+    /// <summary>
+    /// テキストマクロの出力配列。ファイルにあった利用者の翻訳表は、同じ Id が手元に無ければ text-layouts に保存する
+    /// （あって中身が違うときは上書きせず警告）。置き換えのときは出力配列の指定も読み込み、追加のときは違っていれば警告する。
+    /// </summary>
+    private static void ImportTextLayout(PortableKeyboard src, KeymapProject target, ImportMode mode, PortableReport r)
+    {
+        if (src.Macros == null || !src.Macros.Any(m => m.Text != null)) return;
+        foreach (var (id, json) in src.TextLayoutFiles ?? new Dictionary<string, string>())
+        {
+            var parsed = TextLayoutTable.Parse(json, null, out string error);
+            if (parsed == null) { r.Warn(Loc.T($"テキストマクロの出力配列「{id}」が読めないため、保存しませんでした({error})", $"The text macro layout '{id}' was not saved because it could not be read ({error})")); continue; }
+            var existing = TextLayoutTable.Load(parsed.Id);
+            if (existing?.FilePath != null)
+            {
+                string? current = null;
+                try { current = File.ReadAllText(existing.FilePath); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+                if (current != json) r.Warn(Loc.T($"出力配列「{parsed.Id}」は手元にあり、中身が違うため、上書きしませんでした", $"The layout '{parsed.Id}' already exists with different content, so it was not overwritten"));
+                continue;
+            }
+            if (existing != null) { r.Warn(Loc.T($"出力配列「{parsed.Id}」は組み込みと同じ Id のため、保存しませんでした", $"The layout '{parsed.Id}' has the same Id as a built-in one, so it was not saved")); continue; }
+            try
+            {
+                string dir = TextLayoutTable.UserDirectory();
+                Directory.CreateDirectory(dir);
+                File.WriteAllText(Path.Combine(dir, SafeFileName(parsed.Id) + ".json"), json);
+                r.Info(Loc.T($"テキストマクロの出力配列「{parsed.Id}」を text-layouts に保存しました", $"Saved the text macro layout '{parsed.Id}' to text-layouts"));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                r.Warn(Loc.T($"出力配列「{parsed.Id}」を保存できませんでした: {ex.Message}", $"Could not save the layout '{parsed.Id}': {ex.Message}"));
+            }
+        }
+        if (mode == ImportMode.Replace) target.TextLayout = src.TextLayout;
+        else if (!string.Equals(src.TextLayout ?? "auto", target.TextLayout ?? "auto", StringComparison.OrdinalIgnoreCase))
+            r.Warn(Loc.T($"テキストマクロの出力配列が違います(ファイル: {src.TextLayout ?? "自動"}、今: {target.TextLayout ?? "自動"})。今の出力配列で翻訳します",
+                         $"The text macro layout differs (file: {src.TextLayout ?? "auto"}, current: {target.TextLayout ?? "auto"}). It is translated with the current layout"));
+    }
+
+    private static string SafeFileName(string id) => string.Concat(id.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
+
     private static Dictionary<int, int> ImportMacros(List<MacroDef> src, KeymapProject target, ImportMode mode, PortableReport r)
     {
         var map = new Dictionary<int, int>();
@@ -483,7 +528,7 @@ public static class PortableImporter
             foreach (var m in src)
             {
                 if (m.Id < 0 || m.Id >= KbdLayerClient.MaxMacroCount) { r.Warn(Loc.T($"マクロ{m.Id}は読み込めません(0〜{KbdLayerClient.MaxMacroCount - 1})", $"Macro {m.Id} cannot be imported (0 to {KbdLayerClient.MaxMacroCount - 1})")); continue; }
-                target.Macros.Add(new MacroDef { Id = m.Id, Keys = new List<string>(m.Keys), Disabled = m.Disabled });
+                target.Macros.Add(new MacroDef { Id = m.Id, Keys = new List<string>(m.Keys), Text = m.Text, Disabled = m.Disabled });
                 map[m.Id] = m.Id;
             }
             r.Info(Loc.T($"マクロを{target.Macros.Count}個読み込みました(置き換え)", $"Imported {target.Macros.Count} macro(s) (replaced)"));
@@ -492,12 +537,12 @@ public static class PortableImporter
         int added = 0, reused = 0;
         foreach (var m in src)
         {
-            var same = target.Macros.FirstOrDefault(x => x.Keys.SequenceEqual(m.Keys) && x.Disabled == m.Disabled);
+            var same = target.Macros.FirstOrDefault(x => x.Keys.SequenceEqual(m.Keys) && x.Text == m.Text && x.Disabled == m.Disabled);
             if (same != null) { map[m.Id] = same.Id; reused++; continue; }
             int id = target.Macros.All(x => x.Id != m.Id) && m.Id >= 0 && m.Id < KbdLayerClient.MaxMacroCount
                 ? m.Id : FreeId(target.Macros.Select(x => x.Id), KbdLayerClient.MaxMacroCount);
             if (id < 0) { r.Warn(Loc.T($"マクロの空きが無いため、マクロ{m.Id}は読み込めませんでした(上限{KbdLayerClient.MaxMacroCount})", $"No free macro slot, so macro {m.Id} could not be imported (limit {KbdLayerClient.MaxMacroCount})")); continue; }
-            target.Macros.Add(new MacroDef { Id = id, Keys = new List<string>(m.Keys), Disabled = m.Disabled });
+            target.Macros.Add(new MacroDef { Id = id, Keys = new List<string>(m.Keys), Text = m.Text, Disabled = m.Disabled });
             map[m.Id] = id;
             added++;
             if (id != m.Id) r.Info(Loc.T($"マクロ{m.Id} → マクロ{id}(番号を付け直しました)", $"Macro {m.Id} -> macro {id} (renumbered)"));

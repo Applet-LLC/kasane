@@ -16,6 +16,7 @@ These are common setups, with steps. How to use the key assignment window and ea
 | Send a sequence of keys (a macro) with Ctrl+1 | [Example 10](#recipe10) |
 | Make the numpad switch among three layouts each time you press a key | [Example 11](#recipe11) |
 | Switch sheets only in Excel, with Ctrl+L and Ctrl+; | [Example 12](#recipe12) |
+| Type an email address with one key | [Example 13](#recipe13) |
 
 ## Steps for assigning a key
 
@@ -294,3 +295,23 @@ This lets you switch Excel sheets (Ctrl+PageUp is the left sheet, Ctrl+PageDown 
 Even in Excel, the other Emacs-style key overrides, such as Ctrl+N (down) and Ctrl+P (up), keep working. Layer 3 holds no assignment that adds Ctrl.
 
 This combination is also in the Emacs-style setup example (`samples\emacs\emacs-excel.kasane.json`).
+
+<a id="recipe13"></a>
+## Example 13: Type an email address with one key
+
+With a text macro, you assign "type `user@example.com` and press Enter" to one key. You write the same characters whether the keyboard is JIS or US.
+
+1. Open **Macros...** at the bottom of the editor window.
+2. Set the **Mode** of macro 0 to **Text**.
+3. Enter the following as the contents.
+
+```
+user@example.com{KC_ENTER}
+```
+
+4. Check that the resulting keys and the number of steps appear below. You can usually leave the **Text layout** on **Auto**.
+5. Press **OK**.
+6. In the key assignment window, assign `MACRO(0)` to the key that should run the macro (for example, F12).
+7. Press **Apply to keyboard (ON)**.
+
+Open Notepad and press F12. The email address is typed, followed by a line break. If the IME is on, the input goes to the IME, so turn the IME off first.

@@ -74,7 +74,7 @@ public static class RemapTextFormatter
                     $"{k.Mods} + {k.Key} -> {k.Replacement}")));
 
         Section(Line, Loc.T("マクロ", "Macros"), project, KbdLayerClient.FeatureMacro, project.Macros.OrderBy(m => m.Id).Select(m =>
-            new Row(Disabled(m.Disabled) + $"macro {Numbered(m.Id, project.MacroNames)}: {string.Join(" ", m.Keys.Select(KeyText))}")));
+            new Row(Disabled(m.Disabled) + $"macro {Numbered(m.Id, project.MacroNames)}: {(m.Text != null ? "\"" + m.Text + "\"" : string.Join(" ", m.Keys.Select(KeyText)))}")));
 
         if (project.Nicola is { } n)
         {

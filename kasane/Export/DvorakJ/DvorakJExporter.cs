@@ -112,6 +112,8 @@ public static class DvorakJExporter
         private readonly Dictionary<int, Dictionary<ushort, string>> _layers = new();
         private readonly Dictionary<int, string> _layerNames = new();
         private readonly Dictionary<int, MacroDef> _macros = new();
+        private readonly string? _textLayout;
+        private readonly string? _layoutName;
         private readonly Dictionary<int, HelperAction> _actions = new();
         private readonly List<KeyOverrideDef> _overrides;
         private readonly HashSet<KeyOverrideDef> _usedOverrides = new();
@@ -135,6 +137,8 @@ public static class DvorakJExporter
                 _layers[l.Index] = d;
                 if (!string.IsNullOrEmpty(l.Name)) _layerNames[l.Index] = l.Name;
             }
+            _textLayout = kb.TextLayout;
+            _layoutName = kb.LayoutName;
             foreach (var m in kb.Macros ?? new List<MacroDef>()) if (!m.Disabled) _macros[m.Id] = m;
             foreach (var a in kb.Helper?.Actions ?? new List<HelperAction>()) _actions[a.Id] = a;
             _overrides = (kb.KeyOverrides ?? new List<KeyOverrideDef>()).Where(o2 => !o2.Disabled).ToList();
@@ -240,7 +244,7 @@ public static class DvorakJExporter
                 case ActionType.Macro:
                     if (!_macros.TryGetValue(a.Param1, out var macro)) { why = Loc.T($"マクロ{a.Param1} がありません(無効か、未定義)", $"macro {a.Param1} does not exist (disabled or undefined)"); return null; }
                     var sb = new StringBuilder();
-                    foreach (var step in macro.Keys)
+                    foreach (var step in ProjectService.EffectiveMacroTokens(_textLayout, _layoutName, macro))
                     {
                         if (TokenText(step, addShift, out why) is not { } t) return null;
                         sb.Append(t);

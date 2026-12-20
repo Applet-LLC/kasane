@@ -90,79 +90,16 @@ public static class DvorakJKeys
 
     // ---- 送る文字 → キー ----
 
-    /// <summary>日本語配列（JIS）の Windows での、文字 → (スキャンコード, Shift)。同じ文字を出すキーが2つあるものは、両方を持つ。</summary>
-    private static readonly (char Ch, ushort Sc, bool Shift)[] JisChars =
-    {
-        ('1', 0x02, false), ('2', 0x03, false), ('3', 0x04, false), ('4', 0x05, false), ('5', 0x06, false),
-        ('6', 0x07, false), ('7', 0x08, false), ('8', 0x09, false), ('9', 0x0A, false), ('0', 0x0B, false),
-        ('-', 0x0C, false), ('^', 0x0D, false), ('\\', 0x7D, false), ('@', 0x1A, false), ('[', 0x1B, false),
-        (';', 0x27, false), (':', 0x28, false), (']', 0x2B, false), (',', 0x33, false), ('.', 0x34, false),
-        ('/', 0x35, false), ('\\', 0x73, false),
-        ('!', 0x02, true), ('"', 0x03, true), ('#', 0x04, true), ('$', 0x05, true), ('%', 0x06, true),
-        ('&', 0x07, true), ('\'', 0x08, true), ('(', 0x09, true), (')', 0x0A, true), ('=', 0x0C, true),
-        ('~', 0x0D, true), ('|', 0x7D, true), ('`', 0x1A, true), ('{', 0x1B, true), ('+', 0x27, true),
-        ('*', 0x28, true), ('}', 0x2B, true), ('<', 0x33, true), ('>', 0x34, true), ('?', 0x35, true),
-        ('_', 0x73, true),
-    };
-
-    /// <summary>英語配列（US）の Windows での、文字 → (スキャンコード, Shift)。</summary>
-    private static readonly (char Ch, ushort Sc, bool Shift)[] UsChars =
-    {
-        ('1', 0x02, false), ('2', 0x03, false), ('3', 0x04, false), ('4', 0x05, false), ('5', 0x06, false),
-        ('6', 0x07, false), ('7', 0x08, false), ('8', 0x09, false), ('9', 0x0A, false), ('0', 0x0B, false),
-        ('-', 0x0C, false), ('=', 0x0D, false), ('[', 0x1A, false), (']', 0x1B, false), ('\\', 0x2B, false),
-        (';', 0x27, false), ('\'', 0x28, false), ('`', 0x29, false), (',', 0x33, false), ('.', 0x34, false),
-        ('/', 0x35, false),
-        ('!', 0x02, true), ('@', 0x03, true), ('#', 0x04, true), ('$', 0x05, true), ('%', 0x06, true),
-        ('^', 0x07, true), ('&', 0x08, true), ('*', 0x09, true), ('(', 0x0A, true), (')', 0x0B, true),
-        ('_', 0x0C, true), ('+', 0x0D, true), ('{', 0x1A, true), ('}', 0x1B, true), ('|', 0x2B, true),
-        (':', 0x27, true), ('"', 0x28, true), ('~', 0x29, true), ('<', 0x33, true), ('>', 0x34, true),
-        ('?', 0x35, true),
-    };
-
-    private const string Letters = "qwertyuiopasdfghjklzxcvbnm";
-    private static readonly ushort[] LetterCodes =
-    {
-        0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19,
-        0x1E, 0x1F, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26,
-        0x2C, 0x2D, 0x2E, 0x2F, 0x30, 0x31, 0x32,
-    };
-
     /// <summary>
     /// 文字を打つキー。<paramref name="prefer"/> のキーで打てるなら、そのキーを選ぶ（JIS の「\」は ¥ キーとろキーの両方で打てる）。
+    /// 表は、テキストマクロと同じ組み込みの翻訳表（Keycodes/TextLayouts の jis.json / us.json）。
     /// </summary>
-    public static bool TryCharStroke(char ch, bool us, out ushort sc, out bool shift, ushort prefer = 0)
-    {
-        sc = 0;
-        shift = false;
-        if (ch == ' ') { sc = 0x39; return true; }
-        int li = Letters.IndexOf(char.ToLowerInvariant(ch));
-        if (li >= 0 && ch < 0x80)
-        {
-            sc = LetterCodes[li];
-            shift = char.IsUpper(ch);
-            return true;
-        }
-        var table = us ? UsChars : JisChars;
-        bool found = false;
-        foreach (var (c, s, sh) in table)
-        {
-            if (c != ch) continue;
-            if (!found || s == prefer) { sc = s; shift = sh; found = true; }
-        }
-        return found;
-    }
+    public static bool TryCharStroke(char ch, bool us, out ushort sc, out bool shift, ushort prefer = 0) =>
+        Kasane.Keycodes.TextLayoutTable.Builtin(us ? "us" : "jis").TryGetStroke(ch, out sc, out shift, prefer);
 
     /// <summary>キーを押したときに出る文字（Shift の有無で）。表に無ければ null。</summary>
-    public static char? CharOf(ushort sc, bool shift, bool us)
-    {
-        int li = Array.IndexOf(LetterCodes, sc);
-        if (li >= 0) return shift ? char.ToUpperInvariant(Letters[li]) : Letters[li];
-        if (sc == 0x39) return ' ';
-        foreach (var (c, s, sh) in us ? UsChars : JisChars)
-            if (s == sc && sh == shift) return c;
-        return null;
-    }
+    public static char? CharOf(ushort sc, bool shift, bool us) =>
+        Kasane.Keycodes.TextLayoutTable.Builtin(us ? "us" : "jis").CharOf(sc, shift);
 
     // ---- 出力の {名前} ----
 

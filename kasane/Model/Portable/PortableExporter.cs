@@ -1,3 +1,4 @@
+using System.IO;
 using System.Text.RegularExpressions;
 using Kasane.Keycodes;
 using Kasane.Layout;
@@ -85,6 +86,7 @@ public static class PortableExporter
         for (int L = 0; L < p.Layers.Count; L++) kb.Layers.Add(LayerToPortable(p, layout, L, includeTransparent: L == 0, report));
 
         kb.Macros = p.Macros.Select(CloneMacro).ToList();
+        AddTextLayout(p, kb);
         kb.TapDances = p.TapDances.Select(CloneTapDance).ToList();
         kb.KeyOverrides = p.KeyOverrides.Select(k => new KeyOverrideDef { Id = k.Id, Mods = k.Mods, Key = k.Key, Replacement = k.Replacement, RepeatMacro = k.RepeatMacro, Layers = k.Layers == null ? null : new List<int>(k.Layers), Disabled = k.Disabled }).ToList();
         // 効くレイヤーを決めたキー置換は、「効くレイヤー」に対応していない古い版では、その欄を読み飛ばして、全レイヤーで効くものとして
@@ -150,6 +152,7 @@ public static class PortableExporter
         kb.TapDances = p.TapDances.Where(t => tdIds.Contains(t.Id)).Select(CloneTapDance).ToList();
         foreach (var td in kb.TapDances) foreach (var t in new[] { td.SingleTap, td.SingleHold, td.DoubleTap, td.TripleTap }) Collect(t);
         kb.Macros = p.Macros.Where(m => macroIds.Contains(m.Id)).Select(CloneMacro).ToList();
+        AddTextLayout(p, kb);
 
         kb.MacroNames = CopyNames(p.MacroNames, kb.Macros.Select(m => m.Id));
         kb.TapDanceNames = CopyNames(p.TapDanceNames, kb.TapDances.Select(t => t.Id));
@@ -226,7 +229,18 @@ public static class PortableExporter
         return copy.Count > 0 ? copy : null;
     }
 
-    private static MacroDef CloneMacro(MacroDef m) => new() { Id = m.Id, Keys = new List<string>(m.Keys), Disabled = m.Disabled };
+    private static MacroDef CloneMacro(MacroDef m) => new() { Id = m.Id, Keys = new List<string>(m.Keys), Text = m.Text, Disabled = m.Disabled };
+
+    /// <summary>テキストマクロがあるとき、出力配列の Id と、利用者が足した表のファイルを書き出し先に入れる。</summary>
+    private static void AddTextLayout(KeymapProject p, PortableKeyboard kb)
+    {
+        if (kb.Macros == null || !kb.Macros.Any(m => m.Text != null)) return;
+        kb.TextLayout = p.TextLayout;
+        var table = ProjectService.ResolveTextLayout(p, out _);
+        if (table?.FilePath == null) return;
+        try { kb.TextLayoutFiles = new Dictionary<string, string> { [table.Id] = File.ReadAllText(table.FilePath) }; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+    }
 
     private static TapDanceDef CloneTapDance(TapDanceDef t) => new()
     {

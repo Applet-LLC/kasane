@@ -117,9 +117,9 @@ public static class KarabinerExporter
                 case ActionType.Macro when depth == 0:
                 {
                     var m = _kb.Macros?.FirstOrDefault(x => x.Id == a.Param1 && !x.Disabled);
-                    if (m == null || m.Keys.Count == 0) { reason = Loc.T($"MACRO({a.Param1}) の中身がありません", $"MACRO({a.Param1}) has no content"); return null; }
+                    if (m == null || !m.HasContent) { reason = Loc.T($"MACRO({a.Param1}) の中身がありません", $"MACRO({a.Param1}) has no content"); return null; }
                     var arr = new JsonArray();
-                    foreach (var k in m.Keys)
+                    foreach (var k in ProjectService.EffectiveMacroTokens(_kb.TextLayout, _kb.LayoutName, m))
                     {
                         var sub = KeyEvents(k, out reason, depth + 1);
                         if (sub == null) return null;
