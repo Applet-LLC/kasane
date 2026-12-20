@@ -265,10 +265,10 @@ ParseLayerMapBlob(
                 }
                 needsSingleEvents = TRUE;
             }
-            // MARK（マークモード）: Param1はKBDLAYER_MARK_*、Param2は0。マークが有効の間に届く移動キーに
+            // MARK（マークモード）: Param1はKBDLAYER_MARK_*、Param2はマークの間だけ立てるレイヤー + 1（0 = なし）。マークが有効の間に届く移動キーに
             // Shiftを足す処理（ResolveModdedKey）が1件ずつ要るので、1件ずつ処理する。
             if (a->Type == KBDLAYER_ACTION_MARK) {
-                if (a->Param1 > KBDLAYER_MARK_TOGGLE || a->Param2 != 0) {
+                if (a->Param1 > KBDLAYER_MARK_TOGGLE || a->Param2 > KBDLAYER_MAX_LAYERS) {
                     return STATUS_INVALID_PARAMETER;
                 }
                 needsSingleEvents = TRUE;
@@ -515,7 +515,13 @@ EffectiveLayerMaskLocked(
     _In_ PDEVICE_EXTENSION devExt
     )
 {
-    return devExt->ActiveLayerMask | devExt->AppLayerMask | (1UL << devExt->DefaultLayer);
+    ULONG mask = devExt->ActiveLayerMask | devExt->AppLayerMask | (1UL << devExt->DefaultLayer);
+
+    // マーク連動レイヤー: マークの間だけ立つ（派生なので、状態の同期は要らない）。
+    if (devExt->MarkActive && devExt->MarkLayerPlusOne != 0 && devExt->MarkLayerPlusOne <= KBDLAYER_MAX_LAYERS) {
+        mask |= 1UL << (devExt->MarkLayerPlusOne - 1);
+    }
+    return mask;
 }
 
 // TT(layer)（QMKのTT相当）の押下・解放。devExt->EngineLock保持中に呼ぶこと。
@@ -745,12 +751,16 @@ ApplyStateActionLocked(
             switch (action->Param1) {
             case KBDLAYER_MARK_ON:
                 devExt->MarkActive = TRUE;
+                devExt->MarkLayerPlusOne = (UCHAR)action->Param2;
                 break;
             case KBDLAYER_MARK_OFF:
                 devExt->MarkActive = FALSE;
                 break;
             case KBDLAYER_MARK_TOGGLE:
                 devExt->MarkActive = (BOOLEAN)!devExt->MarkActive;
+                if (devExt->MarkActive) {
+                    devExt->MarkLayerPlusOne = (UCHAR)action->Param2;
+                }
                 break;
             default:
                 break;
@@ -4282,6 +4292,9 @@ ClearMarkForDevice(
     KeAcquireSpinLock(&devExt->OutputLock, &outputIrql);
     devExt->MarkActive = FALSE;
     KeReleaseSpinLock(&devExt->OutputLock, outputIrql);
+
+    // マーク連動レイヤーが落ちたことを、レイヤー変化の通知に反映する。
+    LayerNotifyIfChanged(devExt);
 }
 
 // 接続中の全キーボードのマークモードを終わらせる（IOCTL_KBDLAYER_CLEAR_MARK）。サブスク版と買い切り版の
@@ -5629,8 +5642,9 @@ IsValidKeyOverrideEntry(
         // ヘルパーのイベント（2026-11-03）。Param1は予約で0、Param2がヘルパー動作のID（ParseLayerMapBlobと同じ）。
         return Entry->Replacement.Param1 == 0;
     case KBDLAYER_ACTION_MARK:
-        // マークモード（2026-11-03）。Param1はKBDLAYER_MARK_*、Param2は0（ParseLayerMapBlobと同じ）。
-        return Entry->Replacement.Param1 <= KBDLAYER_MARK_TOGGLE && Entry->Replacement.Param2 == 0;
+        // マークモード（2026-11-03）。Param1はKBDLAYER_MARK_*、Param2はマーク中に立てるレイヤー + 1（0 = なし。
+        // ParseLayerMapBlobと同じ）。
+        return Entry->Replacement.Param1 <= KBDLAYER_MARK_TOGGLE && Entry->Replacement.Param2 <= KBDLAYER_MAX_LAYERS;
     default:
         return FALSE;
     }
@@ -7227,7 +7241,10 @@ RefreshLayerStateLocked(
     BOOLEAN enabled = devExt->LayerMapEnabled && devExt->LayerMap != NULL;
     BOOLEAN kana = KanaIsActiveLocked(devExt);
 
+    ULONG effective = EffectiveLayerMaskLocked(devExt);
+
     if (devExt->LastActiveLayerMask == devExt->ActiveLayerMask &&
+        devExt->LastEffectiveLayerMask == effective &&
         devExt->LastAppLayerMask == devExt->AppLayerMask &&
         devExt->LastDefaultLayer == devExt->DefaultLayer &&
         devExt->LastLayerMapEnabled == enabled &&
@@ -7235,6 +7252,7 @@ RefreshLayerStateLocked(
         return FALSE;
     }
     devExt->LastActiveLayerMask = devExt->ActiveLayerMask;
+    devExt->LastEffectiveLayerMask = effective;
     devExt->LastAppLayerMask = devExt->AppLayerMask;
     devExt->LastDefaultLayer = devExt->DefaultLayer;
     devExt->LastLayerMapEnabled = enabled;

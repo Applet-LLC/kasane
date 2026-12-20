@@ -24,6 +24,8 @@ public class KeyOverrideStateReplacementTests
     [InlineData("MARK(on)", ActionType.Mark, 0, 0)]
     [InlineData("MARK(off)", ActionType.Mark, 1, 0)]
     [InlineData("MARK(toggle)", ActionType.Mark, 2, 0)]
+    [InlineData("MARK(off,2)", ActionType.Mark, 1, 3)]      // 第2引数 = マークの間だけ立てるレイヤー。Param2 には「レイヤー + 1」で持つ
+    [InlineData("MARK(toggle, 15)", ActionType.Mark, 2, 16)]
     public void StateReplacement_IsAccepted(string replacement, byte type, int param1, int param2)
     {
         var errors = new List<string>();
@@ -77,7 +79,10 @@ public class KeyOverrideStateReplacementTests
     {
         Assert.True(ProjectService.IsValidOverrideReplacement(new KeyAction(ActionType.Mark, 2, 0)));
         Assert.False(ProjectService.IsValidOverrideReplacement(new KeyAction(ActionType.Mark, 3, 0)));
-        Assert.False(ProjectService.IsValidOverrideReplacement(new KeyAction(ActionType.Mark, 0, 1)));
+        // MARK の Param2 は、マークの間だけ立てるレイヤー + 1（0 = なし。0〜16。2026-12-21）。
+        Assert.True(ProjectService.IsValidOverrideReplacement(new KeyAction(ActionType.Mark, 0, 1)));
+        Assert.True(ProjectService.IsValidOverrideReplacement(new KeyAction(ActionType.Mark, 1, 16)));
+        Assert.False(ProjectService.IsValidOverrideReplacement(new KeyAction(ActionType.Mark, 0, 17)));
         // ドライバの IsValidKeyOverrideEntry と同じ: レイヤー番号は 0〜15、Param2 は 0。HLP は Param1 が 0。
         Assert.True(ProjectService.IsValidOverrideReplacement(new KeyAction(ActionType.OneShotLayer, 15, 0)));
         Assert.False(ProjectService.IsValidOverrideReplacement(new KeyAction(ActionType.OneShotLayer, 16, 0)));
@@ -151,5 +156,27 @@ public class KeyOverrideStateReplacementTests
         var settings = ProjectService.Compile(p, layout);
         Assert.Equal(ActionType.OneShotLayer, settings.KeyOverrides[0]!.Replacement.Type);
         Assert.Equal(ActionType.Custom, settings.KeyOverrides[127]!.Replacement.Type);
+    }
+
+    [Theory]
+    [InlineData("MARK(on)", "MARK(on)")]
+    [InlineData("MARK(off,2)", "MARK(off,2)")]
+    [InlineData("MARK(toggle, 0)", "MARK(toggle,0)")]
+    [InlineData("MARK(on,15)", "MARK(on,15)")]
+    public void MarkWithLayer_RoundTripsThroughTheToken(string token, string expected)
+    {
+        Assert.True(Kasane.Keycodes.KeycodeTable.TryResolve(token, out var action, out var error), error);
+        Assert.Equal(expected, Kasane.Keycodes.KeycodeTable.ToToken(action));
+    }
+
+    [Theory]
+    [InlineData("MARK(on,16)")]     // レイヤーは 0〜15
+    [InlineData("MARK(on,-1)")]
+    [InlineData("MARK(on,x)")]
+    [InlineData("MARK(on,1,2)")]
+    public void MarkWithBadLayer_IsRejected(string token)
+    {
+        Assert.False(Kasane.Keycodes.KeycodeTable.TryResolve(token, out _, out var error));
+        Assert.False(string.IsNullOrEmpty(error));
     }
 }

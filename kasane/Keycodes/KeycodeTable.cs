@@ -384,9 +384,21 @@ public static class KeycodeTable
                     action = new KeyAction(type, layer, 0);
                     return true;
                 }
-                case "MARK" when parts.Length == 1:
+                case "MARK" when parts.Length is 1 or 2:
                 {
                     byte mode;
+                    // 第2引数: マークの間だけ立てるレイヤー(0〜15)。Param2 には「レイヤー + 1」で持つ(0 = なし)。
+                    ushort markLayer = 0;
+                    if (parts.Length == 2)
+                    {
+                        if (!int.TryParse(parts[1].Trim(), out int ml) || ml < 0 || ml >= Interop.KbdLayerClient.MaxLayers)
+                        {
+                            error = Kasane.Model.Loc.T($"MARK のレイヤー「{parts[1]}」は 0〜{Interop.KbdLayerClient.MaxLayers - 1} の数字にしてください",
+                                                       $"The MARK layer \"{parts[1]}\" must be a number from 0 to {Interop.KbdLayerClient.MaxLayers - 1}");
+                            return false;
+                        }
+                        markLayer = (ushort)(ml + 1);
+                    }
                     switch (parts[0].Trim().ToLowerInvariant())
                     {
                         case "on": mode = ActionType.MarkOn; break;
@@ -397,7 +409,7 @@ public static class KeycodeTable
                                                        $"The MARK mode \"{parts[0]}\" must be on, off or toggle");
                             return false;
                     }
-                    action = new KeyAction(ActionType.Mark, mode, 0);
+                    action = new KeyAction(ActionType.Mark, mode, markLayer);
                     return true;
                 }
                 case "MT" when parts.Length == 2:
@@ -515,7 +527,7 @@ public static class KeycodeTable
             ActionType.Macro => $"MACRO({a.Param1})",
             ActionType.TapDance => $"TAPDANCE({a.Param1})",
             ActionType.Custom => $"HLP({a.Param2})",
-            ActionType.Mark => a.Param1 switch { ActionType.MarkOff => "MARK(off)", ActionType.MarkToggle => "MARK(toggle)", _ => "MARK(on)" },
+            ActionType.Mark => $"MARK({a.Param1 switch { ActionType.MarkOff => "off", ActionType.MarkToggle => "toggle", _ => "on" }}{(a.Param2 != 0 ? "," + (a.Param2 - 1) : "")})",
             ActionType.ModdedKey => WrapWithMods(a.Param1, Key(a.Param2)),
             ActionType.LayerMod => $"LM({a.Param1},{ModMaskToNames((byte)(a.Param2 & 0xFF))})",
             _ => "KC_NO",

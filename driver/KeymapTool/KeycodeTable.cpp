@@ -425,15 +425,24 @@ bool KeycodeTable::Resolve(const std::string& token, KeycodeMapping* out) {
             out->Param2 = 0;
             return true;
         }
-        if (name == "MARK" && parts.size() == 1) {
-            // MARK(on|off|toggle): Emacs のマークモード。Param1=KBDLAYER_MARK_*。
+        if (name == "MARK" && (parts.size() == 1 || parts.size() == 2)) {
+            // MARK(on|off|toggle[,layer]): Emacs のマークモード。Param1=KBDLAYER_MARK_*、Param2=マークの間だけ立てるレイヤー + 1（0 = なし）。
+            USHORT markLayer = 0;
+            if (parts.size() == 2) {
+                const std::string& l = parts[1];
+                if (l.empty() || l.size() > 2) return false;
+                int v = 0;
+                for (char c : l) { if (c < '0' || c > '9') return false; v = v * 10 + (c - '0'); }
+                if (v >= KBDLAYER_MAX_LAYERS) return false;
+                markLayer = (USHORT)(v + 1);
+            }
             const std::string& m = parts[0];
             if (m == "on") out->Param1 = KBDLAYER_MARK_ON;
             else if (m == "off") out->Param1 = KBDLAYER_MARK_OFF;
             else if (m == "toggle") out->Param1 = KBDLAYER_MARK_TOGGLE;
             else return false;
             out->ActionType = KBDLAYER_ACTION_MARK;
-            out->Param2 = 0;
+            out->Param2 = markLayer;
             return true;
         }
         if (name == "OSM" && parts.size() == 1) {

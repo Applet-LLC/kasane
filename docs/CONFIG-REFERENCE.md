@@ -62,7 +62,7 @@ kasane の設定ファイルの、項目と値の書き方をまとめます。�
 | `MACRO(n)` | マクロ n を打つ | `MACRO(0)` |
 | `TAPDANCE(n)` | タップダンス n | `TAPDANCE(0)` |
 | `HLP(n)` | ヘルパー動作 n（トレイが実行する。n は 0〜65535、10 進か `0x` 付きの 16 進） | `HLP(1)` |
-| `MARK(on\|off\|toggle)` | Emacs のマークモード | `MARK(toggle)` |
+| `MARK(on\|off\|toggle)`、`MARK(on\|off\|toggle, レイヤー)` | Emacs のマークモード。第 2 引数のレイヤー(0〜15)は、マークが有効の間だけ立つ。そのレイヤーに `Esc → MARK(off)` を置くと、マーク中だけ Esc でマークを解除できる(Esc は出力しない) | `MARK(toggle)`、`MARK(toggle,2)` |
 
 - `MT` と `LT` のタップのキー（kc）は、修飾キーの付かないキー（`KC_*` か `SC_XXXX`）だけです。
 - レイヤー番号 n は 0〜15 です。

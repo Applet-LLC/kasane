@@ -192,6 +192,11 @@ typedef struct _DEVICE_EXTENSION {
     // キーのmakeを送ると（ForwardToClass）FALSEに戻す。OFF・緊急解除・ライセンス無効（AbortLiveStateLocked）と、
     // 前面ウィンドウの変更（IOCTL_KBDLAYER_CLEAR_MARK）でも戻す。OutputLockで保護する（書くのはすべてOutputLock保持中）。
     BOOLEAN MarkActive;
+    // マークの間だけ立てるレイヤー（MARK(on|toggle, layer) の layer + 1。0 = 立てない。2026-12-21）。
+    // 実効レイヤーマスク（EffectiveLayerMaskLocked）に、MarkActiveの間だけ足す派生の値なので、MarkActiveが
+    // 戻ればレイヤーも消える。ONにするMARKが書く（OutputLock保持中）。読むのはEngineLock保持中だが、
+    // 1バイトの読み書きで、古い値を読んでも次のキーで正しくなる（MarkActiveと同じ扱い）。
+    UCHAR MarkLayerPlusOne;
 
     // コンボの出力・タップダンスの長押しが修飾付きキー（とLM）のとき、押している間足している修飾キー
     // （2026-10-02。押下記録ではなく、それぞれの判定状態に結び付く）。AddedModsUnionに含まれる。
@@ -206,6 +211,7 @@ typedef struct _DEVICE_EXTENSION {
     ULONG LayerStateSeq;                // レイヤー状態が変わるたびに増える
     // 最後にSeqを進めた時点の状態（変化の検出用）
     ULONG LastActiveLayerMask;
+    ULONG LastEffectiveLayerMask;   // マーク連動レイヤーの出入りも、レイヤー状態の変化として検出する
     ULONG LastAppLayerMask;
     ULONG LastDefaultLayer;
     BOOLEAN LastLayerMapEnabled;

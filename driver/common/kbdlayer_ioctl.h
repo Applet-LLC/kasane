@@ -76,7 +76,9 @@ typedef struct _KBDLAYER_ACTION {
 // TT(layer)（QMKのTT相当）: Param1=レイヤー番号。押している間はMOと同じ。続けて
 // TappingToggle回（既定KBDLAYER_DEFAULT_TAPPING_TOGGLE）タップするとTGと同じくON/OFFを切り替え、そのままにする。
 #define KBDLAYER_ACTION_LAYER_TAP_TOGGLE 16
-// MARK(mode)（Emacsのマークモード、2026-11-03）: Param1=KBDLAYER_MARK_*、Param2=0。キーは出力しない。
+// MARK(mode)（Emacsのマークモード、2026-11-03）: Param1=KBDLAYER_MARK_*、Param2=マークの間だけ立てるレイヤー + 1
+// （0 = 立てない。2026-12-21。ON・TOGGLEでマークが有効になるとき、そのレイヤーが実効レイヤーに加わり、
+// マークが終わると消える。そのレイヤーのEscをMARK(off)にすると、マークの間だけEscで解除できる）。キーは出力しない。
 // マークが有効の間（devExt->MarkActive）、移動キー（←↑→↓・Home・End・PageUp・PageDown）の出力にShiftを足す。
 // 移動キーと修飾キー以外のキーを出力すると（C-w・Esc・文字など）、そのキーの出力のあとでマークが終わる。
 // Key Overrideの置き換え先にも使える（IsStateReplacementType）。
