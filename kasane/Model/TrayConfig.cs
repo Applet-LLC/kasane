@@ -1,11 +1,11 @@
-using System.IO;
+﻿using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace Kasane.Model;
 
 /// <summary>
-/// トレイ（kasane-tray）のユーザーごとの設定（%LOCALAPPDATA%\applet\kasane\tray.json）。エディタ（kasane）の設定画面が書き、
+/// トレイ（kasane-tray）のユーザーごとの設定（%LOCALAPPDATA%\applet\kasane\_config\tray.json）。エディタ（kasane）の設定画面が書き、
 /// トレイが数秒ごとに読む。トレイにもリンクして使う（同じソースを共有する）。
 /// </summary>
 public sealed class TrayConfig
@@ -106,7 +106,17 @@ public sealed class TrayConfig
     /// </summary>
     public HelperConfig? Helper { get; set; }
 
-    public static string DefaultPath => Path.Combine(HelperConfig.BaseDirectory, "tray.json");
+    /// <summary>
+    /// QMK ブリッジ（kasane-qmk-bridge.exe。QMK のデータを読む別プログラム。GPL の別プロジェクトで、kasane には含まれない）のフルパス。
+    /// 取り込み・書き出しの画面の「位置の対応」で使う。無ければ null（テンプレートの keymap.json だけで使える）。
+    /// </summary>
+    public string? QmkBridgePath { get; set; }
+
+    /// <summary>QMK_HOME（qmk_firmware のフォルダ）。ブリッジに渡す。省略（null）なら、ブリッジが探す。</summary>
+    public string? QmkHome { get; set; }
+
+    /// <summary>_config\tray.json。旧い場所（設定フォルダの直下）にしか無いあいだは、そこを返す（<see cref="DataPaths"/>）。</summary>
+    public static string DefaultPath => DataPaths.TrayConfig().Resolved;
 
     /// <summary>読めない・壊れている・無いときは、既定の設定を返す。</summary>
     public static TrayConfig Load(string? path = null)

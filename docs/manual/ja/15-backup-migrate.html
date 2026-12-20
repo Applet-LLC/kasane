@@ -43,11 +43,11 @@
 <nav class="pagetoc" id="pagetoc" aria-label="この章の内容"><p class="pagetoc-title">この章の内容</p>
 <ul>
 <li><a href="#section-1">設定の置き場所は 3 つ</a></li>
-<li><a href="#section-2">設定フォルダ</a></li>
-<li><a href="#section-3">バックアップを取る</a></li>
-<li><a href="#section-4">別のパソコン、別のキーボードへ移す</a></li>
-<li><a href="#section-5">場面ごとの早見表</a></li>
-<li><a href="#section-6">管理者保護を使っているとき</a></li>
+<li><a href="#data-folder">設定フォルダ</a><ul><li><a href="#section-3">以前の版からの移行</a></li></ul></li>
+<li><a href="#section-4">バックアップを取る</a></li>
+<li><a href="#section-5">別のパソコン、別のキーボードへ移す</a></li>
+<li><a href="#section-6">場面ごとの早見表</a></li>
+<li><a href="#section-7">管理者保護を使っているとき</a></li>
 </ul></nav>
 
 <p>kasane の設定がどこに保存されているかと、バックアップ、別のパソコンやキーボードへの移行の方法を説明します。</p>
@@ -81,58 +81,113 @@
 <p>キーを実際に入れ替えているのは、ドライバのレジストリの設定です。設定フォルダの <code>project.json</code> は、エディタで編集するための元データで、適用のたびにドライバへ書き込まれます。エディタに保存ボタンはありません。閉じるとき、別のキーボードに切り替えるとき、適用するときに、自動で保存されます。</p>
 <p>ライセンスは、バックアップや持ち出しの対象ではありません。ライセンスキーは、Gumroad のライブラリで確認できます。同じ PC への再インストールでは、サービスが保存済みのキーで再確認します。別の PC や、Windows を入れ直した PC では、License Manager でキーをアクティベートし直します。</p>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
+<p><a id="data-folder"></a></p>
 <h2 id="section-2">設定フォルダ</h2>
 <p>環境変数 <code>KASANE</code> に絶対パスがあればそのフォルダです。なければ <code>%LOCALAPPDATA%\applet\kasane</code> です。現在の場所は、設定ダイアログの「保存先」タブで確かめられます（<a href="13-settings.html">13. 設定ダイアログ</a>）。</p>
+<p>設定ファイルが乱雑にならないよう、設定フォルダの中は目的ごとのフォルダに分かれています。<strong>kasane が新しく作るフォルダの名前は、<code>_</code>（アンダースコア）で始まります</strong>。キーボードごとのフォルダ（8 桁の 16 進数の名前）と見分けやすくするためです。インストールのとき、またエディタとトレイが起動するときに、無いフォルダは自動で作られます。</p>
+<pre><code>設定フォルダ\
+├─ README.txt          このフォルダの説明（kasane が書きます）
+├─ _config\            アプリの設定（tray.json）
+├─ _keyboards\         キーボードごとの設定
+│   └─ &lt;UniqId&gt;\       project.json と helper.json
+├─ Layouts\            「KLEから追加」で保存した、自分のレイアウト
+├─ backup\             インポートや初期化の前に自動で作られるバックアップ
+├─ _recovery\          復旧用ファイル（kasane-recovery.kasane.json）
+├─ _pending\           インストーラーが置いた、取り込み待ちのファイル
+├─ _state\             kasane が自動で書く状態（一時停止したキーボードなど）
+├─ _logs\              ログ（tray.log、migrate.log など）
+├─ _exports\&lt;形式&gt;\    書き出しの保存先の初期値
+└─ _imports\&lt;形式&gt;\    取り込むファイルを置く場所（任意）
+</code></pre>
+<p><code>&lt;形式&gt;</code> は、kasane・keymaptool・kanata・karabiner・nodoka・dvorakj・nicola・qmk（取り込みは kle も）です。書き出し・取り込みの画面は、この形式ごとのフォルダを最初に開きます。</p>
 <div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
-<th>ファイル</th>
+<th>フォルダ</th>
 <th>内容</th>
 <th>バックアップ</th>
+<th>消してよいか</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>&lt;UniqId&gt;\project.json</code></td>
+<td><code>_keyboards\&lt;UniqId&gt;\project.json</code></td>
 <td>キーボード 1 台分の設定（レイヤー、マクロ、コンボ、タップダンス、キー置換、タイミング、NICOLA、レイアウト名、実測したスキャンコード、つけた名前）</td>
 <td>取る</td>
+<td>消すとそのキーボードの画面の設定が初期化されます</td>
 </tr>
 <tr>
-<td><code>&lt;UniqId&gt;\helper.json</code></td>
+<td><code>_keyboards\&lt;UniqId&gt;\helper.json</code></td>
 <td>そのキーボードのヘルパー動作、トリガー、アプリ別レイヤー</td>
 <td>取る</td>
+<td>同上</td>
 </tr>
 <tr>
-<td><code>tray.json</code></td>
-<td>トレイの設定（IME 連動、色のモード、表示言語など）と、全キーボード共通のヘルパー設定</td>
+<td><code>_config\tray.json</code></td>
+<td>トレイの設定（IME 連動、色のモード、表示言語など）と、全キーボード共通のヘルパー設定。<strong>手で編集してよいのは、このフォルダのファイルです</strong>（kasane を終了してから）</td>
 <td>取る</td>
+<td>消すとトレイの設定が初期化されます</td>
 </tr>
 <tr>
 <td><code>Layouts\kle-&lt;名前&gt;.json</code></td>
 <td>「KLEから追加」で保存したレイアウト</td>
 <td>取る。これが無いと、そのレイアウトを使う設定が開けません</td>
+<td>消さないでください</td>
 </tr>
 <tr>
 <td><code>backup\</code></td>
 <td>インポートや初期化の前に、自動で作られるバックアップ</td>
 <td>取っておくと安心です</td>
+<td>古いものは消せます</td>
 </tr>
 <tr>
-<td><code>tray-state.json</code> ほか <code>tray-*.json</code>、<code>tray.log</code></td>
-<td>トレイの状態の記録とログ</td>
+<td><code>_recovery\</code></td>
+<td>復旧用の設定を含めて書き出したファイルの置き場</td>
+<td>取る</td>
+<td>消すと、再インストールでの自動の取り込みが効きません</td>
+</tr>
+<tr>
+<td><code>_pending\</code></td>
+<td>インストーラーが置いた、取り込み待ちのファイル</td>
 <td>不要</td>
+<td>消せます（取り込み済みのときだけ。まだなら、次の起動で取り込まれます）</td>
+</tr>
+<tr>
+<td><code>_state\</code></td>
+<td>一時停止したキーボードなどの記録</td>
+<td>不要</td>
+<td>消せます</td>
+</tr>
+<tr>
+<td><code>_logs\</code></td>
+<td>ログ</td>
+<td>不要</td>
+<td>消せます</td>
+</tr>
+<tr>
+<td><code>_exports\</code>、<code>_imports\</code></td>
+<td>書き出したファイルや、取り込むファイルを置く場所</td>
+<td>必要なものだけ</td>
+<td>自由です</td>
 </tr>
 </tbody>
 </table></div>
 <p><code>&lt;UniqId&gt;</code> は、キーボードごとの 8 桁の 16 進数です。同じキーボードでも、差し込む USB ポートを変えると変わります。ポートを元に戻せば、元の設定がそのまま使えます。</p>
+<h3 id="section-3">以前の版からの移行</h3>
+<p>以前の版の kasane は、<code>tray.json</code> や <code>&lt;UniqId&gt;</code> フォルダなどを、設定フォルダの直下に置いていました。この版は、最初に起動したとき（またはインストールのとき）に、それらを上の場所へ自動で移します。移した内容は <code>_logs\migrate.log</code> に残ります。</p>
+<ul>
+<li>設定フォルダの直下にある、自分で書き出したファイル（<code>*.kbd</code>、<code>*.nodoka</code>、<code>*.kasane.json</code> など）は、<strong>動かしません</strong>。<code>_exports\</code> の下へ移してかまいません。</li>
+<li>使用中などで移せなかったファイルは、そのまま残り、次の起動でもう一度移します。移れるまでは、元の場所のファイルを使うので、設定は失われません。</li>
+<li>古い版の kasane に戻すときは、古い版が新しい場所のファイルを読めません。先に、この版で <strong>全体一括</strong> をエクスポートし、古い版でインポートしてください。</li>
+</ul>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
-<h2 id="section-3">バックアップを取る</h2>
+<h2 id="section-4">バックアップを取る</h2>
 <p><a href="14-import-export.html">14. エクスポート／インポート</a>の <strong>エクスポート</strong> で、範囲に <strong>全体一括</strong> を選びます。すべてのキーボードの設定とトレイの設定が、1 つの <code>*.kasane.json</code> に入ります。</p>
 <p>エクスポートの <strong>復旧用の設定を含める</strong> を選ぶと、同じパソコンへ戻すための次の設定も入ります。トレイの設定（色、言語、デスクトップのアイコンの表示方法など）、緊急解除の組み合わせ、i8042prt の設定、優先キーボードの設定、キーボードごとの共有範囲、自分で追加したレイアウトです。優先キーボードの許可リストは、読み込むときの扱いが違います（<a href="13-settings.html#priority-export">13. 設定ダイアログ</a>）。</p>
 <p>ライセンスは、エクスポートに入りません。復旧用の設定は、選んだときだけ入ります。</p>
-<p>同じ PC の同じキーボードに戻すだけなら、設定フォルダの <code>&lt;UniqId&gt;</code> フォルダ、<code>tray.json</code>、<code>Layouts\</code> をコピーする方法でも構いません。</p>
+<p>同じ PC の同じキーボードに戻すだけなら、設定フォルダの <code>_keyboards\</code>、<code>_config\</code>、<code>Layouts\</code> をコピーする方法でも構いません。</p>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
-<h2 id="section-4">別のパソコン、別のキーボードへ移す</h2>
+<h2 id="section-5">別のパソコン、別のキーボードへ移す</h2>
 <ol>
 <li>元のパソコンで、<strong>全体一括</strong> をエクスポートします。</li>
 <li>新しいパソコンに kasane をインストールし、キーボードを接続します。</li>
@@ -142,7 +197,7 @@
 </ol>
 <p>インストール時に取り込む方法もあります（<a href="01-install.html">1. インストール</a>）。</p>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
-<h2 id="section-5">場面ごとの早見表</h2>
+<h2 id="section-6">場面ごとの早見表</h2>
 <div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
@@ -178,14 +233,14 @@
 </tbody>
 </table></div>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
-<h2 id="section-6">管理者保護を使っているとき</h2>
+<h2 id="section-7">管理者保護を使っているとき</h2>
 <p>Windows 11 の管理者保護が有効だと、昇格したエディタとトレイは、<code>ADMIN_</code> で始まる別のアカウント（例: <code>ADMIN_applet</code>）として動きます。このアカウントの <code>%LOCALAPPDATA%</code> は、ふだん使っているアカウントのものと別です。</p>
 <p>インストーラーで設定フォルダを指定すると（環境変数 <code>KASANE</code> が設定されます）、昇格したエディタとトレイが、ふだんのアカウントと同じ設定を見ます。管理者保護を使うときは、設定フォルダを指定してください。</p>
 <p>指定したフォルダに <code>ADMIN_</code> のアカウントが書き込めないときは、トレイのメニューに <strong>保存先の権限を直す...</strong> が出ます。選ぶと、認証が 1 回出て、書き込めるようになります。トレイが起動したときの通知にも、同じ案内が出ます。</p>
 <p>書き込めないままエディタを閉じようとすると、保存に失敗したことと、保存先、実行ユーザーが表示されます。<strong>はい</strong> を選ぶと、今の変更を捨てて閉じます。<strong>いいえ</strong> を選ぶと、エディタに戻ります。</p>
 <p>トレイの自動起動の方法は、管理者保護の有無に合わせて、インストーラーが切り替えます（<a href="04-tray.html">4. トレイ</a>）。</p>
 <blockquote>
-<p>再インストールのあと、設定ダイアログの「i8042prt」と「デスクトップ」の設定を戻したいときは、アンインストールの前に、<strong>復旧用の設定を含める</strong> を選んで全体一括をエクスポートしておいてください。保存先の既定のまま（設定フォルダの <code>kasane-recovery.kasane.json</code>）にしておくと、再インストールで設定フォルダを指定したときに、インストーラーが自動で取り込みます。選ばなかったファイルを読み込んでも、これらは戻りません。</p>
+<p>再インストールのあと、設定ダイアログの「i8042prt」と「デスクトップ」の設定を戻したいときは、アンインストールの前に、<strong>復旧用の設定を含める</strong> を選んで全体一括をエクスポートしておいてください。保存先の既定のまま（設定フォルダの <code>_recovery\kasane-recovery.kasane.json</code>）にしておくと、再インストールで設定フォルダを指定したときに、インストーラーが自動で取り込みます。選ばなかったファイルを読み込んでも、これらは戻りません。</p>
 </blockquote>
 
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>

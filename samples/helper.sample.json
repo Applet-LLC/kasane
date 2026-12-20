@@ -1,5 +1,5 @@
 {
-  // kasane-tray のヘルパー動作の例。%LOCALAPPDATA%\applet\kasane\<UniqId:X8>\helper.json に置く
+  // kasane-tray のヘルパー動作の例。%LOCALAPPDATA%\applet\kasane\_keyboards\<UniqId:X8>\helper.json に置く
   // （全キーボード共通の分は、tray.json の "Helper" に同じ形で書く）。トレイが数秒ごとに読み直す。
   "Version": 1,
 

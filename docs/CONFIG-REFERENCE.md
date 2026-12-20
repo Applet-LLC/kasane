@@ -6,10 +6,10 @@ kasane の設定ファイルの、項目と値の書き方をまとめます。�
 
 | ファイル | 中身 | 説明 |
 |---|---|---|
-| `<設定フォルダ>\<UniqId>\project.json` | キーボード1台分の設定 | [3. project.json](#3-projectjson) |
+| `<設定フォルダ>\_keyboards\<UniqId>\project.json` | キーボード1台分の設定 | [3. project.json](#3-projectjson) |
 | `*.kasane.json` | エクスポート／インポートの交換ファイル | [4. 交換ファイル](#4-交換ファイルkasanejson) |
 | `<設定フォルダ>\tray.json` | トレイの設定 | [5. tray.json](#5-trayjson) |
-| `<設定フォルダ>\<UniqId>\helper.json` | ヘルパー動作・トリガー・アプリ別レイヤー | [HELPER.md](HELPER.md) |
+| `<設定フォルダ>\_keyboards\<UniqId>\helper.json` | ヘルパー動作・トリガー・アプリ別レイヤー | [HELPER.md](HELPER.md) |
 
 どのファイルでも、キーの動作は同じ書き方（キーコード）で書きます。まずそれを説明します。
 

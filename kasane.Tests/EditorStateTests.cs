@@ -47,6 +47,7 @@ public class EditorStateTests : IDisposable
     [InlineData("{\"LastSelected\":\"zzzz\",\"Mains\":{\"G_All\":\"00000000\"}}")]
     public void Load_BrokenOrInvalid_IsEmptyOrIgnored(string json)
     {
+        Directory.CreateDirectory(Path.GetDirectoryName(EditorState.FilePath(_dir))!); // state\
         File.WriteAllText(EditorState.FilePath(_dir), json);
         var s = EditorState.Load(_dir);
         Assert.Null(s.LastSelectedId);

@@ -1,4 +1,4 @@
-namespace Kasane.Tray;
+﻿namespace Kasane.Tray;
 
 internal static class Program
 {
@@ -56,6 +56,10 @@ internal static class Program
         Application.ThreadException += (_, e) => TrayLog.Write("ThreadException: " + e.Exception);
         AppDomain.CurrentDomain.UnhandledException += (_, e) => TrayLog.Write("UnhandledException: " + e.ExceptionObject);
 
+        // 設定フォルダの構造を整える（無いフォルダを作り、以前の版で直下に置いたファイルを新しい場所へ移す）。ほかの読み書きより前に行う。
+        // 失敗しても続ける（読み書きは、旧い場所も見るので、設定は失われない）。
+        Kasane.Model.DataFolderLayout.Ensure(log: TrayLog.Write);
+
         // 権限まわりの診断（管理者保護で別ユーザーとして動いたときに、保存先へ書けない原因を切り分けるため）。
         TrayLog.Write(Kasane.Model.AdminProtection.Describe(Kasane.Model.HelperConfig.BaseDirectory));
 
@@ -65,14 +69,14 @@ internal static class Program
     }
 }
 
-/// <summary>異常時の記録（%LOCALAPPDATA%\applet\kasane\tray.log）。常駐中に画面は出さないので、これだけが手がかりになる。大きくなったら作り直す。</summary>
+/// <summary>異常時の記録（設定フォルダの _logs\tray.log）。常駐中に画面は出さないので、これだけが手がかりになる。大きくなったら作り直す。</summary>
 internal static class TrayLog
 {
     public static void Write(string message)
     {
         try
         {
-            string path = Path.Combine(Kasane.Model.HelperConfig.BaseDirectory, "tray.log");
+            string path = Kasane.Model.DataPaths.TrayLog();
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             if (File.Exists(path) && new FileInfo(path).Length > 200_000) File.Delete(path);
             File.AppendAllText(path, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} {message}{Environment.NewLine}");

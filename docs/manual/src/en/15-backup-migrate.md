@@ -14,20 +14,53 @@ What actually swaps the keys is the setting in the driver's registry. `project.j
 
 The license is not something to back up or take with you. You can check the license key in your Gumroad library. When you reinstall on the same PC, the service checks again with the saved key. On another PC, or after reinstalling Windows, activate the key again in License Manager.
 
+<a id="data-folder"></a>
 ## The settings folder
 
 If the environment variable `KASANE` has an absolute path, it is that folder. If not, it is `%LOCALAPPDATA%\applet\kasane`. You can check the current location in the "Data folder" tab of the settings dialog ([13. Settings Dialog](13-settings.html)).
 
-| File | Contents | Back it up? |
-|---|---|---|
-| `<UniqId>\project.json` | The settings of one keyboard (layers, macros, combos, tap dances, key overrides, timing, NICOLA, the layout name, measured scan codes, the name you gave it) | Yes |
-| `<UniqId>\helper.json` | That keyboard's helper actions, triggers, and per-app layers | Yes |
-| `tray.json` | The tray settings (IME link, color mode, display language, and so on) and the helper settings shared by all keyboards | Yes |
-| `Layouts\kle-<name>.json` | Layouts saved with "Add from KLE" | Yes. Without it, settings that use that layout cannot be opened |
-| `backup\` | Backups made automatically before an import or a reset | Good to keep |
-| `tray-state.json` and other `tray-*.json`, `tray.log` | The tray's state records and log | Not needed |
+To keep the settings files from becoming a mess, the settings folder is divided into folders by purpose. **Folders that kasane newly creates have names that start with `_` (an underscore)**, so they are easy to tell apart from the per-keyboard folders (named with 8 hexadecimal digits). Missing folders are created automatically at installation and whenever the editor and the tray start.
+
+```
+settings folder\
+├─ README.txt          A note about this folder (written by kasane)
+├─ _config\            App settings (tray.json)
+├─ _keyboards\         Per-keyboard settings
+│   └─ <UniqId>\       project.json and helper.json
+├─ Layouts\            Your own layouts saved with "Add from KLE"
+├─ backup\             Backups made automatically before an import or a reset
+├─ _recovery\          Recovery file (kasane-recovery.kasane.json)
+├─ _pending\           Files left by the installer, waiting to be imported
+├─ _state\             State kasane writes by itself (paused keyboards, etc.)
+├─ _logs\              Logs (tray.log, migrate.log, ...)
+├─ _exports\<format>\  Default save location for exports
+└─ _imports\<format>\  A place to put files to import (optional)
+```
+
+`<format>` is one of kasane, keymaptool, kanata, karabiner, nodoka, dvorakj, nicola and qmk (and kle for imports). The export and import screens open the folder for their format first.
+
+| Folder | Contents | Back it up? | Safe to delete? |
+|---|---|---|---|
+| `_keyboards\<UniqId>\project.json` | The settings of one keyboard (layers, macros, combos, tap dances, key overrides, timing, NICOLA, the layout name, measured scan codes, the name you gave it) | Yes | Deleting it resets that keyboard's settings in the editor |
+| `_keyboards\<UniqId>\helper.json` | That keyboard's helper actions, triggers, and per-app layers | Yes | Same as above |
+| `_config\tray.json` | The tray settings (IME link, color mode, display language, and so on) and the helper settings shared by all keyboards. **Files in this folder are the ones meant for hand editing** (quit kasane first) | Yes | Deleting it resets the tray settings |
+| `Layouts\kle-<name>.json` | Layouts saved with "Add from KLE" | Yes. Without it, settings that use that layout cannot be opened | Please do not delete |
+| `backup\` | Backups made automatically before an import or a reset | Good to keep | Old ones can be deleted |
+| `_recovery\` | Where a file exported with the recovery settings is kept | Yes | If deleted, the automatic import at reinstall will not work |
+| `_pending\` | Files left by the installer, waiting to be imported | Not needed | Yes, once imported (if not yet, they are imported at the next start) |
+| `_state\` | Records such as paused keyboards | Not needed | Yes |
+| `_logs\` | Logs | Not needed | Yes |
+| `_exports\`, `_imports\` | A place for the files you export or want to import | Only what you need | Up to you |
 
 `<UniqId>` is an 8-digit hexadecimal number for each keyboard. Even for the same keyboard, it changes if you plug it into a different USB port. If you put the port back, the original settings can be used as they are.
+
+### Moving from an earlier version
+
+Earlier versions of kasane kept `tray.json`, the `<UniqId>` folders and so on directly in the settings folder. This version moves them to the places above automatically the first time it starts (or at installation). What was moved is recorded in `_logs\migrate.log`.
+
+- Files you exported yourself (`*.kbd`, `*.nodoka`, `*.kasane.json`, and so on) directly in the settings folder are **left alone**. Feel free to move them under `_exports\`.
+- A file that could not be moved (for example because it was in use) stays where it is and is moved again at the next start. Until then the file in the old location is used, so no settings are lost.
+- If you go back to an older version of kasane, it cannot read the files in the new locations. First export **Everything** in this version, then import it in the older one.
 
 ## Making a backup
 
@@ -37,7 +70,7 @@ If you choose **Include recovery settings** in the export, these settings for re
 
 The license is not included in the export. Recovery settings are included only when you choose them.
 
-If you only want to restore to the same keyboard on the same PC, you can also copy the `<UniqId>` folder, `tray.json`, and `Layouts\` in the settings folder.
+If you only want to restore to the same keyboard on the same PC, you can also copy `_keyboards\`, `_config\`, and `Layouts\` in the settings folder.
 
 ## Moving to another PC or another keyboard
 
@@ -72,4 +105,4 @@ If you try to close the editor while it still cannot write, it shows that saving
 
 The installer switches how the tray starts automatically depending on whether administrator protection is on ([4. Tray](04-tray.html)).
 
-> If you want to restore the "i8042prt" and "Desktop" settings of the settings dialog after a reinstall, before you uninstall, export everything with **Include recovery settings** chosen. If you leave the save location at its default (`kasane-recovery.kasane.json` in the settings folder), the installer imports it automatically when you specify the settings folder at the reinstall. Importing a file for which you did not choose it does not restore these.
+> If you want to restore the "i8042prt" and "Desktop" settings of the settings dialog after a reinstall, before you uninstall, export everything with **Include recovery settings** chosen. If you leave the save location at its default (`_recovery\kasane-recovery.kasane.json` in the settings folder), the installer imports it automatically when you specify the settings folder at the reinstall. Importing a file for which you did not choose it does not restore these.

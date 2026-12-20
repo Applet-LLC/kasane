@@ -108,7 +108,7 @@ CM_Get_Device_ID や Get-PnpDevice の戻り値は、インスタンス部分が
 （隠し設定 `DeviceIdMode = 1` のときの ModelKey は、同型番2台で同じ値になって区別できず、ポートを変えても変わらない。）
 
 ポートを変えると `DeviceId`（= UniqId）が変わるので、`UniqId` を名前にしているユーザーごとの設定フォルダ
-（`%LOCALAPPDATA%\applet\kasane\<UniqId>\`）も別になり、設定が引き継がれない。エクスポート／インポートで移せる
+（`%LOCALAPPDATA%\applet\kasane\_keyboards\<UniqId>\`）も別になり、設定が引き継がれない。エクスポート／インポートで移せる
 （`docs/SETTINGS-FILES.md`）。
 
 16bitのハッシュなので、IDで1台に確定できる保証はない。他のアプリは、IDが一致しても同じキーボードとは限らない前提で作ること。

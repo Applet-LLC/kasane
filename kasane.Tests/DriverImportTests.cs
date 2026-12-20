@@ -1,4 +1,4 @@
-using Kasane.Cli;
+﻿using Kasane.Cli;
 using Kasane.Layout;
 using Kasane.Model;
 using Kasane.Model.Portable;
@@ -150,7 +150,62 @@ public class DriverImportTests : IDisposable
         // 末尾が「\」のフォルダは、「<フォルダ>\.」の形で渡される（コマンドラインの引用の解釈を避けるため）。
         Assert.Equal(0, HeadlessCommands.RunPrepareDataDir(target + @"\.", src, log));
         Assert.True(Directory.Exists(target), string.Join(" / ", log.Lines));
-        Assert.True(File.Exists(Path.Combine(target, "kasane-import.json")));
+        Assert.True(File.Exists(Path.Combine(target, "_pending", "kasane-import.json")), string.Join(" / ", log.Lines));
+        // 構造（_config\・_keyboards\・_state\ など）も作る。
+        Assert.True(Directory.Exists(Path.Combine(target, "_config")));
+        Assert.True(Directory.Exists(Path.Combine(target, "_keyboards")));
+        Assert.True(File.Exists(Path.Combine(target, "README.txt")));
+        Assert.Equal(2, Kasane.Model.DataFolderLayout.ReadVersion(target));
+    }
+
+    [Fact]
+    public void RunPrepareDataDir_MovesFilesFromTheOldLocations()
+    {
+        string target = Path.Combine(_dir, "data2", "kasane");
+        Directory.CreateDirectory(Path.Combine(target, "0000ABCD"));
+        File.WriteAllText(Path.Combine(target, "tray.json"), "{}");
+        File.WriteAllText(Path.Combine(target, "0000ABCD", "project.json"), "{}");
+        File.WriteAllText(Path.Combine(target, "my-export.kbd"), "keep"); // 利用者が書き出したファイルは動かさない
+        var log = new ListLog();
+
+        Assert.Equal(0, HeadlessCommands.RunPrepareDataDir(target + @"\.", null, log));
+
+        Assert.True(File.Exists(Path.Combine(target, "_config", "tray.json")), string.Join(" / ", log.Lines));
+        Assert.True(File.Exists(Path.Combine(target, "_keyboards", "0000ABCD", "project.json")));
+        Assert.False(File.Exists(Path.Combine(target, "tray.json")));
+        Assert.Equal("keep", File.ReadAllText(Path.Combine(target, "my-export.kbd")));
+    }
+
+    [Fact]
+    public void RunPrepareDataDir_ImportFileInTheOldRecoveryLocation_IsPlacedBeforeItIsMoved()
+    {
+        // 旧い版の復旧用ファイル（設定フォルダの直下）を、インストーラーが取り込むファイルとして渡す。
+        string target = Path.Combine(_dir, "data3", "kasane");
+        Directory.CreateDirectory(target);
+        string recovery = Path.Combine(target, "kasane-recovery.kasane.json");
+        PortableIO.Write(recovery, FileWith(180));
+        var log = new ListLog();
+
+        Assert.Equal(0, HeadlessCommands.RunPrepareDataDir(target + @"\.", recovery, log));
+
+        Assert.True(File.Exists(Path.Combine(target, "_pending", "kasane-import.json")), string.Join(" / ", log.Lines)); // 移される前に置けた
+        Assert.True(File.Exists(Path.Combine(target, "_recovery", "kasane-recovery.kasane.json")));                    // 復旧用ファイルは _recovery へ
+        Assert.False(File.Exists(recovery));
+        Assert.DoesNotContain(log.Lines, l => l.Contains("見つかりません") || l.Contains("not found"));
+    }
+
+    [Fact]
+    public void RunPrepareDataDir_User_PreparesTheCurrentUsersFolder()
+    {
+        string target = Path.Combine(_dir, "userdata");
+        string? saved = Environment.GetEnvironmentVariable("KASANE");
+        try
+        {
+            Environment.SetEnvironmentVariable("KASANE", target);
+            Assert.Equal(0, HeadlessCommands.RunPrepareDataDir("--user", null, new ListLog()));
+            Assert.True(Directory.Exists(Path.Combine(target, "_state")));
+        }
+        finally { Environment.SetEnvironmentVariable("KASANE", saved); }
     }
 
     [Fact]

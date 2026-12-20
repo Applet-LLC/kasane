@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -50,6 +50,8 @@ public sealed class ImportExportWindow : Window
     private readonly RadioButton _exFormatKanata = new() { Name = "ExportFormatKanata", Content = Loc.T("Kanata の設定 (*.kbd)", "Kanata settings (*.kbd)"), ToolTip = Loc.T("ほかのキーリマップソフト Kanata 用。書き出せないもの(ヘルパー動作など)は、書き出す前に一覧で確かめられます", "For the key remapper Kanata. Items that cannot be exported (such as helper actions) are listed before you save"), GroupName = "ExFormat", Margin = new Thickness(0, 2, 0, 2) };
     private readonly RadioButton _exFormatNodoka = new() { Name = "ExportFormatNodoka", Content = Loc.T("のどかの設定 (*.nodoka)", "Nodoka settings (*.nodoka)"), ToolTip = Loc.T("のどか(nodoka4)用。書き出せないもの(IME との連動など)は、書き出す前に一覧で確かめられます", "For Nodoka (nodoka4). Items that cannot be exported (such as the IME link) are listed before you save"), GroupName = "ExFormat", Margin = new Thickness(0, 2, 0, 2) };
     private readonly RadioButton _exFormatDvorakJ = new() { Name = "ExportFormatDvorakJ", Content = Loc.T("DvorakJ の配列ファイル一式", "DvorakJ layout files"), ToolTip = Loc.T("DvorakJ 用。フォルダに保存します。書き出せないもの(タップホールドなど)は、書き出す前に一覧で確かめられます", "For DvorakJ. Saved to a folder. Items that cannot be exported (such as tap-hold) are listed before you save"), GroupName = "ExFormat", Margin = new Thickness(0, 2, 0, 2) };
+    private readonly RadioButton _exFormatQmkJson = new() { Name = "ExportFormatQmkJson", Content = Loc.T("QMK の keymap.json", "QMK keymap.json"), ToolTip = Loc.T("QMK キーボード用の keymap.json。位置の対応のため、そのキーボードの既定の keymap.json(テンプレート)を選びます。タップダンス・コンボ・キー置換・タイミングは書けません(keymap.c 一式なら書けます)", "keymap.json for a QMK keyboard. Choose the keyboard's default keymap.json (template) to map positions. Tap dances, combos, key overrides and timing cannot be written (keymap.c files can)"), GroupName = "ExFormat", Margin = new Thickness(0, 2, 0, 2) };
+    private readonly RadioButton _exFormatQmkC = new() { Name = "ExportFormatQmkC", Content = Loc.T("QMK の keymap.c 一式(keymap.c・config.h・rules.mk)", "QMK keymap.c files (keymap.c, config.h, rules.mk)"), ToolTip = Loc.T("QMK の keymaps/<名前>/ に置くフォルダ一式。タップダンス・コンボ・キー置換・タイミングも書きます。位置の対応のため、テンプレートの keymap.json を選びます", "A folder for keymaps/<name>/ of QMK. Tap dances, combos, key overrides and timing are written too. Choose a template keymap.json to map positions"), GroupName = "ExFormat", Margin = new Thickness(0, 2, 0, 2) };
     private readonly RadioButton _exFormatKarabiner = new() { Name = "ExportFormatKarabiner", Content = Loc.T("Karabiner-Elements のルール (*.json)", "Karabiner-Elements rules (*.json)"), ToolTip = Loc.T("Mac のキーリマップソフト Karabiner-Elements の complex_modifications 用。書き出せないものは、書き出す前に一覧で確かめられます", "For complex_modifications of the Mac key remapper Karabiner-Elements. Items that cannot be exported are listed before you save"), GroupName = "ExFormat", Margin = new Thickness(0, 2, 0, 2) };
     private readonly TextBox _exReport = ReportBox("ExportReport");
     private readonly Button _exOpen = new() { Name = "ExportOpenFolderButton", Content = Loc.T("出力先をエクスプローラーで開く", "Open output folder"), Width = 190, Margin = new Thickness(8, 10, 0, 0) };
@@ -83,6 +85,7 @@ public sealed class ImportExportWindow : Window
     private readonly RadioButton _imSrcNodoka = new() { Name = "ImportSourceNodoka", Content = Loc.T("のどかの設定...", "Nodoka settings..."), GroupName = "ImSource", Margin = new Thickness(0, 2, 0, 2) };
     private readonly RadioButton _imSrcDvorakJ = new() { Name = "ImportSourceDvorakJ", Content = Loc.T("DvorakJ の設定...", "DvorakJ settings..."), ToolTip = Loc.T("DvorakJ のフォルダか、配列ファイルを選んで変換します", "Choose the DvorakJ folder or a layout file to convert"), GroupName = "ImSource", Margin = new Thickness(0, 2, 0, 2) };
     private readonly RadioButton _imSrcKanata = new() { Name = "ImportSourceKanata", Content = Loc.T("Kanata の設定...", "Kanata settings..."), GroupName = "ImSource", Margin = new Thickness(0, 2, 0, 2) };
+    private readonly RadioButton _imSrcQmk = new() { Name = "ImportSourceQmk", Content = Loc.T("QMK の keymap.json...", "QMK keymap.json..."), ToolTip = Loc.T("QMK Configurator などで作った keymap.json を読んで変換します", "Converts a keymap.json made with QMK Configurator or similar"), GroupName = "ImSource", Margin = new Thickness(0, 2, 0, 2) };
     private readonly RadioButton _imSrcKarabiner = new() { Name = "ImportSourceKarabiner", Content = Loc.T("Karabiner-Elements の設定...", "Karabiner-Elements settings..."), GroupName = "ImSource", Margin = new Thickness(0, 2, 0, 2) };
     private readonly RadioButton _imSrcEmacs = new() { Name = "ImportSourceEmacs", Content = Loc.T("Emacs の設定例", "Emacs example"), ToolTip = Loc.T("同梱の Emacs 風の設定例を、そのまま読み込みます", "Loads the bundled Emacs-style example as it is"), GroupName = "ImSource", Margin = new Thickness(0, 2, 0, 2) };
     private readonly RadioButton _imReplace = new() { Name = "ImportModeReplace", Content = Loc.T("置き換え", "Replace"), ToolTip = Loc.T("今の設定を、ファイルの内容で置き換えます", "Replaces the current settings with the file's"), GroupName = "ImMode", IsChecked = true, Margin = new Thickness(0, 0, 16, 0) };
@@ -277,6 +280,8 @@ public sealed class ImportExportWindow : Window
         p.Children.Add(_exFormatDvorakJ);
         p.Children.Add(_exFormatKanata);
         p.Children.Add(_exFormatKarabiner);
+        p.Children.Add(_exFormatQmkJson);
+        p.Children.Add(_exFormatQmkC);
         p.Children.Add(new TextBlock { Text = Loc.T("含める項目", "Include"), FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 0) });
         p.Children.Add(_exHelper);
         p.Children.Add(_exMeasured);
@@ -286,12 +291,12 @@ public sealed class ImportExportWindow : Window
         _exLayerCombo.IsEnabled = _exLayer.IsChecked == true; // レイヤー1枚のときだけ選べる
         _exLayer.Checked += (_, _) => _exLayerCombo.IsEnabled = true;
         _exLayer.Unchecked += (_, _) => _exLayerCombo.IsEnabled = false;
-        foreach (var r in new[] { _exAll, _exKeyboard, _exLayer, _exFormatKasane, _exFormatKeymapTool, _exFormatKanata, _exFormatKarabiner, _exFormatNodoka, _exFormatDvorakJ }) { r.Checked += (_, _) => UpdateExportFormat(); r.Unchecked += (_, _) => UpdateExportFormat(); }
+        foreach (var r in new[] { _exAll, _exKeyboard, _exLayer, _exFormatKasane, _exFormatKeymapTool, _exFormatKanata, _exFormatKarabiner, _exFormatQmkJson, _exFormatQmkC, _exFormatNodoka, _exFormatDvorakJ }) { r.Checked += (_, _) => UpdateExportFormat(); r.Unchecked += (_, _) => UpdateExportFormat(); }
         UpdateExportFormat();
 
         var go = new Button { Name = "ExportDoButton", Content = Loc.T("書き出す...", "Export..."), MinWidth = 110, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 10, 0, 0) };
         go.Click += (_, _) => DoExport();
-        _exOpen.Click += (_, _) => OpenInExplorer(_lastExportPath ?? DialogDefaults.DataFolder);
+        _exOpen.Click += (_, _) => OpenInExplorer(_lastExportPath ?? DialogDefaults.ExportsRoot);
         UpdateExportDestination();
         var goRow = new StackPanel { Orientation = Orientation.Horizontal };
         goRow.Children.Add(go);
@@ -306,7 +311,7 @@ public sealed class ImportExportWindow : Window
     private void UpdateExportFormat()
     {
         bool keyboard = _exKeyboard.IsChecked == true;
-        _exFormatKasane.IsEnabled = _exFormatKeymapTool.IsEnabled = _exFormatKanata.IsEnabled = _exFormatKarabiner.IsEnabled = _exFormatNodoka.IsEnabled = _exFormatDvorakJ.IsEnabled = keyboard;
+        _exFormatKasane.IsEnabled = _exFormatKeymapTool.IsEnabled = _exFormatKanata.IsEnabled = _exFormatKarabiner.IsEnabled = _exFormatQmkJson.IsEnabled = _exFormatQmkC.IsEnabled = _exFormatNodoka.IsEnabled = _exFormatDvorakJ.IsEnabled = keyboard;
         bool kasane = !keyboard || _exFormatKasane.IsChecked == true;
         _exHelper.IsEnabled = _exMeasured.IsEnabled = kasane;
         _exRecovery.IsEnabled = _exAll.IsChecked == true;
@@ -335,8 +340,8 @@ public sealed class ImportExportWindow : Window
     // 書き出す前でも「開く」は使える（設定の保存先のフォルダが開く）。
     private void UpdateExportDestination()
     {
-        string path = _lastExportPath ?? DialogDefaults.DataFolder;
-        _exDest.Text = (_lastExportPath == null ? Loc.T("出力先(まだ書き出していません。設定の保存先): ", "Output location (not exported yet; settings folder): ") : Loc.T("出力先: ", "Output location: ")) + path;
+        string path = _lastExportPath ?? DialogDefaults.ExportsRoot;
+        _exDest.Text = (_lastExportPath == null ? Loc.T("出力先(まだ書き出していません。書き出しの既定の保存先 exports): ", "Output location (not exported yet; default export folder, exports): ") : Loc.T("出力先: ", "Output location: ")) + path;
         _exDest.ToolTip = path;
     }
 
@@ -353,6 +358,8 @@ public sealed class ImportExportWindow : Window
         _exKeyboard.IsChecked != true ? null
         : _exFormatKanata.IsChecked == true ? ExternalFormat.Kanata
         : _exFormatKarabiner.IsChecked == true ? ExternalFormat.Karabiner
+        : _exFormatQmkJson.IsChecked == true ? ExternalFormat.QmkJson
+        : _exFormatQmkC.IsChecked == true ? ExternalFormat.QmkC
         : _exFormatNodoka.IsChecked == true ? ExternalFormat.Nodoka
         : _exFormatDvorakJ.IsChecked == true ? ExternalFormat.DvorakJ
         : null;
@@ -365,7 +372,7 @@ public sealed class ImportExportWindow : Window
         var device = LoadDeviceHelper(out _);
         var kb = PortableExporter.ExportKeyboard(_project, _layout, device, new ExportOptions { IncludeHelper = true }, report);
         string? label = string.IsNullOrWhiteSpace(_project.KeyboardName) ? null : _project.KeyboardName;
-        string fileName = format switch { ExternalFormat.Kanata => $"kasane-{_uniqId:X8}.kbd", ExternalFormat.Nodoka => $"kasane-{_uniqId:X8}.nodoka", _ => $"kasane-{_uniqId:X8}.json" };
+        string fileName = format switch { ExternalFormat.Kanata => $"kasane-{_uniqId:X8}.kbd", ExternalFormat.Nodoka => $"kasane-{_uniqId:X8}.nodoka", ExternalFormat.QmkJson => "keymap.json", _ => $"kasane-{_uniqId:X8}.json" };
         var dlg = new ExternalExportWindow(format, kb, label, fileName) { Owner = this };
         if (dlg.ShowDialog() != true || dlg.SavedPath == null) return;
         MarkExported(dlg.SavedPath);
@@ -382,7 +389,7 @@ public sealed class ImportExportWindow : Window
         var dlg = new OpenFolderDialog
         {
             Title = Loc.T("keymap.json と profile.json を書き出すフォルダ", "Folder to export keymap.json and profile.json to"),
-            InitialDirectory = DialogDefaults.DataFolder,
+            InitialDirectory = DialogDefaults.ExportFolder("keymaptool"),
             ClientGuid = DialogDefaults.KeymapToolExport,
         };
         if (dlg.ShowDialog(this) != true) return;
@@ -402,7 +409,7 @@ public sealed class ImportExportWindow : Window
         }
     }
 
-    /// <summary>復旧用の設定を含めるときの、既定のファイル名。インストーラーが、設定フォルダでこの名前を探す（setup/Product.wxs の CA_FindRecoveryFile）。</summary>
+    /// <summary>復旧用の設定を含めるときの、既定のファイル名。インストーラーが、設定フォルダの _recovery\（旧い版では直下）でこの名前を探す（setup/Product.wxs の CA_FindRecoveryFile）。</summary>
     public const string RecoveryFileName = "kasane-recovery.kasane.json";
 
     private PortableScope ExportScope => _exAll.IsChecked == true ? PortableScope.All : _exLayer.IsChecked == true ? PortableScope.Layer : PortableScope.Keyboard;
@@ -418,13 +425,13 @@ public sealed class ImportExportWindow : Window
         {
             if (scope == PortableScope.All && !ConfirmSavedForAll(Loc.T("全体一括の書き出し", "Exporting everything"))) return;
 
-            // 復旧用の設定を含めるときは、設定フォルダの kasane-recovery.kasane.json を既定にする（インストーラーが、再インストールのときに見つけて取り込む）。
+            // 復旧用の設定を含めるときは、設定フォルダの _recovery\kasane-recovery.kasane.json を既定にする（インストーラーが、再インストールのときに見つけて取り込む）。
             // 前回使ったフォルダを覚える ClientGuid は、この場合は付けない（付けると、前回のフォルダが優先される）。
             bool recoveryFile = scope == PortableScope.All && _exRecovery.IsChecked == true;
             var dlg = new SaveFileDialog
             {
                 Title = Loc.T("書き出し先", "Export To"),
-                InitialDirectory = DialogDefaults.DataFolder,
+                InitialDirectory = recoveryFile ? DialogDefaults.RecoveryFolder : DialogDefaults.ExportFolder("kasane"),
                 Filter = Loc.T("kasane の設定 (*.kasane.json)|*.kasane.json|すべてのファイル|*.*", "kasane settings (*.kasane.json)|*.kasane.json|All files|*.*"),
                 FileName = recoveryFile ? RecoveryFileName : FileNameFor(scope, _uniqId),
                 OverwritePrompt = true,
@@ -629,7 +636,7 @@ public sealed class ImportExportWindow : Window
         // 読み込むものはラジオボタンで選び、「開く」で読み込みを始める（エクスポートの形式の選び方と揃える。2026-12-12）。
         // ファイルを選ぶ画面や変換の画面が開くものには、名前の最後に「...」を付ける。Emacs の設定例は、画面を開かずに同梱のファイルを読む。
         p.Children.Add(new TextBlock { Text = Loc.T("形式", "Format"), FontWeight = FontWeights.SemiBold });
-        foreach (var r in new[] { _imSrcKasane, _imSrcNodoka, _imSrcDvorakJ, _imSrcKanata, _imSrcKarabiner, _imSrcEmacs })
+        foreach (var r in new[] { _imSrcKasane, _imSrcNodoka, _imSrcDvorakJ, _imSrcKanata, _imSrcKarabiner, _imSrcQmk, _imSrcEmacs })
             p.Children.Add(r);
         var open = new Button { Name = "ImportOpenButton", Content = Loc.T("開く", "Open"), MinWidth = 90, Margin = new Thickness(0, 6, 0, 0) };
         open.Click += (_, _) => OpenImportSource();
@@ -706,6 +713,7 @@ public sealed class ImportExportWindow : Window
         else if (_imSrcDvorakJ.IsChecked == true) PickExternal(ExternalFormat.DvorakJ);
         else if (_imSrcKanata.IsChecked == true) PickExternal(ExternalFormat.Kanata);
         else if (_imSrcKarabiner.IsChecked == true) PickExternal(ExternalFormat.Karabiner);
+        else if (_imSrcQmk.IsChecked == true) PickExternal(ExternalFormat.QmkJson);
         else if (_imSrcEmacs.IsChecked == true) PickEmacsExample();
         else PickFile();
     }
@@ -715,7 +723,7 @@ public sealed class ImportExportWindow : Window
         var dlg = new OpenFileDialog
         {
             Title = Loc.T("読み込むファイル", "File to Import"),
-            InitialDirectory = DialogDefaults.DataFolder,
+            InitialDirectory = DialogDefaults.ImportFolder("kasane"),
             ClientGuid = DialogDefaults.SettingsImport,
             Filter = Loc.T("kasane の設定 (*.kasane.json)|*.kasane.json;*.json|すべてのファイル|*.*", "kasane settings (*.kasane.json)|*.kasane.json;*.json|All files|*.*"),
             CheckFileExists = true,

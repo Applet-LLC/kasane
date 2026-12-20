@@ -27,8 +27,7 @@ public sealed class EditorState
 
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
-    public static string FilePath(string? baseDirectory = null) =>
-        Path.Combine(baseDirectory ?? HelperConfig.BaseDirectory, FileName);
+    public static string FilePath(string? baseDirectory = null) => DataPaths.EditorState(baseDirectory).Resolved;
 
     public static EditorState Load(string? baseDirectory = null)
     {

@@ -8,7 +8,7 @@ namespace Kasane.Model;
 
 /// <summary>
 /// トレイ（kasane-tray）の「ヘルパー」の設定（2026-10-08）。キーボードごとの
-/// %LOCALAPPDATA%\applet\kasane\&lt;UniqId:X8&gt;\helper.json と、全キーボード共通の分（tray.json の
+/// %LOCALAPPDATA%\applet\kasane\_keyboards\&lt;UniqId:X8&gt;\helper.json と、全キーボード共通の分（tray.json の
 /// <see cref="TrayConfig.Helper"/>）がある。管理者権限は要らない（エディタの設定画面が書き、トレイが数秒ごとに読む）。
 ///  - <see cref="AppLayerRules"/>: 前面のアプリに応じて、アプリ管理レイヤーを立てる・リマップをOFFにする（P2）。
 ///  - <see cref="Actions"/> / <see cref="Triggers"/>: HLP(id) のキーや F13 などのキーで動かす動作（P3。スキーマのみ）。
@@ -79,9 +79,12 @@ public sealed class HelperConfig
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "applet", "kasane");
     }
 
-    /// <summary>キーボードごとの helper.json の場所（project.json と同じフォルダ）。</summary>
+    /// <summary>
+    /// キーボードごとの helper.json の場所（project.json と同じフォルダ。_keyboards\&lt;UniqId&gt;\）。
+    /// 旧い場所（設定フォルダの直下の &lt;UniqId&gt;\）にしか無いあいだは、そこを返す（<see cref="DataPaths"/>）。
+    /// </summary>
     public static string DevicePath(uint uniqId, string? baseDirectory = null) =>
-        Path.Combine(baseDirectory ?? BaseDirectory, uniqId.ToString("X8"), FileName);
+        DataPaths.Helper(uniqId, baseDirectory).Resolved;
 
     /// <summary>読めない・壊れている・無いときは null（呼び出し側が「設定なし」として扱う）。</summary>
     public static HelperConfig? Load(string path) => TryLoad(path, out var config, out _) ? config : null;
@@ -491,25 +494,19 @@ public sealed class HelperConfigSet
     public bool HasAnyRules => (Global?.AppLayerRules.Count ?? 0) > 0 || PerDevice.Values.Any(c => c.AppLayerRules.Count > 0);
 
     /// <summary>
-    /// フォルダ（%LOCALAPPDATA%\applet\kasane）の下の &lt;UniqId:X8&gt;\helper.json をすべて読み、共通の分と合わせる。
+    /// フォルダ（%LOCALAPPDATA%\applet\kasane）の _keyboards\&lt;UniqId:X8&gt;\helper.json（旧い場所の &lt;UniqId:X8&gt;\helper.json も）をすべて読み、共通の分と合わせる。
     /// </summary>
     public static HelperConfigSet Load(HelperConfig? global, string? baseDirectory = null, Action<string>? log = null)
     {
         var perDevice = new Dictionary<uint, HelperConfig>();
-        string dir = baseDirectory ?? HelperConfig.BaseDirectory;
         try
         {
-            if (Directory.Exists(dir))
+            foreach (uint id in DataPaths.KeyboardIds(baseDirectory))
             {
-                foreach (var sub in Directory.EnumerateDirectories(dir))
-                {
-                    string name = Path.GetFileName(sub);
-                    if (name.Length != 8 || !uint.TryParse(name, System.Globalization.NumberStyles.AllowHexSpecifier, null, out var id))
-                        continue;
-                    string path = Path.Combine(sub, HelperConfig.FileName);
-                    if (!HelperConfig.TryLoad(path, out var cfg, out var error)) log?.Invoke(Loc.T($"{path}: 読めないため無視します({error})", $"{path}: ignored because it could not be read ({error})"));
-                    if (cfg != null) perDevice[id] = cfg;
-                }
+                string path = HelperConfig.DevicePath(id, baseDirectory);
+                if (!File.Exists(path)) continue;
+                if (!HelperConfig.TryLoad(path, out var cfg, out var error)) log?.Invoke(Loc.T($"{path}: 読めないため無視します({error})", $"{path}: ignored because it could not be read ({error})"));
+                if (cfg != null) perDevice[id] = cfg;
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }

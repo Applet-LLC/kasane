@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -7,8 +7,10 @@ using Kasane.Export.DvorakJ;
 using Kasane.Export.Kanata;
 using Kasane.Export.Karabiner;
 using Kasane.Export.Nodoka;
+using Kasane.Export.Qmk;
 using Kasane.Import;
 using Kasane.Import.Karabiner;
+using Kasane.Import.Qmk;
 using Kasane.Model;
 using Kasane.Model.Portable;
 using Microsoft.Win32;
@@ -41,6 +43,8 @@ public sealed class ExternalExportWindow : Window
         Content = Loc.T("英語配列(US)のキーボードとして書く", "Write for a US (English) keyboard") };
     private ExportConversion? _conversion;
     private DvorakJExport? _dvorakj;
+    private readonly QmkBoardMapPanel? _qmk;
+    private QmkCExport? _qmkC;
 
     /// <summary>保存したファイル（保存しなかったら null）。</summary>
     public string? SavedPath { get; private set; }
@@ -73,6 +77,12 @@ public sealed class ExternalExportWindow : Window
                 : format == ExternalFormat.DvorakJ
                 ? Loc.T("DvorakJ の配列ファイル一式を作ります。保存先に DvorakJ のフォルダを選ぶと、配列ファイルを data の下に置き、user\\setting.ini のうち関係する値だけを書き換えます(書き換える前に控えを作ります)。ほかのフォルダを選ぶと、配列ファイルと、setting.ini に書く値の一覧(kasane-setting.ini)を置きます。",
                         "Creates a set of DvorakJ layout files. If you save to the DvorakJ folder, the layout files go under data and only the related values in user\\setting.ini are changed (a backup is made first). If you choose another folder, the layout files and a list of values for setting.ini (kasane-setting.ini) are saved there.")
+                : format == ExternalFormat.QmkJson
+                ? Loc.T("QMK の keymap.json を作ります。位置と物理キーの対応のため、そのキーボードの既定の keymap.json(テンプレート)が要ります。タップダンス・コンボ・キー置換・タイミングは keymap.json に書けないので、報告に出ます(「QMK keymap.c 一式」なら書けます)。",
+                        "Creates a QMK keymap.json. A template (the keyboard's default keymap.json) is needed to map positions to physical keys. Tap dances, combos, key overrides and timing cannot be written in keymap.json and are listed in the report (the \"QMK keymap.c files\" format can write them).")
+                : format == ExternalFormat.QmkC
+                ? Loc.T("QMK の keymap.c・config.h・rules.mk を作ります。keyboards/<キーボード>/keymaps/<名前>/ に置いて qmk compile できます。タップダンス・コンボ・キー置換・タイミングも書きます。位置の対応のため、そのキーボードの既定の keymap.json(テンプレート)が要ります。",
+                        "Creates QMK keymap.c, config.h and rules.mk. Put them in keyboards/<keyboard>/keymaps/<name>/ and run qmk compile. Tap dances, combos, key overrides and timing are written too. A template (the keyboard's default keymap.json) is needed to map positions to physical keys.")
                 : format == ExternalFormat.Nodoka
                 ? Loc.T("のどか(nodoka4)の設定ファイル(.nodoka)を作ります。使うキーの定義も一緒に書くので、このファイルだけで読めます。レイヤーは、呼び方に合わせて M0〜M9・L0〜LF・keymap・window に書き分けます。",
                         "Creates a Nodoka (nodoka4) settings file (.nodoka). The definitions of the keys it uses are included, so the file can be read on its own. Layers are written as M0 to M9, L0 to LF, keymap or window, depending on how they are called.")
@@ -95,6 +105,14 @@ public sealed class ExternalExportWindow : Window
             _dvjUs.Unchecked += (_, _) => Run();
             top.Children.Add(_dvjUs);
             _save.Content = Loc.T("フォルダに保存...", "Save to folder...");
+        }
+
+        if (format is ExternalFormat.QmkJson or ExternalFormat.QmkC)
+        {
+            _qmk = new QmkBoardMapPanel(allowSelf: false, showExportOptions: true, showSpdx: format == ExternalFormat.QmkC);
+            top.Children.Add(_qmk);
+            _qmk.Changed += Run;
+            if (format == ExternalFormat.QmkC) _save.Content = Loc.T("フォルダに保存...", "Save to folder...");
         }
 
         var buttons = new WrapPanel();
@@ -124,8 +142,19 @@ public sealed class ExternalExportWindow : Window
 
     private MacModifierMap Map => _cmdCtrl.IsChecked == true ? MacModifierMap.CommandToCtrl : MacModifierMap.CommandToWin;
 
+    /// <summary>書き出しの既定の保存先 exports\&lt;形式&gt; のフォルダ名（<see cref="DataPaths.ExportFormats"/>）。</summary>
+    internal static string ExportFolderName(ExternalFormat format) => format switch
+    {
+        ExternalFormat.Kanata => "kanata",
+        ExternalFormat.Nodoka => "nodoka",
+        ExternalFormat.DvorakJ => "dvorakj",
+        ExternalFormat.QmkJson or ExternalFormat.QmkC => "qmk",
+        _ => "karabiner",
+    };
+
     private void Run()
     {
+        if (_format is ExternalFormat.QmkJson or ExternalFormat.QmkC) { RunQmk(); return; }
         if (_format == ExternalFormat.DvorakJ)
         {
             _dvorakj = DvorakJExporter.Export(_kb, new DvorakJExportOptions { Us = _dvjUs.IsChecked == true, Name = DvorakJExporter.SafeName(_label) });
@@ -144,19 +173,73 @@ public sealed class ExternalExportWindow : Window
         A11y.Announce(_summary, _summary.Text);
     }
 
+    private void RunQmk()
+    {
+        _qmkC = null;
+        if (_qmk!.Map == null)
+        {
+            _conversion = new ExportConversion();
+            _conversion.Lines.Add(new ConvLine(ConvLevel.Error, null, Loc.T("テンプレートの keymap.json を選んでください(そのキーボードの既定のキーマップ。QMK Configurator で書き出せます)。", "Choose the template keymap.json (the keyboard's default keymap; you can export it from QMK Configurator).")));
+        }
+        else if (_format == ExternalFormat.QmkJson) _conversion = QmkJsonExporter.Export(_kb, _qmk.Map, _qmk.Options, _label);
+        else { _qmkC = QmkCExporter.Export(_kb, _qmk.Map, _qmk.Options, _label); _conversion = _qmkC.Conversion; }
+        _text.Text = (_qmkC != null ? string.Join("\r\n\r\n", _qmkC.Files.Select(f => "=== " + f.RelativePath + " ===\r\n" + f.Text.Replace("\n", "\r\n"))) : _conversion.Text.Replace("\n", "\r\n"));
+        _summary.Text = ConversionReportView.Counts(_conversion);
+        _save.IsEnabled = !_conversion.HasError && (_qmkC != null ? _qmkC.Files.Count > 0 : _conversion.Text.Length > 0);
+        _report.Show(_conversion);
+        A11y.Announce(_summary, _summary.Text);
+    }
+
+    // keymap.c・config.h・rules.mk を、選んだフォルダ（keyboards/<キーボード>/keymaps/<名前>/ の想定）に書く。上書きするファイルは、書く前に確かめる。
+    private void SaveQmkC()
+    {
+        if (_qmkC == null) return;
+        string keyboard = (_qmk!.Map?.Keyboard ?? "keyboard").Replace('/', '\\');
+        string initial = System.IO.Path.Combine(DialogDefaults.ExportFolder("qmk"), keyboard, "keymaps", _qmk.Options.KeymapName);
+        try { Directory.CreateDirectory(initial); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { initial = DialogDefaults.ExportFolder("qmk"); }
+        var dlg = new OpenFolderDialog
+        {
+            Title = Loc.T("保存先のフォルダ(keyboards/<キーボード>/keymaps/<名前>/ にするフォルダ)", "Folder to save to (the folder that becomes keyboards/<keyboard>/keymaps/<name>/)"),
+            InitialDirectory = initial,
+            ClientGuid = DialogDefaults.QmkCExport,
+        };
+        if (dlg.ShowDialog(this) != true) return;
+        string root = dlg.FolderName;
+        var existing = _qmkC.Files.Where(f => File.Exists(System.IO.Path.Combine(root, f.RelativePath))).Select(f => "  " + f.RelativePath).ToList();
+        if (existing.Count > 0)
+        {
+            string message = Loc.T($"次のファイルを上書きします:\n{string.Join("\n", existing)}\n\n保存先: {root}", $"These files will be overwritten:\n{string.Join("\n", existing)}\n\nFolder: {root}");
+            if (!ChoiceBox.Confirm(this, message, Title, StatusKind.Warn, Loc.T("上書きする", "Overwrite"))) return;
+        }
+        try
+        {
+            Directory.CreateDirectory(root);
+            foreach (var (rel, text) in _qmkC.Files) File.WriteAllText(System.IO.Path.Combine(root, rel), text, new UTF8Encoding(false));
+            SavedPath = root;
+            DialogResult = true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _summary.Text = Loc.T($"保存できませんでした: {ex.Message}", $"Could not save: {ex.Message}");
+            A11y.Announce(_summary, _summary.Text);
+        }
+    }
+
     private void Save()
     {
         if (_conversion == null) return;
+        if (_format == ExternalFormat.QmkC) { SaveQmkC(); return; }
         if (_format == ExternalFormat.DvorakJ) { SaveDvorakJ(); return; }
         var dlg = new SaveFileDialog
         {
             Title = Loc.T("書き出し先", "Export To"),
-            InitialDirectory = DialogDefaults.DataFolder,
-            ClientGuid = _format == ExternalFormat.Nodoka ? DialogDefaults.NodokaExport : DialogDefaults.ExternalExport,
+            InitialDirectory = DialogDefaults.ExportFolder(ExportFolderName(_format)),
+            ClientGuid = _format == ExternalFormat.Nodoka ? DialogDefaults.NodokaExport : _format == ExternalFormat.QmkJson ? DialogDefaults.QmkExport : DialogDefaults.ExternalExport,
             Filter = _format switch
             {
                 ExternalFormat.Kanata => Loc.T("Kanata の設定 (*.kbd)|*.kbd|すべてのファイル|*.*", "Kanata settings (*.kbd)|*.kbd|All files|*.*"),
                 ExternalFormat.Nodoka => Loc.T("のどかの設定 (*.nodoka)|*.nodoka|すべてのファイル|*.*", "Nodoka settings (*.nodoka)|*.nodoka|All files|*.*"),
+                ExternalFormat.QmkJson => Loc.T("QMK の keymap.json (*.json)|*.json|すべてのファイル|*.*", "QMK keymap.json (*.json)|*.json|All files|*.*"),
                 _ => Loc.T("Karabiner のルール (*.json)|*.json|すべてのファイル|*.*", "Karabiner rules (*.json)|*.json|All files|*.*"),
             },
             FileName = _defaultFileName,
@@ -187,7 +270,7 @@ public sealed class ExternalExportWindow : Window
         var dlg = new OpenFolderDialog
         {
             Title = Loc.T("保存先のフォルダ(DvorakJ のフォルダか、ほかのフォルダ)", "Folder to save to (the DvorakJ folder or another folder)"),
-            InitialDirectory = DialogDefaults.DataFolder,
+            InitialDirectory = DialogDefaults.ExportFolder(ExportFolderName(ExternalFormat.DvorakJ)),
             ClientGuid = DialogDefaults.DvorakJExport,
         };
         if (dlg.ShowDialog(this) != true) return;

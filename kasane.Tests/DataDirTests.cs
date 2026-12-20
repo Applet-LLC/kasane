@@ -1,4 +1,4 @@
-using Kasane.Model;
+﻿using Kasane.Model;
 
 namespace Kasane.Tests;
 
@@ -27,7 +27,9 @@ public class DataDirTests
     [Fact]
     public void TrayConfigAndProjectPath_FollowOverride()
     {
-        Assert.Equal(Path.Combine(HelperConfig.BaseDirectory, "tray.json"), TrayConfig.DefaultPath);
-        Assert.Equal(Path.Combine(@"D:\x", "0000ABCD", "project.json"), ProjectService.ProjectPath(0xABCD, @"D:\x"));
+        // 既定の保存先（この PC の実際の設定フォルダ）に、旧い場所の tray.json が残っていることがあるので、解決した結果と比べる。
+        Assert.Equal(DataPaths.TrayConfig().Resolved, TrayConfig.DefaultPath);
+        Assert.Equal(Path.Combine(HelperConfig.BaseDirectory, "_config", "tray.json"), DataPaths.TrayConfig().New);
+        Assert.Equal(Path.Combine(@"D:\x", "_keyboards", "0000ABCD", "project.json"), ProjectService.ProjectPath(0xABCD, @"D:\x"));
     }
 }

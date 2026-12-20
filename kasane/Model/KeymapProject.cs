@@ -72,7 +72,7 @@ public sealed class KeyOverrideDef
 }
 
 /// <summary>
-/// 1台のキーボード分の設定一式（%LOCALAPPDATA%\applet\kasane\&lt;UniqId&gt;\project.json）。
+/// 1台のキーボード分の設定一式（%LOCALAPPDATA%\applet\kasane\_keyboards\&lt;UniqId&gt;\project.json）。
 /// </summary>
 public sealed class KeymapProject
 {

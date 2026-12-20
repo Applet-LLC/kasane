@@ -323,6 +323,41 @@ DvorakJ の配列と設定を、kasane の設定に変換して取り込めま�
 
 アプリの条件（`frontmost_application_if`）は、Mac のアプリを Windows のアプリに読み替えられないため、変換されません。報告に出る bundle identifier を見て、[アプリ別レイヤー](11-helper-apprules.html#app-rules) で作り直してください。`device_if`、`input_source_if`、マウスのボタン、`to_delayed_action`、`fn_function_keys` も変換されません。Karabiner-Elements では上にある manipulator が先に当たるので、同じレイヤーの同じキーに 2 つあるときは、先のものを使います。
 
+<a id="qmk"></a>
+## QMK の keymap.json・keymap.c
+
+QMK のキーボードの設定を、kasane に取り込んだり、kasane の設定を QMK へ書き出したりできます。エクスポートの形式に **QMK の keymap.json** と **QMK の keymap.c 一式**、インポートの形式に **QMK の keymap.json...** があります。
+
+### 位置の対応（テンプレート）
+
+QMK の keymap は、`LAYOUT` の「何番目のキーか」でキーを並べます。kasane は、キーをスキャンコードで持ちます。そこで、位置と物理キーの対応が要ります。画面の **位置の対応** で、次のどちらかを選びます。
+
+- **このファイルのレイヤー 0**（取り込みだけ）: 取り込むファイルのレイヤー 0 の配置を、そのまま物理キーとみなします。何も用意しなくてよい代わりに、レイヤー 0 を入れ替えたキーマップでは、位置と物理キーがずれます。
+- **テンプレートの keymap.json**: そのキーボードの既定の keymap.json です。QMK Configurator で、キーボードを選んで書き出せます。`_imports\qmk\templates\` に置くと、選ぶ画面がそこから開きます。書き出しには、`keyboard` と `layout` の入ったテンプレートが必要です。
+
+`MO(1)` や `QK_BOOT` のように、物理キーに当たらないキー（ファームウェアだけのキー）は、取り込みでは読まず、報告に出します。書き出しでは、テンプレートの値を残します（**テンプレートの、ファームウェアだけのキーを残す** を外すと残しません。`QK_BOOT` が無くなると、次に書き込むときにブートマジックかリセットボタンが要ります）。
+
+### 取り込み
+
+- キーコードは、QMK の今の名前と、QMK 0.19（2022 年 11 月）の改名より前の名前の両方を読みます。古い名前は、報告に「古い名前です」と出ます。
+- `LT`・`MT`・`LCTL_T` などの Mod-Tap、`MO`・`TG`・`TO`・`TT`・`DF`・`OSL`・`OSM`・`LM`、`LCTL(kc)` などの修飾キーつきのキー、`KC_EXLM` などの Shift つきの記号を読みます。
+- マクロ（`macros`。最大 32 個）は、`QK_MACRO_n` の番号のまま、kasane のマクロにします。文字列は US 配列のキーの列に、`tap` はキー（修飾キーつき）にします。`down`・`up`・`delay`・`beep` は kasane のマクロにないので、省いて報告します。
+- 変換できないもの（`QK_BOOT`・マウスキー・ライト・`UC()` など）と、近似したもの（`KC_NUHS` など）は、報告に理由つきで出ます。一覧と理由は、開発者向けの `docs/QMK-KEYCODES.md` にあります。
+- `config` と、言語別のキーコード（`host_language` が指す `JP_xxx` など）は読みません。
+
+### keymap.json の書き出し
+
+位置ごとに、kasane の割り当てを QMK の名前にして書きます。マクロは `QK_MACRO_n` と `macros` にします。keymap.json に書けない次のものは、報告に出ます: タップダンス・コンボ・キー置換・タイミング・ヘルパー動作・NICOLA・かな配列。
+
+### keymap.c 一式の書き出し
+
+`keymap.c`・`config.h`・`rules.mk` を作ります。選んだフォルダを、QMK の `keyboards/<キーボード>/keymaps/<名前>/` に置いて、`qmk compile -kb <キーボード> -km <名前>` で書き込めます。
+
+- タップダンス・コンボ・キー置換・マクロは、keymap.c の中の定義にします。
+- タップホールドの時間・判定方式・コンボの時間などは、`config.h` にします。必要な機能（`COMBO_ENABLE` など）は `rules.mk` で有効にします。
+- ファイルの先頭に `SPDX-License-Identifier: GPL-2.0-or-later` を付けます（QMK に入れると、GPL のファームウェアになるため。外せます）。
+- 書き出すコードは、QMK 0.19 以降の書き方です（QMK の公開ドキュメントの書き方に合わせています）。**実際の QMK でのコンパイルは、まだ確かめていません。**
+
 <a id="reset"></a>
 ## 初期化
 

@@ -65,7 +65,9 @@ try {
     Select-TabById $dlg "TabKanaLayout"
     # IME link checkbox (saved to tray.json on OK only when changed; this test never toggles it). It reflects tray.json (default: off, TrayConfig.ImeLink).
     $imeLinkState = Get-ToggleState (Find-ChildByAutomationId $dlg "NicolaImeLinkCheck")
-    $trayJson = Join-Path $env:LOCALAPPDATA "applet\kasane\tray.json"
+    # tray.json は _config\ にある（以前の版の場所は、設定フォルダの直下）。
+    $trayJson = Join-Path $env:LOCALAPPDATA "applet\kasane\_config\tray.json"
+    if (-not (Test-Path $trayJson)) { $trayJson = Join-Path $env:LOCALAPPDATA "applet\kasane\tray.json" }
     $expectedOn = $false
     if (Test-Path $trayJson) { try { $expectedOn = [bool](Get-Content $trayJson -Raw | ConvertFrom-Json).ImeLink } catch { $expectedOn = $false } }
     Chk "IME link checkbox exists and reflects tray.json (default off)" (($imeLinkState -eq [System.Windows.Automation.ToggleState]::On) -eq $expectedOn)

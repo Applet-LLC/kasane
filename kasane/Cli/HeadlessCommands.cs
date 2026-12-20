@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Text;
 using Kasane.Model;
 using Kasane.Model.Portable;
@@ -9,7 +9,7 @@ namespace Kasane.Cli;
 /// 画面を出さずに実行するコマンド（kasane.exe の引数）。インストーラー（MSI のカスタムアクション。SYSTEM で動く）や、復元の操作から呼ぶ。
 ///   --install-import &lt;ファイル&gt;                 設定ファイルの内容を、ドライバのレジストリへ書く（前の設定は .bak に1世代退避）。
 ///   --restore-import-backup [&lt;保存先名&gt;|--all]    退避（.bak）と今の設定を入れ替える（もう一度で元に戻る）。
-///   --prepare-data-dir &lt;フォルダ&gt; [&lt;取り込むファイル&gt;]   保存先のフォルダを（無ければ）作り、Users に変更権限を付ける。取り込むファイルがあれば、そこへ kasane-import.json として置く（インストーラーが使う）。
+///   --prepare-data-dir &lt;フォルダ&gt;|--user [&lt;取り込むファイル&gt;]   保存先のフォルダを（無ければ）作り、Users に変更権限を付け、フォルダの構造（_config\ など）を作って旧い置き場から移す。取り込むファイルがあれば、_pending\kasane-import.json として置く（インストーラーが使う）。--user は、いま動いているユーザー自身の保存先の構造だけを整える。
 ///   --ensure-data-acl [&lt;フォルダ&gt;]               保存先（省略時は環境変数 KASANE のフォルダ）に、いま動いているユーザー自身の変更権限を付ける。管理者保護で、トレイが昇格していない ADMIN_ユーザー名 として動くとき（Administrators が deny-only で、フォルダへ書けない）に、昇格して1回実行する。
 ///   --setup-autostart &lt;トレイのexe&gt;               ログオン時の自動起動を、管理者保護の有無に合わせて整える（有効ならユーザーごとのタスクを作って Run キーを無効にし、無効ならタスクを消す。インストーラーが使う）。
 ///   --remove-autostart                         自動起動のタスクと、Run キーの無効の記録を消す（アンインストール）。
@@ -23,6 +23,8 @@ public static class HeadlessCommands
     public const string ImportPending = "--import-pending";
     public const string PrepareDataDir = "--prepare-data-dir";
     public const string EnsureDataAcl = "--ensure-data-acl";
+    /// <summary><c>--prepare-data-dir --user</c>: いま動いているユーザー自身の設定フォルダの構造だけを整える。</summary>
+    public const string UserFlag = "--user";
     public const string SetupAutostart = "--setup-autostart";
     public const string RemoveAutostart = "--remove-autostart";
     public const string DumpText = "--dump-text";
@@ -69,7 +71,8 @@ public static class HeadlessCommands
         }
         if (args[0].Equals(ImportPending, StringComparison.OrdinalIgnoreCase))
         {
-            exitCode = RunImportPending(new FileLog(Path.Combine(HelperConfig.BaseDirectory, "import.log")));
+            DataFolderLayout.Ensure(); // トレイが先に整えているが、単独で呼ばれても読み書きの場所をそろえる
+            exitCode = RunImportPending(new FileLog(DataPaths.ImportLog()));
             return true;
         }
         if (args[0].Equals(DumpText, StringComparison.OrdinalIgnoreCase))
@@ -139,13 +142,17 @@ public static class HeadlessCommands
     /// <summary>
     /// 保存先のフォルダを用意する。無ければ作り、Users に変更権限（サブフォルダ・ファイルへ継承）を付ける
     /// （標準ユーザーのトレイ・設定画面が、設定を保存できるように。すでにあるフォルダの権限は触らない）。
-    /// 取り込むファイルが指定されていれば、フォルダへ kasane-import.json として置く。
+    /// 続けて、フォルダの構造（_config\・_keyboards\・_state\ など。<see cref="DataPaths"/>）を作り、以前の版で直下に置いたファイルを新しい場所へ移す
+    /// （<see cref="DataFolderLayout.Ensure"/>）。取り込むファイルが指定されていれば、_pending\kasane-import.json として置く。
+    /// フォルダの代わりに「--user」を渡すと、いま動いているユーザー自身の設定フォルダ（環境変数 KASANE、無ければ %LOCALAPPDATA%\applet\kasane）の構造だけを整える
+    /// （権限は触らない。保存先を指定しないインストールで、インストールしたユーザーの分を先に作るため）。
     /// 引数のフォルダは、末尾が「\」でも渡せるように、「&lt;フォルダ&gt;\.」の形でも受ける（コマンドラインの「\"」の解釈を避けるため）。
     /// </summary>
     public static int RunPrepareDataDir(string? dir, string? importFile, ILog log)
     {
         log.Write($"{PrepareDataDir} {dir} {importFile}");
-        if (string.IsNullOrWhiteSpace(dir) || !Path.IsPathFullyQualified(dir) || dir.StartsWith(@"\\"))
+        bool userMode = string.Equals(dir?.Trim(), UserFlag, StringComparison.OrdinalIgnoreCase);
+        if (!userMode && (string.IsNullOrWhiteSpace(dir) || !Path.IsPathFullyQualified(dir) || dir.StartsWith(@"\\")))
         {
             log.Write(Loc.T("エラー: ドライブ文字から始まるフルパスを指定してください", "Error: specify a full path that starts with a drive letter"));
             return 1;
@@ -153,23 +160,31 @@ public static class HeadlessCommands
 
         try
         {
-            string full = Path.GetFullPath(dir.Trim().Trim('"'));
+            string full = userMode ? Path.GetFullPath(HelperConfig.BaseDirectory) : Path.GetFullPath(dir!.Trim().Trim('"'));
             if (!Directory.Exists(full))
             {
                 Directory.CreateDirectory(full);
-                GrantUsersModify(full);
-                log.Write(Loc.T($"フォルダを作り、Users に変更権限を付けました: {full}", $"Created the folder and granted Users modify permission: {full}"));
+                if (!userMode)
+                {
+                    GrantUsersModify(full);
+                    log.Write(Loc.T($"フォルダを作り、Users に変更権限を付けました: {full}", $"Created the folder and granted Users modify permission: {full}"));
+                }
             }
+            // 取り込むファイルは、構造を整える（旧い場所のファイルを移す）より先に置く。復旧用のファイルが旧い場所（直下）にあるとき、
+            // 先に移してしまうと、インストーラーが渡した元のパスが無くなるため。
             if (!string.IsNullOrWhiteSpace(importFile))
             {
                 string src = importFile.Trim().Trim('"');
                 if (File.Exists(src))
                 {
-                    File.Copy(src, Path.Combine(full, PendingImport.FileName), overwrite: true);
-                    log.Write(Loc.T($"取り込みファイルを置きました: {Path.Combine(full, PendingImport.FileName)}", $"Placed the import file: {Path.Combine(full, PendingImport.FileName)}"));
+                    string target = Path.Combine(DataPaths.PendingDir(full), PendingImport.FileName);
+                    Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                    File.Copy(src, target, overwrite: true);
+                    log.Write(Loc.T($"取り込みファイルを置きました: {target}", $"Placed the import file: {target}"));
                 }
                 else log.Write(Loc.T($"エラー: 取り込みファイルがありません: {src}", $"Error: import file not found: {src}"));
             }
+            DataFolderLayout.Ensure(full, log.Write);
             return 0;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)

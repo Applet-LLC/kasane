@@ -17,8 +17,7 @@ public static class PortableService
 
     private static string Base(string? baseDirectory) => baseDirectory ?? HelperConfig.BaseDirectory;
 
-    public static string TrayPath(string? baseDirectory) =>
-        baseDirectory == null ? TrayConfig.DefaultPath : Path.Combine(baseDirectory, "tray.json");
+    public static string TrayPath(string? baseDirectory) => DataPaths.TrayConfig(baseDirectory).Resolved;
 
     /// <summary>レイアウトを探す（保存されたパス → 同梱の名前）。</summary>
     public static KeyboardLayout? FindLayout(string? name, string? layoutPath)
@@ -41,13 +40,10 @@ public static class PortableService
     public static List<StoredKeyboard> LoadAll(string? baseDirectory, PortableReport report)
     {
         var list = new List<StoredKeyboard>();
-        string dir = Base(baseDirectory);
-        if (!Directory.Exists(dir)) return list;
-        foreach (var sub in Directory.EnumerateDirectories(dir).OrderBy(d => d, StringComparer.OrdinalIgnoreCase))
+        foreach (uint uniq in DataPaths.KeyboardIds(baseDirectory))
         {
-            string name = Path.GetFileName(sub);
-            if (name.Length != 8 || !uint.TryParse(name, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out uint uniq)) continue;
-            if (!File.Exists(Path.Combine(sub, "project.json"))) continue;
+            string name = DataPaths.KeyboardFolderName(uniq);
+            if (!File.Exists(ProjectService.ProjectPath(uniq, baseDirectory))) continue;
             KeymapProject? project;
             try { project = ProjectService.TryLoad(uniq, baseDirectory); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
@@ -97,7 +93,7 @@ public static class PortableService
     {
         var sub = new PortableReport();
         var file = ExportAll(baseDirectory, new ExportOptions { IncludeMeasured = true, IncludeHelper = true }, sub);
-        string path = Path.Combine(Base(baseDirectory), "backup", $"{prefix}-{DateTime.Now:yyyyMMdd-HHmmss}.kasane.json");
+        string path = Path.Combine(DataPaths.BackupDir(baseDirectory), $"{prefix}-{DateTime.Now:yyyyMMdd-HHmmss}.kasane.json");
         PortableIO.Write(path, file);
         report.Info(Loc.T($"今の設定をバックアップしました: {path}", $"Backed up the current settings: {path}"));
         return path;

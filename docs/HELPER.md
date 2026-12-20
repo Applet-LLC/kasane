@@ -21,8 +21,8 @@ F13〜F24 などのキーで動かしたいときは、**設定...** の **ヘ�
 
 | 範囲 | 場所 | 使う場面 |
 |---|---|---|
-| このキーボード | `%LOCALAPPDATA%\applet\kasane\<UniqId>\helper.json` | そのキーボードだけで動かす |
-| 全キーボード共通 | `%LOCALAPPDATA%\applet\kasane\tray.json` の `Helper` | どのキーボードでも動かす |
+| このキーボード | `%LOCALAPPDATA%\applet\kasane\_keyboards\<UniqId>\helper.json` | そのキーボードだけで動かす |
+| 全キーボード共通 | `%LOCALAPPDATA%\applet\kasane\_config\tray.json` の `Helper` | どのキーボードでも動かす |
 
 動作を引くときは、キーボードごとの設定 → 共通の設定の順に探します。helper.json は手で書いてもかまいません（`samples/helper.sample.json` に例があります）。
 構文を間違えると、そのファイルは読まれません（エディタは、壊れたファイルを黙って上書きせず、理由を出します。トレイは無視して `tray.log` に残します）。
@@ -319,7 +319,7 @@ exe とクラスを入れられます。`MapOff` は、一時停止中は触り�
 ## 困ったとき
 
 - 動かない: ① トレイが動いているか（通知領域のアイコン）、② `HLP(Id)` の `Id` が `Actions` にあるか（キー割り当て画面が注意を出します）、③ 適用したか、
-  ④ `%LOCALAPPDATA%\applet\kasane\tray.log` に、helper.json の読み込みの失敗や、`Session: active=…` の切り替わりが出ていないか。
+  ④ `%LOCALAPPDATA%\applet\kasane\_logs\tray.log` に、helper.json の読み込みの失敗や、`Session: active=…` の切り替わりが出ていないか。
 - `tray.log` の `Session:` の行は、動かしてよいか（アクティブなセッションで、ロックされていない）が変わるたびに 1 行出ます。どの信号（`wtsLocked` / `desktopDenied` / `lockApp`）で止まったかが分かります。
 - 電源キー（`KC_PWR`・`KC_SLEP`・`KC_WAKE`）を割り当てるときは確認が出ます（PC がスリープ・シャットダウンすることがあるため）。
 

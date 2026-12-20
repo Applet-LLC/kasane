@@ -282,6 +282,7 @@ This shows the folder where the settings files (the settings for each keyboard, 
 
 - If an absolute path is set in `KASANE`, that folder is used. If not, `%LOCALAPPDATA%\applet\kasane` is used.
 - You change the value in "Settings folder" in the installer ([1. Installation](01-install.html)). After the change, restart, or sign out and sign in, as needed.
+- The settings folder is divided into folders by purpose. **Folder structure** lists them and shows what needs to be backed up ([15. Backup and Migration](15-backup-migrate.html#data-folder)).
 - With **Open folder**, you can open it in Explorer.
 
 ### Restore pre-import settings

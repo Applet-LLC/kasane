@@ -606,7 +606,7 @@ public sealed class SettingsDialog : Window
         });
         Btn("NicolaLoadButton", Loc.T("nicola.json を読み込む...", "Load nicola.json..."), (_, _) =>
         {
-            var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "NICOLA (*.json)|*.json", Title = Loc.T("nicola.json を開く", "Open nicola.json"), InitialDirectory = DialogDefaults.DataFolder, ClientGuid = DialogDefaults.Nicola };
+            var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "NICOLA (*.json)|*.json", Title = Loc.T("nicola.json を開く", "Open nicola.json"), InitialDirectory = DialogDefaults.ImportFolder("nicola"), ClientGuid = DialogDefaults.Nicola };
             if (dlg.ShowDialog(this) != true) return;
             NicolaDef loaded;
             try { loaded = NicolaService.Load(dlg.FileName); }
@@ -617,7 +617,7 @@ public sealed class SettingsDialog : Window
         _nicolaSave = Btn("NicolaSaveButton", Loc.T("nicola.json に書き出す...", "Export to nicola.json..."), (_, _) =>
         {
             if (_nicola == null) return;
-            var dlg = new Microsoft.Win32.SaveFileDialog { Filter = "NICOLA (*.json)|*.json", FileName = "nicola.json", Title = Loc.T("nicola.json に書き出す", "Export to nicola.json"), InitialDirectory = DialogDefaults.DataFolder, ClientGuid = DialogDefaults.Nicola };
+            var dlg = new Microsoft.Win32.SaveFileDialog { Filter = "NICOLA (*.json)|*.json", FileName = "nicola.json", Title = Loc.T("nicola.json に書き出す", "Export to nicola.json"), InitialDirectory = DialogDefaults.ExportFolder("nicola"), ClientGuid = DialogDefaults.Nicola };
             if (dlg.ShowDialog(this) != true) return;
             try { NicolaService.Save(_nicola, dlg.FileName); RefreshKana(); }
             catch (Exception ex) { ShowStatus(_kanaSummary, Loc.T($"書き出せませんでした: {ex.Message}", $"Couldn't export: {ex.Message}"), true); }
@@ -1095,7 +1095,15 @@ public sealed class SettingsDialog : Window
                 ShowStatus(status, Loc.T($"開けませんでした: {ex.Message}", $"Couldn't open: {ex.Message}"), true);
             }
         };
-        panel.Children.Add(open);
+        // 設定フォルダの中の構造（_config・_keyboards など）の説明を、マニュアルの 15 章で開く。
+        var structure = new Button { Name = "DataDirStructureButton", Content = Loc.T("フォルダの構造", "Folder structure"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(8, 6, 0, 0), Padding = new Thickness(8, 2, 8, 2),
+            ToolTip = Loc.T("設定フォルダの中のフォルダと、バックアップに要るものを、マニュアルで開きます", "Open the manual: the folders inside the settings folder and what needs to be backed up") };
+        structure.Click += (_, _) => HelpButton.Open(this, HelpTopics.DataFolder);
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal };
+        open.Margin = new Thickness(0, 6, 0, 0);
+        buttons.Children.Add(open);
+        buttons.Children.Add(structure);
+        panel.Children.Add(buttons);
         panel.Children.Add(status);
         AddImportBackupSection(panel);
         return panel;

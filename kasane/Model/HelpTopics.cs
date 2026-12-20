@@ -59,6 +59,8 @@ public static class HelpTopics
     public const string Import = "import";
     public const string NodokaImport = "nodoka-import";
     public const string Reset = "reset";
+    /// <summary>設定フォルダの構造（15 章）。設定ダイアログの「保存先」タブの「フォルダの構造」から開く。</summary>
+    public const string DataFolder = "data-folder";
     public const string Terms = "terms";
     public const string ThirdParty = "third-party";
 
@@ -113,6 +115,7 @@ public static class HelpTopics
         [Import] = new("14-import-export.html", "import"),
         [NodokaImport] = new("14-import-export.html", "nodoka"),
         [Reset] = new("14-import-export.html", "reset"),
+        [DataFolder] = new("15-backup-migrate.html", "data-folder"),
         [Terms] = new("20-terms.html", null),
         [ThirdParty] = new("21-third-party.html", null),
     };

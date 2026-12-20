@@ -97,6 +97,7 @@ public class PendingImportTests : IDisposable
     [Fact]
     public void UnreadableFile_IsReportedAndSkipped()
     {
+        Directory.CreateDirectory(DataPaths.PendingDir(_dir));
         File.WriteAllText(PendingImport.FilePath(_dir), "{ not json");
         var report = new PortableReport();
         var r = PendingImport.Run(_dir, Connected(), report, Resolve);

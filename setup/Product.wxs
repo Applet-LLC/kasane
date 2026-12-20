@@ -699,8 +699,11 @@ End If
 d = Session.Property("KASANE_DIR")
 If d <> "" And Session.Property("IMPORT_SETTINGS") <> "0" And Session.Property("IMPORT_SETTINGS_FILE") = "" Then
   If Right(d, 1) <> "\" Then d = d & "\"
-  f = d & "kasane-recovery.kasane.json"
-  If CreateObject("Scripting.FileSystemObject").FileExists(f) Then
+  Set fso = CreateObject("Scripting.FileSystemObject")
+  ' 新しい構造（_recovery\）を先に、無ければ以前の版の場所（設定フォルダの直下）を探す。
+  f = d & "_recovery\kasane-recovery.kasane.json"
+  If Not fso.FileExists(f) Then f = d & "kasane-recovery.kasane.json"
+  If fso.FileExists(f) Then
     Session.Property("IMPORT_SETTINGS_FILE") = f
     Session.Property("IMPORT_SETTINGS") = "1"
     Session.Property("RECOVERY_FILE_FOUND") = "1"
@@ -759,6 +762,20 @@ End If
       Return="ignore"
       Impersonate="no" />
     <CustomAction Id="CA_SetImportFileArg" Property="IMPORT_FILE_ARG" Value="[IMPORT_SETTINGS_FILE]" Execute="immediate" />
+
+    <!--
+      保存先（KASANE_DIR）を指定しないインストールで、インストールしている利用者自身の設定フォルダ（%LOCALAPPDATA%\applet\kasane）の構造を整える
+      （deferred、利用者として実行。権限は触らない）。kasane.exe のヘッドレスコマンド（prepare-data-dir に user を付ける）。無いフォルダを作り、以前の版で直下に置いたファイルを
+      _config\ などへ移す。ほかのユーザーの分と、管理者保護で昇格したプロセスが使う別ユーザー（ADMIN_ユーザー名）の分は、インストール時には作れないので、
+      エディタとトレイが起動するときに、同じ処理で作る。失敗してもインストールは続ける（Return="ignore"）。
+    -->
+    <CustomAction
+      Id="CA_PrepareUserDataDir"
+      Directory="KEYMAPGUIDIR"
+      ExeCommand="&quot;[KEYMAPGUIDIR]kasane.exe&quot; --prepare-data-dir --user"
+      Execute="deferred"
+      Return="ignore"
+      Impersonate="yes" />
 
     <!--
       ログオン時の自動起動を、管理者保護の有無に合わせて整える（deferred、SYSTEM）。kasane.exe のヘッドレスコマンド（setup-autostart）。
@@ -914,6 +931,7 @@ End If
       <!-- 取り込み（任意）。ドライバのインストールのあと、kasane.exe が置かれたあとに行う。 -->
       <Custom Action="CA_SetImportFileArg" Before="InstallInitialize">NOT REMOVE~="ALL" AND KASANE_DIR &lt;&gt; "" AND IMPORT_SETTINGS="1"</Custom>
       <Custom Action="CA_PrepareKasaneDir" Before="InstallFinalize">NOT REMOVE~="ALL" AND KASANE_DIR &lt;&gt; ""</Custom>
+      <Custom Action="CA_PrepareUserDataDir" Before="InstallFinalize">NOT REMOVE~="ALL" AND KASANE_DIR = ""</Custom>
       <Custom Action="CA_SetupAutostart" Before="InstallFinalize">NOT REMOVE~="ALL"</Custom>
       <Custom Action="CA_RemoveAutostart" Before="RemoveFiles"><![CDATA[REMOVE~="ALL" AND NOT UPGRADINGPRODUCTCODE]]></Custom>
       <Custom Action="CA_ImportDriverSettings" After="CA_InstallKbdDriver">NOT REMOVE~="ALL" AND IMPORT_SETTINGS="1" AND IMPORT_SETTINGS_FILE &lt;&gt; ""</Custom>

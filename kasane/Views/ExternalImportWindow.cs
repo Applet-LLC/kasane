@@ -1,10 +1,11 @@
-using System.IO;
+﻿using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using Kasane.Import;
 using Kasane.Import.DvorakJ;
 using Kasane.Import.Kanata;
 using Kasane.Import.Karabiner;
+using Kasane.Import.Qmk;
 using Kasane.Model;
 using Kasane.Model.Portable;
 using Microsoft.Win32;
@@ -12,7 +13,7 @@ using Microsoft.Win32;
 namespace Kasane.Views;
 
 /// <summary>ほかのキーリマップソフトの設定ファイルの形式。</summary>
-public enum ExternalFormat { Kanata, Karabiner, Nodoka, DvorakJ }
+public enum ExternalFormat { Kanata, Karabiner, Nodoka, DvorakJ, QmkJson, QmkC }
 
 /// <summary>
 /// Kanata（.kbd）・Karabiner-Elements（karabiner.json、complex_modifications のルールファイル）・DvorakJ（フォルダ一式か配列ファイル）の設定を読み込んで、kasane の設定に変換する。
@@ -45,6 +46,7 @@ public sealed class ExternalImportWindow : Window
     private readonly TextBlock _summary = new() { Name = "ExternalSummary", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 4) };
     private readonly ConversionReportView _report = new("External");
     private ImportConversion? _conversion;
+    private readonly QmkBoardMapPanel? _qmk;
 
     /// <summary>変換結果（「この内容で取り込む」か「かな配列として取り込む」を押したときだけ）。</summary>
     public PortableFile? Result { get; private set; }
@@ -63,6 +65,8 @@ public sealed class ExternalImportWindow : Window
         ExternalFormat.Kanata => "Kanata",
         ExternalFormat.Nodoka => Loc.T("のどか", "Nodoka"),
         ExternalFormat.DvorakJ => "DvorakJ",
+        ExternalFormat.QmkJson => "QMK keymap.json",
+        ExternalFormat.QmkC => "QMK keymap.c",
         _ => "Karabiner-Elements",
     };
 
@@ -85,6 +89,8 @@ public sealed class ExternalImportWindow : Window
                 ? Loc.T("設定ファイル(.kbd)", "Settings file (.kbd)")
                 : format == ExternalFormat.DvorakJ
                 ? Loc.T("DvorakJ のフォルダ、または配列ファイル(.txt)", "DvorakJ folder, or a layout file (.txt)")
+                : format == ExternalFormat.QmkJson
+                ? Loc.T("QMK の keymap.json(QMK Configurator で書き出したもの)", "QMK keymap.json (exported from QMK Configurator)")
                 : Loc.T("設定ファイル(karabiner.json、または complex_modifications のルールファイル)", "Settings file (karabiner.json, or a complex_modifications rule file)"),
         };
         A11y.BindLabel(pathLabel, _path);
@@ -145,6 +151,14 @@ public sealed class ExternalImportWindow : Window
             _cmdCtrl.Checked += (_, _) => ConvertAgain();
         }
 
+        if (format == ExternalFormat.QmkJson)
+        {
+            _qmk = new QmkBoardMapPanel(allowSelf: true, showExportOptions: false, showSpdx: false);
+            top.Children.Add(_qmk);
+            // テンプレートを選んだ直後は、まだ変換していない(_conversion が null)ので、ConvertAgain ではなく、ファイルがあれば直接変換する。
+            _qmk.Changed += () => { if (IsLoaded && !_converting && _path.Text.Trim().Length > 0) Convert(); };
+        }
+
         var buttons = new WrapPanel();
         _convert.Click += (_, _) => Convert();
         // パスを手で入れたときは、Enter で変換する（「ファイルを選ぶ...」「フォルダを選ぶ...」のあとは、すぐ変換する）。
@@ -179,12 +193,14 @@ public sealed class ExternalImportWindow : Window
         var dlg = new OpenFileDialog
         {
             Title = Loc.T($"{FormatName(_format)} の設定ファイル", $"{FormatName(_format)} settings file"),
-            InitialDirectory = DialogDefaults.DataFolder,
-            ClientGuid = _format switch { ExternalFormat.Kanata => DialogDefaults.Kanata, ExternalFormat.DvorakJ => DialogDefaults.DvorakJ, _ => DialogDefaults.Karabiner },
+            InitialDirectory = DialogDefaults.ImportFolder(ExternalExportWindow.ExportFolderName(_format)),
+            ClientGuid = _format switch { ExternalFormat.Kanata => DialogDefaults.Kanata, ExternalFormat.DvorakJ => DialogDefaults.DvorakJ, ExternalFormat.QmkJson => DialogDefaults.QmkImport, _ => DialogDefaults.Karabiner },
             Filter = _format == ExternalFormat.Kanata
                 ? Loc.T("Kanata の設定 (*.kbd)|*.kbd|すべてのファイル|*.*", "Kanata settings (*.kbd)|*.kbd|All files|*.*")
                 : _format == ExternalFormat.DvorakJ
                 ? Loc.T("DvorakJ の配列ファイル・設定 (*.txt;*.ini)|*.txt;*.ini|すべてのファイル|*.*", "DvorakJ layout or settings files (*.txt;*.ini)|*.txt;*.ini|All files|*.*")
+                : _format == ExternalFormat.QmkJson
+                ? Loc.T("QMK の keymap.json (*.json)|*.json|すべてのファイル|*.*", "QMK keymap.json (*.json)|*.json|All files|*.*")
                 : Loc.T("Karabiner の設定 (*.json)|*.json|すべてのファイル|*.*", "Karabiner settings (*.json)|*.json|All files|*.*"),
             CheckFileExists = true,
         };
@@ -199,7 +215,7 @@ public sealed class ExternalImportWindow : Window
         var dlg = new OpenFolderDialog
         {
             Title = Loc.T("DvorakJ のフォルダ(DvorakJ.ahk のあるフォルダ)", "DvorakJ folder (the one with DvorakJ.ahk)"),
-            InitialDirectory = DialogDefaults.DataFolder,
+            InitialDirectory = DialogDefaults.ImportFolder("dvorakj"),
             ClientGuid = DialogDefaults.DvorakJ,
         };
         if (dlg.ShowDialog(this) != true) return;
@@ -261,6 +277,18 @@ public sealed class ExternalImportWindow : Window
             if (_format == ExternalFormat.Kanata)
             {
                 _conversion = KanataImporter.ImportFile(path);
+            }
+            else if (_format == ExternalFormat.QmkJson)
+            {
+                if (_qmk!.TemplateMissing)
+                {
+                    _conversion = null;
+                    _summary.Text = Loc.T("テンプレートの keymap.json を選んでください(または「このファイルのレイヤー 0」を選びます)。", "Choose the template keymap.json (or pick \"layer 0 of this file\").");
+                    _accept.IsEnabled = false;
+                    _report.Show(null);
+                    return;
+                }
+                _conversion = QmkImporter.ImportFile(path, _qmk.UseSelf ? null : _qmk.Map);
             }
             else if (_format == ExternalFormat.DvorakJ)
             {
