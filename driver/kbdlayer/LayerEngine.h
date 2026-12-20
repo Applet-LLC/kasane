@@ -627,6 +627,17 @@ SetTapHoldOptionsForDevice(
     _In_ ULONG TappingToggle
     );
 
+// SET_CONFIG v3: 修飾キーを押し直すまでの待ち（RepressDelayMs）を変え、永続化する。要求値は、
+// 0 = 既定（KBDLAYER_DEFAULT_REPRESS_DELAY_MS）、KBDLAYER_REPRESS_DELAY_NONE = 待たない（0msとして持つ）、
+// 1〜KBDLAYER_REPRESS_DELAY_MAX_MS = その値。範囲外はSTATUS_INVALID_PARAMETER（何も変えない）。
+// 変えたとき、すでに待っている押し直しの期限は変わらない（次の押し直しから新しい値になる）。
+_IRQL_requires_max_(PASSIVE_LEVEL)
+NTSTATUS
+SetRepressDelayForDevice(
+    _In_ PDEVICE_EXTENSION devExt,
+    _In_ ULONG RepressDelayMs
+    );
+
 // SET_CONFIG: devExt->TapTermMsを変更し、レジストリの"TapTermMs"値へ永続化する。
 // TapTermMs=0を渡すと既定値(KBDLAYER_DEFAULT_TAP_TERM_MS)にリセットする。
 // LayerMapEnabledの状態に関わらず常に成功する（TapTermMsはMT/LTの判定パラメータで

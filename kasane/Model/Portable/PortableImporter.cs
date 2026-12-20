@@ -159,6 +159,7 @@ public static class PortableImporter
                 target.TapHoldMode = t.TapHoldMode;
                 target.QuickTapTermMs = t.QuickTapTermMs;
                 target.TappingToggle = t.TappingToggle;
+                target.RepressDelayMs = t.RepressDelayMs is uint rd && rd <= KbdLayerClient.MaxRepressDelayMs ? rd : null;
                 r.Info(Loc.T("タイミングを読み込みました", "Imported timing"));
             }
             if (o.Features && src.EnabledFeatures is uint f)

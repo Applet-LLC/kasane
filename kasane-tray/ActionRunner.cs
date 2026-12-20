@@ -168,6 +168,33 @@ internal sealed class Win32ActionEnvironment : IActionEnvironment, IDisposable
 
     public void ModifiersHidden(byte keys, bool hidden) => _modifiersHidden(keys, hidden);
 
+    // 押し直しの待ち。トリガーを押したキーボードはキーフックからは分からないので、ドライバの全キーボードの設定のうち最大のものを使う
+    // （キーボードごとに違う設定にしたときも、Ctrl の 2 回押しのソフトに対して安全な側になる）。実行のたびにドライバへ聞かないよう、
+    // 3 秒は覚えておく。ドライバに接続できない・設定を返さないときは、既定の値。実行は1本のスレッドで順に動くので、ロックは要らない。
+    private int _repressDelay = -1;
+    private long _repressDelayAt;
+    public int RepressDelayMs()
+    {
+        long now = Environment.TickCount64;
+        if (_repressDelay >= 0 && now - _repressDelayAt < 3000) return _repressDelay;
+        int value = ActionExecutor.ModifierRepressDelayMs;
+        try
+        {
+            using var client = OpenDriver();
+            int max = -1;
+            foreach (var d in client.ListDevices().Where(d => d.UniqId != 0 && d.HasLayerMap))
+            {
+                var cfg = client.GetConfig(d.UniqId);
+                if (cfg.HasRepressDelay) max = Math.Max(max, (int)cfg.RepressDelayMs);
+            }
+            if (max >= 0) value = max;
+        }
+        catch (Exception) { /* ドライバが無い・古い。既定の値のまま */ }
+        _repressDelay = value;
+        _repressDelayAt = now;
+        return value;
+    }
+
     private readonly KeyActivityMonitor _monitor = new();
 
     public byte HeldModifiers()

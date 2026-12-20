@@ -77,6 +77,7 @@ public static class ClearService
             project.TapHoldMode = 0;
             project.QuickTapTermMs = 0;
             project.TappingToggle = 0;
+            project.RepressDelayMs = null;
         }
         if (o.Features) project.EnabledFeatures = null; // GUI では管理しない（ドライバは、全機能が有効の状態に戻す）
         if (o.Nicola)

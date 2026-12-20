@@ -602,6 +602,15 @@ HandleSetI8042Config(
     return SetI8042OverrideConfig((const KBDLAYER_I8042_CONFIG*)SystemBuffer);
 }
 
+// SET_CONFIG v3 の RepressDelayMs の範囲。0（既定）・NONE（待たない）・1〜MAX。
+static BOOLEAN
+IsValidRepressDelayRequest(
+    _In_ ULONG RepressDelayMs
+    )
+{
+    return RepressDelayMs == KBDLAYER_REPRESS_DELAY_NONE || RepressDelayMs <= KBDLAYER_REPRESS_DELAY_MAX_MS;
+}
+
 _IRQL_requires_max_(PASSIVE_LEVEL)
 static NTSTATUS
 HandleSetConfig(
@@ -628,12 +637,23 @@ HandleSetConfig(
         return STATUS_NOT_FOUND;
     }
 
-    // v2の項目は範囲を先に検証する（不正なら、v1の項目も含めて何も変えない）。
-    if (inputLen >= sizeof(KBDLAYER_SET_CONFIG_INPUT)) {
+    // v2・v3の項目は範囲を先に検証する（不正なら、v1の項目も含めて何も変えない）。
+    if (inputLen >= KBDLAYER_SET_CONFIG_INPUT_V2_SIZE) {
+        if (inputLen >= sizeof(KBDLAYER_SET_CONFIG_INPUT) &&
+            !IsValidRepressDelayRequest(input->RepressDelayMs)) {
+            status = STATUS_INVALID_PARAMETER;
+            goto Done;
+        }
         status = SetTapHoldOptionsForDevice(devExt, input->TapHoldMode, input->QuickTapTermMs,
                                             input->TappingToggle);
         if (!NT_SUCCESS(status)) {
             goto Done;
+        }
+        if (inputLen >= sizeof(KBDLAYER_SET_CONFIG_INPUT)) {
+            status = SetRepressDelayForDevice(devExt, input->RepressDelayMs);
+            if (!NT_SUCCESS(status)) {
+                goto Done;
+            }
         }
     }
 
@@ -1156,7 +1176,9 @@ HandleGetConfig(
     // target->UniqIdは既に読み終えているので、そのまま上書きしてよい。
     {
         KBDLAYER_GET_CONFIG_OUTPUT config;
-        ULONG copyLen = (outputLen >= sizeof(config)) ? sizeof(config) : KBDLAYER_GET_CONFIG_OUTPUT_V1_SIZE;
+        ULONG copyLen = (outputLen >= sizeof(config)) ? sizeof(config)
+                      : (outputLen >= KBDLAYER_GET_CONFIG_OUTPUT_V2_SIZE) ? KBDLAYER_GET_CONFIG_OUTPUT_V2_SIZE
+                      : KBDLAYER_GET_CONFIG_OUTPUT_V1_SIZE;
 
         GetConfigForDevice(devExt, &config);
         RtlCopyMemory(SystemBuffer, &config, copyLen);

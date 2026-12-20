@@ -239,8 +239,17 @@ typedef struct _KBDLAYER_SET_CONFIG_INPUT {
     ULONG TapHoldMode;    // KBDLAYER_TAPHOLD_MODE_*。範囲外はSTATUS_INVALID_PARAMETER。
     ULONG QuickTapTermMs; // 0 = TapTermMsと同じ（既定）。KBDLAYER_QUICK_TAP_TERM_DISABLED = 使わない。
     ULONG TappingToggle;  // TT(layer)の回数。0 = 既定(5)。KBDLAYER_MAX_TAPPING_TOGGLEを超えたらSTATUS_INVALID_PARAMETER。
+    // --- 以下 v3（2026-12-20） ---
+    // 修飾キーを一時的に離したあと、押し直すまでの待ち（Key Overrideの解放・MACRO(n)）。離してからこの時間が過ぎるまで
+    // 押し直さない（Ctrl の2回押しで起動するソフト対策）。0 = 既定(KBDLAYER_DEFAULT_REPRESS_DELAY_MS、600ms)。
+    // KBDLAYER_REPRESS_DELAY_NONE = 待たない（すぐ押し直す）。1〜KBDLAYER_REPRESS_DELAY_MAX_MS = その値。それ以外は
+    // STATUS_INVALID_PARAMETER（何も変えない）。v2以前のサイズの入力は、この項目を変えない。
+    ULONG RepressDelayMs;
 } KBDLAYER_SET_CONFIG_INPUT, *PKBDLAYER_SET_CONFIG_INPUT;
 #define KBDLAYER_SET_CONFIG_INPUT_V1_SIZE ((ULONG)FIELD_OFFSET(KBDLAYER_SET_CONFIG_INPUT, TapHoldMode)) // カーネルのFIELD_OFFSETはLONG
+#define KBDLAYER_SET_CONFIG_INPUT_V2_SIZE ((ULONG)FIELD_OFFSET(KBDLAYER_SET_CONFIG_INPUT, RepressDelayMs))
+#define KBDLAYER_REPRESS_DELAY_MAX_MS 2000UL         // Cliborの2回押しの間隔の上限と同じ
+#define KBDLAYER_REPRESS_DELAY_NONE   0xFFFFFFFFUL   // SET_CONFIG: 待たない
 
 // IOCTL_KBDLAYER_GET_CONFIG の入力は KBDLAYER_TARGET のみ。出力は現在の実効値
 // （未設定・0指定で既定値に戻っている項目は既定値そのもの。QuickTapTermMsだけは設定値のまま返す）。
@@ -253,8 +262,11 @@ typedef struct _KBDLAYER_GET_CONFIG_OUTPUT {
     ULONG TapHoldMode;
     ULONG QuickTapTermMs;
     ULONG TappingToggle;
+    // --- 以下 v3（2026-12-20） ---
+    ULONG RepressDelayMs; // 実効値（ms）。待たない設定は0。
 } KBDLAYER_GET_CONFIG_OUTPUT, *PKBDLAYER_GET_CONFIG_OUTPUT;
 #define KBDLAYER_GET_CONFIG_OUTPUT_V1_SIZE ((ULONG)FIELD_OFFSET(KBDLAYER_GET_CONFIG_OUTPUT, TapHoldMode))
+#define KBDLAYER_GET_CONFIG_OUTPUT_V2_SIZE ((ULONG)FIELD_OFFSET(KBDLAYER_GET_CONFIG_OUTPUT, RepressDelayMs))
 
 // --- 機能別ON/OFF（release-roadmap-priority.md 項番4） ---
 //

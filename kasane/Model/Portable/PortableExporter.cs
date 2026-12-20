@@ -106,6 +106,7 @@ public static class PortableExporter
         {
             TapTermMs = p.TapTermMs, ComboTermMs = p.ComboTermMs, TapDanceTermMs = p.TapDanceTermMs,
             TapHoldMode = p.TapHoldMode, QuickTapTermMs = p.QuickTapTermMs, TappingToggle = p.TappingToggle,
+            RepressDelayMs = p.RepressDelayMs,
         };
         kb.EnabledFeatures = p.EnabledFeatures;
         kb.MacroNames = CopyNames(p.MacroNames);

@@ -24,4 +24,5 @@ public sealed record DriverSettings(
     uint? Features,
     byte[]? KanaLayout,
     bool ClearKanaLayout,
-    List<string> Warnings);
+    List<string> Warnings,
+    uint? RepressDelayMs = null);

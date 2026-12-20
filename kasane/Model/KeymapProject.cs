@@ -114,6 +114,11 @@ public sealed class KeymapProject
     public uint QuickTapTermMs { get; set; }
     /// <summary>TT(layer)の固定に必要なタップ回数。0 = 既定(5)。</summary>
     public uint TappingToggle { get; set; }
+    /// <summary>
+    /// 離した修飾キーを押し直すまでの待ち（ms）。null = 既定（600）、0 = 待たない、1〜2000 = その値。
+    /// 他のタイミングの「0 = 既定」とは違い、0 が「待たない」。ファイルに無ければ null（既定）。
+    /// </summary>
+    public uint? RepressDelayMs { get; set; }
 
     /// <summary>
     /// 機能別ON/OFF（KbdLayerClient.Feature* のOR）。null = GUIでは管理しない（適用してもドライバの

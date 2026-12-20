@@ -38,7 +38,8 @@ public sealed record KeyOverrideEntry(byte TriggerMods, ushort TriggerScanCode, 
 public sealed record TapDanceEntry(KeyAction SingleTap, KeyAction SingleHold, KeyAction DoubleTap, KeyAction TripleTap);
 
 public sealed record DriverConfig(uint TapTermMs, uint ComboTermMs, uint TapDanceTermMs,
-    uint TapHoldMode, uint QuickTapTermMs, uint TappingToggle, bool HasTapHoldOptions);
+    uint TapHoldMode, uint QuickTapTermMs, uint TappingToggle, bool HasTapHoldOptions,
+    uint RepressDelayMs = KbdLayerClient.DefaultRepressDelayMs, bool HasRepressDelay = false);
 
 /// <summary>KBDLAYER_DEVICE_SCOPE。Binding は KbdLayerClient.BindingModel / BindingInstance / BindingGlobal。</summary>
 public sealed record DeviceScope(uint InstanceKey, uint ModelKey, uint Binding);
@@ -293,11 +294,13 @@ public sealed partial class KbdLayerClient : IDisposable
         });
 
     /// <summary>
-    /// SET_CONFIG v2（判定方式・Quick Tap・TTの回数を含む）で送る。古いドライバは、長い入力の先頭の
-    /// 3項目（TapTerm/ComboTerm/TapDanceTerm）だけを使い、残りは無視する。
+    /// SET_CONFIG v3（判定方式・Quick Tap・TTの回数・押し直しの待ちを含む）で送る。古いドライバは、長い入力の
+    /// 先頭の項目だけを使い、残りは無視する。
+    /// repressDelayMs: 修飾キーを押し直すまでの待ち（ms）。null = 既定（600）、0 = 待たない、1〜2000 = その値。
     /// </summary>
     public void SetConfig(uint uniqId, uint tapTermMs, uint comboTermMs, uint tapDanceTermMs,
-                          uint tapHoldMode = TapHoldModes.HoldOnOtherKey, uint quickTapTermMs = 0, uint tappingToggle = 0) =>
+                          uint tapHoldMode = TapHoldModes.HoldOnOtherKey, uint quickTapTermMs = 0, uint tappingToggle = 0,
+                          uint? repressDelayMs = null) =>
         Ioctl(Loc.T("タイミング設定の書き込み", "Writing the timing settings"), IOCTL_SET_CONFIG, Build(w =>
         {
             w.Write(uniqId);
@@ -307,13 +310,17 @@ public sealed partial class KbdLayerClient : IDisposable
             w.Write(tapHoldMode);
             w.Write(quickTapTermMs);
             w.Write(tappingToggle);
+            // ドライバの要求値は 0 = 既定、0xFFFFFFFF = 待たない。ここの 0 は「待たない」なので、読み替える。
+            w.Write(repressDelayMs is null ? 0u : repressDelayMs.Value == 0 ? RepressDelayNone : repressDelayMs.Value);
         }), 0);
 
-    /// <summary>古いドライバは先頭の3項目だけを返す。そのときは追加した項目を既定値にする（HasTapHoldOptions=false）。</summary>
+    /// <summary>古いドライバは先頭の3項目（v2は6項目）だけを返す。そのときは追加した項目を既定値にする（HasTapHoldOptions / HasRepressDelay=false）。</summary>
     public DriverConfig GetConfig(uint uniqId)
     {
-        var data = Ioctl(Loc.T("タイミング設定の取得", "Getting the timing settings"), IOCTL_GET_CONFIG, BitConverter.GetBytes(uniqId), 24);
+        var data = Ioctl(Loc.T("タイミング設定の取得", "Getting the timing settings"), IOCTL_GET_CONFIG, BitConverter.GetBytes(uniqId), 28);
         uint U(int offset) => BitConverter.ToUInt32(data, offset);
+        if (data.Length >= 28)
+            return new DriverConfig(U(0), U(4), U(8), U(12), U(16), U(20), HasTapHoldOptions: true, U(24), HasRepressDelay: true);
         if (data.Length >= 24)
             return new DriverConfig(U(0), U(4), U(8), U(12), U(16), U(20), HasTapHoldOptions: true);
         return new DriverConfig(U(0), U(4), U(8), TapHoldModes.HoldOnOtherKey, 0, DefaultTappingToggle, HasTapHoldOptions: false);
@@ -322,6 +329,9 @@ public sealed partial class KbdLayerClient : IDisposable
     public const uint DefaultTappingToggle = 5;          // KBDLAYER_DEFAULT_TAPPING_TOGGLE
     public const uint MaxTappingToggle = 32;             // KBDLAYER_MAX_TAPPING_TOGGLE
     public const uint QuickTapTermDisabled = 0xFFFFFFFF; // KBDLAYER_QUICK_TAP_TERM_DISABLED
+    public const uint DefaultRepressDelayMs = 600;       // KBDLAYER_DEFAULT_REPRESS_DELAY_MS
+    public const uint MaxRepressDelayMs = 2000;          // KBDLAYER_REPRESS_DELAY_MAX_MS
+    private const uint RepressDelayNone = 0xFFFFFFFF;    // KBDLAYER_REPRESS_DELAY_NONE
 
     /// <summary>stepsが空ならそのマクロIDをクリアする。</summary>
     public void SetMacro(uint uniqId, int macroId, IReadOnlyList<MacroStep> steps) =>

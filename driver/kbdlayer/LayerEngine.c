@@ -38,6 +38,7 @@
 #define KBDLAYER_TAPHOLDMODE_VALUE_NAME L"TapHoldMode"
 #define KBDLAYER_QUICKTAPTERM_VALUE_NAME L"QuickTapTermMs"
 #define KBDLAYER_TAPPINGTOGGLE_VALUE_NAME L"TappingToggle"
+#define KBDLAYER_REPRESSDELAY_VALUE_NAME L"RepressDelayMs" // 2026-12-20。実効値（ms）。0は待たない。値が無ければ既定
 #define KBDLAYER_MACROS_VALUE_NAME L"Macros"
 #define KBDLAYER_COMBOS_VALUE_NAME L"Combos"
 #define KBDLAYER_COMBOTERM_VALUE_NAME L"ComboTermMs"
@@ -4009,6 +4010,11 @@ CopyPersistedSettings(
                        KBDLAYER_DEFAULT_TAPPING_TOGGLE);
         CheckPersistResult(devExt, KBDLAYER_TAPPINGTOGGLE_VALUE_NAME,
             RegWriteDword(KBDLAYER_SERVICE_NAME, dstPath, KBDLAYER_TAPPINGTOGGLE_VALUE_NAME, value));
+
+        RegReadDwordEx(KBDLAYER_SERVICE_NAME, srcPath, KBDLAYER_REPRESSDELAY_VALUE_NAME, &value,
+                       KBDLAYER_DEFAULT_REPRESS_DELAY_MS);
+        CheckPersistResult(devExt, KBDLAYER_REPRESSDELAY_VALUE_NAME,
+            RegWriteDword(KBDLAYER_SERVICE_NAME, dstPath, KBDLAYER_REPRESSDELAY_VALUE_NAME, value));
     }
 
     DbgPrintEx(DPFLTR_IHVDRIVER_ID, DPFLTR_INFO_LEVEL,
@@ -4950,6 +4956,16 @@ LoadPersistedLayerMapForDevice(
     }
 
     {
+        // 修飾キーを押し直すまでの待ち（2026-12-20追加）。値が無ければ既定（0は「待たない」という設定）。
+        // 範囲外の値（手で書き換えた等）は既定値に戻す。
+        ULONG repress = KBDLAYER_DEFAULT_REPRESS_DELAY_MS;
+        RegReadDwordEx(KBDLAYER_SERVICE_NAME, subKeyPath, KBDLAYER_REPRESSDELAY_VALUE_NAME, &repress,
+                       KBDLAYER_DEFAULT_REPRESS_DELAY_MS);
+        devExt->RepressDelayMs = (repress <= KBDLAYER_REPRESS_DELAY_MAX_MS) ? repress
+                                                                           : KBDLAYER_DEFAULT_REPRESS_DELAY_MS;
+    }
+
+    {
         // 機能別ON/OFF（項番4）。値が無ければ全機能有効（既定、旧バージョンの永続化データも同じ）。
         // 2026-10-01以降のドライバは、全ビットをEnabledFeaturesExにも書く。旧ドライバが書いた
         // EnabledFeaturesだけがある場合は、その後に増えた機能（Key Override）を有効として扱う
@@ -5037,6 +5053,40 @@ SetTapDanceTermForDevice(
     BuildLayerMapsSubKeyPath(devExt, subKeyPath, RTL_NUMBER_OF(subKeyPath));
     CheckPersistResult(devExt, KBDLAYER_TAPDANCETERM_VALUE_NAME,
         RegWriteDword(KBDLAYER_SERVICE_NAME, subKeyPath, KBDLAYER_TAPDANCETERM_VALUE_NAME, effective));
+
+    return STATUS_SUCCESS;
+}
+
+_IRQL_requires_max_(PASSIVE_LEVEL)
+NTSTATUS
+SetRepressDelayForDevice(
+    _In_ PDEVICE_EXTENSION devExt,
+    _In_ ULONG RepressDelayMs
+    )
+{
+    KIRQL oldIrql;
+    WCHAR subKeyPath[64];
+    ULONG effective;
+
+    if (RepressDelayMs == 0) {
+        effective = KBDLAYER_DEFAULT_REPRESS_DELAY_MS;
+    } else if (RepressDelayMs == KBDLAYER_REPRESS_DELAY_NONE) {
+        effective = 0;
+    } else if (RepressDelayMs <= KBDLAYER_REPRESS_DELAY_MAX_MS) {
+        effective = RepressDelayMs;
+    } else {
+        return STATUS_INVALID_PARAMETER;
+    }
+
+    // RepressNowOrDefer / RepressDueTime は OutputLock の下で、この値を（ULONGの1回の読みで）読む。
+    // ここでは EngineLock で書く。待っている押し直しの期限は、すでに記録済みなので変わらない。
+    KeAcquireSpinLock(&devExt->EngineLock, &oldIrql);
+    devExt->RepressDelayMs = effective;
+    KeReleaseSpinLock(&devExt->EngineLock, oldIrql);
+
+    BuildLayerMapsSubKeyPath(devExt, subKeyPath, RTL_NUMBER_OF(subKeyPath));
+    CheckPersistResult(devExt, KBDLAYER_REPRESSDELAY_VALUE_NAME,
+        RegWriteDword(KBDLAYER_SERVICE_NAME, subKeyPath, KBDLAYER_REPRESSDELAY_VALUE_NAME, effective));
 
     return STATUS_SUCCESS;
 }
@@ -6450,6 +6500,7 @@ GetConfigForDevice(
     Out->TapHoldMode = devExt->TapHoldMode;
     Out->QuickTapTermMs = devExt->QuickTapTermMs;
     Out->TappingToggle = devExt->TappingToggle;
+    Out->RepressDelayMs = devExt->RepressDelayMs;
     KeReleaseSpinLock(&devExt->EngineLock, oldIrql);
 }
 

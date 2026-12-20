@@ -155,6 +155,8 @@ public sealed class PortableTiming
     public uint TapHoldMode { get; set; }
     public uint QuickTapTermMs { get; set; }
     public uint TappingToggle { get; set; }
+    /// <summary>null = 既定（600ms）、0 = 待たない。古いファイルには無い。</summary>
+    public uint? RepressDelayMs { get; set; }
 }
 
 public sealed class PortableKeyboard

@@ -532,13 +532,16 @@ public static partial class ProjectService
         if (project.EnabledFeatures is uint f && (f & ~KbdLayerClient.FeatureAll) != 0)
             errors.Add(Loc.T($"機能のON/OFFの値 0x{f:X} に未知のビットがあります", $"The feature ON/OFF value 0x{f:X} contains an unknown bit"));
 
+        if (project.RepressDelayMs is uint repress && repress > KbdLayerClient.MaxRepressDelayMs)
+            errors.Add(Loc.T($"修飾キーを押し直すまでの待ち {repress}ms が上限 {KbdLayerClient.MaxRepressDelayMs}ms を超えています", $"The wait before re-pressing a modifier ({repress} ms) exceeds the limit of {KbdLayerClient.MaxRepressDelayMs} ms"));
+
         if (errors.Count > 0) throw new InvalidOperationException(string.Join("\n", errors));
 
         if (blob == null) warnings.Add(Loc.T("割り当てのあるキーが無いため、レイヤーマップは消去されOFFのままです", "No keys have assignments, so the layer map is cleared and stays OFF"));
         return new DriverSettings(blob, project.TapTermMs, project.ComboTermMs, project.TapDanceTermMs,
                                   project.TapHoldMode, project.QuickTapTermMs, project.TappingToggle,
                                   macroSteps, combos, tapDances, keyOverrides, project.EnabledFeatures,
-                                  kanaBlob, project.ClearNicola, warnings);
+                                  kanaBlob, project.ClearNicola, warnings, project.RepressDelayMs);
     }
 
     /// <summary>
@@ -561,7 +564,7 @@ public static partial class ProjectService
         if (blob != null) client.SetLayerMap(id, blob);
         else client.ClearLayerMap(id);
         client.SetConfig(id, settings.TapTermMs, settings.ComboTermMs, settings.TapDanceTermMs,
-                         settings.TapHoldMode, settings.QuickTapTermMs, settings.TappingToggle);
+                         settings.TapHoldMode, settings.QuickTapTermMs, settings.TappingToggle, settings.RepressDelayMs);
 
         // SET_MACROは1回ごとにマクロ全体（128個分、約33KB）をレジストリへ書くので、全IDには送らない。
         // 定義のあるものと、ドライバ側で空でないもの（消す必要があるもの）だけを送る。
@@ -652,6 +655,8 @@ public static partial class ProjectService
         project.QuickTapTermMs = cfg.QuickTapTermMs;
         // ドライバは実効値（既定なら5）を返す。既定値と同じなら0（既定）として持つ。
         project.TappingToggle = cfg.TappingToggle == KbdLayerClient.DefaultTappingToggle ? 0 : cfg.TappingToggle;
+        // 古いドライバは返さない。実効値が既定と同じなら null（既定）として持つ。
+        project.RepressDelayMs = cfg.HasRepressDelay && cfg.RepressDelayMs != KbdLayerClient.DefaultRepressDelayMs ? cfg.RepressDelayMs : null;
 
         for (int m = 0; m < KbdLayerClient.MaxMacroCount; m++)
         {

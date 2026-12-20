@@ -597,6 +597,11 @@ public interface IActionEnvironment
     /// </summary>
     void ModifiersHidden(byte keys, bool hidden) { }
     /// <summary>
+    /// 隠した修飾キーを押し直すまでの最短の間隔（ミリ秒）。0 なら待たない。既定の実装は <see cref="ActionExecutor.ModifierRepressDelayMs"/>。
+    /// 実機の実装は、ドライバの設定（キーボードごと）から読む。
+    /// </summary>
+    int RepressDelayMs() => ActionExecutor.ModifierRepressDelayMs;
+    /// <summary>
     /// この動作で使う、文字の入力の速さ（設定と、そのキーボードでいま有効なレイヤーから決める。<see cref="TextTyping.Resolve"/>）。
     /// 既定の実装は、内蔵の既定。
     /// </summary>
@@ -888,7 +893,7 @@ public sealed class ActionExecutor
     /// </summary>
     private void WaitBeforeRepress(byte keys, long releasedAt)
     {
-        int delay = ModifierRepressDelayMs;
+        int delay = _env.RepressDelayMs();
         if (delay <= 0) return;
         while ((keys & _env.PhysicalKeys()) != 0)
         {
@@ -899,7 +904,7 @@ public sealed class ActionExecutor
         }
     }
 
-    /// <summary>隠した修飾キーを押し直すまでの最短の間隔（ミリ秒）。既定は 600（Clibor の既定 500ms に、タイマーの精度の分を足した値）。0 なら待たない。</summary>
+    /// <summary>隠した修飾キーを押し直すまでの最短の間隔（ミリ秒）の既定。600 は、Clibor の既定 500ms に、タイマーの精度の分を足した値。0 なら待たない。実機では、ドライバの設定で置き換わる。</summary>
     public static int ModifierRepressDelayMs { get; set; } = 600;
 
     private void SendMods(byte keys, bool up)
