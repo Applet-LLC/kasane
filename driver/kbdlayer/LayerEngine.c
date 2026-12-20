@@ -1826,6 +1826,13 @@ ResolveTapHold(
             devExt->LastTapScanCode = scanCode;
             devExt->LastTapTime = KeQueryInterruptTime();
             bufferedCount = TakeHoldBufferLocked(devExt, buffered);
+            // タップのキーを出すので、OSL(layer)のワンショットを消費する（QMKと同じ。出力が修飾キー
+            // 単体のMTなら、ConsumeOneShotLayerLockedが消費しない）。判定のあいだは消費しない
+            // （ホールドに確定したときは、レイヤー・修飾キーの押下であって、文字キーではないため）。
+            // 溜めたイベントは、タップのキーの後に流し直すので、消費した後のレイヤーで解決される。
+            if (action.Param2 != 0) {
+                ConsumeOneShotLayerLocked(devExt, action.Param2);
+            }
         }
         KeReleaseSpinLock(&devExt->EngineLock, oldIrql);
 

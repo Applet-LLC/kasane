@@ -310,6 +310,8 @@ public static class HelperSummary
             if (!string.IsNullOrEmpty(m.PathRegex)) cond.Add("path~" + m.PathRegex);
             if (!string.IsNullOrEmpty(m.TitleRegex)) cond.Add("title~" + m.TitleRegex);
             if (!string.IsNullOrEmpty(m.Class)) cond.Add("class=" + m.Class);
+            if (!string.IsNullOrEmpty(m.FocusClass)) cond.Add("focus=" + m.FocusClass);
+            if (m.Selection is bool sel) cond.Add(sel ? Loc.T("選択あり", "selected") : Loc.T("選択なし", "not selected"));
             if (!string.IsNullOrEmpty(m.NodokaClass)) cond.Add(Loc.T("のどかclass~", "Nodoka class~") + m.NodokaClass);
             if (!string.IsNullOrEmpty(m.NodokaTitle)) cond.Add(Loc.T("のどかtitle~", "Nodoka title~") + m.NodokaTitle);
             if (cond.Count == 0) cond.Add(Loc.T("(条件なし)", "(no conditions)"));

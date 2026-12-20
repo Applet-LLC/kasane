@@ -332,6 +332,16 @@ public class HelperSummaryTests
         Assert.Equal("[有効] ゲーム  exe=game.exe かつ title~Level → レイヤー 2、リマップOFF", HelperSummary.Rule(r));
         Assert.Equal("[無効] (既定) → 何もしない", HelperSummary.Rule(new AppLayerRule { Default = true, Enabled = false }));
         Assert.Contains("条件なし", HelperSummary.Rule(new AppLayerRule()));
+        // 選択・フォーカスのクラスだけの規則は、条件として表示する（「条件なし」と出さない）。
+        var sel = new AppLayerRule { Match = { Selection = true, FocusClass = "Edit" }, Layers = { 2 } };
+        string text = HelperSummary.Rule(sel);
+        Assert.DoesNotContain("条件なし", text);
+        Assert.Contains("focus=Edit", text);
+        Assert.Contains("選択あり", text);
+        Assert.Contains("選択なし", HelperSummary.Rule(new AppLayerRule { Match = { Selection = false }, Layers = { 2 } }));
+        var copy = HelperSummary.CloneRule(sel);
+        Assert.True(copy.Match.Selection);
+        Assert.Equal("Edit", copy.Match.FocusClass);
     }
 
     [Fact]
