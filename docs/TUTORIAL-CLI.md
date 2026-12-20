@@ -354,6 +354,7 @@ PCを再起動し、ログイン後にもう一度手順8を試します。設�
   - `KeymapTool --set-config <ID> 200 50 200 mode=permissive` … 別のキーを押して離したら長押し扱い
   - `mode=tap` … 時間内（TapTerm）に MT/LT を離せば短押し扱い
   - `quicktap=<ミリ秒>|off|default`（短押し直後の押し続けでリピートする時間）、`ttcount=<回数>`（TT の固定に必要なタップ回数）
+  - `repress=<1〜2000>|off|default`（Key Override が離した修飾キーを、押し直すまで待つ時間。`off` は待たない、`default` は 600 ミリ秒）
   - 書かなかった項目は今の値のままです。`--get-config <ID>` で確認できます。
 
 ### 出力に使えるキー（F13〜F24・ブラウザーキー・電源キー・任意のスキャンコード）

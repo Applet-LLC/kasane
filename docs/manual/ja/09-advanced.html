@@ -43,10 +43,10 @@
 <nav class="pagetoc" id="pagetoc" aria-label="この章の内容"><p class="pagetoc-title">この章の内容</p>
 <ul>
 <li><a href="#editors-common">編集画面の共通の操作</a><ul><li><a href="#list-ops">削除・複製・並べ替え</a></li><li><a href="#section-3">定義を無効にする</a></li></ul></li>
-<li><a href="#macro">マクロ</a><ul><li><a href="#macron">MACRO(n) を入れる</a></li></ul></li>
+<li><a href="#macro">マクロ</a><ul><li><a href="#section-5">テキストマクロ</a></li><li><a href="#macron">MACRO(n) を入れる</a></li></ul></li>
 <li><a href="#combo">コンボ</a></li>
 <li><a href="#tapdance">タップダンス</a></li>
-<li><a href="#key-override">キー置換</a><ul><li><a href="#section-8">キー置換が効く順序</a></li><li><a href="#section-9">効くレイヤーを限る</a></li><li><a href="#excel-ctrll-ctrl">例: Excel のときだけ、Ctrl+L と Ctrl+; でシートを切り替える</a></li><li><a href="#ctrlf1">例: Ctrl+F1 でマクロを出す</a></li></ul></li>
+<li><a href="#key-override">キー置換</a><ul><li><a href="#section-9">キー置換が効く順序</a></li><li><a href="#section-10">効くレイヤーを限る</a></li><li><a href="#excel-ctrll-ctrl">例: Excel のときだけ、Ctrl+L と Ctrl+; でシートを切り替える</a></li><li><a href="#ctrlf1">例: Ctrl+F1 でマクロを出す</a></li></ul></li>
 </ul></nav>
 
 <p>エディタの画面下の <strong>マクロ...</strong>、<strong>コンボ...</strong>、<strong>タップダンス...</strong>、<strong>キー置換...</strong> で、複雑な動作を作ります。この 4 つの動作は、ドライバが処理するので、トレイが動いていなくても効きます。</p>
@@ -183,6 +183,16 @@
 <li><strong>押して入力</strong> は、取り込みを続けます。押したキーが、前のキーの後ろに空白をあけて足されます。Esc か、ボタンをもう一度押すと終わります。</li>
 <li><strong>選ぶ...</strong> は、<strong>追加</strong> で欄の末尾に足します。画面を開いたまま続けて選べます。<strong>閉じる</strong> で終わります。</li>
 </ul>
+<h3 id="section-5">テキストマクロ</h3>
+<p>メールアドレスのように、打ちたい文字が決まっているときは、<strong>方式</strong> を <strong>テキスト</strong> にして、文字をそのまま書けます（例: <code>user@example.com{KC_ENTER}</code>）。キーで書くと、<code>@</code> は JIS 配列では <code>KC_LBRACKET</code>、US 配列では <code>LSFT(KC_2)</code> と違いますが、テキストなら配列を気にせず書けます。</p>
+<ul>
+<li>文字の中に、<code>{KC_ENTER}</code> や <code>{LCTL(KC_V)}</code> のように <code>{}</code> で囲んで、キーも混ぜられます。<strong>押して入力</strong> と <strong>選ぶ...</strong> は、カーソルの位置に <code>{}</code> つきで入れます。改行は Enter、タブ文字は Tab キーになります。</li>
+<li>文字は、<strong>出力配列</strong> に従ってキーに直し、適用のときにキーボードへ送ります。<strong>出力配列</strong> はキーボード全体の設定で、<strong>自動</strong>（レイアウト名に <code>jp</code> を含めば JIS、それ以外は US）、JIS、US、自分で足した配列から選びます。配列の足し方は <a href="https://github.com/Applet-LLC/kasane/blob/main/docs/CONFIG-REFERENCE.md">CONFIG-REFERENCE.md</a> の 3.10 にあります。</li>
+<li>画面には、キーに直した結果と、使うステップの数（64 まで）が出ます。Shift が要る文字は 4 ステップ、要らない文字は 2 ステップです。</li>
+<li>表に無い文字（かな・漢字など）は打てず、適用がエラーになります。</li>
+<li><strong>方式</strong> を切り替えると、中身も変換します。キー列からテキストへは、文字になるキーを文字にし、残りは <code>{KC_…}</code> にします。テキストからキー列へは、出力配列で翻訳したキーに直します。</li>
+<li>制限があります。Shift を押したままマクロを起動すると、Shift が要らない文字にも Shift が掛かります。CapsLock が ON だと、英字の大文字と小文字が入れ替わります。IME が ON のときは、入力が IME に渡るので、日本語入力を切って使います。<code>{KC_A}</code> という文字列そのものは書けません。</li>
+</ul>
 <h3 id="macron">MACRO(n) を入れる</h3>
 <p><code>MACRO(n)</code> は、番号を打たなくても入れられます。</p>
 <ul>
@@ -192,7 +202,7 @@
 </ul>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="combo"></a></p>
-<h2 id="section-5">コンボ</h2>
+<h2 id="section-6">コンボ</h2>
 <p><strong>コンボ...</strong> で、2 つのキーの同時押しに、別のキーを割り当てます。</p>
 <p><img src="../img/ja/combo-editor.png" alt="コンボの編集" /></p>
 <ul>
@@ -205,7 +215,7 @@
 </ul>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="tapdance"></a></p>
-<h2 id="section-6">タップダンス</h2>
+<h2 id="section-7">タップダンス</h2>
 <p><strong>タップダンス...</strong> で、<strong>1回タップ</strong>、<strong>長押し</strong>、<strong>2回タップ</strong>、<strong>3回タップ</strong> に、それぞれ別の動作を割り当てます。各欄の右に、<strong>押して入力</strong>、<strong>選ぶ...</strong>、<strong>マクロ...</strong> のボタンがあります。作ったタップダンスは、キーに <code>TAPDANCE(n)</code> を割り当てて動かします。</p>
 <p><img src="../img/ja/tapdance-editor.png" alt="タップダンスの編集" /></p>
 <ul>
@@ -219,7 +229,7 @@
 </ul>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="key-override"></a></p>
-<h2 id="section-7">キー置換</h2>
+<h2 id="section-8">キー置換</h2>
 <p><strong>キー置換...</strong> で、修飾キーとキーの組み合わせを、別のキーに置き換えます。<strong>修飾キー</strong>、<strong>キー</strong>、<strong>置き換え先</strong> の 3 つを入れます。修飾キーは、<code>MOD_LCTL|MOD_LSFT</code> のように複数書けます。欄の右の <strong>Shift</strong>、<strong>Alt</strong>、<strong>Ctrl</strong>、<strong>Win</strong> のチェックでも入れられます（チェックと欄は連動します。チェックを付けると左側の修飾キーが入り、外すと左右とも消えます）。全部が押されているときに置き換わります（左右は区別しません）。</p>
 <p><img src="../img/ja/keyoverride-editor.png" alt="キー置換の編集" /></p>
 <div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
@@ -243,7 +253,7 @@
 </tr>
 </tbody>
 </table></div>
-<h3 id="section-8">キー置換が効く順序</h3>
+<h3 id="section-9">キー置換が効く順序</h3>
 <p>キー置換は、キーの割り当てのあとに効きます。まず、押したキーに、有効なレイヤーの割り当てが適用され、出るキーが決まります。次に、その出たキーと、押している修飾キーの組み合わせを、キー置換の定義と比べます。当たれば、置き換え先が出ます。</p>
 <p>そのため、キー置換の <strong>キー</strong> の欄には、物理のキーではなく、割り当てのあとに出るキーを書きます。たとえば、Caps Lock に <code>LALT(KC_ZKHK)</code> を割り当てているとき、Shift+Caps Lock を置き換えるには、<strong>キー</strong> の欄に <code>KC_CAPSLOCK</code> ではなく <code>KC_ZKHK</code> を書きます（<a href="12-recipes.html#recipe6">12. キーリマップ設定の例</a>の例 6）。</p>
 <p>割り当てのあとで比べるので、もとの物理のキーは区別しません。別の物理のキーでも、同じキーを出せば、同じキー置換が当たります。物理のキーに対して働くコンボとは、ここが違います。</p>
@@ -259,7 +269,7 @@
 <li>キー置換は、そのキーボードのレイヤーマップが ON のときだけ働きます。レイヤーマップが無いキーボード（<strong>キーボードに適用(ON)</strong> を押していないもの）や、OFF にしているキーボードでは、キー置換を設定しても働きません。</li>
 <li>「効くレイヤー」を付けたキー置換は、ドライバ 1.03 以降が必要です。古いドライバでは、適用のときにエラーになります。条件が無視されて、すべてのレイヤーで働くことはありません。</li>
 </ul>
-<h3 id="section-9">効くレイヤーを限る</h3>
+<h3 id="section-10">効くレイヤーを限る</h3>
 <p><strong>効くレイヤー</strong> にチェックを付けたレイヤーが有効なときだけ、そのキー置換が働きます。どのレイヤーにもチェックを付けないと、すべてのレイヤーで働きます（これまでと同じです）。複数のレイヤーにチェックを付けると、そのどれかが有効なときに働きます。</p>
 <ul>
 <li>「有効なレイヤー」は、キーボード図で選んでいるレイヤーではなく、いま入力に効いているレイヤーです。レイヤー 0、<code>MO</code> や <code>TG</code> で有効にしたレイヤー、アプリ別レイヤーが有効にしたレイヤーが対象です。</li>
@@ -322,7 +332,7 @@
 </ol>
 <p>実行の間だけ、押している Ctrl が OS から離され、終わったときにまだ押していれば、戻されます。マクロの出力に Ctrl が掛からないためです。マクロの中で Ctrl を使いたいときは、マクロの中身に <code>LCTL(KC_C)</code> のように書きます。</p>
 <p>Alt や Win を条件にしたときは、メニューやスタートが開かないよう、間に、キーの割り当てのない入力（スキャンコード 0x74）が入ります。</p>
-<p>離した修飾キーは、離してから 600 ms が過ぎるまで押し直しません。Ctrl の 2 回押しで起動するソフト（Clibor など）が、Ctrl の解放を続けて受け取り、2 回押しと見てしまうのを避けるためです。その間に別のキーを押したときは、そのキーより先に押し直します。</p>
+<p>離した修飾キーは、離してから 600 ms が過ぎるまで押し直しません。Ctrl の 2 回押しで起動するソフト（Clibor など）が、Ctrl の解放を続けて受け取り、2 回押しと見てしまうのを避けるためです。その間に別のキーを押したときは、そのキーより先に押し直します。この時間は、設定ダイアログの「タイミング」の <strong>押し直しの待ち</strong> で変えられます（既定 600、0 で待たない）。Clibor で Ctrl の 2 回押しの間隔を長くしているときは、それより長くしてください。</p>
 <p>キーを押し続けたときは、既定ではマクロを繰り返しません。繰り返したいときは、置き換え先が <code>MACRO(n)</code> のときに出る <strong>キーを押し続けたときも、マクロを繰り返す</strong> にチェックを付けます。</p>
 <p>マクロの機能が OFF のときは、この置き換えは働かず、Ctrl+F1 が、そのまま届きます。</p>
 <blockquote>

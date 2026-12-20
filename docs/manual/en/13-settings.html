@@ -275,9 +275,13 @@
 <td>TT count</td>
 <td>The number of taps needed to lock <code>TT(n)</code> (0 is the default of 5)</td>
 </tr>
+<tr>
+<td>Re-press wait</td>
+<td>How long to wait before pressing a modifier key again after Key Override or a helper sequence has released it (default 600). 0 means no wait: the key is pressed again at once</td>
+</tr>
 </tbody>
 </table></div>
-<p>The unit is milliseconds, and you enter an integer from 0 to 10000. With 0, the default value is used. The current values of the keyboard are also shown at the top of the screen. If Mod-Tap is unintentionally treated as a hold when you type fast, try the second or third mode.</p>
+<p>The unit is milliseconds, and you enter an integer from 0 to 10000. With 0, the default value is used (the re-press wait is the exception: it takes an integer from 0 to 2000, and 0 means no wait). The current values of the keyboard are also shown at the top of the screen. If Mod-Tap is unintentionally treated as a hold when you type fast, try the second or third mode.</p>
 <p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="priority"></a></p>
 <h2 id="priority-keyboard">Priority keyboard</h2>

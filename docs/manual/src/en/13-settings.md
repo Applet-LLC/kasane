@@ -126,8 +126,9 @@ You change the detection times for hold, simultaneous press, and consecutive tap
 | Tap-hold mode | How Mod-Tap and Layer-Tap are detected. Three ways: **Hold when another key is pressed** (default), **Hold when another key is pressed and released**, and **Tap if released in time**. Tap dances always use the default mode |
 | Quick Tap | A feature that repeats the key if you keep holding it right after a short press. Switch it ON and OFF with **Enable**. With a time of 0, it is the same as TapTerm |
 | TT count | The number of taps needed to lock `TT(n)` (0 is the default of 5) |
+| Re-press wait | How long to wait before pressing a modifier key again after Key Override or a helper sequence has released it (default 600). 0 means no wait: the key is pressed again at once |
 
-The unit is milliseconds, and you enter an integer from 0 to 10000. With 0, the default value is used. The current values of the keyboard are also shown at the top of the screen. If Mod-Tap is unintentionally treated as a hold when you type fast, try the second or third mode.
+The unit is milliseconds, and you enter an integer from 0 to 10000. With 0, the default value is used (the re-press wait is the exception: it takes an integer from 0 to 2000, and 0 means no wait). The current values of the keyboard are also shown at the top of the screen. If Mod-Tap is unintentionally treated as a hold when you type fast, try the second or third mode.
 
 <a id="priority"></a>
 ## Priority keyboard

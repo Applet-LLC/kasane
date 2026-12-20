@@ -43,7 +43,7 @@
 <nav class="pagetoc" id="pagetoc" aria-label="On this page"><p class="pagetoc-title">On this page</p>
 <ul>
 <li><a href="#editors-common">Operations common to the editing windows</a><ul><li><a href="#list-ops">Deleting, duplicating, and reordering</a></li><li><a href="#disabling-a-definition">Disabling a definition</a></li></ul></li>
-<li><a href="#macro">Macros</a><ul><li><a href="#putting-in-macron">Putting in MACRO(n)</a></li></ul></li>
+<li><a href="#macro">Macros</a><ul><li><a href="#text-macros">Text macros</a></li><li><a href="#putting-in-macron">Putting in MACRO(n)</a></li></ul></li>
 <li><a href="#combo">Combos</a></li>
 <li><a href="#tapdance">Tap dances</a></li>
 <li><a href="#key-override">Key overrides</a><ul><li><a href="#the-order-in-which-a-key-override-applies">The order in which a key override applies</a></li><li><a href="#limiting-the-layers-where-an-override-works">Limiting the layers where an override works</a></li><li><a href="#example-switch-sheets-only-in-excel-with-ctrll-and-ctrl">Example: switch sheets only in Excel, with Ctrl+L and Ctrl+;</a></li></ul></li>
@@ -183,6 +183,16 @@
 <li><strong>Press to enter</strong> keeps capturing. Each key you press is added after the previous key, with a space between. Esc, or pressing the button again, ends it.</li>
 <li><strong>Pick...</strong> adds to the end of the box with <strong>Add</strong>. You can keep choosing with the window open. End with <strong>Close</strong>.</li>
 </ul>
+<h3 id="text-macros">Text macros</h3>
+<p>When the characters to type are fixed, such as an email address, set <strong>Mode</strong> to <strong>Text</strong> and write the characters as they are (for example, <code>user@example.com{KC_ENTER}</code>). Written as keys, <code>@</code> is <code>KC_LBRACKET</code> on a JIS layout and <code>LSFT(KC_2)</code> on a US layout. As text, you do not have to care about the layout.</p>
+<ul>
+<li>You can mix keys into the text by wrapping them in <code>{}</code>, such as <code>{KC_ENTER}</code> or <code>{LCTL(KC_V)}</code>. <strong>Press to enter</strong> and <strong>Pick...</strong> insert the key with <code>{}</code> at the cursor. A line break becomes Enter, and a tab character becomes the Tab key.</li>
+<li>The characters are translated into keys by the <strong>Text layout</strong>, and sent to the keyboard when you apply. The <strong>Text layout</strong> is a setting for the whole keyboard. Choose <strong>Auto</strong> (JIS if the layout name contains <code>jp</code>, otherwise US), JIS, US, or a layout you added. How to add a layout is in section 3.10 of <a href="https://github.com/Applet-LLC/kasane/blob/main/docs/CONFIG-REFERENCE.md">CONFIG-REFERENCE.md</a>.</li>
+<li>The window shows the resulting keys and the number of steps used (up to 64). A character that needs Shift uses 4 steps, and one that does not uses 2.</li>
+<li>A character that is not in the layout (kana, kanji, and so on) cannot be typed, and applying fails with an error.</li>
+<li>Switching the <strong>Mode</strong> converts the contents. Keys to text turns keys that produce a character into that character and leaves the rest as <code>{KC_…}</code>. Text to keys translates with the text layout.</li>
+<li>There are limits. If you start the macro while holding Shift, Shift also applies to characters that do not need it. With CapsLock on, upper and lower case letters are swapped. With the IME on, the input goes to the IME, so turn Japanese input off. The literal text <code>{KC_A}</code> cannot be written.</li>
+</ul>
 <h3 id="putting-in-macron">Putting in MACRO(n)</h3>
 <p>You can put in <code>MACRO(n)</code> without typing the number.</p>
 <ul>
@@ -321,7 +331,7 @@
 </ol>
 <p>Only during the run, the Ctrl you are holding is released from the OS, and if you are still holding it when it ends, it is put back. This is so that Ctrl is not applied to the macro's output. If you want to use Ctrl inside the macro, write it in the macro's contents, like <code>LCTL(KC_C)</code>.</p>
 <p>When Alt or Win is the condition, an input with no assigned key (scan code 0x74) is inserted in between so that the menu or Start does not open.</p>
-<p>A modifier key that was released is not pressed again until 600 ms have passed since it was released. This keeps software that starts on a double press of Ctrl (such as Clibor) from seeing a double press. If you press another key in that time, the modifier is pressed again just before that key.</p>
+<p>A modifier key that was released is not pressed again until 600 ms have passed since it was released. This keeps software that starts on a double press of Ctrl (such as Clibor) from seeing a double press. If you press another key in that time, the modifier is pressed again just before that key. You can change this time with <strong>Re-press wait</strong> on the Timing tab of the settings dialog (default 600, 0 for no wait). If you have lengthened Clibor's double-press interval for Ctrl, set it longer than that.</p>
 <p>If you keep holding the key, the macro does not repeat by default. If you want it to repeat, check <strong>Repeat the macro while the key is held</strong>, which appears when the replacement is <code>MACRO(n)</code>.</p>
 <p>When the macro feature is OFF, this replacement does not work, and Ctrl+F1 reaches the app as it is.</p>
 <blockquote>
