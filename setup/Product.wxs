@@ -694,13 +694,14 @@ End If
       それを取り込むファイルにして、取り込みをオンにする（IMPORT_SETTINGS=0 が明示されているときは何もしない）。見つけたら RECOVERY_FILE_FOUND=1（画面の注記用）。
       kasane の「エクスポート」は、復旧用の設定を含めるとき、このファイル名を既定にする。設定フォルダはアンインストールで消えないので、再インストールで見つかる。
       新規インストールのときだけ（更新・修復では、古いファイルで今の設定を置き換えないよう、探さない）。
+      探す場所は、新しい構造の _recovery\ を先に、無ければ以前の場所（設定フォルダの直下）。スクリプトの中に日本語を書かない（英語版 MSI のコードページ 1252 で LGHT0311 になる）。
     -->
     <CustomAction Id="CA_FindRecoveryFile" Script="vbscript" Execute="immediate" Return="ignore"><![CDATA[
 d = Session.Property("KASANE_DIR")
 If d <> "" And Session.Property("IMPORT_SETTINGS") <> "0" And Session.Property("IMPORT_SETTINGS_FILE") = "" Then
   If Right(d, 1) <> "\" Then d = d & "\"
   Set fso = CreateObject("Scripting.FileSystemObject")
-  ' 新しい構造（_recovery\）を先に、無ければ以前の版の場所（設定フォルダの直下）を探す。
+  ' Look in _recovery\ first, then in the folder root (older layout).
   f = d & "_recovery\kasane-recovery.kasane.json"
   If Not fso.FileExists(f) Then f = d & "kasane-recovery.kasane.json"
   If fso.FileExists(f) Then
