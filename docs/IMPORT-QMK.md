@@ -72,6 +72,15 @@ QMK の keymap は `LAYOUT` の位置で並び、kasane はスキャンコード
 - **確かめていない**: 実機への書き込み（レイヤー・タップダンス・コンボの動き）。`QMK_USERSPACE`、ほかの版の QMK、`qmk c2json` が失敗するキーマップを持つキーボード（`1k` など。ブリッジは警告にして、既定のキーマップなしで続ける）。UI Automation（T30）は、QMK の画面をテンプレートを使う形で確かめたが、ブリッジを使う画面（実機の QMK を探す部分）は確かめていない。表の「未確認」の行（docs.qmk.fm に無い、古い名前の改名の一覧など）。docs.qmk.fm に書かれていない次の点: `COMBO_COUNT` の有無（使わない書き方にした）、keymap.json の `macros` と手書きの keymap.c の併用。
 - 確かめる手順: ブリッジで `describe` → kasane で読み込み → keymap.json を書き出して `qmk json2c` → keymap.c 一式を `keyboards/<kb>/keymaps/kasane/` に置いて `qmk compile -kb <kb> -km kasane`。ブリッジの `validate` が、前の 2 つを行う。
 
+## kasane だけにある機能（書き出されないもの）
+
+次の機能は QMK に同じものが無いため、書き出しでは「変換できない」と報告し、keymap.json と keymap.c には出しません。
+
+- `MARK(mode,layer)` のマーク連動レイヤー（マークが立っている間だけ、指定のレイヤーを重ねる）。
+- アプリ別レイヤーの規則。テキストの選択の有無（`Match.Selection`）で決める規則も含みます。選択の検出はパソコン側のトレイが行うので、キーボードのファームウェアには移せません。
+
+`OSL(n)` は、次に押したキーの出力が修飾キーだけのとき、その 1 キーに数えずレイヤーを保ちます。QMK の OSL と同じ動きです。「レイヤー 1 の間だけ Ctrl+F は Ctrl+F のまま」というキーオーバーライドは、`ko_make_with_layers` として書き出します。
+
 ## 対象外
 
 keymap.c の取り込み（ブリッジの `c2json` の出力を、この取り込みに渡せば足せる）、VIA / Vial の JSON、ファームウェアへの書き込み（flash）。

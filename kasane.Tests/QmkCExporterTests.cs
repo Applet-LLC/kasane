@@ -202,4 +202,27 @@ public class QmkCExporterTests
         foreach (string old in new[] { "KC_BSPACE", "KC_LCTRL", "KC_PGDOWN", "KC_ENTER", "KC_ESCAPE", "KC_DELETE", "MACRO(", "TAPDANCE(" })
             Assert.DoesNotContain(old, all);
     }
+
+    [Fact]
+    public void Export_LayerConditionedSameKeyOverride_IsKept()
+    {
+        // 「レイヤー 1 の間だけ、Ctrl+F は Ctrl+F のまま（単独の F とは別扱い）」。OSL を修飾キー付きの出力で消費しない動作（A1）と組み合わせる規則。
+        var kb = Full();
+        kb.KeyOverrides = new List<KeyOverrideDef> { new() { Id = 0, Mods = "MOD_LCTL", Key = "KC_F", Replacement = "LCTL(KC_F)", Layers = new List<int> { 1 } } };
+        var e = QmkCExporter.Export(kb, Map(), new QmkExportOptions(), "Test keyboard");
+        Assert.False(e.Conversion.HasError, string.Join("\n", e.Conversion.Lines));
+        string c = File0(e, "keymap.c");
+        Assert.Contains("ko_make_with_layers(MOD_MASK_CTRL, KC_F, LCTL(KC_F), (1 << 1));", c);
+    }
+
+    [Fact]
+    public void Export_MarkLinkedLayer_IsReportedAsUnsupported()
+    {
+        // MARK(toggle,2) は QMK に無い。取り込み・書き出しの両方で「変換できない」と出す。
+        var kb = Full();
+        kb.Layers![0].Keys[Name("KC_A")] = "MARK(toggle,2)";
+        var e = QmkCExporter.Export(kb, Map(), new QmkExportOptions(), "Test keyboard");
+        string all = string.Join("\n", e.Conversion.Lines.Select(l => l.ToString()));
+        Assert.Contains("MARK", all);
+    }
 }
