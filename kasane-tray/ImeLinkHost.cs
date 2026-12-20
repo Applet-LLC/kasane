@@ -400,11 +400,15 @@ internal sealed class AppRuleTick : ILinkedTick
 
     public bool HasRules => _store.Current.HasAnyRules;
 
+    /// <summary>選択の規則があるときに、選択を調べ直す間隔（ms）。</summary>
+    public const long SelectionPollMs = 100;
+
     public void Tick(bool sessionActive)
     {
         var config = _store.Current;
         // 規則が無ければ、前面のウィンドウも読まない（何も決めていなければ、何もしない）。
-        var foreground = config.HasAnyRules ? _foreground.Read() : null;
+        // 選択の規則（AppMatch.Selection）があるときだけ、テキストの選択も調べる。
+        var foreground = config.HasAnyRules ? _foreground.Read(detectSelection: config.HasAnySelectionRules) : null;
         _controller.Tick(foreground, config, sessionActive, _paused);
         _actions.Tick(sessionActive && !_paused);
     }
@@ -414,6 +418,8 @@ internal sealed class AppRuleTick : ILinkedTick
         get
         {
             long? rule = _controller.PendingDueInMs, action = _actions.DueInMs;
+            // 選択の規則があるときは、選択の変化（マウスのドラッグ・Shift+矢印）を見るため、周期で呼ばれるようにする。
+            if (_store.Current.HasAnySelectionRules) rule = rule == null ? SelectionPollMs : Math.Min(rule.Value, SelectionPollMs);
             if (rule == null) return action;
             return action == null ? rule : Math.Min(rule.Value, action.Value);
         }

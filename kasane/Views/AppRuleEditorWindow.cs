@@ -18,6 +18,8 @@ public sealed class AppRuleEditorWindow : Window
     private readonly TextBox _pathRegex = Box("RulePathRegex", 320);
     private readonly TextBox _titleRegex = Box("RuleTitleRegex", 320);
     private readonly TextBox _class = Box("RuleClass", 320);
+    private readonly TextBox _focusClass = Box("RuleFocusClass", 320);
+    private readonly ComboBox _selection = new() { Name = "RuleSelection", Width = 320, HorizontalAlignment = HorizontalAlignment.Left };
     private readonly TextBox _nodokaClass = Box("RuleNodokaClass", 320);
     private readonly TextBox _nodokaTitle = Box("RuleNodokaTitle", 320);
     private readonly CheckBox _nodokaOr = new() { Name = "RuleNodokaOr", Content = Loc.T("のどかの条件は、どちらかが一致すればよい", "Nodoka conditions: either one is enough"), ToolTip = Loc.T("チェックしないと、両方が一致したときだけ一致します", "If unchecked, both must match"), Margin = new Thickness(0, 3, 0, 3) };
@@ -50,6 +52,14 @@ public sealed class AppRuleEditorWindow : Window
         _matchPanel.Children.Add(Row("PathRegex", _pathRegex, Loc.T("正規表現", "Regular expression")));
         _matchPanel.Children.Add(Row("TitleRegex", _titleRegex, Loc.T("正規表現", "Regular expression")));
         _matchPanel.Children.Add(Row("Class", _class, Loc.T("完全一致", "Exact match")));
+        _matchPanel.Children.Add(Row("FocusClass", _focusClass, Loc.T("完全一致(キー入力を受けるウィンドウ)", "Exact match (the window receiving keys)")));
+        _selection.Items.Add(Loc.T("指定しない", "Any"));
+        _selection.Items.Add(Loc.T("選択している", "Selected"));
+        _selection.Items.Add(Loc.T("選択していない", "Not selected"));
+        _selection.SelectedIndex = 0;
+        _selection.ToolTip = Loc.T("キーを押した次の入力から反映されます。調べられないアプリは「選択していない」として扱います", "Applies from the next key press. Apps that cannot be checked count as \"Not selected\"");
+        System.Windows.Automation.AutomationProperties.SetName(_selection, Loc.T("テキストの選択", "Text selection"));
+        _matchPanel.Children.Add(Row(Loc.T("テキストの選択", "Text selection"), _selection));
         _matchPanel.Children.Add(Row("NodokaClass", _nodokaClass, Loc.T("正規表現(のどかの window と同じ文字列)", "Regular expression (same string as Nodoka's window)")));
         _matchPanel.Children.Add(Row("NodokaTitle", _nodokaTitle, Loc.T("正規表現(のどかの window と同じ文字列)", "Regular expression (same string as Nodoka's window)")));
         _matchPanel.Children.Add(_nodokaOr);
@@ -94,7 +104,8 @@ public sealed class AppRuleEditorWindow : Window
         Content = root;
 
         Load(rule);
-        foreach (var t in new[] { _name, _exe, _pathRegex, _titleRegex, _class, _nodokaClass, _nodokaTitle }) t.TextChanged += (_, _) => Revalidate();
+        foreach (var t in new[] { _name, _exe, _pathRegex, _titleRegex, _class, _focusClass, _nodokaClass, _nodokaTitle }) t.TextChanged += (_, _) => Revalidate();
+        _selection.SelectionChanged += (_, _) => Revalidate();
         _default.Click += (_, _) => { _matchPanel.IsEnabled = _default.IsChecked != true; Revalidate(); };
         _loading = false;
         Revalidate();
@@ -110,6 +121,8 @@ public sealed class AppRuleEditorWindow : Window
         _pathRegex.Text = r.Match.PathRegex ?? "";
         _titleRegex.Text = r.Match.TitleRegex ?? "";
         _class.Text = r.Match.Class ?? "";
+        _focusClass.Text = r.Match.FocusClass ?? "";
+        _selection.SelectedIndex = r.Match.Selection switch { true => 1, false => 2, _ => 0 };
         _nodokaClass.Text = r.Match.NodokaClass ?? "";
         _nodokaTitle.Text = r.Match.NodokaTitle ?? "";
         _nodokaOr.IsChecked = r.Match.NodokaOr;
@@ -138,6 +151,8 @@ public sealed class AppRuleEditorWindow : Window
                 PathRegex = NullIfEmpty(_pathRegex.Text),
                 TitleRegex = NullIfEmpty(_titleRegex.Text),
                 Class = NullIfEmpty(_class.Text),
+                FocusClass = NullIfEmpty(_focusClass.Text),
+                Selection = _selection.SelectedIndex switch { 1 => true, 2 => false, _ => null },
                 NodokaClass = NullIfEmpty(_nodokaClass.Text),
                 NodokaTitle = NullIfEmpty(_nodokaTitle.Text),
                 NodokaOr = _nodokaOr.IsChecked == true,

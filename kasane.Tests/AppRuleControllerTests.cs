@@ -389,4 +389,87 @@ public class AppRuleControllerTests
         Assert.True(_devices.Enabled(Kb1));
         Assert.False(_layers.Bit(Kb2, 4));
     }
+
+    // ------------------------------------------------------------------
+    // 選択の規則（AppMatch.Selection / FocusClass、2026-12-21）
+    // ------------------------------------------------------------------
+
+    private static ForegroundWindowInfo WithSelection(ForegroundWindowInfo w, bool selected) => w with { HasSelection = selected };
+
+    [Fact]
+    public void Match_Selection_TrueFalseAndUnspecified()
+    {
+        var w = Window(@"C:\x\code.exe");
+        var on = new AppMatch { Selection = true };
+        var off = new AppMatch { Selection = false };
+        Assert.False(on.IsEmpty);
+        Assert.True(on.IsMatch(WithSelection(w, true)));
+        Assert.False(on.IsMatch(WithSelection(w, false)));
+        Assert.True(off.IsMatch(WithSelection(w, false)));
+        Assert.False(off.IsMatch(WithSelection(w, true)));
+        // exe と組み合わせる。
+        var both = new AppMatch { Exe = "code.exe", Selection = true };
+        Assert.True(both.IsMatch(WithSelection(w, true)));
+        Assert.False(both.IsMatch(WithSelection(Window(@"C:\x\other.exe"), true)));
+    }
+
+    [Fact]
+    public void Match_FocusClass_ExactIgnoringCase()
+    {
+        var m = new AppMatch { FocusClass = "edit" };
+        Assert.False(m.IsEmpty);
+        Assert.True(m.IsMatch(Window(@"C:\x\a.exe") with { FocusClassName = "Edit" }));
+        Assert.False(m.IsMatch(Window(@"C:\x\a.exe") with { FocusClassName = "RichEdit20W" }));
+        Assert.False(m.IsMatch(Window(@"C:\x\a.exe")));
+    }
+
+    [Fact]
+    public void Tick_SelectionRule_FollowsSelectionWithoutDebounce()
+    {
+        var c = Make(Device(Kb1));
+        var cfg = Rules(new AppLayerRule { Match = { Exe = "code.exe", Selection = true }, Layers = { 3 } });
+        Assert.True(cfg.HasAnySelectionRules);
+
+        var plain = Window(@"C:\x\code.exe");
+        Settle(c, plain, cfg);
+        Assert.False(_layers.Bit(Kb1, 3));
+
+        // 同じウィンドウのまま選択が付くと、待たずにレイヤーが立つ。
+        c.Tick(WithSelection(plain, true), cfg, true, false);
+        Assert.True(_layers.Bit(Kb1, 3));
+
+        // 選択が外れると、待たずに下りる。
+        c.Tick(WithSelection(plain, false), cfg, true, false);
+        Assert.False(_layers.Bit(Kb1, 3));
+    }
+
+    [Fact]
+    public void Tick_SelectionRule_WindowChangeStillDebounced()
+    {
+        var c = Make(Device(Kb1));
+        var cfg = Rules(new AppLayerRule { Match = { Selection = true }, Layers = { 3 } });
+
+        Settle(c, WithSelection(Window(@"C:\x\a.exe"), false), cfg);
+        c.Tick(WithSelection(Window(@"C:\x\b.exe"), true), cfg, true, false); // ウィンドウが変わったので、待つ
+        Assert.False(_layers.Bit(Kb1, 3));
+        _now += AppRuleController.DebounceMs;
+        c.Tick(WithSelection(Window(@"C:\x\b.exe"), true), cfg, true, false);
+        Assert.True(_layers.Bit(Kb1, 3));
+    }
+
+    [Fact]
+    public void HelperConfig_Selection_RoundTripsAndOmitsWhenUnset()
+    {
+        var rule = new AppLayerRule { Match = { Exe = "a.exe", Selection = true, FocusClass = "Edit" }, Layers = { 1 } };
+        string json = System.Text.Json.JsonSerializer.Serialize(rule);
+        Assert.Contains("\"Selection\":true", json);
+        var back = System.Text.Json.JsonSerializer.Deserialize<AppLayerRule>(json)!;
+        Assert.True(back.Match.Selection);
+        Assert.Equal("Edit", back.Match.FocusClass);
+
+        string plain = System.Text.Json.JsonSerializer.Serialize(new AppLayerRule { Match = { Exe = "a.exe" } });
+        Assert.DoesNotContain("Selection", plain);
+        Assert.False(new HelperConfigSet(new HelperConfig { AppLayerRules = { new AppLayerRule { Match = { Exe = "a.exe" } } } },
+            new Dictionary<uint, HelperConfig>()).HasAnySelectionRules);
+    }
 }

@@ -176,6 +176,16 @@ public sealed class AppMatch
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool NodokaOr { get; set; }
 
+    /// <summary>キーボードフォーカスのあるウィンドウのクラス名（完全一致、大文字小文字は区別しない）。無指定なら見ない。</summary>
+    public string? FocusClass { get; set; }
+
+    /// <summary>
+    /// テキストの選択の有無（QMK 互換の「選択検出レイヤー」、2026-12-21）。true = 選択がある、false = ない、null = 見ない。
+    /// 取れなかったとき（対応しないアプリなど）は「選択なし」として扱う。
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Selection { get; set; }
+
     // 正規表現は、最初に使うときに作って持つ（不正な式は「一致しない」）。
     private Regex? _path, _title, _nodokaClass, _nodokaTitle;
     private bool _compiled;
@@ -211,7 +221,8 @@ public sealed class AppMatch
     [JsonIgnore]
     public bool IsEmpty =>
         string.IsNullOrEmpty(Exe) && string.IsNullOrEmpty(PathRegex) && string.IsNullOrEmpty(TitleRegex) &&
-        string.IsNullOrEmpty(Class) && string.IsNullOrEmpty(NodokaClass) && string.IsNullOrEmpty(NodokaTitle);
+        string.IsNullOrEmpty(Class) && string.IsNullOrEmpty(NodokaClass) && string.IsNullOrEmpty(NodokaTitle) &&
+        string.IsNullOrEmpty(FocusClass) && Selection == null;
 
     private void EnsureCompiled()
     {
@@ -243,6 +254,8 @@ public sealed class AppMatch
         if (_path != null && !Search(_path, w.ExePath)) return false;
         if (_title != null && !Search(_title, w.Title)) return false;
         if (!string.IsNullOrEmpty(Class) && !string.Equals(w.ClassName, Class, StringComparison.OrdinalIgnoreCase)) return false;
+        if (!string.IsNullOrEmpty(FocusClass) && !string.Equals(w.FocusClassName, FocusClass, StringComparison.OrdinalIgnoreCase)) return false;
+        if (Selection is bool wantSelection && wantSelection != w.HasSelection) return false;
 
         if (_nodokaClass != null || _nodokaTitle != null)
         {
@@ -265,7 +278,14 @@ public sealed class AppMatch
 /// 前面のウィンドウの情報（トレイが Win32 で取る。照合のテストでは直接作る）。
 /// NodokaClass / NodokaTitle は、のどかの window の照合に使う文字列（"exeのフルパス:トップレベル:…:フォーカス"）。
 /// </summary>
-public sealed record ForegroundWindowInfo(string ExePath, string ClassName, string Title, string NodokaClass, string NodokaTitle);
+public sealed record ForegroundWindowInfo(string ExePath, string ClassName, string Title, string NodokaClass, string NodokaTitle)
+{
+    /// <summary>キーボードフォーカスのあるウィンドウのクラス名（取れなければ空）。</summary>
+    public string FocusClassName { get; init; } = "";
+
+    /// <summary>テキストが選択されているか（取れなければ false）。</summary>
+    public bool HasSelection { get; init; }
+}
 
 /// <summary>HLP(id) で動かす動作（P3）。</summary>
 public sealed class HelperAction
@@ -490,6 +510,11 @@ public sealed class HelperConfigSet
 
     /// <summary>キーフックで受けるトリガーが1つでもあるか（無ければ、トレイはキーボードフックを張らない）。</summary>
     public bool HasAnyTriggers => (Global?.Triggers.Count ?? 0) > 0 || PerDevice.Values.Any(c => c.Triggers.Count > 0);
+
+    /// <summary>選択の有無（<see cref="AppMatch.Selection"/>）で決める規則が1つでもあるか（無ければ、トレイは選択を調べない）。</summary>
+    public bool HasAnySelectionRules =>
+        (Global?.AppLayerRules.Any(r => r.Match.Selection != null) ?? false) ||
+        PerDevice.Values.Any(c => c.AppLayerRules.Any(r => r.Match.Selection != null));
 
     public bool HasAnyRules => (Global?.AppLayerRules.Count ?? 0) > 0 || PerDevice.Values.Any(c => c.AppLayerRules.Count > 0);
 

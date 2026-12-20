@@ -20,7 +20,13 @@ public sealed class ForegroundInfo
     private uint _cachedPid;
     private string _cachedPath = "";
 
-    public ForegroundWindowInfo? Read()
+    private readonly SelectionWatcher _selection = new();
+
+    /// <summary>
+    /// 前面のウィンドウの情報を読む。<paramref name="detectSelection"/> が true のときだけ、テキストの選択の有無も調べる
+    /// （選択の規則が無いときは調べない）。<paramref name="forceSelection"/> は、覚えてある結果を使わずに調べ直す。
+    /// </summary>
+    public ForegroundWindowInfo? Read(bool detectSelection = false, bool forceSelection = false)
     {
         IntPtr foreground = GetForegroundWindow();
         if (foreground == IntPtr.Zero) return null;
@@ -51,6 +57,8 @@ public sealed class ForegroundInfo
             classes = new List<string> { topClass };
             titles = new List<string> { topTitle };
         }
+        string focusClassName = classes[0];
+        bool hasSelection = detectSelection && _selection.HasSelection(focus, focusClassName, forceSelection);
         classes.Reverse();
         titles.Reverse();
 
@@ -59,7 +67,11 @@ public sealed class ForegroundInfo
             topClass,
             topTitle,
             exePath + ":" + string.Join(":", classes),
-            exePath + ":" + string.Join(":", titles));
+            exePath + ":" + string.Join(":", titles))
+        {
+            FocusClassName = focusClassName,
+            HasSelection = hasSelection,
+        };
     }
 
     private string ExePathCached(uint pid)

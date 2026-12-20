@@ -54,6 +54,8 @@ public sealed class AppRuleController
     private Dictionary<uint, AppRuleDecision> _applied = new();
     private Dictionary<uint, AppRuleDecision>? _pending;
     private long _pendingSince;
+    // 前の周期の前面のウィンドウ（選択の有無だけが変わったときは、デバウンスしないため）。
+    private (string Exe, string Class, string Title, string Focus)? _lastWindow;
 
     // 規則で OFF にしたキーボード。
     private readonly HashSet<uint> _mapOff;
@@ -112,10 +114,20 @@ public sealed class AppRuleController
         }
 
         var decisions = Decide(foreground, config);
+        var window = (foreground.ExePath, foreground.ClassName, foreground.Title, foreground.FocusClassName);
+        bool sameWindow = _lastWindow == window;
+        _lastWindow = window;
         if (SameAsApplied(decisions))
         {
             _pending = null;
             VerifyLayers(now);
+            return;
+        }
+        // 同じウィンドウのまま、結果だけが変わった（選択のあり・なし）ときは、待たずに決める。
+        // ウィンドウが変わったときの待ちは、Alt+Tab 中のちらつきを抑えるためのもので、選択の変化には要らない。
+        if (sameWindow && _pending == null && config.HasAnySelectionRules)
+        {
+            ApplyDecisions(decisions);
             return;
         }
 
