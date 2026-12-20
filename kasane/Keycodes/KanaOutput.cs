@@ -65,13 +65,7 @@ public static class KanaOutput
                 continue;
             }
             KeycodeTable.TryResolve(p.Token, out var a);
-            byte mods = a.Type == ActionType.ModdedKey ? a.Param1 : (byte)0;
-            for (int bit = 0; bit < 8; bit++)
-                if ((mods & (1 << bit)) != 0) steps.Add((KeycodeTable.ModifierScanCodes[bit], false));
-            steps.Add((a.Param2, false));
-            steps.Add((a.Param2, true));
-            for (int bit = 7; bit >= 0; bit--)
-                if ((mods & (1 << bit)) != 0) steps.Add((KeycodeTable.ModifierScanCodes[bit], true));
+            KeycodeTable.AppendKeySteps(a, (sc, isBreak) => steps.Add((sc, isBreak)));
         }
         badChar = "";
         return true;

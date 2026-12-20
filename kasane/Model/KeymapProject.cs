@@ -5,9 +5,20 @@ public sealed class MacroDef
     public int Id { get; set; }
     /// <summary>順にタップ（押下+解放）するキーコード（KC_*のみ）。</summary>
     public List<string> Keys { get; set; } = new();
+    /// <summary>
+    /// 平文のテキスト（「user@example.com{KC_ENTER}」のように、文字に {KC_…} のキーを混ぜられる）。null でなければテキストマクロで、
+    /// <see cref="Keys"/> は使わない（空のまま）。適用のたびに、キーボードの出力配列（<see cref="KeymapProject.TextLayout"/>）で
+    /// キーに翻訳する。翻訳した結果は保存しない。null ならキー列マクロ。
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Text { get; set; }
     /// <summary>無効にする（定義は残すが、キーボードへ適用しない）。false のときはファイルに書かない。</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool Disabled { get; set; }
+
+    /// <summary>中身がある（テキストマクロなら文字がある、キー列マクロならキーがある）。</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool HasContent => Text != null ? Text.Length > 0 : Keys.Count > 0;
 }
 
 public sealed class ComboDef
@@ -99,6 +110,13 @@ public sealed class KeymapProject
     public Dictionary<int, string>? KeyOverrideNames { get; set; }
 
     public List<MacroDef> Macros { get; set; } = new();
+
+    /// <summary>
+    /// テキストマクロを翻訳する出力配列（翻訳表の Id。"jis"・"us"・利用者が足した表）。null か "auto" なら、
+    /// <see cref="LayoutName"/> から決める（"jp" を含めば jis、それ以外は us）。
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? TextLayout { get; set; }
     public List<ComboDef> Combos { get; set; } = new();
     public List<TapDanceDef> TapDances { get; set; } = new();
     public List<KeyOverrideDef> KeyOverrides { get; set; } = new();

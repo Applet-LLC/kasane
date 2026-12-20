@@ -193,6 +193,24 @@ public static class KeycodeTable
         ("C", 0x01), ("S", 0x02), ("A", 0x04), ("G", 0x08),
     };
 
+    /// <summary>
+    /// キー（修飾付きでもよい）の送出の手順を足す。「修飾キーを押す → キーを押して離す → 修飾キーを逆順に離す」。
+    /// マクロ・かな配列の出力・テキストマクロで共通。
+    /// </summary>
+    public static void AppendKeySteps(KeyAction a, Action<ushort, bool> add)
+    {
+        byte mods = a.Type == ActionType.ModdedKey ? a.Param1 : (byte)0;
+        for (int bit = 0; bit < 8; bit++)
+            if ((mods & (1 << bit)) != 0) add(ModifierScanCodes[bit], false);
+        add(a.Param2, false);
+        add(a.Param2, true);
+        for (int bit = 7; bit >= 0; bit--)
+            if ((mods & (1 << bit)) != 0) add(ModifierScanCodes[bit], true);
+    }
+
+    public static void AppendKeySteps(KeyAction a, List<Kasane.Interop.MacroStep> steps) =>
+        AppendKeySteps(a, (sc, isBreak) => steps.Add(new Kasane.Interop.MacroStep(sc, isBreak)));
+
     /// <summary>修飾子マスクのビット番号（0=LCTL ... 7=RGUI）→ その修飾キーのスキャンコード（Enc16）。</summary>
     public static readonly ushort[] ModifierScanCodes =
         { 0x001D, 0x002A, 0x0038, 0xE05B, 0xE01D, 0x0036, 0xE038, 0xE05C };

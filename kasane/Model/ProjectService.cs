@@ -294,10 +294,10 @@ public static partial class ProjectService
     /// <summary>存在しないレイヤーへの切り替え（エラー）と、中身の無いマクロ/タップダンスの参照（警告）を調べる。</summary>
     private static void CheckReferences(KeymapProject project, KeyboardLayout layout, List<string> warnings, List<string> errors)
     {
-        var macroIds = project.Macros.Where(m => m.Keys.Count > 0 && !m.Disabled).Select(m => m.Id).ToHashSet();
+        var macroIds = project.Macros.Where(m => m.HasContent && !m.Disabled).Select(m => m.Id).ToHashSet();
         var tapDanceIds = project.TapDances.Where(t => !t.Disabled).Select(t => t.Id).ToHashSet();
         // 無効にした定義（あるが、適用しない）。参照している側には、「未設定」と別の警告を出す。
-        var disabledMacroIds = project.Macros.Where(m => m.Keys.Count > 0 && m.Disabled).Select(m => m.Id).ToHashSet();
+        var disabledMacroIds = project.Macros.Where(m => m.HasContent && m.Disabled).Select(m => m.Id).ToHashSet();
         var disabledTapDanceIds = project.TapDances.Where(t => t.Disabled).Select(t => t.Id).ToHashSet();
         string NothingSet(string token, int id, HashSet<int> disabled, string prefix, string jaTail, string enTail) =>
             disabled.Contains(id)
@@ -357,9 +357,23 @@ public static partial class ProjectService
         }
     }
 
-    public static List<MacroStep> MacroSteps(MacroDef macro, List<string> errors)
+    public static List<MacroStep> MacroSteps(MacroDef macro, List<string> errors) => MacroSteps(macro, null, errors);
+
+    /// <summary>
+    /// マクロの手順。テキストマクロ（<see cref="MacroDef.Text"/> あり）は、<paramref name="table"/> で文字をキーに翻訳する。
+    /// </summary>
+    public static List<MacroStep> MacroSteps(MacroDef macro, TextLayoutTable? table, List<string> errors)
     {
         var steps = new List<MacroStep>();
+        if (macro.Text != null)
+        {
+            if (table == null)
+                errors.Add(Loc.T($"マクロ{macro.Id}: テキストを翻訳する出力配列が決まっていません", $"Macro {macro.Id}: the layout for translating text is not set"));
+            else if (!TextMacro.TryToSteps(macro.Text, table, steps, out string bad))
+                errors.Add(Loc.T($"マクロ{macro.Id}: 「{bad}」は配列「{table.Id}」のキーで打てません", $"Macro {macro.Id}: '{bad}' cannot be typed with layout '{table.Id}'"));
+            CheckMacroLength(macro, steps, errors, text: true);
+            return steps;
+        }
         foreach (var token in macro.Keys)
         {
             if (!KeycodeTable.TryResolve(token, out var a) || (a.Type != ActionType.Key && a.Type != ActionType.ModdedKey))
@@ -368,21 +382,53 @@ public static partial class ProjectService
                 continue;
             }
             // LCTL(KC_C) は「Ctrl押す, C押す, C離す, Ctrl離す」に展開する（修飾キーは逆順で離す）。
-            byte mods = a.Type == ActionType.ModdedKey ? a.Param1 : (byte)0;
-            for (int bit = 0; bit < 8; bit++)
-                if ((mods & (1 << bit)) != 0) steps.Add(new MacroStep(KeycodeTable.ModifierScanCodes[bit], false));
-            steps.Add(new MacroStep(a.Param2, false));
-            steps.Add(new MacroStep(a.Param2, true));
-            for (int bit = 7; bit >= 0; bit--)
-                if ((mods & (1 << bit)) != 0) steps.Add(new MacroStep(KeycodeTable.ModifierScanCodes[bit], true));
+            KeycodeTable.AppendKeySteps(a, steps);
         }
-        if (steps.Count > KbdLayerClient.MaxMacroSteps)
-            errors.Add(Loc.T(
-                ($"マクロ{macro.Id}: 長すぎます({steps.Count}ステップ。上限は{KbdLayerClient.MaxMacroSteps}で、" +
-                 "キー1つが2、修飾キー1つにつき2を使います)"),
-                ($"Macro {macro.Id}: too long ({steps.Count} steps; the limit is {KbdLayerClient.MaxMacroSteps}. " +
-                 "Each key uses 2, and each modifier key uses 2)")));
+        CheckMacroLength(macro, steps, errors, text: false);
         return steps;
+    }
+
+    private static void CheckMacroLength(MacroDef macro, List<MacroStep> steps, List<string> errors, bool text)
+    {
+        if (steps.Count <= KbdLayerClient.MaxMacroSteps) return;
+        errors.Add(Loc.T(
+            ($"マクロ{macro.Id}: 長すぎます({steps.Count}ステップ。上限は{KbdLayerClient.MaxMacroSteps}で、" +
+             (text ? "1文字が2、Shift が要る文字は4を使います)" : "キー1つが2、修飾キー1つにつき2を使います)")),
+            ($"Macro {macro.Id}: too long ({steps.Count} steps; the limit is {KbdLayerClient.MaxMacroSteps}. " +
+             (text ? "Each character uses 2, and a character that needs Shift uses 4)" : "Each key uses 2, and each modifier key uses 2)"))));
+    }
+
+    /// <summary>
+    /// テキストマクロを翻訳する配列を決める。明示の指定（<see cref="KeymapProject.TextLayout"/>）があればその表（無ければ null と理由）。
+    /// 自動のときは、LayoutName に "jp" を含めば jis、それ以外は us。プロジェクトの値と表のファイルだけで決まり、OS の状態は見ない。
+    /// </summary>
+    public static TextLayoutTable? ResolveTextLayout(KeymapProject project, out string? error, string? baseDirectory = null)
+    {
+        error = null;
+        string? id = project.TextLayout?.Trim();
+        if (string.IsNullOrEmpty(id) || string.Equals(id, TextLayoutTable.AutoId, StringComparison.OrdinalIgnoreCase))
+            id = project.LayoutName.Contains("jp", StringComparison.OrdinalIgnoreCase) ? TextLayoutTable.JisId : TextLayoutTable.UsId;
+        var table = TextLayoutTable.Load(id, baseDirectory);
+        if (table == null)
+            error = Loc.T($"テキストマクロの出力配列「{id}」が見つかりません(%LOCALAPPDATA%\\applet\\kasane\\text-layouts に置くか、出力配列を選び直してください)",
+                          $"The text macro layout '{id}' was not found (put it in %LOCALAPPDATA%\\applet\\kasane\\text-layouts, or choose another layout)");
+        return table;
+    }
+
+    public static TextLayoutTable? ResolveTextLayout(string? textLayout, string? layoutName, out string? error, string? baseDirectory = null) =>
+        ResolveTextLayout(new KeymapProject { TextLayout = textLayout, LayoutName = layoutName ?? "" }, out error, baseDirectory);
+
+    /// <summary>マクロのキー列（テキストマクロは、翻訳した結果をキー列に戻したもの）。翻訳できないときは空。</summary>
+    public static List<string> EffectiveMacroTokens(KeymapProject project, MacroDef macro) =>
+        EffectiveMacroTokens(project.TextLayout, project.LayoutName, macro);
+
+    public static List<string> EffectiveMacroTokens(string? textLayout, string? layoutName, MacroDef macro)
+    {
+        if (macro.Text == null) return new List<string>(macro.Keys);
+        var table = ResolveTextLayout(textLayout, layoutName, out _);
+        var steps = new List<MacroStep>();
+        if (table == null || !TextMacro.TryToSteps(macro.Text, table, steps, out _)) return new List<string>();
+        return MacroTokensFromSteps(steps);
     }
 
     /// <summary>
@@ -505,7 +551,13 @@ public static partial class ProjectService
         CheckReferences(project, layout, warnings, errors);
 
         // 無効にした定義は、検証も適用もしない（ドライバ側に残っていれば、Apply が消す）。
-        var macroSteps = project.Macros.Where(m => !m.Disabled).ToDictionary(m => m.Id, m => MacroSteps(m, errors));
+        TextLayoutTable? textTable = null;
+        if (project.Macros.Any(m => !m.Disabled && m.Text != null))
+        {
+            textTable = ResolveTextLayout(project, out string? tableError);
+            if (tableError != null) errors.Add(tableError);
+        }
+        var macroSteps = project.Macros.Where(m => !m.Disabled).ToDictionary(m => m.Id, m => MacroSteps(m, textTable, errors));
         var combos = project.Combos.Where(c => !c.Disabled).ToDictionary(c => c.Id, c => ComboToEntry(project, layout, c, errors));
         var tapDances = project.TapDances.Where(t => !t.Disabled).ToDictionary(t => t.Id, t => TapDanceToEntry(t, errors));
         var keyOverrides = project.KeyOverrides.Where(k => !k.Disabled).ToDictionary(k => k.Id, k => KeyOverrideToEntry(k, errors));

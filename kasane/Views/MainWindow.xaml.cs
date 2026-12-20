@@ -597,7 +597,7 @@ public partial class MainWindow : Window
         var list = new List<MacroInfo>();
         if (_project == null) return list;
         var contents = new Dictionary<int, string>();
-        foreach (var d in _project.Macros) contents[d.Id] = string.Join(" ", d.Keys);
+        foreach (var d in _project.Macros) contents[d.Id] = MacroEditorWindow.Describe(d);
         var disabledMacros = _project.Macros.Where(d => d.Disabled).Select(d => d.Id).ToHashSet();
         for (int i = 0; i < KbdLayerClient.MaxMacroCount; i++)
         {
@@ -820,9 +820,10 @@ public partial class MainWindow : Window
     private void OpenMacros(Action<MacroEditorWindow>? request = null)
     {
         if (_project == null) return;
-        OpenEditor("macros", () => new MacroEditorWindow(_project.Macros, _project.MacroNames), w =>
+        OpenEditor("macros", () => new MacroEditorWindow(_project.Macros, _project.MacroNames, _project.TextLayout, _project.LayoutName), w =>
         {
             _project.Macros = w.Result;
+            _project.TextLayout = w.ResultTextLayout;
             _project.MacroNames = w.ResultNames;
         }, request);
     }

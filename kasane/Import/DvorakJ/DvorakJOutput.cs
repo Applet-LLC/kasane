@@ -195,7 +195,7 @@ internal static class DvorakJOutput
 
     private static char ToHiragana(char c) => c is >= 'ァ' and <= 'ヶ' && c != 'ヴ' ? (char)(c - 0x60) : c;
 
-    private static char ToAscii(char c) => c switch
+    public static char ToAscii(char c) => c switch
     {
         >= '！' and <= '～' => (char)(c - 0xFEE0),
         '￥' => '\\',
