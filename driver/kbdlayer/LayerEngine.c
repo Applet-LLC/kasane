@@ -651,6 +651,41 @@ IsStateReplacementType(
            Type == KBDLAYER_ACTION_CUSTOM || Type == KBDLAYER_ACTION_MARK;
 }
 
+// ModifierMaskOf（下で定義）の前方宣言。
+_IRQL_requires_max_(DISPATCH_LEVEL)
+static UCHAR
+ModifierMaskOf(
+    _In_ USHORT MakeCode,
+    _In_ USHORT Flags
+    );
+
+// OSL(layer)のワンショットを、実キーの出力で消費する（呼び出し元はEngineLock保持中）。
+// OutputScanCode16 は出力するキー（Enc16形式）。0 は「キーの種類を問わず消費する」。
+// 出力が修飾キー単体（Ctrl・Shift・Alt・Winの左右）のときは消費しない（QMKと同じ。
+// Caps→Ctrl のようなキーを先に押しても、OSLの待ちは続き、次の文字キーで消費される。2026-12-21）。
+// レイヤー操作（MO・TG・TO・OSL・DF）は、もともとこの関数を呼ばないので消費しない。
+_IRQL_requires_max_(DISPATCH_LEVEL)
+static VOID
+ConsumeOneShotLayerLocked(
+    _In_ PDEVICE_EXTENSION devExt,
+    _In_ USHORT OutputScanCode16
+    )
+{
+    if (!devExt->OneShotLayerPending) {
+        return;
+    }
+    if (OutputScanCode16 != 0) {
+        USHORT makeCode = 0;
+        USHORT flags = 0;
+        DecodeScancode16(OutputScanCode16, &makeCode, &flags);
+        if (ModifierMaskOf(makeCode, flags) != 0) {
+            return;
+        }
+    }
+    devExt->ActiveLayerMask &= ~devExt->OneShotLayerBit;
+    devExt->OneShotLayerPending = FALSE;
+}
+
 // TG・DF・OSL・TO・CUSTOMの副作用（レイヤーの状態・ヘルパーイベント）を行う。EngineLock保持中、
 // かつOutputLock保持中に呼ぶ前提（CUSTOMのModifiersに使うRealModsDownがOutputLock保護のため）。
 // レイヤーマップに割り当てたとき（LayerEngineShouldDropEntry）と、Key Overrideの置き換え先に
@@ -826,10 +861,9 @@ apply:
 
     case KBDLAYER_ACTION_KEY:
         DecodeScancode16(action->Param2, &Entry->MakeCode, &Entry->Flags);
-        if (!isBreak && devExt->OneShotLayerPending) {
-            // OSL(layer)発動後、最初に解決された実キーでワンショットを消費する。
-            devExt->ActiveLayerMask &= ~devExt->OneShotLayerBit;
-            devExt->OneShotLayerPending = FALSE;
+        if (!isBreak) {
+            // OSL(layer)発動後、最初に解決された実キーでワンショットを消費する（出力が修飾キーなら消費しない）。
+            ConsumeOneShotLayerLocked(devExt, action->Param2);
         }
         return FALSE; // 出力する（スキャンコードは書き換え済み）
 
@@ -899,9 +933,8 @@ apply:
             return TRUE; // タップ側がKC_NO
         }
         DecodeScancode16(action->Param2, &Entry->MakeCode, &Entry->Flags);
-        if (!isBreak && devExt->OneShotLayerPending) {
-            devExt->ActiveLayerMask &= ~devExt->OneShotLayerBit;
-            devExt->OneShotLayerPending = FALSE;
+        if (!isBreak) {
+            ConsumeOneShotLayerLocked(devExt, action->Param2);
         }
         return FALSE;
 
@@ -2728,10 +2761,10 @@ ResolveModdedKey(
             // （押している間に別のキーを押さなかったか）を見るため、押したことを覚える。
             devExt->OsmHeldScanCode = scanCode;
             devExt->OsmUsedWhileHeld = FALSE;
-        } else if (devExt->OneShotLayerPending) {
+        } else {
             // KEYと同じく、OSL(layer)発動後に最初に解決された実キーでワンショットを消費する。
-            devExt->ActiveLayerMask &= ~devExt->OneShotLayerBit;
-            devExt->OneShotLayerPending = FALSE;
+            // 修飾付きキーの出力キー（Param2）が修飾キー単体のときは消費しない。
+            ConsumeOneShotLayerLocked(devExt, action.Type == KBDLAYER_ACTION_MODDED_KEY ? action.Param2 : 0);
         }
     }
     KeReleaseSpinLock(&devExt->EngineLock, oldIrql);
@@ -2884,11 +2917,8 @@ TakeComboRestoreLocked(
     switch (restore) {
     case KBDLAYER_HELD_ACTION:
         out = action.Param2;
-        // 通常経路のKEYアクションと同じく、OSL(layer)のワンショットを消費する。
-        if (devExt->OneShotLayerPending) {
-            devExt->ActiveLayerMask &= ~devExt->OneShotLayerBit;
-            devExt->OneShotLayerPending = FALSE;
-        }
+        // 通常経路のKEYアクションと同じく、OSL(layer)のワンショットを消費する（出力が修飾キーなら消費しない）。
+        ConsumeOneShotLayerLocked(devExt, out);
         break;
     case KBDLAYER_HELD_SWALLOWED:
         out = 0;
