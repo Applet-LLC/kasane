@@ -750,16 +750,19 @@ ApplyStateActionLocked(
         if (!isBreak && !isRepeat) {
             switch (action->Param1) {
             case KBDLAYER_MARK_ON:
-                devExt->MarkActive = TRUE;
+                // レイヤー番号を先に書く（EngineLockで読む側が、MarkActiveがTRUEなのに前のレイヤー番号を見る瞬間を作らない）。
                 devExt->MarkLayerPlusOne = (UCHAR)action->Param2;
+                devExt->MarkActive = TRUE;
                 break;
             case KBDLAYER_MARK_OFF:
                 devExt->MarkActive = FALSE;
                 break;
             case KBDLAYER_MARK_TOGGLE:
-                devExt->MarkActive = (BOOLEAN)!devExt->MarkActive;
                 if (devExt->MarkActive) {
-                    devExt->MarkLayerPlusOne = (UCHAR)action->Param2;
+                    devExt->MarkActive = FALSE;
+                } else {
+                    devExt->MarkLayerPlusOne = (UCHAR)action->Param2; // 先にレイヤー番号（MARK_ONと同じ順）
+                    devExt->MarkActive = TRUE;
                 }
                 break;
             default:
