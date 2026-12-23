@@ -204,6 +204,10 @@ public class ClearServiceTests : IDisposable
     {
         Store(Full(0x11111111));
         Store(Full(0x22222222));
+        Store(Full(0), helper: false);                                   // オフライン編集の保存先
+        string legacy = Path.Combine(DataPaths.LegacyKeyboardDir(0x11111111, _dir), DataPaths.ProjectFileName);
+        Directory.CreateDirectory(Path.GetDirectoryName(legacy)!);
+        File.WriteAllText(legacy, "{}");                                 // 旧い保存場所に残ったもの
         WithParameters(key =>
         {
             var report = new Kasane.Model.Portable.PortableReport();
@@ -213,6 +217,8 @@ public class ClearServiceTests : IDisposable
             Assert.Equal(new uint[] { 0x11111111, 0x22222222 }, cleared.OrderBy(x => x));
             Assert.True(File.Exists(ProjectService.ProjectPath(0x11111111, _dir)));   // 接続中は、初期状態にして残す
             Assert.False(Directory.Exists(DataPaths.KeyboardDir(0x22222222, _dir)));  // 接続していないものは削除
+            Assert.False(Directory.Exists(DataPaths.KeyboardDir(0, _dir)));
+            Assert.False(File.Exists(legacy));
             using var maps = key.OpenSubKey("LayerMaps")!;
             Assert.Empty(maps.GetSubKeyNames());
             using var binding = key.OpenSubKey("DeviceBinding")!;

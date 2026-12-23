@@ -228,9 +228,24 @@ public static class ClearService
 
         if (o.All)
         {
-            foreach (uint id in cleared.Where(id => !connected.Contains(id)))
+            // 0 は、キーボードをつながずに編集したときの保存先。これも削除する。
+            foreach (uint id in cleared.Where(id => !connected.Contains(id)).Append(0u))
             {
                 try { DeleteKeyboardData(id, baseDirectory); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    report.Error(Loc.T($"{id:X8}: 設定ファイルを削除できませんでした({ex.Message})", $"{id:X8}: Could not delete the settings files ({ex.Message})"));
+                }
+            }
+            // 接続中のキーボードは初期状態にして残すが、旧い保存場所に残った古い内容は消す。
+            foreach (uint id in cleared.Where(connected.Contains))
+            {
+                try
+                {
+                    var project = DataPaths.Project(id, baseDirectory);
+                    if (File.Exists(project.New) && File.Exists(project.Legacy)) File.Delete(project.Legacy);
+                    DeleteIfEmpty(DataPaths.LegacyKeyboardDir(id, baseDirectory));
+                }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                 {
                     report.Error(Loc.T($"{id:X8}: 設定ファイルを削除できませんでした({ex.Message})", $"{id:X8}: Could not delete the settings files ({ex.Message})"));
@@ -240,13 +255,18 @@ public static class ClearService
         return cleared;
     }
 
+    private static void DeleteIfEmpty(string dir)
+    {
+        if (Directory.Exists(dir) && !Directory.EnumerateFileSystemEntries(dir).Any()) Directory.Delete(dir);
+    }
+
     // 接続していないキーボードの project.json と helper.json を消し、空になったフォルダも消す（利用者が置いたほかのファイルは残す）。
     private static void DeleteKeyboardData(uint id, string? baseDirectory)
     {
         DataPaths.Project(id, baseDirectory).DeleteAll();
         DataPaths.Helper(id, baseDirectory).DeleteAll();
-        foreach (string dir in new[] { DataPaths.KeyboardDir(id, baseDirectory), DataPaths.LegacyKeyboardDir(id, baseDirectory) })
-            if (Directory.Exists(dir) && !Directory.EnumerateFileSystemEntries(dir).Any()) Directory.Delete(dir);
+        DeleteIfEmpty(DataPaths.KeyboardDir(id, baseDirectory));
+        DeleteIfEmpty(DataPaths.LegacyKeyboardDir(id, baseDirectory));
     }
 
     private static bool TryBackup(string? baseDirectory, PortableReport report)
