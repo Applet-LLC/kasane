@@ -3973,6 +3973,7 @@ CheckPersistResult(
 //   何もしない。
 // - 新パスに既に"Migrated"マーカーがあれば何もしない（新パス側の変更を上書きしないため。
 //   Model共有先は複数台が読み書きするので、2台目以降は毎回スキップする）。
+//   マーカーが無くても、新パスに設定があればコピーせず、マーカーだけを付ける。
 // - 失敗はベストエフォート（個々の値のRegReadBinary/RegWriteBinary等の戻り値は見ない。
 //   移行できなければ単に「初回として設定し直す」のと同じ状態になるだけ）。
 // LayerMap/Enabled/.../KanaLayout（と旧Nicola）の値を、srcPathからdstPathへコピーする
@@ -4126,6 +4127,20 @@ PersistedStoreHasLayerMap(
     _In_ PCWSTR subKeyPath
     );
 
+// 保存先subKeyPathに設定が書かれているか。レイヤーマップが無くても、CopyPersistedSettingsが必ず書く
+// Enabledがあれば「ある」とする（マップを作らず、チャタリング防止だけを使う場合など）。
+_IRQL_requires_max_(PASSIVE_LEVEL)
+static BOOLEAN
+PersistedStoreHasSettings(
+    _In_ PCWSTR subKeyPath
+    )
+{
+    ULONG enabled = 0xFFFFFFFFUL;
+
+    RegReadDwordEx(KBDLAYER_SERVICE_NAME, subKeyPath, KBDLAYER_ENABLED_VALUE_NAME, &enabled, 0xFFFFFFFFUL);
+    return enabled != 0xFFFFFFFFUL || PersistedStoreHasLayerMap(subKeyPath);
+}
+
 // staticにしない: Driver.cのAddDeviceから、LoadPersistedLayerMapForDeviceの前に呼ぶ。
 _IRQL_requires_max_(PASSIVE_LEVEL)
 VOID
@@ -4156,6 +4171,15 @@ MigrateLegacyPersistedSettingsIfNeeded(
         return;
     }
 
+    // 印が無くても、設定がすでに書かれていれば写さず、印だけを付ける。1.03までのSetDeviceScopeForDeviceは
+    // 印を書かなかったので、共有範囲を変えた後の最初の接続で、ここが旧形式の値（無ければ既定値）で上書きし、
+    // リマップがOFFに、ターム類が既定値に戻っていた（2026-12-24）。変えたまま接続し直していないPCのために要る。
+    if (PersistedStoreHasSettings(newPath)) {
+        CheckPersistResult(devExt, L"Migrated",
+            RegWriteDword(KBDLAYER_SERVICE_NAME, newPath, L"Migrated", 1));
+        return;
+    }
+
     // ハードウェアIDを読めずModelKeyが0だった間（Issue #7。Bluetooth LEのキーボード）は、Bindingが
     // Modelでも "I_<InstanceKey>" に保存していた。読めるようになって保存先が "M_<ModelKey>" に
     // 変わったとき、設定が消えたように見えないよう、まだ何も無ければそちらから引き継ぐ。
@@ -4164,7 +4188,7 @@ MigrateLegacyPersistedSettingsIfNeeded(
         WCHAR instancePath[64];
 
         RtlStringCchPrintfW(instancePath, RTL_NUMBER_OF(instancePath), L"LayerMaps\\I_%08X", devExt->InstanceKey);
-        if (!PersistedStoreHasLayerMap(newPath) && PersistedStoreHasLayerMap(instancePath)) {
+        if (PersistedStoreHasLayerMap(instancePath)) {
             CopyPersistedSettings(devExt, instancePath, newPath);
             copied = TRUE;
         }
@@ -4244,6 +4268,12 @@ SetDeviceScopeForDevice(
         // ほかのキーボードの設定を消さない）。
         if (NewBinding != KBDLAYER_BINDING_GLOBAL || !PersistedStoreHasLayerMap(newPath)) {
             CopyPersistedSettings(devExt, oldPath, newPath);
+        }
+        // 移行済みの印を付ける。付けないと、次のAddDeviceのMigrateLegacyPersistedSettingsIfNeededが、
+        // いま写した設定を旧形式の値（無ければ既定値）で上書きする。Globalは移行の対象外なので要らない。
+        if (NewBinding != KBDLAYER_BINDING_GLOBAL) {
+            CheckPersistResult(devExt, L"Migrated",
+                RegWriteDword(KBDLAYER_SERVICE_NAME, newPath, L"Migrated", 1));
         }
     }
 
