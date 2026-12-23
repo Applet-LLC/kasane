@@ -4072,6 +4072,12 @@ CopyPersistedSettings(
                srcPath, dstPath, devExt->DeviceId);
 }
 
+_IRQL_requires_max_(PASSIVE_LEVEL)
+static BOOLEAN
+PersistedStoreHasLayerMap(
+    _In_ PCWSTR subKeyPath
+    );
+
 // staticにしない: Driver.cのAddDeviceから、LoadPersistedLayerMapForDeviceの前に呼ぶ。
 _IRQL_requires_max_(PASSIVE_LEVEL)
 VOID
@@ -4082,6 +4088,7 @@ MigrateLegacyPersistedSettingsIfNeeded(
     WCHAR legacyPath[64];
     WCHAR newPath[64];
     ULONG migrated = 0;
+    BOOLEAN copied = FALSE;
 
     // Globalは、すべてのキーボードで1つの設定を共有する保存先。旧形式（キーボードごとの
     // "LayerMaps\<DeviceIdHex>"）からの移行先にはしない（1台の古い設定で全台の設定を上書きしないため）。
@@ -4101,7 +4108,22 @@ MigrateLegacyPersistedSettingsIfNeeded(
         return;
     }
 
-    CopyPersistedSettings(devExt, legacyPath, newPath);
+    // ハードウェアIDを読めずModelKeyが0だった間（Issue #7。Bluetooth LEのキーボード）は、Bindingが
+    // Modelでも "I_<InstanceKey>" に保存していた。読めるようになって保存先が "M_<ModelKey>" に
+    // 変わったとき、設定が消えたように見えないよう、まだ何も無ければそちらから引き継ぐ。
+    // 旧形式より新しい設定なので優先する。
+    if (devExt->PersistBinding == KBDLAYER_BINDING_MODEL && devExt->ModelKey != 0 && devExt->InstanceKey != 0) {
+        WCHAR instancePath[64];
+
+        RtlStringCchPrintfW(instancePath, RTL_NUMBER_OF(instancePath), L"LayerMaps\\I_%08X", devExt->InstanceKey);
+        if (!PersistedStoreHasLayerMap(newPath) && PersistedStoreHasLayerMap(instancePath)) {
+            CopyPersistedSettings(devExt, instancePath, newPath);
+            copied = TRUE;
+        }
+    }
+    if (!copied) {
+        CopyPersistedSettings(devExt, legacyPath, newPath);
+    }
 
     CheckPersistResult(devExt, L"Migrated",
         RegWriteDword(KBDLAYER_SERVICE_NAME, newPath, L"Migrated", 1));

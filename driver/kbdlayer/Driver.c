@@ -181,6 +181,72 @@ static NTSTATUS ReadDeviceIdMode(ULONG* mode) {
     return RegReadDword(L"kbdlayer", L"DeviceIdMode", mode, 0);
 }
 
+// ハードウェアIDの一覧の長さの上限。通常は数百バイト。壊れた値で大きく確保しないための歯止め。
+#define KBDLAYER_MAX_HARDWARE_ID_LIST_BYTES (16 * 1024)
+
+// ハードウェアIDの一覧（MULTI_SZ）を、必要な長さを問い合わせてから読む。取得できなければNULL。
+// 戻り値は必ず二重のNULで終わる。呼び出し側がKBDLAYER_POOL_TAGで解放する。
+// 固定長のバッファにしない: Bluetooth LE（HID over GATT）のキーボードは一覧が長く（実測622バイト）、
+// 以前の512バイトでは読み取り全体が失敗して、型番（ModelKey）が0になっていた（Issue #7）。
+_IRQL_requires_(PASSIVE_LEVEL)
+_Must_inspect_result_
+_Ret_maybenull_
+static PWCHAR
+ReadHardwareIdList(
+    _In_ PDEVICE_OBJECT PhysicalDeviceObject
+    )
+{
+    ULONG bytes = 0;
+    NTSTATUS status = IoGetDeviceProperty(PhysicalDeviceObject, DevicePropertyHardwareId, 0, NULL, &bytes);
+
+    // 問い合わせと読み取りの間に長さが変わることは、まず無い。変わったときだけ読み直す。
+    for (ULONG attempt = 0; attempt < 3 && status == STATUS_BUFFER_TOO_SMALL; attempt++) {
+        PWCHAR list;
+        ULONG capacity = bytes;
+
+        if (capacity == 0 || capacity > KBDLAYER_MAX_HARDWARE_ID_LIST_BYTES) {
+            break;
+        }
+        // ExAllocatePool2は0で埋めるので、余分の2文字が終端になる。
+        list = (PWCHAR)ExAllocatePool2(POOL_FLAG_PAGED, (SIZE_T)capacity + 2 * sizeof(WCHAR), KBDLAYER_POOL_TAG);
+        if (list == NULL) {
+            status = STATUS_INSUFFICIENT_RESOURCES;
+            break;
+        }
+        status = IoGetDeviceProperty(PhysicalDeviceObject, DevicePropertyHardwareId, capacity, list, &bytes);
+        if (NT_SUCCESS(status)) {
+            return list;
+        }
+        ExFreePoolWithTag(list, KBDLAYER_POOL_TAG);
+    }
+
+    DbgPrintEx(DPFLTR_IHVDRIVER_ID, DPFLTR_ERROR_LEVEL,
+               "kbdlayer: HardwareId not available, status=0x%08X, length=%lu\n", status, bytes);
+    return NULL;
+}
+
+// MULTI_SZの先頭から、収まる件だけをDestへ写す（文字列の途中では切らない）。Destは二重のNULで終わる。
+static VOID
+CopyMultiSzPrefix(
+    _Out_writes_(DestChars) PWCHAR Dest,
+    _In_ SIZE_T DestChars,
+    _In_ PCWSTR Source
+    )
+{
+    SIZE_T used = 0;
+
+    RtlZeroMemory(Dest, DestChars * sizeof(WCHAR));
+    while (*Source != L'\0') {
+        SIZE_T chars = wcslen(Source) + 1; // 文字列の終端を含む
+        if (used + chars + 1 > DestChars) { // +1 は一覧の終端
+            break;
+        }
+        RtlCopyMemory(Dest + used, Source, chars * sizeof(WCHAR));
+        used += chars;
+        Source += chars;
+    }
+}
+
 NTSTATUS AddDevice(IN PDRIVER_OBJECT DriverObject, IN PDEVICE_OBJECT PhysicalDeviceObject) {
     NTSTATUS status;
     PDEVICE_OBJECT deviceObject = NULL;
@@ -253,30 +319,16 @@ NTSTATUS AddDevice(IN PDRIVER_OBJECT DriverObject, IN PDEVICE_OBJECT PhysicalDev
              PhysicalDeviceObject->Characteristics,
              devExt);
 
-    // HardwareId取得
-    WCHAR hwidBuf[256] = {0};
-    ULONG hwidLen = sizeof(hwidBuf);
-    NTSTATUS hwidStatus = IoGetDeviceProperty(
-        PhysicalDeviceObject,
-        DevicePropertyHardwareId,
-        hwidLen,
-        hwidBuf,
-        &hwidLen
-    );
-
-    if (NT_SUCCESS(hwidStatus)) {
-        WCHAR* ptr = hwidBuf;
-        while (*ptr) {
-            DbgPrint("kbdlayer: HardwareId=%ws\n", ptr);
-            if (wcsncmp(ptr, L"HID\\", 4) == 0 || wcsncmp(ptr, L"ACPI\\", 5) == 0) {
-                DbgPrint("kbdlayer: %ws device detected\n", wcsncmp(ptr, L"HID\\", 4) == 0 ? L"HID" : L"PS/2");
-            }
-            ptr += wcslen(ptr) + 1;
+    // HardwareId取得。一覧全体を読み、デバイス拡張には収まる件だけを写す。
+    PWCHAR hwidList = ReadHardwareIdList(PhysicalDeviceObject);
+    if (hwidList != NULL) {
+        CopyMultiSzPrefix(devExt->HardwareId, RTL_NUMBER_OF(devExt->HardwareId), hwidList);
+        // 型番のキーは先頭の1件（最も具体的なID）から作る。
+        if (hwidList[0] != L'\0') {
+            devExt->ModelKey = Fnv1aHash16Upper(hwidList);
         }
-        // キャッシュをデバイス拡張へコピー
-        RtlCopyMemory(devExt->HardwareId, hwidBuf, hwidLen);
-    } else {
-        DbgPrint("kbdlayer: HardwareId not available, status=0x%08X\n", hwidStatus);
+        ExFreePoolWithTag(hwidList, KBDLAYER_POOL_TAG);
+        DbgPrint("kbdlayer: HardwareId=%ws ModelKey=%08X\n", devExt->HardwareId, devExt->ModelKey);
     }
 
     // 永続化スコープ用のInstanceKey/ModelKeyは、アドレッシング用DeviceIdの計算方式
@@ -308,9 +360,6 @@ NTSTATUS AddDevice(IN PDRIVER_OBJECT DriverObject, IN PDEVICE_OBJECT PhysicalDev
             DbgPrint("kbdlayer: IoGetDevicePropertyData failed, status=0x%08X, required length=%lu, type=0x%08X\n",
                      instanceIdStatus, instanceIdLen, propertyType);
         }
-    }
-    if (NT_SUCCESS(hwidStatus) && hwidBuf[0]) {
-        devExt->ModelKey = Fnv1aHash16Upper(hwidBuf);
     }
 
     // 優先キーボード（Priority.c）: InstanceId・内蔵・仮想を決める。DeviceIdやライセンスとは無関係に行う
@@ -394,12 +443,12 @@ NTSTATUS AddDevice(IN PDRIVER_OBJECT DriverObject, IN PDEVICE_OBJECT PhysicalDev
     KIRQL oldIrql;
     KeAcquireSpinLock(&g_listLock, &oldIrql);
 #if DBG
-    if (wcsncmp(hwidBuf, L"HID\\", 4) == 0 || wcsncmp(hwidBuf, L"ACPI\\", 5) == 0) {
+    if (wcsncmp(devExt->HardwareId, L"HID\\", 4) == 0 || wcsncmp(devExt->HardwareId, L"ACPI\\", 5) == 0) {
         DbgPrint("kbdlayer: %ws device (HardwareId=%ws) detected, using DeviceId: %08X\n",
-                 wcsncmp(hwidBuf, L"HID\\", 4) == 0 ? L"HID" : L"PS/2", hwidBuf, devExt->DeviceId);
+                 wcsncmp(devExt->HardwareId, L"HID\\", 4) == 0 ? L"HID" : L"PS/2", devExt->HardwareId, devExt->DeviceId);
     } else {
         DbgPrint("kbdlayer: Non-HID device (HardwareId=%ws, DeviceType=0x%08X), using DeviceId: %08X\n",
-                 hwidBuf, PhysicalDeviceObject->DeviceType, devExt->DeviceId);
+                 devExt->HardwareId, PhysicalDeviceObject->DeviceType, devExt->DeviceId);
     }
 #endif
     InsertTailList(&g_deviceList, &devExt->ListEntry);
