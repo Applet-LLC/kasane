@@ -174,4 +174,69 @@ public class ClearServiceTests : IDisposable
         Assert.True(ClearOptions.Everything().Any);
         Assert.False(new ClearOptions().Any);
     }
+
+    // ------------------------------------------------------------------
+    // すべてのキーボード（接続していないものを含む）。レジストリは、HKCU の一時キーで代わりをする。
+    // ------------------------------------------------------------------
+
+    private static void WithParameters(Action<Microsoft.Win32.RegistryKey> test)
+    {
+        string path = @"Software\kasane-test-" + Guid.NewGuid().ToString("N");
+        var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(path);
+        try
+        {
+            foreach (string sub in new[] { "M_11110000", "I_22220000", "33330000" })
+            {
+                using var k = key.CreateSubKey(@"LayerMaps\" + sub);
+                k.SetValue("LayerMap", new byte[] { 1 });
+                k.SetValue("Macros", new byte[] { 1 });
+                k.SetValue("Migrated", 1);
+            }
+            using (var b = key.CreateSubKey("DeviceBinding")) b.SetValue("22220000", 1);
+            key.SetValue("License", 1);
+            test(key);
+        }
+        finally { key.Dispose(); Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(path, false); }
+    }
+
+    [Fact]
+    public void ClearEverything_AllItems_RemovesDisconnectedKeyboardsAndRegistry()
+    {
+        Store(Full(0x11111111));
+        Store(Full(0x22222222));
+        WithParameters(key =>
+        {
+            var report = new Kasane.Model.Portable.PortableReport();
+            var cleared = ClearService.ClearEverything(new uint[] { 0x11111111 }, ClearOptions.Everything(), null, key, _dir, report);
+
+            Assert.True(!report.HasErrors, string.Join(" / ", report.Lines.Select(l => l.Text)));
+            Assert.Equal(new uint[] { 0x11111111, 0x22222222 }, cleared.OrderBy(x => x));
+            Assert.True(File.Exists(ProjectService.ProjectPath(0x11111111, _dir)));   // 接続中は、初期状態にして残す
+            Assert.False(Directory.Exists(DataPaths.KeyboardDir(0x22222222, _dir)));  // 接続していないものは削除
+            using var maps = key.OpenSubKey("LayerMaps")!;
+            Assert.Empty(maps.GetSubKeyNames());
+            using var binding = key.OpenSubKey("DeviceBinding")!;
+            Assert.Empty(binding.GetValueNames());
+            Assert.Equal(1, key.GetValue("License"));                                  // キーボードの設定ではない値は残す
+            Assert.Equal(2, Directory.GetFiles(DataPaths.BackupDir(_dir), "*.reg").Length);
+        });
+    }
+
+    [Fact]
+    public void ClearEverything_SomeItems_DeletesOnlyThoseValues()
+    {
+        Store(Full(0x22222222));
+        WithParameters(key =>
+        {
+            ClearService.ClearEverything(Array.Empty<uint>(), new ClearOptions { Macros = true }, null, key, _dir, new Kasane.Model.Portable.PortableReport());
+
+            Assert.True(File.Exists(ProjectService.ProjectPath(0x22222222, _dir)));
+            using var k = key.OpenSubKey(@"LayerMaps\I_22220000")!;
+            Assert.Null(k.GetValue("Macros"));
+            Assert.NotNull(k.GetValue("LayerMap"));
+            Assert.Equal(1, k.GetValue("Migrated"));
+            using var binding = key.OpenSubKey("DeviceBinding")!;
+            Assert.Single(binding.GetValueNames());
+        });
+    }
 }

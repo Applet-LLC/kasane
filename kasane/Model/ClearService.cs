@@ -1,4 +1,5 @@
 using System.IO;
+using Microsoft.Win32;
 using Kasane.Interop;
 using Kasane.Layout;
 using Kasane.Model.Portable;
@@ -21,6 +22,9 @@ public sealed class ClearOptions
     public bool Measured { get; set; }
 
     public bool Any => Layers || Macros || Combos || TapDances || KeyOverrides || Timing || Features || Nicola || Helper || Measured;
+
+    /// <summary>すべての項目が選ばれているか。</summary>
+    public bool All => Layers && Macros && Combos && TapDances && KeyOverrides && Timing && Features && Nicola && Helper && Measured;
 
     /// <summary>全初期化（すべての項目）。</summary>
     public static ClearOptions Everything() => new()
@@ -180,15 +184,85 @@ public static class ClearService
     public static List<uint> Clear(IReadOnlyList<uint> uniqIds, ClearOptions o, KbdLayerClient? client, bool includeTrayHelper,
                                    string? baseDirectory, PortableReport report)
     {
-        var cleared = new List<uint>();
-        if (!o.Any) { report.Warn(Loc.T("消す項目が選ばれていません", "No items are selected to clear")); return cleared; }
-        try { PortableService.BackupAll(baseDirectory, report, "before-clear"); }
+        if (!o.Any) { report.Warn(Loc.T("消す項目が選ばれていません", "No items are selected to clear")); return new List<uint>(); }
+        if (!TryBackup(baseDirectory, report)) return new List<uint>();
+        return ClearKeyboards(uniqIds, o, client, includeTrayHelper, baseDirectory, report, null);
+    }
+
+    /// <summary>
+    /// 「すべてのキーボード」の初期化。接続中のキーボードと、設定が残っている接続していないキーボードの両方を消す。
+    /// ドライバに保存された設定は、接続中の分を IOCTL で消したあと、レジストリ（<paramref name="parameters"/>）を直接消す。
+    /// <paramref name="parameters"/> が null（書き込めない）なら、ドライバの保存内容は残る。
+    /// すべての項目を選んだときは、接続していないキーボードの設定ファイルと、共有範囲の記録も削除する。
+    /// </summary>
+    public static List<uint> ClearEverything(IReadOnlyList<uint> connected, ClearOptions o, KbdLayerClient? client, RegistryKey? parameters,
+                                             string? baseDirectory, PortableReport report)
+    {
+        if (!o.Any) { report.Warn(Loc.T("消す項目が選ばれていません", "No items are selected to clear")); return new List<uint>(); }
+        if (!TryBackup(baseDirectory, report)) return new List<uint>();
+        if (parameters != null)
+        {
+            try { DriverSettingsRegistry.Backup(parameters, DataPaths.BackupDir(baseDirectory), report); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException or System.ComponentModel.Win32Exception)
+            {
+                report.Error(Loc.T($"ドライバの保存内容をバックアップできなかったため、クリアを中止しました: {ex.Message}", $"Clearing was canceled because the driver's saved settings could not be backed up: {ex.Message}"));
+                return new List<uint>();
+            }
+        }
+
+        var all = connected.Concat(DataPaths.KeyboardIds(baseDirectory)).Where(id => id != 0).Distinct().ToList();
+        var cleared = ClearKeyboards(all, o, client, includeTrayHelper: true, baseDirectory, report, connected.ToHashSet());
+
+        if (parameters != null)
+        {
+            try
+            {
+                int n = DriverSettingsRegistry.Clear(parameters, o, o.All);
+                report.Info(Loc.T($"ドライバに保存されていた設定を消しました({n}件。接続していないキーボードの分を含む)", $"Cleared the settings saved in the driver ({n}, including keyboards that are not connected)"));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+            {
+                report.Error(Loc.T($"ドライバの保存内容を消せませんでした({ex.Message})", $"Could not clear the driver's saved settings ({ex.Message})"));
+            }
+        }
+
+        if (o.All)
+        {
+            foreach (uint id in cleared.Where(id => !connected.Contains(id)))
+            {
+                try { DeleteKeyboardData(id, baseDirectory); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    report.Error(Loc.T($"{id:X8}: 設定ファイルを削除できませんでした({ex.Message})", $"{id:X8}: Could not delete the settings files ({ex.Message})"));
+                }
+            }
+        }
+        return cleared;
+    }
+
+    // 接続していないキーボードの project.json と helper.json を消し、空になったフォルダも消す（利用者が置いたほかのファイルは残す）。
+    private static void DeleteKeyboardData(uint id, string? baseDirectory)
+    {
+        DataPaths.Project(id, baseDirectory).DeleteAll();
+        DataPaths.Helper(id, baseDirectory).DeleteAll();
+        foreach (string dir in new[] { DataPaths.KeyboardDir(id, baseDirectory), DataPaths.LegacyKeyboardDir(id, baseDirectory) })
+            if (Directory.Exists(dir) && !Directory.EnumerateFileSystemEntries(dir).Any()) Directory.Delete(dir);
+    }
+
+    private static bool TryBackup(string? baseDirectory, PortableReport report)
+    {
+        try { PortableService.BackupAll(baseDirectory, report, "before-clear"); return true; }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             report.Error(Loc.T($"今の設定をバックアップできなかったため、クリアを中止しました: {ex.Message}", $"Clearing was canceled because the current settings could not be backed up: {ex.Message}"));
-            return cleared;
+            return false;
         }
+    }
 
+    private static List<uint> ClearKeyboards(IReadOnlyList<uint> uniqIds, ClearOptions o, KbdLayerClient? client, bool includeTrayHelper,
+                                             string? baseDirectory, PortableReport report, IReadOnlySet<uint>? connected)
+    {
+        var cleared = new List<uint>();
         foreach (uint uniq in uniqIds.Distinct())
         {
             string tag = $"{uniq:X8}";
@@ -196,7 +270,7 @@ public static class ClearService
             try
             {
                 // ドライバを先に（消せなければ、画面の設定を残したまま、報告に出す）。
-                if (client != null)
+                if (client != null && (connected == null || connected.Contains(uniq)))
                 {
                     ClearDriver(client, uniq, o, report);
                     driverCleared = true;

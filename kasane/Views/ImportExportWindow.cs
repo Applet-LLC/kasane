@@ -115,6 +115,7 @@ public sealed class ImportExportWindow : Window
     private readonly bool _clientWritable; // 管理者権限でドライバを開いている（キーボードが決まっていなくても、ドライバ全体の設定は書ける）
     private readonly RadioButton _clThis = new() { Name = "ClearScopeThis", GroupName = "ClScope", IsChecked = true, Margin = new Thickness(0, 2, 0, 2) };
     private readonly RadioButton _clAll = new() { Name = "ClearScopeAll", GroupName = "ClScope", Margin = new Thickness(0, 2, 0, 2) };
+    private readonly RadioButton _clEverything = new() { Name = "ClearScopeEverything", Content = Loc.T("すべてのキーボード(接続していないものを含む)", "All keyboards (including ones not connected)"), GroupName = "ClScope", Margin = new Thickness(0, 2, 0, 2) };
     private readonly RadioButton _clPick = new() { Name = "ClearScopePick", Content = Loc.T("選んだキーボード", "Selected keyboards"), GroupName = "ClScope", Margin = new Thickness(0, 2, 0, 2) };
     private readonly StackPanel _clPickList = new() { Name = "ClearPickList", Margin = new Thickness(24, 0, 0, 6), IsEnabled = false };
     private readonly Dictionary<uint, CheckBox> _clPickBoxes = new();
@@ -489,6 +490,7 @@ public sealed class ImportExportWindow : Window
         _clAll.Content = Loc.T($"接続中のすべてのキーボード({_devices.Count}台)", $"All connected keyboards ({_devices.Count})");
         p.Children.Add(_clThis);
         p.Children.Add(_clAll);
+        p.Children.Add(_clEverything);
         p.Children.Add(_clPick);
         foreach (var d in _devices)
         {
@@ -498,6 +500,8 @@ public sealed class ImportExportWindow : Window
         }
         if (_devices.Count == 0) _clPickList.Children.Add(new TextBlock { Text = Loc.T("(接続中のキーボードがありません)", "(No keyboards connected)"), Foreground = AppTheme.Palette.SubText });
         p.Children.Add(_clPickList);
+        _clEverything.ToolTip = Loc.T("以前につないだキーボードの設定も消します。すべての項目を選ぶと、接続していないキーボードの設定ファイルと、共有範囲の設定も消します",
+            "Also clears the settings of keyboards you connected before. If you select every item, the settings files of keyboards that are not connected and the sharing scope settings are deleted too");
         _clPick.Checked += (_, _) => _clPickList.IsEnabled = true;
         _clPick.Unchecked += (_, _) => _clPickList.IsEnabled = false;
         _clAll.IsEnabled = _devices.Count > 0;
@@ -530,6 +534,7 @@ public sealed class ImportExportWindow : Window
         var go = new Button { Name = "ClearDoButton", Content = Loc.T("初期化する...", "Reset..."), MinWidth = 110, ToolTip = Loc.T("実行の前に、今の設定を自動でバックアップします", "Your current settings are backed up automatically first"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 10, 0, 0) };
         go.Click += (_, _) => DoClear();
         p.Children.Add(go);
+        _clReport.MinHeight = 60; // ほかのタブより項目が多いので、低くして縦に収める
         p.Children.Add(_clReport);
         return p;
     }
@@ -560,10 +565,11 @@ public sealed class ImportExportWindow : Window
         var o = BuildClearOptions();
         var targets = ClearTargets();
         if (!o.Any) { ShowReport(_clReport, new PortableReport(), Loc.T("初期化する項目を選んでください。", "Choose the items to reset.")); return; }
-        if (targets.Count == 0) { ShowReport(_clReport, new PortableReport(), Loc.T("対象のキーボードを選んでください。", "Choose the target keyboards.")); return; }
+        bool everything = _clEverything.IsChecked == true;
+        if (targets.Count == 0 && !everything) { ShowReport(_clReport, new PortableReport(), Loc.T("対象のキーボードを選んでください。", "Choose the target keyboards.")); return; }
 
         // 接続していないキーボード（UniqId 0）は、保存先に設定が無い。画面の設定だけを消す（このタブの「このキーボード」）。
-        if (targets.Contains(0) && targets.Count == 1)
+        if (!everything && targets.Contains(0) && targets.Count == 1)
         {
             var offline = ProjectService.Clone(_project);
             try { ClearService.ResetProject(offline, _layout, o); }
@@ -576,20 +582,43 @@ public sealed class ImportExportWindow : Window
         targets = targets.Where(t => t != 0).ToList();
 
         string driverText = _canWriteDriver ? Loc.T("ドライバの保存内容も消します", "The driver's saved settings will also be cleared") : Loc.T("画面の設定だけを消します(ドライバの設定は残ります)", "Only the on-screen settings will be cleared (the driver's settings remain)");
-        string sharedWarning = SharedScopeWarning(targets);
+        string sharedWarning = everything ? "" : SharedScopeWarning(targets);
+        if (everything && !_canWriteDriver)
+            driverText = Loc.T("画面の設定だけを消します(ドライバの設定は、接続していないキーボードの分も残ります)", "Only the on-screen settings will be cleared (the driver's settings remain, including those of keyboards that are not connected)");
+        string subject = everything
+            ? Loc.T("すべてのキーボード(接続していないものを含む)の、次の項目を初期状態に戻します。", "The following items will be reset to their defaults on all keyboards, including ones that are not connected.")
+            : Loc.T($"{targets.Count}台のキーボードの、次の項目を初期状態に戻します。", $"The following items will be reset to their defaults on {targets.Count} keyboard(s).");
+        if (everything && o.All)
+            sharedWarning = Loc.T("接続していないキーボードの設定ファイルは削除します。共有範囲の設定も初期状態に戻ります。", "The settings files of keyboards that are not connected are deleted. The sharing scope settings also go back to their defaults.");
         bool goReset = ChoiceBox.Confirm(this,
             Loc.T(
-                $"{targets.Count}台のキーボードの、次の項目を初期状態に戻します。\n\n  " + string.Join("\n  ", o.Names()) +
+                subject + "\n\n  " + string.Join("\n  ", o.Names()) +
                 $"\n\n{driverText}。今の設定は、実行の前に自動でバックアップします。\n画面で編集していて、まだ保存していない変更は失われます。" +
                 (sharedWarning.Length > 0 ? "\n\n" + sharedWarning : "") + "\n\n続けますか？",
-                $"The following items will be reset to their defaults on {targets.Count} keyboard(s).\n\n  " + string.Join("\n  ", o.Names()) +
+                subject + "\n\n  " + string.Join("\n  ", o.Names()) +
                 $"\n\n{driverText}. Your current settings are backed up automatically before this runs.\nUnsaved changes you are editing on screen will be lost." +
                 (sharedWarning.Length > 0 ? "\n\n" + sharedWarning : "") + "\n\nContinue?"),
             Title, StatusKind.Warn, Loc.T("初期状態に戻す", "Reset"));
         if (!goReset) return;
 
         var report = new PortableReport();
-        var cleared = ClearService.Clear(targets, o, _canWriteDriver ? _client : null, includeTrayHelper: _clAll.IsChecked == true, null, report);
+        List<uint> cleared;
+        if (everything)
+        {
+            Microsoft.Win32.RegistryKey? parameters = null;
+            if (_canWriteDriver)
+            {
+                try { parameters = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(DriverSettingsRegistry.ParametersPath, writable: true); }
+                catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException)
+                {
+                    report.Error(Loc.T($"ドライバの保存内容を開けませんでした({ex.Message})", $"Could not open the driver's saved settings ({ex.Message})"));
+                }
+            }
+            using (parameters)
+                cleared = ClearService.ClearEverything(_devices.Select(d => d.UniqId).Distinct().ToList(), o, _canWriteDriver ? _client : null, parameters, null, report);
+            if (!report.HasErrors) Cleared = true; // 接続中のキーボードが無くても、保存内容は消えている
+        }
+        else cleared = ClearService.Clear(targets, o, _canWriteDriver ? _client : null, includeTrayHelper: _clAll.IsChecked == true, null, report);
         if (cleared.Count > 0) Cleared = true;
         if (_canWriteDriver && cleared.Count > 0) ClearedDriver = true;
         if (_uniqId != 0 && cleared.Contains(_uniqId))

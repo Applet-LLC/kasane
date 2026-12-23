@@ -196,7 +196,8 @@ public readonly record struct DataFile(string New, string Legacy)
     /// <summary>新旧どちらの場所のファイルも消す（旧い場所に残ったものが、新しい方を消したあとに「復活」しないように）。</summary>
     public void DeleteAll()
     {
-        File.Delete(New);
-        File.Delete(Legacy);
+        // File.Delete は、ファイルが無いのはよいが、フォルダが無いと例外になる（旧い場所のフォルダは、たいてい無い）。
+        if (File.Exists(New)) File.Delete(New);
+        if (File.Exists(Legacy)) File.Delete(Legacy);
     }
 }

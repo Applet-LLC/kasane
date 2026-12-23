@@ -368,13 +368,22 @@ This returns only the items you choose to their initial state. Items you did not
 | What you choose | Contents |
 |---|---|
 | Items | Layers, macros, combos, tap dances, key overrides, timing, feature ON and OFF, NICOLA and kana layouts, helper settings, and measured scan codes. There are also **Select All** and **Deselect All** buttons |
-| Target | **This keyboard**, **All connected keyboards**, or **Selected keyboards** (check them in the list) |
+| Target | **This keyboard**, **All connected keyboards**, **All keyboards** (including ones not connected), or **Selected keyboards** (check them in the list) |
 
 - After choosing the items, press **Reset...**.
 - When running as administrator, the settings stored in the driver are also removed at the same time. In read-only mode, only the settings on the screen are reset.
 - For keyboards that are "Shared by keyboards of the same model", removing the driver's settings affects every keyboard of the same model. This is shown in the confirmation.
 - Before it runs, the current settings are backed up automatically to `backup` in the settings folder (`before-clear-….kasane.json`). You can restore them with Import. Settings that are only in the driver and not shown on the screen are not included in the backup.
-- When you reset **Helper settings**, each keyboard's `helper.json` is removed. When the target is **All connected keyboards**, the tray's shared helper settings are removed too.
+- When you reset **Helper settings**, each keyboard's `helper.json` is removed. When the target is **All connected keyboards** or **All keyboards**, the tray's shared helper settings are removed too.
+
+### Resetting all keyboards
+
+The settings of keyboards you connected before stay in the driver and in the settings folder after you remove them. With **All keyboards**, you can also remove the settings of keyboards that are not connected.
+
+- To remove the settings stored in the driver, run the editor as administrator. In read-only mode, only the settings on the screen are reset.
+- If you select every item, the settings files (`project.json` and `helper.json`) of keyboards that are not connected are deleted, and the sharing scope settings go back to their initial state.
+- Before removing them, the settings stored in the driver are written to `.reg` files in `backup` in the settings folder. To restore them, double-click the file to import it, then restart the PC.
+- The license, emergency release, i8042prt, and priority keyboard settings are not removed.
 
 ## Restoring from the backup made before an import
 

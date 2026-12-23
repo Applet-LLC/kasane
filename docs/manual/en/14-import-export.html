@@ -48,7 +48,7 @@
 <li><a href="#dvorakj-import">Importing DvorakJ settings</a><ul><li><a href="#dvorakj-kana">Importing a single Japanese input layout file</a></li><li><a href="#how-dvorakj-settings-are-converted">How DvorakJ settings are converted</a></li><li><a href="#what-cannot-be-converted-1">What cannot be converted</a></li><li><a href="#what-behaves-a-little-differently-from-dvorakj">What behaves a little differently from DvorakJ</a></li></ul></li>
 <li><a href="#kanata-karabiner">Importing Kanata and Karabiner-Elements settings</a><ul><li><a href="#how-kanata-settings-are-converted">How Kanata settings are converted</a></li><li><a href="#how-karabiner-elements-settings-are-converted">How Karabiner-Elements settings are converted</a></li></ul></li>
 <li><a href="#qmk">QMK keymap.json and keymap.c</a><ul><li><a href="#key-positions-the-template">Key positions (the template)</a></li><li><a href="#import-1">Import</a></li><li><a href="#exporting-keymap.json">Exporting keymap.json</a></li><li><a href="#exporting-keymap.c-files">Exporting keymap.c files</a></li></ul></li>
-<li><a href="#reset">Reset</a></li>
+<li><a href="#reset">Reset</a><ul><li><a href="#resetting-all-keyboards">Resetting all keyboards</a></li></ul></li>
 <li><a href="#restoring-from-the-backup-made-before-an-import">Restoring from the backup made before an import</a></li>
 </ul></nav>
 
@@ -640,7 +640,7 @@
 </tr>
 <tr>
 <td>Target</td>
-<td><strong>This keyboard</strong>, <strong>All connected keyboards</strong>, or <strong>Selected keyboards</strong> (check them in the list)</td>
+<td><strong>This keyboard</strong>, <strong>All connected keyboards</strong>, <strong>All keyboards</strong> (including ones not connected), or <strong>Selected keyboards</strong> (check them in the list)</td>
 </tr>
 </tbody>
 </table></div>
@@ -649,7 +649,15 @@
 <li>When running as administrator, the settings stored in the driver are also removed at the same time. In read-only mode, only the settings on the screen are reset.</li>
 <li>For keyboards that are &quot;Shared by keyboards of the same model&quot;, removing the driver's settings affects every keyboard of the same model. This is shown in the confirmation.</li>
 <li>Before it runs, the current settings are backed up automatically to <code>backup</code> in the settings folder (<code>before-clear-….kasane.json</code>). You can restore them with Import. Settings that are only in the driver and not shown on the screen are not included in the backup.</li>
-<li>When you reset <strong>Helper settings</strong>, each keyboard's <code>helper.json</code> is removed. When the target is <strong>All connected keyboards</strong>, the tray's shared helper settings are removed too.</li>
+<li>When you reset <strong>Helper settings</strong>, each keyboard's <code>helper.json</code> is removed. When the target is <strong>All connected keyboards</strong> or <strong>All keyboards</strong>, the tray's shared helper settings are removed too.</li>
+</ul>
+<h3 id="resetting-all-keyboards">Resetting all keyboards</h3>
+<p>The settings of keyboards you connected before stay in the driver and in the settings folder after you remove them. With <strong>All keyboards</strong>, you can also remove the settings of keyboards that are not connected.</p>
+<ul>
+<li>To remove the settings stored in the driver, run the editor as administrator. In read-only mode, only the settings on the screen are reset.</li>
+<li>If you select every item, the settings files (<code>project.json</code> and <code>helper.json</code>) of keyboards that are not connected are deleted, and the sharing scope settings go back to their initial state.</li>
+<li>Before removing them, the settings stored in the driver are written to <code>.reg</code> files in <code>backup</code> in the settings folder. To restore them, double-click the file to import it, then restart the PC.</li>
+<li>The license, emergency release, i8042prt, and priority keyboard settings are not removed.</li>
 </ul>
 <p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="restoring-from-the-backup-made-before-an-import">Restoring from the backup made before an import</h2>

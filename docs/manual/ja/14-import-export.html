@@ -48,9 +48,9 @@
 <li><a href="#dvorakj-import">DvorakJ の設定を取り込む</a><ul><li><a href="#dvorakj-kana">日本語入力用配列のファイル 1 つを取り込む</a></li><li><a href="#dvorakj-2">変換のしかた（DvorakJ）</a></li><li><a href="#section-11">変換できないもの</a></li><li><a href="#dvorakj-3">DvorakJ と少し違う動きになるもの</a></li></ul></li>
 <li><a href="#kanata-karabiner">Kanata・Karabiner-Elements の設定を取り込む</a><ul><li><a href="#kanata">変換のしかた（Kanata）</a></li><li><a href="#karabiner-elements">変換のしかた（Karabiner-Elements）</a></li></ul></li>
 <li><a href="#qmk">QMK の keymap.json・keymap.c</a><ul><li><a href="#section-12">位置の対応（テンプレート）</a></li><li><a href="#section-13">取り込み</a></li><li><a href="#keymap.json">keymap.json の書き出し</a></li><li><a href="#keymap.c">keymap.c 一式の書き出し</a></li></ul></li>
-<li><a href="#reset">初期化</a></li>
-<li><a href="#section-15">取り込み前のバックアップから戻す</a></li>
-<li><a href="#section-16">ほかのキーリマップツールとの比較</a><ul><li><a href="#kanatakarabiner-elements-2">Kanata・Karabiner-Elements との比較</a></li><li><a href="#section-20">のどかとの比較</a></li></ul></li>
+<li><a href="#reset">初期化</a><ul><li><a href="#section-15">すべてのキーボードを初期化する</a></li></ul></li>
+<li><a href="#section-16">取り込み前のバックアップから戻す</a></li>
+<li><a href="#section-17">ほかのキーリマップツールとの比較</a><ul><li><a href="#kanatakarabiner-elements-2">Kanata・Karabiner-Elements との比較</a></li><li><a href="#section-21">のどかとの比較</a></li></ul></li>
 </ul></nav>
 
 <p>エディタの画面下の <strong>エクスポート／インポート...</strong> で、設定をファイル（<code>*.kasane.json</code>）に書き出したり、読み込んだりできます。バックアップ、別のキーボードや別のパソコンへの移行、設定の初期化に使います。</p>
@@ -641,7 +641,7 @@
 </tr>
 <tr>
 <td>対象</td>
-<td><strong>このキーボード</strong>、<strong>接続中のすべてのキーボード</strong>、<strong>選んだキーボード</strong>（一覧にチェックを付ける）</td>
+<td><strong>このキーボード</strong>、<strong>接続中のすべてのキーボード</strong>、<strong>すべてのキーボード</strong>（接続していないものを含む）、<strong>選んだキーボード</strong>（一覧にチェックを付ける）</td>
 </tr>
 </tbody>
 </table></div>
@@ -650,16 +650,24 @@
 <li>管理者として動かしているときは、ドライバに保存された設定も同時に消します。閲覧専用のときは、画面の設定だけです。</li>
 <li>「同じ型番で共有」のキーボードは、ドライバの設定を消すと、同じ型番のキーボードすべてに効きます。確認の画面に出ます。</li>
 <li>実行の前に、今の設定が、設定フォルダの <code>backup</code> に自動でバックアップされます（<code>before-clear-…kasane.json</code>）。インポートで戻せます。ドライバにだけ入っていて、画面に出ていない設定は、バックアップに入りません。</li>
-<li><strong>ヘルパー設定</strong> を消すと、キーボードごとの <code>helper.json</code> が消えます。<strong>接続中のすべてのキーボード</strong> を対象にしたときは、トレイの共通のヘルパー設定も消えます。</li>
+<li><strong>ヘルパー設定</strong> を消すと、キーボードごとの <code>helper.json</code> が消えます。<strong>接続中のすべてのキーボード</strong> か <strong>すべてのキーボード</strong> を対象にしたときは、トレイの共通のヘルパー設定も消えます。</li>
+</ul>
+<h3 id="section-15">すべてのキーボードを初期化する</h3>
+<p>以前につないだキーボードの設定は、外したあともドライバと設定フォルダに残ります。<strong>すべてのキーボード</strong> を選ぶと、接続していないキーボードの分も消せます。</p>
+<ul>
+<li>ドライバに保存された設定を消すには、エディタを管理者として動かします。閲覧専用のときは、画面の設定だけが消えます。</li>
+<li>すべての項目を選ぶと、接続していないキーボードの設定ファイル（<code>project.json</code> と <code>helper.json</code>）を削除し、共有範囲の設定も初期状態に戻します。</li>
+<li>ドライバに保存された設定は、消す前に、設定フォルダの <code>backup</code> に <code>.reg</code> ファイルで書き出します。戻すときは、このファイルをダブルクリックして取り込み、PC を再起動します。</li>
+<li>ライセンス、緊急解除、i8042prt、優先キーボードの設定は消えません。</li>
 </ul>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
-<h2 id="section-15">取り込み前のバックアップから戻す</h2>
+<h2 id="section-16">取り込み前のバックアップから戻す</h2>
 <p>インポートや初期化の前に作られたバックアップは、設定フォルダの <code>backup</code> にあります。エクスポートしたファイルと同じ形式なので、<strong>インポート</strong> で読み込めば戻せます。</p>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
-<h2 id="section-16">ほかのキーリマップツールとの比較</h2>
+<h2 id="section-17">ほかのキーリマップツールとの比較</h2>
 <p>kasane と、ほかのキーリマップツールの、設定ファイルの書き方を比べます。読みやすさは読む人によっても変わるので、順位ではなく、考え方の違いとして見てください。kasane は、ここで取り上げるツールの設定を取り込めます（<a href="#nodoka">のどかの設定を取り込む</a>、<a href="#kanata-karabiner">Kanata・Karabiner-Elements の設定を取り込む</a>）。</p>
 <h3 id="kanatakarabiner-elements-2">Kanata・Karabiner-Elements との比較</h3>
-<h4 id="section-17">同じ設定を書いた場合</h4>
+<h4 id="section-18">同じ設定を書いた場合</h4>
 <p>例として「CapsLock をタップすると Esc、長押しすると Ctrl」を書きます。</p>
 <p><strong>Kanata</strong>（設定ファイル <code>.kbd</code>）</p>
 <pre><code class="language-lisp">(defsrc caps)
@@ -681,7 +689,7 @@
 }
 </code></pre>
 <p><code>SC_003A</code> は CapsLock のスキャンコードです。キーボード 1 台分の設定（<code>project.json</code>）では、同じ <code>&quot;MT(MOD_LCTL,KC_ESC)&quot;</code> が、レイヤー 0 の配列の、CapsLock の位置に入ります。</p>
-<h4 id="section-18">比較</h4>
+<h4 id="section-19">比較</h4>
 <div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
@@ -748,14 +756,14 @@
 </tr>
 </tbody>
 </table></div>
-<h4 id="section-19">まとめ</h4>
+<h4 id="section-20">まとめ</h4>
 <ul>
 <li><strong>Kanata</strong> は、手で読み書きするのにいちばん向いています。画面を持たず、設定ファイルで設定するツールなので、人が読むテキストとして作り込まれています。代わりに、略語と S式の括弧に慣れる必要があります。</li>
 <li><strong>Karabiner-Elements</strong> は、何でも省略せずに書くので、ルール 1 つずつは意味が明確です。ただし量が多く、全体（どのレイヤーで何が変わるか）がつかみにくい形式です。手で書かずに、ほかのツール（Goku、karabiner.ts など）で生成する利用者もいます。</li>
 <li><strong>kasane</strong> は画面で編集する前提で、設定ファイルは人が読むようには作られていません。キーを位置の番号やスキャンコードで書くので、ファイルだけでは、どのキーかがすぐにはわかりません。一方、キーの動作の書き方（<code>MT(...)</code>、<code>LT(...)</code> など）は簡潔で、QMK を知っていればすぐわかります。</li>
 </ul>
-<h3 id="section-20">のどかとの比較</h3>
-<h4 id="section-21">同じ設定を書いた場合</h4>
+<h3 id="section-21">のどかとの比較</h3>
+<h4 id="section-22">同じ設定を書いた場合</h4>
 <p>同じく「CapsLock をタップすると Esc、長押しすると Ctrl」です。</p>
 <p><strong>のどか</strong>（設定ファイル <code>.nodoka</code>。日本語キーボードの定義 <code>109.nodoka</code> を使う場合）</p>
 <pre><code class="language-text">include &quot;109.nodoka&quot;
@@ -763,7 +771,7 @@ keymap Global
 taphold 英数 = tap=Esc hold=LControl
 </code></pre>
 <p><code>109.nodoka</code> では、CapsLock の位置のキーの名前が <code>英数</code> です。kasane は、上の例を <code>MT(MOD_LCTL,KC_ESC)</code> として取り込みます（前の項の kasane の例と同じ）。</p>
-<h4 id="section-22">比較</h4>
+<h4 id="section-23">比較</h4>
 <div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
 <thead>
 <tr>
@@ -825,7 +833,7 @@ taphold 英数 = tap=Esc hold=LControl
 </tr>
 </tbody>
 </table></div>
-<h4 id="section-23">まとめ</h4>
+<h4 id="section-24">まとめ</h4>
 <ul>
 <li><strong>のどか</strong> は、手で書くテキストの設定で、キーの名前から割り当て、アプリごとの切り替え、条件による切り替えまで、1 つのファイルで細かく書けます。表現力が高い分、書き方を覚える必要があります。</li>
 <li><strong>kasane</strong> は、画面で編集します。のどかの「修飾キーの状態ごとの割り当て」は、kasane ではレイヤーとキー置換に分けて表します。そのため、取り込むときに、のどかと少し違う動きになるものがあります（<a href="#nodoka">のどかと少し違う動きになるもの</a>）。</li>
