@@ -55,6 +55,7 @@
 <li><a href="#recipe10">Example 10: Send a sequence of keys (a macro) with Ctrl+1</a></li>
 <li><a href="#recipe11">Example 11: Make the numpad switch among three layouts each time you press a key</a><ul><li><a href="#preparation">Preparation</a></li><li><a href="#switching-layers">Switching layers</a></li><li><a href="#layer-1-assignments">Layer 1 assignments</a></li><li><a href="#layer-2-assignments">Layer 2 assignments</a></li><li><a href="#apply-and-check">Apply and check</a></li></ul></li>
 <li><a href="#recipe12">Example 12: Switch sheets only in Excel, with Ctrl+L and Ctrl+;</a></li>
+<li><a href="#recipe13">Example 13: Type an email address with one key</a></li>
 </ul></nav>
 
 <p>These are common setups, with steps. How to use the key assignment window and each editor is explained in <a href="08-key-assign.html">8. Assigning Keys</a> and <a href="09-advanced.html">9. Macros, Combos, Tap Dances and Key Overrides</a>.</p>
@@ -113,6 +114,10 @@
 <tr>
 <td>Switch sheets only in Excel, with Ctrl+L and Ctrl+;</td>
 <td><a href="#recipe12">Example 12</a></td>
+</tr>
+<tr>
+<td>Type an email address with one key</td>
+<td><a href="#recipe13">Example 13</a></td>
 </tr>
 </tbody>
 </table></div>
@@ -618,6 +623,24 @@
 </ol>
 <p>Even in Excel, the other Emacs-style key overrides, such as Ctrl+N (down) and Ctrl+P (up), keep working. Layer 3 holds no assignment that adds Ctrl.</p>
 <p>This combination is also in the Emacs-style setup example (<code>samples\emacs\emacs-excel.kasane.json</code>).</p>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
+<p><a id="recipe13"></a></p>
+<h2 id="example-13-type-an-email-address-with-one-key">Example 13: Type an email address with one key</h2>
+<p>With a text macro, you assign &quot;type <code>user@example.com</code> and press Enter&quot; to one key. You write the same characters whether the keyboard is JIS or US.</p>
+<ol>
+<li>Open <strong>Macros...</strong> at the bottom of the editor window.</li>
+<li>Set the <strong>Mode</strong> of macro 0 to <strong>Text</strong>.</li>
+<li>Enter the following as the contents.</li>
+</ol>
+<pre><code>user@example.com{KC_ENTER}
+</code></pre>
+<ol start="4">
+<li>Check that the resulting keys and the number of steps appear below. You can usually leave the <strong>Text layout</strong> on <strong>Auto</strong>.</li>
+<li>Press <strong>OK</strong>.</li>
+<li>In the key assignment window, assign <code>MACRO(0)</code> to the key that should run the macro (for example, F12).</li>
+<li>Press <strong>Apply to keyboard (ON)</strong>.</li>
+</ol>
+<p>Open Notepad and press F12. The email address is typed, followed by a line break. If the IME is on, the input goes to the IME, so turn the IME off first.</p>
 
 <p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 

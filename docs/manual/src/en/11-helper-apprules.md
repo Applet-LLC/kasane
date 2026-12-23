@@ -354,11 +354,22 @@ Rules are checked from the top, and the first one that matches is used. The rule
 | exe | The exe file name (`code.exe`). When it contains `\`, it is compared with the full path |
 | Path, Title | A regular expression for the exe's full path and for the window title (a partial match, not case-sensitive) |
 | Class | The window's class name (exact match) |
+| FocusClass | The class name of the window that is receiving keys (exact match) |
+| Text selection | Choose **Any**, **Selected**, or **Not selected** (see "Switching on text selection" below) |
 | Same matching as nodoka | A regular expression against the same string as nodoka's `window` (exe full path:class:…:focus class, or exe full path:title:…). If you check **Nodoka conditions: either one is enough**, it matches when either the class or the title matches (otherwise, both) |
 
 A rule with **Default rule** checked is used when no rule matches. The conditions you specify match when all of them match. Empty items are not looked at. A rule with no conditions specified is not used. The layers you enable overlap with other layers, such as IME linking, separately.
 
 Even if the tray crashes, a keyboard whose remapping was turned OFF goes back ON at the next start. While paused, this OFF switching is not done.
+
+### Switching on text selection
+
+With **Text selection**, you can switch layers depending on whether text is selected. For example, you can use different assignments only while something is selected. The tray only checks whether there is a selection; it does not read the selected text. If no rule uses this condition, nothing is checked.
+
+- Detection has been confirmed in Notepad (Windows 11), Windows Forms text boxes, multi-line input fields in Edge and Chrome, and Word. The VS Code editor cannot be detected. Apps that cannot be checked count as "Not selected".
+- A window running as administrator can be checked only with `kasane-tray.exe` (with UI access).
+- It takes about 0.1 seconds for a change in selection to reach the layers. A key pressed in that time is handled with the layer from before the change.
+- The check is made again after you use the keyboard or mouse. If an app changes the selection by itself, the change is not reflected until your next action.
 
 ## When it works, and its limits
 

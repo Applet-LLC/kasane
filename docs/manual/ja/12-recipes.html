@@ -55,6 +55,7 @@
 <li><a href="#recipe10">例 10: Ctrl+1 で、キーの並び（マクロ）を出す</a></li>
 <li><a href="#recipe11">例 11: テンキーを、押すたびに切り替わる 3 つの配置にする</a><ul><li><a href="#section-3">準備</a></li><li><a href="#section-4">レイヤーを切り替える</a></li><li><a href="#section-5">レイヤー 1 の割り当て</a></li><li><a href="#section-6">レイヤー 2 の割り当て</a></li><li><a href="#section-7">適用して確かめる</a></li></ul></li>
 <li><a href="#recipe12">例 12: Excel のときだけ、Ctrl+L と Ctrl+; でシートを切り替える</a></li>
+<li><a href="#recipe13">例 13: キーを 1 つ押して、メールアドレスを入力する</a></li>
 </ul></nav>
 
 <p>よくある設定を、手順つきで紹介します。キーの割り当ての画面や、各エディタの使い方は、<a href="08-key-assign.html">8. キーの割り当て</a>と<a href="09-advanced.html">9. マクロ・コンボ・タップダンス・キー置換</a>で説明しています。</p>
@@ -113,6 +114,10 @@
 <tr>
 <td>Excel のときだけ、Ctrl+L と Ctrl+; でシートを切り替える</td>
 <td><a href="#recipe12">例 12</a></td>
+</tr>
+<tr>
+<td>キーを 1 つ押して、メールアドレスを入力する</td>
+<td><a href="#recipe13">例 13</a></td>
 </tr>
 </tbody>
 </table></div>
@@ -619,6 +624,24 @@
 </ol>
 <p>Excel でも、Ctrl+N（↓）や Ctrl+P（↑）などの、ほかの Emacs 風のキー置換はそのまま働きます。レイヤー 3 には、Ctrl を足す割り当てを置いていないためです。</p>
 <p>この組み合わせは、Emacs 風の設定例にも入っています（<code>samples\emacs\emacs-excel.kasane.json</code>）。</p>
+<p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
+<p><a id="recipe13"></a></p>
+<h2 id="section-8">例 13: キーを 1 つ押して、メールアドレスを入力する</h2>
+<p>テキストマクロで、<code>user@example.com</code> と入力して Enter を押す動作を、キー 1 つに割り当てます。キーボードが JIS 配列でも US 配列でも、同じ文字を書けます。</p>
+<ol>
+<li>エディタの画面下の <strong>マクロ...</strong> を開きます。</li>
+<li>マクロ 0 の <strong>方式</strong> を <strong>テキスト</strong> にします。</li>
+<li>中身に、次のように入力します。</li>
+</ol>
+<pre><code>user@example.com{KC_ENTER}
+</code></pre>
+<ol start="4">
+<li>下に、キーに直した結果とステップの数が出ることを確かめます。<strong>出力配列</strong> は、ふつうは <strong>自動</strong> のままで構いません。</li>
+<li><strong>OK</strong> を押します。</li>
+<li>キーの割り当ての画面で、マクロを動かしたいキー（例: F12）に <code>MACRO(0)</code> を割り当てます。</li>
+<li><strong>キーボードに適用(ON)</strong> を押します。</li>
+</ol>
+<p>メモ帳などを開いて F12 を押すと、メールアドレスが入力されて、改行されます。IME が ON のときは、入力が IME に渡るので、IME を OFF にしてから押します。</p>
 
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 

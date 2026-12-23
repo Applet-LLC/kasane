@@ -48,7 +48,7 @@
 <li><a href="#example-sending-a-string-from-ctrlf1-with-a-trigger">Example: sending a string from Ctrl+F1 with a trigger</a><ul><li><a href="#trigger-notes">Triggers and key assignments</a></li><li><a href="#notes-on-triggers">Notes on triggers</a></li></ul></li>
 <li><a href="#pausing-and-resuming-with-a-key">Pausing and resuming with a key</a></li>
 <li><a href="#cut-to-end-of-line-emacs-c-k">Cut to end of line (Emacs C-k)</a></li>
-<li><a href="#app-rules">Per-app layers</a><ul><li><a href="#example-changing-layers-only-in-a-specific-app">Example: changing layers only in a specific app</a></li></ul></li>
+<li><a href="#app-rules">Per-app layers</a><ul><li><a href="#example-changing-layers-only-in-a-specific-app">Example: changing layers only in a specific app</a></li><li><a href="#switching-on-text-selection">Switching on text selection</a></li></ul></li>
 <li><a href="#when-it-works-and-its-limits">When it works, and its limits</a></li>
 <li><a href="#when-it-does-not-work">When it does not work</a></li>
 </ul></nav>
@@ -580,6 +580,14 @@ vk LSHIFT+F1         Join modifiers with +
 <td>The window's class name (exact match)</td>
 </tr>
 <tr>
+<td>FocusClass</td>
+<td>The class name of the window that is receiving keys (exact match)</td>
+</tr>
+<tr>
+<td>Text selection</td>
+<td>Choose <strong>Any</strong>, <strong>Selected</strong>, or <strong>Not selected</strong> (see &quot;Switching on text selection&quot; below)</td>
+</tr>
+<tr>
 <td>Same matching as nodoka</td>
 <td>A regular expression against the same string as nodoka's <code>window</code> (exe full path:class:…:focus class, or exe full path:title:…). If you check <strong>Nodoka conditions: either one is enough</strong>, it matches when either the class or the title matches (otherwise, both)</td>
 </tr>
@@ -587,6 +595,14 @@ vk LSHIFT+F1         Join modifiers with +
 </table></div>
 <p>A rule with <strong>Default rule</strong> checked is used when no rule matches. The conditions you specify match when all of them match. Empty items are not looked at. A rule with no conditions specified is not used. The layers you enable overlap with other layers, such as IME linking, separately.</p>
 <p>Even if the tray crashes, a keyboard whose remapping was turned OFF goes back ON at the next start. While paused, this OFF switching is not done.</p>
+<h3 id="switching-on-text-selection">Switching on text selection</h3>
+<p>With <strong>Text selection</strong>, you can switch layers depending on whether text is selected. For example, you can use different assignments only while something is selected. The tray only checks whether there is a selection; it does not read the selected text. If no rule uses this condition, nothing is checked.</p>
+<ul>
+<li>Detection has been confirmed in Notepad (Windows 11), Windows Forms text boxes, multi-line input fields in Edge and Chrome, and Word. The VS Code editor cannot be detected. Apps that cannot be checked count as &quot;Not selected&quot;.</li>
+<li>A window running as administrator can be checked only with <code>kasane-tray.exe</code> (with UI access).</li>
+<li>It takes about 0.1 seconds for a change in selection to reach the layers. A key pressed in that time is handled with the layer from before the change.</li>
+<li>The check is made again after you use the keyboard or mouse. If an app changes the selection by itself, the change is not reflected until your next action.</li>
+</ul>
 <p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <h2 id="when-it-works-and-its-limits">When it works, and its limits</h2>
 <ul>
