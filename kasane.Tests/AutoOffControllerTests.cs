@@ -153,6 +153,20 @@ public class AutoOffControllerTests
         s.Ids = new List<uint> { 1, 9 }; // 9 は外されたキーボード
         c.Tick(true, true, false);
         Assert.True(d.IsOn(1));
+        Assert.Equal(new uint[] { 9 }, s.Ids); // 抜けている台は覚えておく
+    }
+
+    [Fact]
+    public void Tick_KeyboardUnpluggedWhileInactive_IsTurnedOnAfterReplug()
+    {
+        var (c, d, s) = Make();
+        d.Set(1, true, true);
+        c.Tick(true, sessionActive: false, paused: false); // ロック
+        d.Devices.Clear();                                 // 抜く
+        c.Tick(true, sessionActive: true, paused: false);  // 解除
+        d.Set(1, true, false);                             // 挿し直す（ドライバは OFF を読み込む）
+        c.Tick(true, sessionActive: true, paused: false);
+        Assert.True(d.IsOn(1));
         Assert.Empty(s.Ids);
     }
 

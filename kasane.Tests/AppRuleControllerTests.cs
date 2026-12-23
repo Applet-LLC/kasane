@@ -359,6 +359,26 @@ public class AppRuleControllerTests
     }
 
     [Fact]
+    public void MapOff_KeyboardUnpluggedWhileOff_IsTurnedOnAfterReplug()
+    {
+        var c = Make(Device(Kb1));
+        var cfg = Rules(new AppLayerRule { Match = { Exe = "game.exe" }, MapOff = true });
+        Settle(c, Window(@"C:\g\game.exe"), cfg);
+        _devices.Devices.Clear();                              // 抜く
+        _devices.OnSet = (_, _) => throw new KbdLayerException("set", 2);
+        _now += AppRuleController.DeviceRefreshIntervalMs;
+        Settle(c, Window(@"C:\x\other.exe"), cfg);
+        Assert.Contains(Kb1, c.MapOffDevices);                 // 戻せないので覚えておく
+
+        _devices.OnSet = null;
+        _devices.Devices.Add(Device(Kb1, enabled: false));     // 挿し直す
+        _now += AppRuleController.DeviceRefreshIntervalMs;
+        c.Tick(Window(@"C:\x\other.exe"), cfg, true, false);
+        Assert.True(_devices.Enabled(Kb1));
+        Assert.Empty(_store.Saved);
+    }
+
+    [Fact]
     public void MapOff_LeftOverFromCrash_IsRestoredOnFirstTick()
     {
         _now = 10_000;

@@ -59,8 +59,8 @@ public sealed class TrayContext : ApplicationContext
 
     public TrayContext()
     {
-        _pause = new PauseController(new KbdLayerDriverAccess(), new JsonPauseStateStore());
         _autoOff = new AutoOffController(new KbdLayerDriverAccess(), new JsonAutoOffStore());
+        _pause = new PauseController(new KbdLayerDriverAccess(), new JsonPauseStateStore(), _autoOff.Defer);
         _autoOffMode = TrayConfig.Load().RemapOnlyWhileTrayRuns;
         Microsoft.Win32.SystemEvents.SessionEnded += OnSessionEnded; // ログオフ・シャットダウン
         _imeLink = new ImeLinkHost();

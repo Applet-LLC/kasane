@@ -53,6 +53,24 @@ public class PauseControllerTests
         return (new PauseController(driver, store), driver, store);
     }
 
+    [Theory]
+    [InlineData(false)] // 再開する
+    [InlineData(true)]  // 一時停止中に、別のキーボードをユーザーが ON にする
+    public void Keyboard_Unplugged_While_Paused_Is_Deferred(bool userTurnsOn)
+    {
+        var d = new FakeDriver();
+        var deferred = new List<uint>();
+        var c = new PauseController(d, new FakeStore(), ids => deferred.AddRange(ids));
+        d.Set(1, hasMap: true, enabled: true);
+        d.Set(2, hasMap: true, enabled: true);
+        c.Pause();
+        d.Devices.RemoveAll(x => x.UniqId == 2);
+        if (userTurnsOn) { d.Set(1, hasMap: true, enabled: true); c.Refresh(); }
+        else c.Resume();
+        Assert.Equal(new uint[] { 2 }, deferred);
+        Assert.False(c.IsPaused);
+    }
+
     [Fact]
     public void Refresh_Counts_Keyboards_With_Remapping_On()
     {

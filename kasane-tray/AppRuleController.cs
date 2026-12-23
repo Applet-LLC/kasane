@@ -98,6 +98,7 @@ public sealed class AppRuleController
 
         RefreshDevices(now);
         RecoverMapOffOnce();
+        RetryRestoreMapOff();
 
         if (!config.HasAnyRules)
         {
@@ -265,10 +266,23 @@ public sealed class AppRuleController
         }
         catch (Exception ex) when (IsDriverFailure(ex))
         {
-            // 外されたキーボードなど。接続されていなければ記録から消す（次に接続されたら、前回の ON/OFF で復元される。
-            // 規則で OFF にしたまま外したキーボードは OFF で戻るが、それは前面のアプリがそのままの場合と同じ）。
-            if (_deviceList.All(d => d.UniqId != id)) _mapOff.Remove(id);
+            // 抜かれたキーボードなど。記録は残して、RetryRestoreMapOff でやり直す。
         }
+    }
+
+    // 戻せずに記録が残ったキーボード（抜かれていた等）を、接続されていて、規則が OFF を求めていなければ戻す。
+    // ドライバは挿し直しで OFF を読み込むので、ここで戻さないと OFF のままになる。
+    private void RetryRestoreMapOff()
+    {
+        foreach (var id in _mapOff.ToList())
+        {
+            if (_applied.TryGetValue(id, out var decision) && decision.MapOff) continue;
+            var device = _deviceList.FirstOrDefault(d => d.UniqId == id);
+            if (device == null) continue;
+            if (device.Enabled) _mapOff.Remove(id); // すでに ON（ユーザーが戻した等）
+            else RestoreMapOff(id);
+        }
+        SaveMapOff();
     }
 
     // 記録が変わったときだけ書く。

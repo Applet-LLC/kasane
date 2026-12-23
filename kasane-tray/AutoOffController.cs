@@ -36,6 +36,7 @@ public sealed class AutoOffController
     /// <summary>
     /// 周期ごと（トレイの起動直後を含む）に呼ぶ。モードがONでセッションが非アクティブなら、ONのキーボードをOFFにして記録する。
     /// そうでなければ（モードOFF・セッションがアクティブ）、記録したキーボードのうち今OFFのものをONに戻して、記録を消す。
+    /// 抜かれているキーボードは記録に残し、挿し直された後の周期で戻す（ドライバは挿し直しで OFF を読み込むため）。
     /// ドライバに接続できないときは何もせず、記録も残す（次の周期でやり直す）。
     /// </summary>
     public void Tick(bool modeOn, bool sessionActive, bool paused)
@@ -86,15 +87,27 @@ public sealed class AutoOffController
         try { devices = _driver.ListDevices(); }
         catch (Exception ex) when (IsDriverFailure(ex)) { return; }
 
-        var failed = new List<uint>();
+        var remaining = new List<uint>();
         foreach (var id in recorded)
         {
             var d = devices.FirstOrDefault(x => x.UniqId == id);
-            if (d == null || !d.HasLayerMap || d.Enabled) continue; // 外された・マップが無い・すでにON
+            if (d == null) { remaining.Add(id); continue; }    // 抜かれている。挿し直されるまで覚えておく
+            if (!d.HasLayerMap || d.Enabled) continue;         // マップが無い・すでにON
             try { _driver.SetEnabled(id, true); }
-            catch (Exception ex) when (IsDriverFailure(ex)) { failed.Add(id); }
+            catch (Exception ex) when (IsDriverFailure(ex)) { remaining.Add(id); }
         }
-        if (failed.Count == 0) _store.Clear();
-        else _store.Save(failed); // 戻せなかったものだけ残して、次の周期でやり直す
+        if (remaining.Count == 0) _store.Clear();
+        else if (!remaining.SequenceEqual(recorded)) _store.Save(remaining); // 残ったものは、次の周期でやり直す
+    }
+
+    /// <summary>
+    /// ほかの仕組み（一時停止）が止めたまま、抜かれていて戻せなかったキーボードを引き継ぐ。挿し直された後の周期で戻す。
+    /// </summary>
+    public void Defer(IReadOnlyList<uint> uniqIds)
+    {
+        if (uniqIds.Count == 0) return;
+        var recorded = _store.Load();
+        var merged = recorded.Union(uniqIds).ToList();
+        if (merged.Count != recorded.Count) _store.Save(merged);
     }
 }

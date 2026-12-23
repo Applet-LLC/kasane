@@ -46,10 +46,22 @@ public sealed class PauseController
     private readonly IDriverAccess _driver;
     private readonly IPauseStateStore _store;
 
-    public PauseController(IDriverAccess driver, IPauseStateStore store)
+    private readonly Action<IReadOnlyList<uint>>? _deferRestore;
+
+    /// <param name="deferRestore">一時停止を解くときに抜かれていて、戻せなかったキーボードを渡す先（挿し直されたら戻す）。</param>
+    public PauseController(IDriverAccess driver, IPauseStateStore store, Action<IReadOnlyList<uint>>? deferRestore = null)
     {
         _driver = driver;
         _store = store;
+        _deferRestore = deferRestore;
+    }
+
+    // 記録を消す前に、抜かれているキーボードを引き継ぐ（消すだけだと、挿し直しても OFF のままになる）。
+    private void ClearRecord(IReadOnlyList<uint> paused, List<DeviceInfo> devices)
+    {
+        var absent = paused.Where(id => devices.All(d => d.UniqId != id)).ToList();
+        if (absent.Count > 0) _deferRestore?.Invoke(absent);
+        _store.Clear();
     }
 
     /// <summary>一時停止中か（止めたキーボードの記録があるか）。ドライバには触れない。</summary>
@@ -80,7 +92,7 @@ public sealed class PauseController
 
         if (devices.Any(d => paused.Contains(d.UniqId) && d.HasLayerMap && d.Enabled))
         {
-            _store.Clear();
+            ClearRecord(paused, devices);
             return Snapshot(TrayStatus.Running, devices);
         }
 
@@ -132,7 +144,7 @@ public sealed class PauseController
                 try { _driver.SetEnabled(d.UniqId, true); }
                 catch (Exception ex) when (IsDriverFailure(ex)) { /* 戻せなかったものは、エディタの適用で戻せる */ }
             }
-            _store.Clear();
+            ClearRecord(paused, devices);
         }
         return Refresh();
     }
