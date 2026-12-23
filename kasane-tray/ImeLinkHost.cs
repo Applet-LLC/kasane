@@ -100,6 +100,7 @@ public sealed class ImeLinkHost : IDisposable
             () => SessionActive,
             _ruleTick);
 
+        _ruleTick.Wake = _service.Poke;
         _winEventProc = (_, _, _, _, _, _, _) => _service.Poke();
         // 前面のウィンドウが変わったら、Emacs のマークモード（MARK）を終わらせる。フォーカスの変化（同じウィンドウの中）では終わらせない。
         _foregroundProc = (_, _, _, _, _, _, _) => { _service.Poke(); ClearMarkInBackground(); };
@@ -394,14 +395,37 @@ internal sealed class AppRuleTick : ILinkedTick
         _actions = actions;
         _foreground = foreground;
         _store = store;
+        StartInputWatch();
     }
 
     public bool Paused { get => _paused; set => _paused = value; }
 
     public bool HasRules => _store.Current.HasAnyRules;
 
-    /// <summary>選択の規則があるときに、選択を調べ直す間隔（ms）。</summary>
+    /// <summary>選択の規則があるときに、入力のあとで選択を調べ直す間隔（ms）。</summary>
     public const long SelectionPollMs = 100;
+
+    // 入力の見張り（40 回/秒、GetLastInputInfo だけ）。選択の規則があるあいだ、入力が変わったときだけ IME 連動のスレッドを起こす。
+    // 100 ms ごとにスレッドを起こし続けると、入力が無いあいだも CPU を使う（実測で、トレイが +1.7 ポイント。2026-12-23）。
+    private const int InputWatchMs = 25;
+    private System.Threading.Timer? _inputWatch;
+    private long _watchedInput = long.MinValue;
+
+    /// <summary>IME 連動のスレッドを起こす（ImeLinkHost が、サービスを作ったあとで入れる）。</summary>
+    public Action? Wake { get; set; }
+
+    private void StartInputWatch()
+    {
+        _inputWatch ??= new System.Threading.Timer(_ =>
+        {
+            var wake = Wake;
+            if (wake == null || !_store.Current.HasAnySelectionRules) return;
+            long input = SelectionWatcher.LastInputTick();
+            if (input == _watchedInput) return;
+            _watchedInput = input;
+            wake();
+        }, null, InputWatchMs, InputWatchMs);
+    }
 
     public void Tick(bool sessionActive)
     {
@@ -418,8 +442,10 @@ internal sealed class AppRuleTick : ILinkedTick
         get
         {
             long? rule = _controller.PendingDueInMs, action = _actions.DueInMs;
-            // 選択の規則があるときは、選択の変化（マウスのドラッグ・Shift+矢印）を見るため、周期で呼ばれるようにする。
-            if (_store.Current.HasAnySelectionRules) rule = rule == null ? SelectionPollMs : Math.Min(rule.Value, SelectionPollMs);
+            // 選択の規則があるときは、入力のあとの短い間だけ、選択の変化（マウスのドラッグ・Shift+矢印）を見るため周期で呼ばれるようにする。
+            // 入力が無いあいだは起こさない（入力の見張りが、入力があったときに起こす）。
+            if (_store.Current.HasAnySelectionRules && SelectionWatcher.LastInputAgeMs() < SelectionWatcher.SettleMs + 2 * SelectionPollMs)
+                rule = rule == null ? SelectionPollMs : Math.Min(rule.Value, SelectionPollMs);
             if (rule == null) return action;
             return action == null ? rule : Math.Min(rule.Value, action.Value);
         }
@@ -427,6 +453,8 @@ internal sealed class AppRuleTick : ILinkedTick
 
     public void Shutdown()
     {
+        _inputWatch?.Dispose();
+        _inputWatch = null;
         _controller.Shutdown();
         _actions.Shutdown();
     }

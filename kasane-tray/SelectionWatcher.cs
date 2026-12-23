@@ -101,8 +101,16 @@ public sealed class SelectionWatcher : IDisposable
         return ok != IntPtr.Zero && start != end;
     }
 
-    // 最後の入力（キー・マウス）の時刻。Environment.TickCount64 と同じ時間軸に直す。
-    private static long LastInputTick()
+    /// <summary>最後の入力（キー・マウス）から何 ms たったか（取れなければ long.MaxValue）。呼びは軽い（GetLastInputInfo だけ）。</summary>
+    public static long LastInputAgeMs()
+    {
+        var info = new LASTINPUTINFO { cbSize = (uint)Marshal.SizeOf<LASTINPUTINFO>() };
+        if (!GetLastInputInfo(ref info)) return long.MaxValue;
+        return unchecked((uint)Environment.TickCount - info.dwTime);
+    }
+
+    /// <summary>最後の入力の時刻（<see cref="Environment.TickCount64"/> と同じ時間軸）。入力が変わったかを比べるのに使う。</summary>
+    public static long LastInputTick()
     {
         var info = new LASTINPUTINFO { cbSize = (uint)Marshal.SizeOf<LASTINPUTINFO>() };
         if (!GetLastInputInfo(ref info)) return long.MinValue;
