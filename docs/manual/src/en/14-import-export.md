@@ -57,9 +57,11 @@ When you choose **Nodoka settings (*.nodoka)** as the format, a Nodoka (nodoka4)
 - Layers that no MO, LT, TG, or OSL calls, TO, DF, marks, NICOLA and kana layouts, the IME link, and matching by program name cannot be exported. Items that could not be exported are left as comments at the top of the file.
 - If you import the exported file back into kasane, the layer numbers may change. The contents are the same.
 
-### Kanata and Karabiner-Elements formats
+### Kanata and Karabiner-Elements formats (experimental implementation)
 
-When the scope is **This keyboard**, you can also choose **Kanata settings (*.kbd)** and **Karabiner-Elements rules (*.json)** as the format. **Export...** opens a conversion window. Check the list of items that could not be exported or were approximated, and the content to be written, then press **Save...**. For how things are converted, see [Importing Kanata and Karabiner-Elements settings](#kanata-karabiner).
+These formats are experimental implementations. They have not been tested enough and may have bugs. Check what was exported or imported before you use it.
+
+When the scope is **This keyboard**, you can also choose **Kanata settings (*.kbd) (Experimental implementation)** and **Karabiner-Elements rules (*.json) (Experimental implementation)** as the format. **Export...** opens a conversion window. Check the list of items that could not be exported or were approximated, and the content to be written, then press **Save...**. For how things are converted, see [Importing Kanata and Karabiner-Elements settings](#kanata-karabiner).
 
 - Kanata: only keys assigned on some layer are listed in `defsrc`, and `process-unmapped-keys yes` is added. Complex actions are collected in `defalias`.
 - Karabiner-Elements: a complex_modifications rule file is created. Put it in `~/.config/karabiner/assets/complex_modifications/` on the Mac, and enable it from **Complex Modifications** → **Add predefined rule** in Karabiner-Elements. The Mac's current settings (`karabiner.json`) are not changed. Choose how to map the modifier keys (Win → command, or Ctrl → command) in the conversion window.
@@ -267,7 +269,9 @@ Layer assignments, macros, combos, timing and so on are not touched. When the im
 - In English layouts, a key whose output without Shift is a shifted character (such as `'` on JIS) cannot have a separate output with Shift.
 
 <a id="kanata-karabiner"></a>
-## Importing Kanata and Karabiner-Elements settings
+## Importing Kanata and Karabiner-Elements settings (experimental implementation)
+
+These formats are experimental implementations. They have not been tested enough and may have bugs. Check what was exported or imported before you use it.
 
 You can convert the settings of other key remappers into kasane settings and import them.
 
@@ -276,7 +280,7 @@ You can convert the settings of other key remappers into kasane settings and imp
 
 Because they work differently, features that kasane does not have cannot be imported. As with nodoka, check the conversion results before importing.
 
-1. In the **Import** tab, choose **Kanata settings...** or **Karabiner-Elements settings...** under **Format** and press **Open**.
+1. In the **Import** tab, choose **Kanata settings (Experimental implementation)...** or **Karabiner-Elements settings (Experimental implementation)...** under **Format** and press **Open**.
 2. Choose the settings file with **Browse...**. For Karabiner-Elements, choose the **Profile** (for `karabiner.json`; the default is the selected one) and **How to map the Mac modifier keys**.
    - command → Win, control → Ctrl: as the keys are named (the default).
    - command → Ctrl, control → Win: swapped. Choose this to use the Mac's Cmd+C as Ctrl+C on Windows.
@@ -324,9 +328,11 @@ Because they work differently, features that kasane does not have cannot be impo
 App conditions (`frontmost_application_if`) are not converted, because Mac apps cannot be mapped to Windows apps. Use the bundle identifiers shown in the report to recreate them with [per-app layers](11-helper-apprules.html#app-rules). `device_if`, `input_source_if`, mouse buttons, `to_delayed_action`, and `fn_function_keys` are not converted either. In Karabiner-Elements the manipulator higher up wins, so when the same key on the same layer has two, the earlier one is used.
 
 <a id="qmk"></a>
-## QMK keymap.json and keymap.c
+## QMK keymap.json and keymap.c (experimental implementation)
 
-You can import a QMK keyboard's settings into kasane, and export kasane's settings for QMK. The export formats are **QMK keymap.json** and **QMK keymap.c files**; the import format is **QMK keymap.json...**.
+These formats are experimental implementations. They have not been tested enough and may have bugs. Check what was exported or imported before you use it.
+
+You can import a QMK keyboard's settings into kasane, and export kasane's settings for QMK. The export formats are **QMK keymap.json (Experimental implementation)** and **QMK keymap.c files (keymap.c, config.h, rules.mk) (Experimental implementation)**; the import format is **QMK keymap.json (Experimental implementation)...**.
 
 ### Key positions (the template)
 

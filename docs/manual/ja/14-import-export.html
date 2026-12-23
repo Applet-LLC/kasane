@@ -42,12 +42,12 @@
 <h1 id="section">14. エクスポート／インポート</h1>
 <nav class="pagetoc" id="pagetoc" aria-label="この章の内容"><p class="pagetoc-title">この章の内容</p>
 <ul>
-<li><a href="#export">エクスポート</a><ul><li><a href="#keymaptool-json">KeymapTool 用 JSON</a></li><li><a href="#section-2">のどかの形式</a></li><li><a href="#kanatakarabiner-elements">Kanata・Karabiner-Elements の形式</a></li><li><a href="#dvorakj">DvorakJ の形式</a></li></ul></li>
+<li><a href="#export">エクスポート</a><ul><li><a href="#keymaptool-json">KeymapTool 用 JSON</a></li><li><a href="#section-2">のどかの形式</a></li><li><a href="#kanatakarabiner-elements">Kanata・Karabiner-Elements の形式（実験実装）</a></li><li><a href="#dvorakj">DvorakJ の形式</a></li></ul></li>
 <li><a href="#import">インポート</a><ul><li><a href="#import-layer">レイヤー 1 枚のファイルを読み込む</a></li><li><a href="#import-offset">読み込み先の先頭レイヤーを選ぶ</a></li><li><a href="#emacs">Emacs の設定例を読み込む</a></li></ul></li>
 <li><a href="#nodoka">のどかの設定を取り込む</a><ul><li><a href="#section-7">変換のしかた</a></li><li><a href="#section-8">変換できないもの</a></li><li><a href="#section-9">のどかと少し違う動きになるもの</a></li></ul></li>
 <li><a href="#dvorakj-import">DvorakJ の設定を取り込む</a><ul><li><a href="#dvorakj-kana">日本語入力用配列のファイル 1 つを取り込む</a></li><li><a href="#dvorakj-2">変換のしかた（DvorakJ）</a></li><li><a href="#section-11">変換できないもの</a></li><li><a href="#dvorakj-3">DvorakJ と少し違う動きになるもの</a></li></ul></li>
-<li><a href="#kanata-karabiner">Kanata・Karabiner-Elements の設定を取り込む</a><ul><li><a href="#kanata">変換のしかた（Kanata）</a></li><li><a href="#karabiner-elements">変換のしかた（Karabiner-Elements）</a></li></ul></li>
-<li><a href="#qmk">QMK の keymap.json・keymap.c</a><ul><li><a href="#section-12">位置の対応（テンプレート）</a></li><li><a href="#section-13">取り込み</a></li><li><a href="#keymap.json">keymap.json の書き出し</a></li><li><a href="#keymap.c">keymap.c 一式の書き出し</a></li></ul></li>
+<li><a href="#kanata-karabiner">Kanata・Karabiner-Elements の設定を取り込む（実験実装）</a><ul><li><a href="#kanata">変換のしかた（Kanata）</a></li><li><a href="#karabiner-elements">変換のしかた（Karabiner-Elements）</a></li></ul></li>
+<li><a href="#qmk">QMK の keymap.json・keymap.c（実験実装）</a><ul><li><a href="#section-12">位置の対応（テンプレート）</a></li><li><a href="#section-13">取り込み</a></li><li><a href="#keymap.json">keymap.json の書き出し</a></li><li><a href="#keymap.c">keymap.c 一式の書き出し</a></li></ul></li>
 <li><a href="#reset">初期化</a><ul><li><a href="#section-15">すべてのキーボードを初期化する</a></li></ul></li>
 <li><a href="#section-16">取り込み前のバックアップから戻す</a></li>
 <li><a href="#section-17">ほかのキーリマップツールとの比較</a><ul><li><a href="#kanatakarabiner-elements-2">Kanata・Karabiner-Elements との比較</a></li><li><a href="#section-21">のどかとの比較</a></li></ul></li>
@@ -110,8 +110,9 @@
 <li>MO・LT・TG・OSL のどれからも呼ばれないレイヤー、TO、DF、マーク、NICOLA とかな配列、IME 連動、プログラム名での照合は書き出せません。書き出せなかったものは、ファイルの先頭にコメントで残します。</li>
 <li>書き出したファイルを kasane で取り込み直すと、レイヤーの番号が変わることがあります。中身は同じです。</li>
 </ul>
-<h3 id="kanatakarabiner-elements">Kanata・Karabiner-Elements の形式</h3>
-<p>範囲に <strong>このキーボード</strong> を選ぶと、形式で <strong>Kanata の設定 (*.kbd)</strong> と <strong>Karabiner-Elements のルール (*.json)</strong> も選べます。<strong>書き出す...</strong> を押すと、変換の画面が開きます。書き出せないもの、近似したものの一覧と、書き出す内容を確かめてから、<strong>保存...</strong> を押します。変換のしかたは <a href="#kanata-karabiner">Kanata・Karabiner-Elements の設定を取り込む</a> を参照してください。</p>
+<h3 id="kanatakarabiner-elements">Kanata・Karabiner-Elements の形式（実験実装）</h3>
+<p>これらの形式は実験実装です。試験が十分でないため、不具合が出る可能性があります。書き出した内容や取り込んだ内容は、使う前に確かめてください。</p>
+<p>範囲に <strong>このキーボード</strong> を選ぶと、形式で <strong>Kanata の設定 (*.kbd) (実験実装)</strong> と <strong>Karabiner-Elements のルール (*.json) (実験実装)</strong> も選べます。<strong>書き出す...</strong> を押すと、変換の画面が開きます。書き出せないもの、近似したものの一覧と、書き出す内容を確かめてから、<strong>保存...</strong> を押します。変換のしかたは <a href="#kanata-karabiner">Kanata・Karabiner-Elements の設定を取り込む</a> を参照してください。</p>
 <ul>
 <li>Kanata: どこかのレイヤーで割り当てのあるキーだけを <code>defsrc</code> に並べ、<code>process-unmapped-keys yes</code> を付けます。複雑な動作は <code>defalias</code> にまとめます。</li>
 <li>Karabiner-Elements: complex_modifications のルールファイルを作ります。Mac の <code>~/.config/karabiner/assets/complex_modifications/</code> に置き、Karabiner-Elements の <strong>Complex Modifications</strong> → <strong>Add predefined rule</strong> から有効にします。今の Mac の設定（<code>karabiner.json</code>）は書き換えません。修飾キーの読み替え（Win → command か、Ctrl → command か）は、変換の画面で選びます。</li>
@@ -447,7 +448,8 @@
 </ul>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="kanata-karabiner"></a></p>
-<h2 id="kanatakarabiner-elements-1">Kanata・Karabiner-Elements の設定を取り込む</h2>
+<h2 id="kanatakarabiner-elements-1">Kanata・Karabiner-Elements の設定を取り込む（実験実装）</h2>
+<p>これらの形式は実験実装です。試験が十分でないため、不具合が出る可能性があります。書き出した内容や取り込んだ内容は、使う前に確かめてください。</p>
 <p>ほかのキーリマップソフトの設定を、kasane の設定に変換して取り込めます。</p>
 <ul>
 <li>Kanata: 設定ファイル（<code>.kbd</code>）</li>
@@ -455,7 +457,7 @@
 </ul>
 <p>仕組みが違うため、kasane に無い機能は取り込めません。のどかと同じく、変換の結果を確かめてから取り込んでください。</p>
 <ol>
-<li><strong>インポート</strong> タブで、<strong>形式</strong> に <strong>Kanata の設定...</strong> か <strong>Karabiner-Elements の設定...</strong> を選んで <strong>開く</strong> を押します。</li>
+<li><strong>インポート</strong> タブで、<strong>形式</strong> に <strong>Kanata の設定 (実験実装)...</strong> か <strong>Karabiner-Elements の設定 (実験実装)...</strong> を選んで <strong>開く</strong> を押します。</li>
 <li><strong>ファイルを選ぶ...</strong> で、設定ファイルを指定します。Karabiner-Elements では、<code>karabiner.json</code> のときは <strong>プロファイル</strong>（既定は、使用中のもの）と、<strong>Mac の修飾キーの読み替え</strong> を選びます。
 <ul>
 <li>command → Win、control → Ctrl: キーの名前のとおりです（既定）。</li>
@@ -595,8 +597,9 @@
 <p>アプリの条件（<code>frontmost_application_if</code>）は、Mac のアプリを Windows のアプリに読み替えられないため、変換されません。報告に出る bundle identifier を見て、<a href="11-helper-apprules.html#app-rules">アプリ別レイヤー</a> で作り直してください。<code>device_if</code>、<code>input_source_if</code>、マウスのボタン、<code>to_delayed_action</code>、<code>fn_function_keys</code> も変換されません。Karabiner-Elements では上にある manipulator が先に当たるので、同じレイヤーの同じキーに 2 つあるときは、先のものを使います。</p>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="qmk"></a></p>
-<h2 id="qmk-keymap.jsonkeymap.c">QMK の keymap.json・keymap.c</h2>
-<p>QMK のキーボードの設定を、kasane に取り込んだり、kasane の設定を QMK へ書き出したりできます。エクスポートの形式に <strong>QMK の keymap.json</strong> と <strong>QMK の keymap.c 一式</strong>、インポートの形式に <strong>QMK の keymap.json...</strong> があります。</p>
+<h2 id="qmk-keymap.jsonkeymap.c">QMK の keymap.json・keymap.c（実験実装）</h2>
+<p>これらの形式は実験実装です。試験が十分でないため、不具合が出る可能性があります。書き出した内容や取り込んだ内容は、使う前に確かめてください。</p>
+<p>QMK のキーボードの設定を、kasane に取り込んだり、kasane の設定を QMK へ書き出したりできます。エクスポートの形式に <strong>QMK の keymap.json (実験実装)</strong> と <strong>QMK の keymap.c 一式(keymap.c・config.h・rules.mk) (実験実装)</strong>、インポートの形式に <strong>QMK の keymap.json (実験実装)...</strong> があります。</p>
 <h3 id="section-12">位置の対応（テンプレート）</h3>
 <p>QMK の keymap は、<code>LAYOUT</code> の「何番目のキーか」でキーを並べます。kasane は、キーをスキャンコードで持ちます。そこで、位置と物理キーの対応が要ります。画面の <strong>位置の対応</strong> で、次のどちらかを選びます。</p>
 <ul>

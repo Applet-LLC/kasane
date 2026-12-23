@@ -42,12 +42,12 @@
 <h1 id="export-and-import">14. Export and Import</h1>
 <nav class="pagetoc" id="pagetoc" aria-label="On this page"><p class="pagetoc-title">On this page</p>
 <ul>
-<li><a href="#export">Export</a><ul><li><a href="#json-for-keymaptool">JSON for KeymapTool</a></li><li><a href="#nodoka-format">Nodoka format</a></li><li><a href="#kanata-and-karabiner-elements-formats">Kanata and Karabiner-Elements formats</a></li><li><a href="#dvorakj-format">DvorakJ format</a></li></ul></li>
+<li><a href="#export">Export</a><ul><li><a href="#json-for-keymaptool">JSON for KeymapTool</a></li><li><a href="#nodoka-format">Nodoka format</a></li><li><a href="#kanata-and-karabiner-elements-formats-experimental-implementation">Kanata and Karabiner-Elements formats (experimental implementation)</a></li><li><a href="#dvorakj-format">DvorakJ format</a></li></ul></li>
 <li><a href="#import">Import</a><ul><li><a href="#import-layer">Importing a one-layer file</a></li><li><a href="#import-offset">Choosing the first layer to import into</a></li><li><a href="#importing-the-emacs-example">Importing the Emacs example</a></li></ul></li>
 <li><a href="#nodoka">Importing nodoka settings</a><ul><li><a href="#how-it-is-converted">How it is converted</a></li><li><a href="#what-cannot-be-converted">What cannot be converted</a></li><li><a href="#what-behaves-a-little-differently-from-nodoka">What behaves a little differently from nodoka</a></li></ul></li>
 <li><a href="#dvorakj-import">Importing DvorakJ settings</a><ul><li><a href="#dvorakj-kana">Importing a single Japanese input layout file</a></li><li><a href="#how-dvorakj-settings-are-converted">How DvorakJ settings are converted</a></li><li><a href="#what-cannot-be-converted-1">What cannot be converted</a></li><li><a href="#what-behaves-a-little-differently-from-dvorakj">What behaves a little differently from DvorakJ</a></li></ul></li>
-<li><a href="#kanata-karabiner">Importing Kanata and Karabiner-Elements settings</a><ul><li><a href="#how-kanata-settings-are-converted">How Kanata settings are converted</a></li><li><a href="#how-karabiner-elements-settings-are-converted">How Karabiner-Elements settings are converted</a></li></ul></li>
-<li><a href="#qmk">QMK keymap.json and keymap.c</a><ul><li><a href="#key-positions-the-template">Key positions (the template)</a></li><li><a href="#import-1">Import</a></li><li><a href="#exporting-keymap.json">Exporting keymap.json</a></li><li><a href="#exporting-keymap.c-files">Exporting keymap.c files</a></li></ul></li>
+<li><a href="#kanata-karabiner">Importing Kanata and Karabiner-Elements settings (experimental implementation)</a><ul><li><a href="#how-kanata-settings-are-converted">How Kanata settings are converted</a></li><li><a href="#how-karabiner-elements-settings-are-converted">How Karabiner-Elements settings are converted</a></li></ul></li>
+<li><a href="#qmk">QMK keymap.json and keymap.c (experimental implementation)</a><ul><li><a href="#key-positions-the-template">Key positions (the template)</a></li><li><a href="#import-1">Import</a></li><li><a href="#exporting-keymap.json">Exporting keymap.json</a></li><li><a href="#exporting-keymap.c-files">Exporting keymap.c files</a></li></ul></li>
 <li><a href="#reset">Reset</a><ul><li><a href="#resetting-all-keyboards">Resetting all keyboards</a></li></ul></li>
 <li><a href="#restoring-from-the-backup-made-before-an-import">Restoring from the backup made before an import</a></li>
 </ul></nav>
@@ -109,8 +109,9 @@
 <li>Layers that no MO, LT, TG, or OSL calls, TO, DF, marks, NICOLA and kana layouts, the IME link, and matching by program name cannot be exported. Items that could not be exported are left as comments at the top of the file.</li>
 <li>If you import the exported file back into kasane, the layer numbers may change. The contents are the same.</li>
 </ul>
-<h3 id="kanata-and-karabiner-elements-formats">Kanata and Karabiner-Elements formats</h3>
-<p>When the scope is <strong>This keyboard</strong>, you can also choose <strong>Kanata settings (*.kbd)</strong> and <strong>Karabiner-Elements rules (*.json)</strong> as the format. <strong>Export...</strong> opens a conversion window. Check the list of items that could not be exported or were approximated, and the content to be written, then press <strong>Save...</strong>. For how things are converted, see <a href="#kanata-karabiner">Importing Kanata and Karabiner-Elements settings</a>.</p>
+<h3 id="kanata-and-karabiner-elements-formats-experimental-implementation">Kanata and Karabiner-Elements formats (experimental implementation)</h3>
+<p>These formats are experimental implementations. They have not been tested enough and may have bugs. Check what was exported or imported before you use it.</p>
+<p>When the scope is <strong>This keyboard</strong>, you can also choose <strong>Kanata settings (*.kbd) (Experimental implementation)</strong> and <strong>Karabiner-Elements rules (*.json) (Experimental implementation)</strong> as the format. <strong>Export...</strong> opens a conversion window. Check the list of items that could not be exported or were approximated, and the content to be written, then press <strong>Save...</strong>. For how things are converted, see <a href="#kanata-karabiner">Importing Kanata and Karabiner-Elements settings</a>.</p>
 <ul>
 <li>Kanata: only keys assigned on some layer are listed in <code>defsrc</code>, and <code>process-unmapped-keys yes</code> is added. Complex actions are collected in <code>defalias</code>.</li>
 <li>Karabiner-Elements: a complex_modifications rule file is created. Put it in <code>~/.config/karabiner/assets/complex_modifications/</code> on the Mac, and enable it from <strong>Complex Modifications</strong> → <strong>Add predefined rule</strong> in Karabiner-Elements. The Mac's current settings (<code>karabiner.json</code>) are not changed. Choose how to map the modifier keys (Win → command, or Ctrl → command) in the conversion window.</li>
@@ -446,7 +447,8 @@
 </ul>
 <p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="kanata-karabiner"></a></p>
-<h2 id="importing-kanata-and-karabiner-elements-settings">Importing Kanata and Karabiner-Elements settings</h2>
+<h2 id="importing-kanata-and-karabiner-elements-settings-experimental-implementation">Importing Kanata and Karabiner-Elements settings (experimental implementation)</h2>
+<p>These formats are experimental implementations. They have not been tested enough and may have bugs. Check what was exported or imported before you use it.</p>
 <p>You can convert the settings of other key remappers into kasane settings and import them.</p>
 <ul>
 <li>Kanata: a settings file (<code>.kbd</code>)</li>
@@ -454,7 +456,7 @@
 </ul>
 <p>Because they work differently, features that kasane does not have cannot be imported. As with nodoka, check the conversion results before importing.</p>
 <ol>
-<li>In the <strong>Import</strong> tab, choose <strong>Kanata settings...</strong> or <strong>Karabiner-Elements settings...</strong> under <strong>Format</strong> and press <strong>Open</strong>.</li>
+<li>In the <strong>Import</strong> tab, choose <strong>Kanata settings (Experimental implementation)...</strong> or <strong>Karabiner-Elements settings (Experimental implementation)...</strong> under <strong>Format</strong> and press <strong>Open</strong>.</li>
 <li>Choose the settings file with <strong>Browse...</strong>. For Karabiner-Elements, choose the <strong>Profile</strong> (for <code>karabiner.json</code>; the default is the selected one) and <strong>How to map the Mac modifier keys</strong>.
 <ul>
 <li>command → Win, control → Ctrl: as the keys are named (the default).</li>
@@ -594,8 +596,9 @@
 <p>App conditions (<code>frontmost_application_if</code>) are not converted, because Mac apps cannot be mapped to Windows apps. Use the bundle identifiers shown in the report to recreate them with <a href="11-helper-apprules.html#app-rules">per-app layers</a>. <code>device_if</code>, <code>input_source_if</code>, mouse buttons, <code>to_delayed_action</code>, and <code>fn_function_keys</code> are not converted either. In Karabiner-Elements the manipulator higher up wins, so when the same key on the same layer has two, the earlier one is used.</p>
 <p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="qmk"></a></p>
-<h2 id="qmk-keymap.json-and-keymap.c">QMK keymap.json and keymap.c</h2>
-<p>You can import a QMK keyboard's settings into kasane, and export kasane's settings for QMK. The export formats are <strong>QMK keymap.json</strong> and <strong>QMK keymap.c files</strong>; the import format is <strong>QMK keymap.json...</strong>.</p>
+<h2 id="qmk-keymap.json-and-keymap.c-experimental-implementation">QMK keymap.json and keymap.c (experimental implementation)</h2>
+<p>These formats are experimental implementations. They have not been tested enough and may have bugs. Check what was exported or imported before you use it.</p>
+<p>You can import a QMK keyboard's settings into kasane, and export kasane's settings for QMK. The export formats are <strong>QMK keymap.json (Experimental implementation)</strong> and <strong>QMK keymap.c files (keymap.c, config.h, rules.mk) (Experimental implementation)</strong>; the import format is <strong>QMK keymap.json (Experimental implementation)...</strong>.</p>
 <h3 id="key-positions-the-template">Key positions (the template)</h3>
 <p>A QMK keymap lists keys by their position in <code>LAYOUT</code>. kasane keeps keys by scan code, so positions have to be mapped to physical keys. Under <strong>Key positions</strong> in the screen, choose one of these:</p>
 <ul>

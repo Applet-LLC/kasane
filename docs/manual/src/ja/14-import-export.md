@@ -57,9 +57,11 @@
 - MO・LT・TG・OSL のどれからも呼ばれないレイヤー、TO、DF、マーク、NICOLA とかな配列、IME 連動、プログラム名での照合は書き出せません。書き出せなかったものは、ファイルの先頭にコメントで残します。
 - 書き出したファイルを kasane で取り込み直すと、レイヤーの番号が変わることがあります。中身は同じです。
 
-### Kanata・Karabiner-Elements の形式
+### Kanata・Karabiner-Elements の形式（実験実装）
 
-範囲に **このキーボード** を選ぶと、形式で **Kanata の設定 (*.kbd)** と **Karabiner-Elements のルール (*.json)** も選べます。**書き出す...** を押すと、変換の画面が開きます。書き出せないもの、近似したものの一覧と、書き出す内容を確かめてから、**保存...** を押します。変換のしかたは [Kanata・Karabiner-Elements の設定を取り込む](#kanata-karabiner) を参照してください。
+これらの形式は実験実装です。試験が十分でないため、不具合が出る可能性があります。書き出した内容や取り込んだ内容は、使う前に確かめてください。
+
+範囲に **このキーボード** を選ぶと、形式で **Kanata の設定 (*.kbd) (実験実装)** と **Karabiner-Elements のルール (*.json) (実験実装)** も選べます。**書き出す...** を押すと、変換の画面が開きます。書き出せないもの、近似したものの一覧と、書き出す内容を確かめてから、**保存...** を押します。変換のしかたは [Kanata・Karabiner-Elements の設定を取り込む](#kanata-karabiner) を参照してください。
 
 - Kanata: どこかのレイヤーで割り当てのあるキーだけを `defsrc` に並べ、`process-unmapped-keys yes` を付けます。複雑な動作は `defalias` にまとめます。
 - Karabiner-Elements: complex_modifications のルールファイルを作ります。Mac の `~/.config/karabiner/assets/complex_modifications/` に置き、Karabiner-Elements の **Complex Modifications** → **Add predefined rule** から有効にします。今の Mac の設定（`karabiner.json`）は書き換えません。修飾キーの読み替え（Win → command か、Ctrl → command か）は、変換の画面で選びます。
@@ -267,7 +269,9 @@ DvorakJ の配列と設定を、kasane の設定に変換して取り込めま�
 - 英語配列の Shift の出力で、単独の出力が Shift つきの文字（JIS の `'` など）のキーは、Shift を押したときの出力を別にできません。
 
 <a id="kanata-karabiner"></a>
-## Kanata・Karabiner-Elements の設定を取り込む
+## Kanata・Karabiner-Elements の設定を取り込む（実験実装）
+
+これらの形式は実験実装です。試験が十分でないため、不具合が出る可能性があります。書き出した内容や取り込んだ内容は、使う前に確かめてください。
 
 ほかのキーリマップソフトの設定を、kasane の設定に変換して取り込めます。
 
@@ -276,7 +280,7 @@ DvorakJ の配列と設定を、kasane の設定に変換して取り込めま�
 
 仕組みが違うため、kasane に無い機能は取り込めません。のどかと同じく、変換の結果を確かめてから取り込んでください。
 
-1. **インポート** タブで、**形式** に **Kanata の設定...** か **Karabiner-Elements の設定...** を選んで **開く** を押します。
+1. **インポート** タブで、**形式** に **Kanata の設定 (実験実装)...** か **Karabiner-Elements の設定 (実験実装)...** を選んで **開く** を押します。
 2. **ファイルを選ぶ...** で、設定ファイルを指定します。Karabiner-Elements では、`karabiner.json` のときは **プロファイル**（既定は、使用中のもの）と、**Mac の修飾キーの読み替え** を選びます。
    - command → Win、control → Ctrl: キーの名前のとおりです（既定）。
    - command → Ctrl、control → Win: 入れ替えます。Mac の Cmd+C を、Windows の Ctrl+C として使いたいときに選びます。
@@ -324,9 +328,11 @@ DvorakJ の配列と設定を、kasane の設定に変換して取り込めま�
 アプリの条件（`frontmost_application_if`）は、Mac のアプリを Windows のアプリに読み替えられないため、変換されません。報告に出る bundle identifier を見て、[アプリ別レイヤー](11-helper-apprules.html#app-rules) で作り直してください。`device_if`、`input_source_if`、マウスのボタン、`to_delayed_action`、`fn_function_keys` も変換されません。Karabiner-Elements では上にある manipulator が先に当たるので、同じレイヤーの同じキーに 2 つあるときは、先のものを使います。
 
 <a id="qmk"></a>
-## QMK の keymap.json・keymap.c
+## QMK の keymap.json・keymap.c（実験実装）
 
-QMK のキーボードの設定を、kasane に取り込んだり、kasane の設定を QMK へ書き出したりできます。エクスポートの形式に **QMK の keymap.json** と **QMK の keymap.c 一式**、インポートの形式に **QMK の keymap.json...** があります。
+これらの形式は実験実装です。試験が十分でないため、不具合が出る可能性があります。書き出した内容や取り込んだ内容は、使う前に確かめてください。
+
+QMK のキーボードの設定を、kasane に取り込んだり、kasane の設定を QMK へ書き出したりできます。エクスポートの形式に **QMK の keymap.json (実験実装)** と **QMK の keymap.c 一式(keymap.c・config.h・rules.mk) (実験実装)**、インポートの形式に **QMK の keymap.json (実験実装)...** があります。
 
 ### 位置の対応（テンプレート）
 
