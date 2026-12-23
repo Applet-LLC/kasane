@@ -130,6 +130,7 @@ public static class DataPaths
 
     /// <summary>ログは、いつも新しい場所に書く（旧い場所に残っていても、続きを書かない）。</summary>
     public static string TrayLog(string? b = null) => Path.Combine(LogsDir(b), TrayLogFile.FileName);
+    public static string EditorLog(string? b = null) => Path.Combine(LogsDir(b), "editor.log");
     public static string ImportLog(string? b = null) => Path.Combine(LogsDir(b), ImportLogFile.FileName);
     public static string MigrateLog(string? b = null) => Path.Combine(LogsDir(b), "migrate.log");
 

@@ -35,4 +35,9 @@
   <String Id="ImportSettingsDlg_RecoveryFound">The recovery file (kasane-recovery.kasane.json) found in the settings folder has been selected. Clear the check box if you do not want to import it.</String>
   <String Id="ImportFileMissingDlg_Title">Settings file not found</String>
   <String Id="ImportFileMissingDlg_Text">The settings file was not found. Check the path, or clear "Import a settings file".</String>
+  <String Id="AppWindowOpenDlg_Title">kasane is open</String>
+  <String Id="AppWindowOpenDlg_Text">The kasane editor or License Manager is open. Apply any changes you need, close the window, click Back, and then click Next again.
+
+If you continue without closing it, that window will stop working correctly and your changes may be lost.</String>
+  <String Id="AppWindowOpenDlg_Continue">&amp;Continue anyway</String>
 </WixLocalization>

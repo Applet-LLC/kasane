@@ -109,6 +109,12 @@ Press **Install** to start copying and registering files. If you want to check y
 
 Installation finishes within a few minutes.
 
+#### When the editor or License Manager is open
+
+If the editor or License Manager is open when you click **Next** on the import settings page, the message "kasane is open" appears. Apply any changes you need, close the window, click **Back**, and then click **Next** again.
+
+You can still install by clicking **Continue anyway**, but the open window will stop working correctly and your changes may be lost.
+
 ### 4. Restart
 
 When installation finishes, the final page asks you to restart.

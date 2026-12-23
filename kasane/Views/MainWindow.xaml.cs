@@ -1029,6 +1029,17 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
+    /// Windows の終了中のエラーで、確認の画面を出さずに終わるときの保存。保存済みの設定を使わずに開いた状態では、
+    /// 元の設定を上書きしないように、保存しない。
+    /// </summary>
+    internal void SaveForForcedExit()
+    {
+        if (!_dirty) return;
+        if (_autoSaveBlocked) SessionEndExit.TryLog("SessionEnd: 保存済みの設定を読めていないので、変更を保存しませんでした");
+        else if (!TrySaveProject(out string? error)) SessionEndExit.TryLog("SessionEnd: 保存できませんでした: " + error);
+    }
+
+    /// <summary>
     /// 保存に失敗したとき、保存せずに続けるかを確かめる。保存先に書けない環境（管理者保護で、昇格しないトレイや設定画面が ADMIN_ユーザー名 として動くとき、
     /// など）では、保存の失敗で閉じられなくなるのを避けるため。続けてよければ true（変更は捨てる）。「いいえ」が既定。
     /// </summary>

@@ -236,12 +236,15 @@
         <Control Id="Next" Type="PushButton" X="248" Y="243" Width="56" Height="17" Default="yes" Text="!(loc.WixUINext)">
           <Publish Event="DoAction" Value="CA_CheckImportFile" Order="1">IMPORT_SETTINGS</Publish>
           <Publish Event="SpawnDialog" Value="ImportFileMissingDlg" Order="2">IMPORT_SETTINGS AND NOT IMPORT_FILE_OK</Publish>
+          <!-- エディタか License Manager が開いていれば、閉じてもらうページへ移る。 -->
+          <Publish Event="DoAction" Value="CA_CheckAppWindow" Order="3">NOT IMPORT_SETTINGS OR IMPORT_FILE_OK</Publish>
+          <Publish Event="NewDialog" Value="AppWindowOpenDlg" Order="4">(NOT IMPORT_SETTINGS OR IMPORT_FILE_OK) AND APP_WINDOW_OPEN</Publish>
 <?if $(var.Edition) = "Pro" ?>
           <!-- キーが渡されていない新規インストールのときだけ、LicenseKeyDlg を挟む。Pro の更新（WIX_UPGRADE_DETECTED）では、キーは要らない。 -->
-          <Publish Event="NewDialog" Value="LicenseKeyDlg" Order="3"><![CDATA[(NOT IMPORT_SETTINGS OR IMPORT_FILE_OK) AND LICENSEKEY = "" AND NOT WIX_UPGRADE_DETECTED]]></Publish>
-          <Publish Event="NewDialog" Value="VerifyReadyDlg" Order="4"><![CDATA[(NOT IMPORT_SETTINGS OR IMPORT_FILE_OK) AND (LICENSEKEY <> "" OR WIX_UPGRADE_DETECTED)]]></Publish>
+          <Publish Event="NewDialog" Value="LicenseKeyDlg" Order="5"><![CDATA[(NOT IMPORT_SETTINGS OR IMPORT_FILE_OK) AND NOT APP_WINDOW_OPEN AND LICENSEKEY = "" AND NOT WIX_UPGRADE_DETECTED]]></Publish>
+          <Publish Event="NewDialog" Value="VerifyReadyDlg" Order="6"><![CDATA[(NOT IMPORT_SETTINGS OR IMPORT_FILE_OK) AND NOT APP_WINDOW_OPEN AND (LICENSEKEY <> "" OR WIX_UPGRADE_DETECTED)]]></Publish>
           <?else?>
-          <Publish Event="NewDialog" Value="VerifyReadyDlg" Order="3">NOT IMPORT_SETTINGS OR IMPORT_FILE_OK</Publish>
+          <Publish Event="NewDialog" Value="VerifyReadyDlg" Order="5">(NOT IMPORT_SETTINGS OR IMPORT_FILE_OK) AND NOT APP_WINDOW_OPEN</Publish>
           <?endif?>
         </Control>
         <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Cancel="yes" Text="!(loc.WixUICancel)">
@@ -253,6 +256,34 @@
         <Control Id="Text" Type="Text" X="25" Y="15" Width="215" Height="35" Text="!(loc.ImportFileMissingDlg_Text)" />
         <Control Id="Ok" Type="PushButton" X="102" Y="57" Width="56" Height="17" Default="yes" Cancel="yes" Text="!(loc.WixUIOK)">
           <Publish Event="EndDialog" Value="Return">1</Publish>
+        </Control>
+      </Dialog>
+
+      <!--
+        エディタか License Manager が開いているときだけ、ImportSettingsDlg の次に出すページ。小さな画面（SpawnDialog）にしないこと。
+        SpawnDialog から戻ると、呼んだ側のボタンの残りの処理（NewDialog）が行われず、「このまま続ける」で先へ進めない（2026-12-23 に確認）。
+      -->
+      <Dialog Id="AppWindowOpenDlg" Width="370" Height="270" Title="!(loc.AppWindowOpenDlg_Title)">
+        <Control Id="BannerBitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="44" TabSkip="yes" Text="WixUI_Bmp_Banner" />
+        <Control Id="BannerLine" Type="Line" X="0" Y="44" Width="370" Height="0" />
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" />
+        <Control Id="Title" Type="Text" X="15" Y="6" Width="280" Height="15" Transparent="yes" NoPrefix="yes">
+          <Text>{\WixUI_Font_Title}!(loc.AppWindowOpenDlg_Title)</Text>
+        </Control>
+        <Control Id="Explain" Type="Text" X="25" Y="60" Width="320" Height="100" Text="!(loc.AppWindowOpenDlg_Text)" />
+        <Control Id="Back" Type="PushButton" X="138" Y="243" Width="56" Height="17" Default="yes" Text="!(loc.WixUIBack)">
+          <Publish Event="NewDialog" Value="ImportSettingsDlg">1</Publish>
+        </Control>
+        <Control Id="Continue" Type="PushButton" X="198" Y="243" Width="102" Height="17" Text="!(loc.AppWindowOpenDlg_Continue)">
+          <?if $(var.Edition) = "Pro" ?>
+          <Publish Event="NewDialog" Value="LicenseKeyDlg" Order="1"><![CDATA[LICENSEKEY = "" AND NOT WIX_UPGRADE_DETECTED]]></Publish>
+          <Publish Event="NewDialog" Value="VerifyReadyDlg" Order="2"><![CDATA[LICENSEKEY <> "" OR WIX_UPGRADE_DETECTED]]></Publish>
+          <?else?>
+          <Publish Event="NewDialog" Value="VerifyReadyDlg">1</Publish>
+          <?endif?>
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Cancel="yes" Text="!(loc.WixUICancel)">
+          <Publish Event="SpawnDialog" Value="CancelDlg">1</Publish>
         </Control>
       </Dialog>
 
@@ -746,6 +777,16 @@ If fso.FileExists(outFile) Then
   Session.Property("KASANE_DIR_PICKED") = Trim(r)
 End If
 ]]></CustomAction>
+    <!--
+      エディタ（kasane.exe）か License Manager（kasane-license.exe）が動いていれば、APP_WINDOW_OPEN を 1 にする（AppWindowOpenDlg を出す）。
+      開いたまま入れ替えると、動いている画面は自分の部品を読めなくなり、Windows の再起動を止めることがあった（2026-12-23）。
+      調べられないときは、開いていないものとして進む。画面を出さないインストールでは確かめない。
+    -->
+    <CustomAction Id="CA_CheckAppWindow" Script="vbscript" Execute="immediate" Return="ignore"><![CDATA[On Error Resume Next
+Session.Property("APP_WINDOW_OPEN")=""
+n=0
+n=GetObject("winmgmts:").ExecQuery("SELECT Name FROM Win32_Process WHERE Name='kasane.exe' OR Name='kasane-license.exe'").Count
+If n>0 Then Session.Property("APP_WINDOW_OPEN")="1"]]></CustomAction>
     <CustomAction Id="CA_CheckImportFile" Script="vbscript" Execute="immediate" Return="ignore"><![CDATA[p=Replace(Session.Property("IMPORT_SETTINGS_FILE"),Chr(34),""):Session.Property("IMPORT_SETTINGS_FILE")=p:Session.Property("IMPORT_FILE_OK")="":If CreateObject("Scripting.FileSystemObject").FileExists(p) Then Session.Property("IMPORT_FILE_OK")="1"]]></CustomAction>
 
     <!--

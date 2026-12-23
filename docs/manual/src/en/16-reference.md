@@ -77,6 +77,7 @@ How to configure from commands is in [18. KeymapTool and Samples](18-keymaptool.
 | Location | Contents |
 |---|---|
 | `tray.log` in the settings folder | A record of tray problems |
+| `editor.log` in the settings folder | A record of editor errors while Windows was shutting down |
 | `import.log` in the settings folder | A record of settings imports |
 | `%ProgramData%\applet\kasane\import.log` | The result of the import at installation |
 | `%ProgramData%\kbdlayer-license\debug.log` | The log of the license service |

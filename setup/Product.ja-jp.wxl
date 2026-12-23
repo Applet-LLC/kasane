@@ -35,4 +35,9 @@
   <String Id="ImportSettingsDlg_RecoveryFound">設定フォルダにあった復旧用のファイル（kasane-recovery.kasane.json）を選びました。取り込まないときは、チェックを外してください。</String>
   <String Id="ImportFileMissingDlg_Title">設定ファイルが見つかりません</String>
   <String Id="ImportFileMissingDlg_Text">指定した設定ファイルが見つかりません。パスを確かめるか、「設定ファイルを取り込む」のチェックを外してください。</String>
+  <String Id="AppWindowOpenDlg_Title">かさねの画面が開いています</String>
+  <String Id="AppWindowOpenDlg_Text">かさねのエディタか License Manager が開いています。必要な変更を適用してから画面を閉じ、「戻る」を押して、もう一度「次へ」を押してください。
+
+開いたまま続けると、その画面は正しく動かなくなり、変更が失われることがあります。</String>
+  <String Id="AppWindowOpenDlg_Continue">このまま続ける(&amp;C)</String>
 </WixLocalization>

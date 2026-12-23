@@ -77,6 +77,7 @@ Gumroad にログインできない、登録したメールアドレスを変え
 | 場所 | 内容 |
 |---|---|
 | 設定フォルダの `tray.log` | トレイの異常の記録 |
+| 設定フォルダの `editor.log` | Windows の終了中に、エディタで起きたエラーの記録 |
 | 設定フォルダの `import.log` | 設定の取り込みの記録 |
 | `%ProgramData%\applet\kasane\import.log` | インストール時の取り込みの結果 |
 | `%ProgramData%\kbdlayer-license\debug.log` | ライセンスサービスのログ |

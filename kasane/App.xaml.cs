@@ -12,6 +12,15 @@ public partial class App : System.Windows.Application
         base.OnExit(e);
     }
 
+    // Windows が終了を求めてきた（WPF は、このあとアプリを終わらせる）。
+    private bool _sessionEnding;
+
+    protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
+    {
+        _sessionEnding = true;
+        base.OnSessionEnding(e);
+    }
+
     protected override void OnStartup(StartupEventArgs e)
     {
         // 画面を出さないコマンド（インストーラーの取り込み・復元）。単一起動の確認より前に実行して、終わったら終了する。
@@ -36,6 +45,13 @@ public partial class App : System.Windows.Application
 
         DispatcherUnhandledException += (_, args) =>
         {
+            // Windows の終了中は、エラーの画面を出さない（「OK」を待つ間、再起動が止まるため）。
+            if (_sessionEnding)
+            {
+                args.Handled = true;
+                Kasane.Model.SessionEndExit.SaveLogAndTerminate(args.Exception, () => (MainWindow as Kasane.Views.MainWindow)?.SaveForForcedExit());
+                return;
+            }
             MessageBox.Show(args.Exception.ToString(), Kasane.Model.Loc.T($"{Kasane.Model.AppInfo.DisplayName} - エラー", $"{Kasane.Model.AppInfo.DisplayName} - Error"),
                 MessageBoxButton.OK, MessageBoxImage.Error);
             args.Handled = true;
