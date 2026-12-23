@@ -74,6 +74,7 @@ public sealed class ImportExportWindow : Window
     private readonly CheckBox _imCombos = Check("ImportCombosCheck", Loc.T("コンボ", "Combos"));
     private readonly CheckBox _imTapDances = Check("ImportTapDancesCheck", Loc.T("タップダンス", "Tap dances"));
     private readonly CheckBox _imKeyOverrides = Check("ImportKeyOverridesCheck", Loc.T("キー置換", "Key overrides"));
+    private readonly CheckBox _imDebounces = Check("ImportDebouncesCheck", Loc.T("チャタリング防止", "Debounce"));
     private readonly CheckBox _imTiming = Check("ImportTimingCheck", Loc.T("タイミング", "Timing"));
     private readonly CheckBox _imFeatures = Check("ImportFeaturesCheck", Loc.T("機能のON/OFF", "Feature on/off"));
     private readonly CheckBox _imNicola = Check("ImportNicolaCheck", Loc.T("かな配列(NICOLA を含む)", "Kana layout (incl. NICOLA)"));
@@ -124,6 +125,7 @@ public sealed class ImportExportWindow : Window
     private readonly CheckBox _clCombos = Clear("ClearCombosCheck", Loc.T("コンボ", "Combos"));
     private readonly CheckBox _clTapDances = Clear("ClearTapDancesCheck", Loc.T("タップダンス", "Tap dances"));
     private readonly CheckBox _clKeyOverrides = Clear("ClearKeyOverridesCheck", Loc.T("キー置換", "Key overrides"));
+    private readonly CheckBox _clDebounces = Clear("ClearDebouncesCheck", Loc.T("チャタリング防止", "Debounce"));
     private readonly CheckBox _clTiming = Clear("ClearTimingCheck", Loc.T("タイミング", "Timing"));
     private readonly CheckBox _clFeatures = Clear("ClearFeaturesCheck", Loc.T("機能のON/OFF", "Feature on/off"), Loc.T("すべて ON に戻します", "Turns all features back on"));
     private readonly CheckBox _clNicola = Clear("ClearNicolaCheck", Loc.T("かな配列(NICOLA を含む)", "Kana layout (incl. NICOLA)"));
@@ -479,7 +481,7 @@ public sealed class ImportExportWindow : Window
     // ------------------------------------------------------------------
 
     private IEnumerable<CheckBox> ClearCategoryBoxes() =>
-        new[] { _clLayers, _clMacros, _clCombos, _clTapDances, _clKeyOverrides, _clTiming, _clFeatures, _clNicola, _clHelper, _clMeasured };
+        new[] { _clLayers, _clMacros, _clCombos, _clTapDances, _clKeyOverrides, _clDebounces, _clTiming, _clFeatures, _clNicola, _clHelper, _clMeasured };
 
     private UIElement BuildClear()
     {
@@ -546,6 +548,7 @@ public sealed class ImportExportWindow : Window
         Combos = _clCombos.IsChecked == true,
         TapDances = _clTapDances.IsChecked == true,
         KeyOverrides = _clKeyOverrides.IsChecked == true,
+        Debounces = _clDebounces.IsChecked == true,
         Timing = _clTiming.IsChecked == true,
         Features = _clFeatures.IsChecked == true,
         Nicola = _clNicola.IsChecked == true,
@@ -681,7 +684,7 @@ public sealed class ImportExportWindow : Window
         p.Children.Add(_imSourceRow);
         p.Children.Add(_imMapPanel);
 
-        foreach (var c in new[] { _imLayers, _imMacros, _imCombos, _imTapDances, _imKeyOverrides, _imTiming, _imFeatures, _imNicola, _imHelper, _imMeasured, _imRecovery })
+        foreach (var c in new[] { _imLayers, _imMacros, _imCombos, _imTapDances, _imKeyOverrides, _imDebounces, _imTiming, _imFeatures, _imNicola, _imHelper, _imMeasured, _imRecovery })
             _imOptions.Children.Add(c);
         _imMeasured.IsChecked = false;
         p.Children.Add(new TextBlock { Text = Loc.T("読み込む項目", "Items to import"), FontWeight = FontWeights.SemiBold });
@@ -890,6 +893,7 @@ public sealed class ImportExportWindow : Window
             if (kb.Combos is { Count: > 0 }) parts.Add(Loc.T($"コンボ{kb.Combos.Count}", $"Combos {kb.Combos.Count}"));
             if (kb.TapDances is { Count: > 0 }) parts.Add(Loc.T($"タップダンス{kb.TapDances.Count}", $"Tap dances {kb.TapDances.Count}"));
             if (kb.KeyOverrides is { Count: > 0 }) parts.Add(Loc.T($"キー置換{kb.KeyOverrides.Count}", $"Key overrides {kb.KeyOverrides.Count}"));
+            if (kb.Debounces is { Count: > 0 }) parts.Add(Loc.T($"チャタリング防止{kb.Debounces.Count}", $"Debounce {kb.Debounces.Count}"));
             if (kb.Nicola != null) parts.Add("NICOLA");
             if (kb.KanaLayout != null) parts.Add(Loc.T("かな配列", "kana layout"));
             if (kb.Helper != null) parts.Add(Loc.T("ヘルパー設定", "Helper settings"));
@@ -1008,6 +1012,7 @@ public sealed class ImportExportWindow : Window
         Set(_imCombos, k => k.Combos != null);
         Set(_imTapDances, k => k.TapDances != null);
         Set(_imKeyOverrides, k => k.KeyOverrides != null);
+        Set(_imDebounces, k => k.Debounces != null);
         Set(_imTiming, k => k.Timing != null);
         Set(_imFeatures, k => k.EnabledFeatures != null);
         Set(_imNicola, k => k.Nicola != null || k.KanaLayout != null);
@@ -1034,7 +1039,7 @@ public sealed class ImportExportWindow : Window
             {
                 Mode = ImportMode.Append,
                 TargetLayer = _imLayerTarget.SelectedIndex <= 0 ? null : _imLayerTarget.SelectedIndex - 1,
-                Timing = false, Features = false, Nicola = false, Combos = false, KeyOverrides = false,
+                Timing = false, Features = false, Nicola = false, Combos = false, KeyOverrides = false, Debounces = false,
             };
         }
         return new ImportOptions
@@ -1044,6 +1049,7 @@ public sealed class ImportExportWindow : Window
             Combos = _imCombos.IsEnabled && _imCombos.IsChecked == true,
             TapDances = _imTapDances.IsEnabled && _imTapDances.IsChecked == true,
             KeyOverrides = _imKeyOverrides.IsEnabled && _imKeyOverrides.IsChecked == true,
+            Debounces = _imDebounces.IsEnabled && _imDebounces.IsChecked == true,
             Timing = _imTiming.IsEnabled && _imTiming.IsChecked == true,
             Features = _imFeatures.IsEnabled && _imFeatures.IsChecked == true,
             Nicola = _imNicola.IsEnabled && _imNicola.IsChecked == true,

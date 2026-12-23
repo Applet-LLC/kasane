@@ -668,6 +668,7 @@ public static class NodokaExporter
         {
             var h = _kb.Helper;
             if (h?.ImeLayers != null && h.ImeLayers.IsActive) Skip(Loc.T("IME とレイヤーの連動は、のどかに書き出せません", "The IME / layer link cannot be exported to Nodoka"));
+            if (_kb.Debounces?.Any(d => !d.Disabled) == true) Skip(Loc.T("チャタリング防止は、のどかに書き出せません", "Debounce entries cannot be exported to Nodoka"));
             if (_kb.Nicola != null) Skip(Loc.T("NICOLA(親指シフト)の設定は、のどかに書き出せません", "NICOLA (thumb shift) settings cannot be exported to Nodoka"));
             if (_kb.KanaLayout != null) Skip(Loc.T("かな配列は、のどかに書き出せません", "Kana layouts cannot be exported to Nodoka"));
             if (!string.IsNullOrEmpty(_kb.UniqId))

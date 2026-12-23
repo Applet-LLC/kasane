@@ -108,6 +108,16 @@ public static class PortableExporter
             }
             kb.Combos.Add(new PortableCombo { Id = c.Id, Key1 = ScName(k1), Key2 = ScName(k2), Output = c.Output, Disabled = c.Disabled });
         }
+        kb.Debounces = new List<PortableDebounce>();
+        foreach (var d in p.Debounces)
+        {
+            if (d.Slot < 0 || d.Slot >= layout.Slots.Count || ProjectService.EffectiveScanCode(p, layout.Slots[d.Slot]) is not ushort sc)
+            {
+                report.Warn(Loc.T($"チャタリング防止{d.Id}: キーのスキャンコードが分からないため書き出せませんでした", $"Debounce {d.Id}: could not export because the key's scan code is unknown"));
+                continue;
+            }
+            kb.Debounces.Add(new PortableDebounce { Id = d.Id, Key = ScName(sc), TimeMs = d.TimeMs, Disabled = d.Disabled });
+        }
         kb.Timing = new PortableTiming
         {
             TapTermMs = p.TapTermMs, ComboTermMs = p.ComboTermMs, TapDanceTermMs = p.TapDanceTermMs,
@@ -119,6 +129,7 @@ public static class PortableExporter
         kb.ComboNames = CopyNames(p.ComboNames);
         kb.TapDanceNames = CopyNames(p.TapDanceNames);
         kb.KeyOverrideNames = CopyNames(p.KeyOverrideNames);
+        kb.DebounceNames = CopyNames(p.DebounceNames);
         kb.Nicola = p.Nicola?.Clone();
         kb.KanaLayout = p.KanaLayout?.Clone();
         if (options.IncludeMeasured && p.MeasuredScanCodes.Count > 0)

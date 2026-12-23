@@ -220,6 +220,17 @@ try {
     Run-Shot 'macro-editor'       { $w = Open-Child $main 'BtnMacros';       Save-Shot $w 'macro-editor';       Close-Top $w }
     Run-Shot 'combo-editor'       { $w = Open-Child $main 'BtnCombos';       Save-Shot $w 'combo-editor';       Close-Top $w }
     Run-Shot 'tapdance-editor'    { $w = Open-Child $main 'BtnTapDances';    Save-Shot $w 'tapdance-editor';    Close-Top $w }
+    Run-Shot 'debounce-editor' {
+        $w = Open-Child $main 'BtnDebounces'
+        Select-ListItemByIndex (Find-ChildByAutomationId $w 'IdList') 0; Start-Sleep -Milliseconds 400
+        $c = Find-ChildByAutomationId $w 'DebounceKeyCombo'
+        $c.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand(); Start-Sleep -Milliseconds 300
+        $isItem = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::ListItem)
+        $c.FindAll([System.Windows.Automation.TreeScope]::Descendants, $isItem)[31].GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+        $c.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Collapse(); Start-Sleep -Milliseconds 500
+        Save-Shot $w 'debounce-editor'
+        Invoke-Element (Find-ChildByAutomationId $w 'CancelButton'); Start-Sleep -Milliseconds 500
+    }
     # keyoverride-editor は、レイヤーを足すので、最後（エクスポート／インポートの前）に撮る。
 
 

@@ -15,6 +15,7 @@ public sealed class ImportOptions
     public bool Combos { get; set; } = true;
     public bool TapDances { get; set; } = true;
     public bool KeyOverrides { get; set; } = true;
+    public bool Debounces { get; set; } = true;
     public bool Timing { get; set; } = true;
     public bool Features { get; set; } = true;
     public bool Nicola { get; set; } = true;
@@ -139,7 +140,12 @@ public static class PortableImporter
             ReportOffsetNotes(src, o, offset, r);
         }
 
-        Dictionary<int, int>? comboMap = null, keyOverrideMap = null;
+        Dictionary<int, int>? comboMap = null, keyOverrideMap = null, debounceMap = null;
+        if (o.Debounces && src.Debounces != null)
+        {
+            debounceMap = ImportDebounces(src.Debounces, target, bySc, mode, r);
+            target.DebounceNames = MergeNames(src.DebounceNames, target.DebounceNames, mode, KbdLayerClient.MaxDebounceCount, debounceMap, id => target.Debounces.Any(d => d.Id == id));
+        }
         if (o.Combos && src.Combos != null) comboMap = ImportCombos(src.Combos, target, bySc, mode, Fix, r);
         if (o.KeyOverrides && src.KeyOverrides != null) keyOverrideMap = ImportKeyOverrides(src.KeyOverrides, target, mode, Fix, offset,
                                                                                     o.ScopeKeyOverridesToLayers ? importedLayers : null, r);
@@ -590,6 +596,39 @@ public static class PortableImporter
             if (id != t.Id) r.Info(Loc.T($"タップダンス{t.Id} → タップダンス{id}(番号を付け直しました)", $"Tap dance {t.Id} -> tap dance {id} (renumbered)"));
         }
         r.Info(Loc.T($"タップダンスを{added}個足しました" + (reused > 0 ? $"(同じ内容の{reused}個は今のものを使います)" : ""), $"Added {added} tap dance(s)" + (reused > 0 ? $" ({reused} with identical content use the current one)" : "")));
+        return map;
+    }
+
+    private static Dictionary<int, int> ImportDebounces(List<PortableDebounce> src, KeymapProject target, Dictionary<ushort, KeySlot> bySc,
+                                                        ImportMode mode, PortableReport r)
+    {
+        var map = new Dictionary<int, int>();
+        if (mode == ImportMode.Replace) target.Debounces = new List<DebounceDef>();
+        int added = 0;
+        foreach (var d in src)
+        {
+            if (!KeycodeTable.TryParseRawScanCode(d.Key, out ushort sc) || !bySc.TryGetValue(sc, out var slot))
+            {
+                r.Warn(Loc.T($"チャタリング防止{d.Id}: キー({d.Key})が今のレイアウトに無いため、読み込みません", $"Debounce {d.Id}: the key ({d.Key}) is not in the current layout, so it is not imported"));
+                continue;
+            }
+            if (d.TimeMs < KbdLayerClient.MinDebounceMs || d.TimeMs > KbdLayerClient.MaxDebounceMs)
+            {
+                r.Warn(Loc.T($"チャタリング防止{d.Id}: 時間({d.TimeMs}ms)が範囲外のため、読み込みません", $"Debounce {d.Id}: the time ({d.TimeMs} ms) is out of range, so it is not imported"));
+                continue;
+            }
+            // 追加では、今の設定を残す（1つのキーに1件だけ）。
+            if (mode == ImportMode.Append && target.Debounces.Any(x => x.Slot == slot.Index)) continue;
+            int id = d.Id;
+            if (id < 0 || id >= KbdLayerClient.MaxDebounceCount || target.Debounces.Any(x => x.Id == id))
+                id = FreeId(target.Debounces.Select(x => x.Id), KbdLayerClient.MaxDebounceCount);
+            if (id < 0) { r.Warn(Loc.T($"チャタリング防止の空きが無いため、チャタリング防止{d.Id}は読み込めませんでした(上限{KbdLayerClient.MaxDebounceCount})", $"No free debounce slot, so debounce {d.Id} could not be imported (limit {KbdLayerClient.MaxDebounceCount})")); continue; }
+            target.Debounces.Add(new DebounceDef { Id = id, Slot = slot.Index, TimeMs = d.TimeMs, Disabled = d.Disabled });
+            map[d.Id] = id;
+            added++;
+        }
+        if (src.Count > 0 || mode == ImportMode.Replace)
+            r.Info(Loc.T($"チャタリング防止を{added}個読み込みました" + (mode == ImportMode.Replace ? "(置き換え)" : ""), $"Imported {added} debounce entry(ies)" + (mode == ImportMode.Replace ? " (replaced)" : "")));
         return map;
     }
 

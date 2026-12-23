@@ -57,6 +57,7 @@ This help walks through every feature, from installation to uninstallation, with
 | Send a fixed sequence of keys with one key | [9. Macros, Combos, Tap Dances and Key Overrides](09-advanced.html) (macros) |
 | Send another key when two keys are pressed together | [9. Macros, Combos, Tap Dances and Key Overrides](09-advanced.html) (combos) |
 | Turn a combination such as Ctrl+X into another action | [9. Macros, Combos, Tap Dances and Key Overrides](09-advanced.html) (key overrides), [12. Key Remapping Examples](12-recipes.html) |
+| Fix a key that types twice when pressed once | [9. Macros, Combos, Tap Dances and Key Overrides](09-advanced.html#debounce) (debounce) |
 | Switch key layouts to match the Japanese input method (IME), or use thumb-shift | [10. IME Linking and Kana Layouts](10-ime-nicola.html) |
 | Launch a program or type a string with a key | [11. Helper Actions and Per-App Layers](11-helper-apprules.html) |
 | Use a different key layout for each app, or pause kasane only while a game runs | [11. Helper Actions and Per-App Layers](11-helper-apprules.html) |

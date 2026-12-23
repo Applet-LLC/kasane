@@ -217,7 +217,7 @@ public static class PortableService
 
     private static ImportOptions Clone(ImportOptions o) => new()
     {
-        Layers = o.Layers, Macros = o.Macros, Combos = o.Combos, TapDances = o.TapDances, KeyOverrides = o.KeyOverrides,
+        Layers = o.Layers, Macros = o.Macros, Combos = o.Combos, TapDances = o.TapDances, KeyOverrides = o.KeyOverrides, Debounces = o.Debounces,
         Timing = o.Timing, Features = o.Features, Nicola = o.Nicola, Helper = o.Helper, MeasuredScanCodes = o.MeasuredScanCodes,
         Recovery = o.Recovery, Mode = o.Mode, TargetLayer = o.TargetLayer,
     };

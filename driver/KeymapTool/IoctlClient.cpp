@@ -422,6 +422,34 @@ bool IoctlClient::GetKeyOverride(ULONG uniqId, ULONG id, KBDLAYER_KEY_OVERRIDE_E
     return true;
 }
 
+bool IoctlClient::SetDebounce(ULONG uniqId, ULONG id, const KBDLAYER_DEBOUNCE_ENTRY* entry) {
+    if (!RequireWriteAccess("IOCTL_KBDLAYER_SET_DEBOUNCE")) return false;
+    KBDLAYER_SET_DEBOUNCE_INPUT input = {};
+    input.Target.UniqId = uniqId;
+    input.Id = id;
+    if (entry != nullptr) input.Entry = *entry; // 既定（TimeMs=0）はクリアの合図
+
+    DWORD bytesReturned = 0;
+    if (!DeviceIoControl(handle_, IOCTL_KBDLAYER_SET_DEBOUNCE, &input, sizeof(input), NULL, 0, &bytesReturned, NULL)) {
+        fprintf(stderr, "IOCTL_KBDLAYER_SET_DEBOUNCE failed. Error: %lu\n", GetLastError());
+        return false;
+    }
+    return true;
+}
+
+bool IoctlClient::GetDebounce(ULONG uniqId, ULONG id, KBDLAYER_GET_DEBOUNCE_OUTPUT* out) {
+    KBDLAYER_GET_DEBOUNCE_INPUT input = {};
+    input.Target.UniqId = uniqId;
+    input.Id = id;
+
+    DWORD bytesReturned = 0;
+    if (!DeviceIoControl(handle_, IOCTL_KBDLAYER_GET_DEBOUNCE, &input, sizeof(input), out, sizeof(*out), &bytesReturned, NULL)) {
+        fprintf(stderr, "IOCTL_KBDLAYER_GET_DEBOUNCE failed. Error: %lu\n", GetLastError());
+        return false;
+    }
+    return true;
+}
+
 bool IoctlClient::SetTapDance(ULONG uniqId, ULONG tapDanceId, const KBDLAYER_TAPDANCE_ENTRY* entry) {
     if (!RequireWriteAccess("IOCTL_KBDLAYER_SET_TAPDANCE")) return false;
     KBDLAYER_SET_TAPDANCE_INPUT input;

@@ -14,6 +14,7 @@ public sealed class ClearOptions
     public bool Combos { get; set; }
     public bool TapDances { get; set; }
     public bool KeyOverrides { get; set; }
+    public bool Debounces { get; set; }
     public bool Timing { get; set; }
     public bool Features { get; set; }
     public bool Nicola { get; set; }
@@ -21,15 +22,15 @@ public sealed class ClearOptions
     public bool Helper { get; set; }
     public bool Measured { get; set; }
 
-    public bool Any => Layers || Macros || Combos || TapDances || KeyOverrides || Timing || Features || Nicola || Helper || Measured;
+    public bool Any => Layers || Macros || Combos || TapDances || KeyOverrides || Debounces || Timing || Features || Nicola || Helper || Measured;
 
     /// <summary>すべての項目が選ばれているか。</summary>
-    public bool All => Layers && Macros && Combos && TapDances && KeyOverrides && Timing && Features && Nicola && Helper && Measured;
+    public bool All => Layers && Macros && Combos && TapDances && KeyOverrides && Debounces && Timing && Features && Nicola && Helper && Measured;
 
     /// <summary>全初期化（すべての項目）。</summary>
     public static ClearOptions Everything() => new()
     {
-        Layers = true, Macros = true, Combos = true, TapDances = true, KeyOverrides = true,
+        Layers = true, Macros = true, Combos = true, TapDances = true, KeyOverrides = true, Debounces = true,
         Timing = true, Features = true, Nicola = true, Helper = true, Measured = true,
     };
 
@@ -45,6 +46,7 @@ public sealed class ClearOptions
         if (Combos) n.Add(Loc.T("コンボ", "Combos"));
         if (TapDances) n.Add(Loc.T("タップダンス", "Tap dances"));
         if (KeyOverrides) n.Add(Loc.T("キー置換", "Key overrides"));
+        if (Debounces) n.Add(Loc.T("チャタリング防止", "Debounce"));
         if (Timing) n.Add(Loc.T("タイミング", "Timing"));
         if (Features) n.Add(Loc.T("機能のON/OFF", "Feature ON/OFF"));
         if (Nicola) n.Add(Loc.T("かな配列(NICOLA を含む)", "Kana layout (incl. NICOLA)")); // 画面の項目名（ImportExportWindow の ClearNicolaCheck）と同じ
@@ -73,6 +75,7 @@ public static class ClearService
         if (o.Combos) { project.Combos = new(); project.ComboNames = null; }
         if (o.TapDances) { project.TapDances = new(); project.TapDanceNames = null; }
         if (o.KeyOverrides) { project.KeyOverrides = new(); project.KeyOverrideNames = null; }
+        if (o.Debounces) { project.Debounces = new(); project.DebounceNames = null; }
         if (o.Timing)
         {
             project.TapTermMs = 0;
@@ -157,6 +160,21 @@ public static class ClearService
             {
                 report.Info(Loc.T($"{tag}: このドライバはキー置換に対応していないため、飛ばしました", $"{tag}: Skipped because this driver does not support key overrides"));
             }
+        }
+        if (o.Debounces)
+        {
+            if (ProjectService.SupportsDebounce(client, uniqId))
+            {
+                int n = 0;
+                for (int d = 0; d < KbdLayerClient.MaxDebounceCount; d++)
+                {
+                    if (client.GetDebounce(uniqId, d) == null) continue;
+                    client.SetDebounce(uniqId, d, null);
+                    n++;
+                }
+                report.Info(Loc.T($"{tag}: ドライバのチャタリング防止を消しました({n}件)", $"{tag}: Cleared driver debounce entries ({n})"));
+            }
+            else report.Info(Loc.T($"{tag}: このドライバはチャタリング防止に対応していないため、飛ばしました", $"{tag}: Skipped because this driver does not support debounce"));
         }
         if (o.Timing)
         {

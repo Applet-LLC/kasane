@@ -373,7 +373,7 @@ This returns only the items you choose to their initial state. Items you did not
 
 | What you choose | Contents |
 |---|---|
-| Items | Layers, macros, combos, tap dances, key overrides, timing, feature ON and OFF, NICOLA and kana layouts, helper settings, and measured scan codes. There are also **Select All** and **Deselect All** buttons |
+| Items | Layers, macros, combos, tap dances, key overrides, debounce, timing, feature ON and OFF, NICOLA and kana layouts, helper settings, and measured scan codes. There are also **Select All** and **Deselect All** buttons |
 | Target | **This keyboard**, **All connected keyboards**, **All keyboards** (including ones not connected), or **Selected keyboards** (check them in the list) |
 
 - After choosing the items, press **Reset...**.

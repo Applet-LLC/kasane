@@ -25,6 +25,7 @@ public static class DriverSettingsRegistry
         if (o.Combos) n.Add("Combos");
         if (o.TapDances) n.Add("TapDances");
         if (o.KeyOverrides) n.AddRange(new[] { "KeyOverrides", "KeyOverrideLayers" });
+        if (o.Debounces) n.Add("Debounce");
         if (o.Timing) n.AddRange(new[] { "TapTermMs", "ComboTermMs", "TapDanceTermMs", "TapHoldMode", "QuickTapTermMs", "TappingToggle", "RepressDelayMs" });
         if (o.Features) n.AddRange(new[] { "EnabledFeatures", "EnabledFeaturesEx" });
         if (o.Nicola) n.AddRange(new[] { "KanaLayout", "Nicola" });

@@ -23,6 +23,7 @@
 #include "..\\common\\kbdlayer_ioctl.h"
 #include "KanaCore.h"
 #include "PriorityCore.h"
+#include "DebounceCore.h"
 
 // カーネル内部専用の可変長レイヤーマップテーブル（1回のプール割り当てで確保する）。
 // ワイヤー/レジストリ形式（KBDLAYER_MAP_HEADER, common/kbdlayer_ioctl.h）と
@@ -175,6 +176,13 @@ typedef struct _DEVICE_EXTENSION {
     ULONG RepressDelayMs;
     KTIMER RepressTimer;
     KDPC RepressDpc;
+
+    // --- チャタリング防止（2026-12-23。DebounceCore.h、LayerEngine.cのDebounceFilterInput参照） ---
+    // すべてOutputLockで保護する。DebounceCountは登録した件数で、0なら判定を呼ばない。
+    // DebounceSkipAfterE1は、Pauseの2イベント目{45}をNumLockとして数えないための印（バッチをまたぐ）。
+    DEBOUNCE_SLOT Debounce[KBDLAYER_MAX_DEBOUNCE_COUNT];
+    ULONG DebounceCount;
+    BOOLEAN DebounceSkipAfterE1;
 
     // --- One Shot Mod（OSM、2026-10-02。LayerEngine.cのResolveModdedKey参照） ---
     // OneShotMods: OSMをタップした（別のキーを押さずに離した）後、次のキーのために押したままにしている

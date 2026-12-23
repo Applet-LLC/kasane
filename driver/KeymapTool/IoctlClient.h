@@ -89,6 +89,10 @@ public:
     bool SetKeyOverride(ULONG uniqId, ULONG id, const KBDLAYER_KEY_OVERRIDE_ENTRY* entry, USHORT layers = 0);
     bool GetKeyOverride(ULONG uniqId, ULONG id, KBDLAYER_KEY_OVERRIDE_ENTRY* outEntry, USHORT* outLayers, bool* outUsed);
 
+    // チャタリング防止（2026-12-23）。entry=nullptrはそのidをクリアする。
+    bool SetDebounce(ULONG uniqId, ULONG id, const KBDLAYER_DEBOUNCE_ENTRY* entry);
+    bool GetDebounce(ULONG uniqId, ULONG id, KBDLAYER_GET_DEBOUNCE_OUTPUT* out);
+
     // Phase 5: タップダンス（v1: タップ回数3回まで）。entry=nullptrはそのtapDanceIdをクリアする。
     bool SetTapDance(ULONG uniqId, ULONG tapDanceId, const KBDLAYER_TAPDANCE_ENTRY* entry);
     bool GetTapDance(ULONG uniqId, ULONG tapDanceId, KBDLAYER_TAPDANCE_ENTRY* outEntry, bool* outUsed);

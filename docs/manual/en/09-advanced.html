@@ -47,6 +47,7 @@
 <li><a href="#combo">Combos</a></li>
 <li><a href="#tapdance">Tap dances</a></li>
 <li><a href="#key-override">Key overrides</a><ul><li><a href="#the-order-in-which-a-key-override-applies">The order in which a key override applies</a></li><li><a href="#matching-the-physical-key-you-press">Matching the physical key you press</a></li><li><a href="#limiting-the-layers-where-an-override-works">Limiting the layers where an override works</a></li><li><a href="#example-switch-sheets-only-in-excel-with-ctrll-and-ctrl">Example: switch sheets only in Excel, with Ctrl+L and Ctrl+;</a></li></ul></li>
+<li><a href="#debounce">Debounce</a><ul><li><a href="#choosing-the-time">Choosing the time</a></li><li><a href="#things-to-know">Things to know</a></li></ul></li>
 </ul></nav>
 
 <p>With <strong>Macros...</strong>, <strong>Combos...</strong>, <strong>Tap dances...</strong>, and <strong>Key overrides...</strong> at the bottom of the editor window, you make more complex actions. These four kinds of actions are processed by the driver, so they work even when the tray is not running.</p>
@@ -76,6 +77,7 @@
 </tr>
 </tbody>
 </table></div>
+<p><strong>Debounce...</strong> fixes a key that has started to type twice when you press it once (<a href="#debounce">Debounce</a>).</p>
 <p>In the &quot;Features&quot; tab of the settings dialog, you can turn off features you do not use (<a href="13-settings.html">13. Settings Dialog</a>). Even if you turn one off, the contents of the definitions are not deleted.</p>
 <p>You can also start from a key in the keyboard diagram. With <strong>Combo</strong>, <strong>Key override</strong>, and <strong>Macro / Tap dance</strong> in the key assignment window, or with the key's right-click menu, you can open the definitions that involve that key, or make a definition that includes that key (<a href="08-key-assign.html#combo-keyoverride">8. Assigning Keys</a>).</p>
 <p><a id="editors-common"></a></p>
@@ -376,6 +378,34 @@
 <blockquote>
 <p>If you want to run a procedure that includes strings, waits (delays), or mouse operations with Ctrl+F1 in the same way, use a helper action trigger (<a href="11-helper-apprules.html">11. Helper Actions and Per-App Layers</a>). However, the tray must be running.</p>
 </blockquote>
+<p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
+<p><a id="debounce"></a></p>
+<h2 id="debounce-section">Debounce</h2>
+<p>When a key switch wears out, pressing the key once can type it twice (chattering). If you register that key with <strong>Debounce...</strong>, the driver drops a press that comes too soon after the key was released. This needs driver version 1.04 or later.</p>
+<p><img src="../img/en/debounce-editor.png" alt="Editing debounce" /></p>
+<ol>
+<li>Open <strong>Debounce...</strong> and select an unused number.</li>
+<li>In <strong>Key</strong>, choose the key that types twice.</li>
+<li>In <strong>Time</strong>, enter a value from 5 to 200 in milliseconds. You can leave the default, 30, to begin with.</li>
+<li>Press <strong>OK</strong>, then <strong>Apply to keyboard (ON)</strong>.</li>
+</ol>
+<p>You can register up to 16 keys. The same key cannot be registered in two numbers. Keys you have not registered behave as before.</p>
+<h3 id="choosing-the-time">Choosing the time</h3>
+<p>After you apply it and use the keyboard for a while, open this window again. <strong>Dropped</strong> shows something like &quot;12 times (shortest interval 8.5 ms)&quot;. Press <strong>Refresh</strong> to read it again.</p>
+<ul>
+<li>If the key still types twice, increase the time by 10.</li>
+<li>If the key types only once when you quickly press it twice, reduce the time.</li>
+<li>If the count does not go up, the double typing may have another cause.</li>
+</ul>
+<p>The count returns to 0 when you apply a different key or time, and when the keyboard is reconnected.</p>
+<h3 id="things-to-know">Things to know</h3>
+<ul>
+<li>If chattering happens at the moment you press the key, the key is treated as released even while you hold it. It returns to being held when the keyboard's auto-repeat starts (usually 0.25 to 1 second later). If you register Shift or Ctrl, the modifier may not work during that time.</li>
+<li>It keeps working while remapping is stopped with <strong>OFF</strong> and after an emergency release. To stop it, check <strong>Disable</strong> for that number or delete the entry, and apply again.</li>
+<li>It looks at the physical key you press, not the key assigned on a layer.</li>
+<li>It cannot be used for the Pause key.</li>
+<li>It does not repair the switch. If a longer time does not help, consider having the keyboard repaired or replaced.</li>
+</ul>
 
 <p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 

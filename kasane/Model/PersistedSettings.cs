@@ -155,6 +155,20 @@ public sealed class PersistedSettings
         return buffer;
     }
 
+    /// <summary>"Debounce" 値: 16個ぶん固定長（スキャンコード + 時間。どちらも USHORT。スキャンコード 0 は未登録）。</summary>
+    public static byte[] SerializeDebounces(IReadOnlyDictionary<int, DebounceEntry?> debounces)
+    {
+        var buffer = new byte[KbdLayerClient.MaxDebounceCount * 4];
+        foreach (var (id, e) in debounces)
+        {
+            if (e == null) continue;
+            if (id < 0 || id >= KbdLayerClient.MaxDebounceCount) throw new InvalidOperationException(Loc.T($"チャタリング防止の番号 {id} が範囲外です", $"Debounce number {id} is out of range"));
+            BitConverter.TryWriteBytes(buffer.AsSpan(id * 4, 2), e.ScanCode);
+            BitConverter.TryWriteBytes(buffer.AsSpan(id * 4 + 2, 2), e.TimeMs);
+        }
+        return buffer;
+    }
+
     /// <summary>1つの保存先に書く値の一覧（名前、値、種類）。SET_CONFIG などの IOCTL が書くものと同じ。</summary>
     public static List<(string Name, object Value, RegistryValueKind Kind)> BuildValues(DriverSettings s)
     {
@@ -186,6 +200,7 @@ public sealed class PersistedSettings
         if (s.KeyOverrides.Values.Any(k => k != null)) Binary("KeyOverrides", SerializeKeyOverrides(s.KeyOverrides));
         // 条件の値は、レイヤー条件つきの件があるときだけ書く。条件なしの件は、この値が残っていても見られない（ドライバ側）。
         if (s.KeyOverrides.Values.Any(k => k != null && k.Layers != 0)) Binary("KeyOverrideLayers", SerializeKeyOverrideLayers(s.KeyOverrides));
+        if (s.Debounces != null && s.Debounces.Values.Any(d => d != null)) Binary("Debounce", SerializeDebounces(s.Debounces));
         if (s.Features is uint f)
         {
             if ((f & ~KbdLayerClient.FeatureAll) != 0) throw new InvalidOperationException(Loc.T($"機能のON/OFFの値 0x{f:X} に未知のビットがあります", $"The feature on/off value 0x{f:X} has unknown bits"));

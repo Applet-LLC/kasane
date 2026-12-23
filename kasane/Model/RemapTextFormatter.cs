@@ -73,6 +73,9 @@ public static class RemapTextFormatter
                     Describe(project, k.Replacement, device, global) + (k.RepeatMacro ? Loc.T("(繰り返す)", " (repeat)") : "") + KeyMarks.OverrideLayersText(k),
                     $"{KeyMarks.OverridePhysicalPrefix(k)}{k.Mods} + {k.Key} -> {k.Replacement}")));
 
+        Section(Line, Loc.T("チャタリング防止", "Debounce"), project, null, project.Debounces.OrderBy(d => d.Id).Select(d =>
+            new Row(Disabled(d.Disabled) + $"debounce {Numbered(d.Id, project.DebounceNames)}: {SlotName(layout, d.Slot)}", $"{d.TimeMs}ms")));
+
         Section(Line, Loc.T("マクロ", "Macros"), project, KbdLayerClient.FeatureMacro, project.Macros.OrderBy(m => m.Id).Select(m =>
             new Row(Disabled(m.Disabled) + $"macro {Numbered(m.Id, project.MacroNames)}: {(m.Text != null ? "\"" + m.Text + "\"" : string.Join(" ", m.Keys.Select(KeyText)))}")));
 
@@ -138,12 +141,12 @@ public static class RemapTextFormatter
         return sb.ToString();
     }
 
-    private static void Section(Action<string> line, string title, KeymapProject project, uint feature, IEnumerable<Row> rows)
+    private static void Section(Action<string> line, string title, KeymapProject project, uint? feature, IEnumerable<Row> rows)
     {
         var list = rows.ToList();
         if (list.Count == 0) return;
         line("");
-        line("## " + title + (KeyMarks.FeatureOn(project, feature) ? "" : Loc.T("(機能が OFF。適用しても動きません)", " (feature OFF; not applied)")));
+        line("## " + title + (feature is not uint f || KeyMarks.FeatureOn(project, f) ? "" : Loc.T("(機能が OFF。適用しても動きません)", " (feature OFF; not applied)")));
         foreach (var r in Align(list)) line(r);
     }
 

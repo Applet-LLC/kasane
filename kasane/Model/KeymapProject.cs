@@ -46,6 +46,19 @@ public sealed class TapDanceDef
     public bool Disabled { get; set; }
 }
 
+/// <summary>チャタリング防止（2026-12-23）: 物理キーを離してから <see cref="TimeMs"/> 未満で来た押下を、ドライバが捨てる。</summary>
+public sealed class DebounceDef
+{
+    public int Id { get; set; }
+    /// <summary>対象のキー（レイアウトのスロット番号。スキャンコードは適用時に解決する）。</summary>
+    public int Slot { get; set; }
+    /// <summary>時間（ミリ秒。5〜200）。</summary>
+    public int TimeMs { get; set; } = Interop.KbdLayerClient.DefaultDebounceMs;
+    /// <summary>無効にする（定義は残すが、キーボードへ適用しない）。false のときはファイルに書かない。</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Disabled { get; set; }
+}
+
 /// <summary>Key Override（キー置換）: Mods を押しながら Key を押すと Replacement を送る。</summary>
 public sealed class KeyOverrideDef
 {
@@ -114,6 +127,9 @@ public sealed class KeymapProject
     public Dictionary<int, string>? ComboNames { get; set; }
     public Dictionary<int, string>? TapDanceNames { get; set; }
     public Dictionary<int, string>? KeyOverrideNames { get; set; }
+    /// <summary>チャタリング防止の名前。無ければファイルに書かない。</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<int, string>? DebounceNames { get; set; }
 
     public List<MacroDef> Macros { get; set; } = new();
 
@@ -126,6 +142,8 @@ public sealed class KeymapProject
     public List<ComboDef> Combos { get; set; } = new();
     public List<TapDanceDef> TapDances { get; set; } = new();
     public List<KeyOverrideDef> KeyOverrides { get; set; } = new();
+    /// <summary>チャタリング防止（最大 16 件）。</summary>
+    public List<DebounceDef> Debounces { get; set; } = new();
 
     /// <summary>0 = ドライバの既定値（TapTerm 200ms / ComboTerm 50ms / TapDanceTerm 200ms）。</summary>
     public uint TapTermMs { get; set; }

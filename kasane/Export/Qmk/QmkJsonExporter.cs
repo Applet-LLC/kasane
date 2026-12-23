@@ -165,6 +165,7 @@ public static class QmkJsonExporter
         if (h != null && h.AppLayerRules.Count > 0) say(ConvLevel.Skipped, Loc.T($"アプリ別レイヤーの規則({h.AppLayerRules.Count}件)は QMK に書き出せません", $"Per-app layer rules ({h.AppLayerRules.Count}) cannot be exported to QMK"));
         if (h != null && h.Triggers.Count > 0) say(ConvLevel.Skipped, Loc.T($"ヘルパーのトリガー({h.Triggers.Count}件)は QMK に書き出せません", $"Helper triggers ({h.Triggers.Count}) cannot be exported to QMK"));
         if (h?.ImeLayers != null && h.ImeLayers.IsActive) say(ConvLevel.Skipped, Loc.T("IME とレイヤーの連動は QMK に書き出せません", "The IME / layer link cannot be exported to QMK"));
+        if (kb.Debounces?.Any(d => !d.Disabled) == true) say(ConvLevel.Skipped, Loc.T("チャタリング防止は QMK に書き出せません(ファームウェアのデバウンスの設定を使ってください)", "Debounce entries cannot be exported to QMK (use the firmware's debounce setting)"));
         if (kb.Nicola != null) say(ConvLevel.Skipped, Loc.T("NICOLA(親指シフト)の設定は QMK に書き出せません", "NICOLA (thumb shift) settings cannot be exported to QMK"));
         if (kb.KanaLayout != null) say(ConvLevel.Skipped, Loc.T("かな配列は QMK に書き出せません", "Kana layouts cannot be exported to QMK"));
     }

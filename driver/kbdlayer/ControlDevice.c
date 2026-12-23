@@ -815,6 +815,79 @@ HandleSetCombo(
 
 _IRQL_requires_max_(PASSIVE_LEVEL)
 static NTSTATUS
+HandleSetDebounce(
+    _In_ PIRP Irp,
+    _In_ PIO_STACK_LOCATION IrpSp,
+    _In_opt_ PVOID SystemBuffer,
+    _Out_ PULONG BytesReturned
+    )
+{
+    ULONG inputLen = IrpSp->Parameters.DeviceIoControl.InputBufferLength;
+    PKBDLAYER_SET_DEBOUNCE_INPUT input = (PKBDLAYER_SET_DEBOUNCE_INPUT)SystemBuffer;
+    PDEVICE_EXTENSION devExt;
+    NTSTATUS status;
+
+    *BytesReturned = 0;
+
+    if (SystemBuffer == NULL || inputLen < sizeof(KBDLAYER_SET_DEBOUNCE_INPUT)) {
+        return STATUS_INVALID_PARAMETER;
+    }
+
+    devExt = FindDeviceExtensionByUniqId(input->Target.UniqId, Irp);
+    if (devExt == NULL) {
+        return STATUS_NOT_FOUND;
+    }
+
+    // TimeMs==0はクリアの合図。
+    status = SetDebounceForDevice(devExt, input->Id, (input->Entry.TimeMs == 0) ? NULL : &input->Entry);
+    IoReleaseRemoveLock(&devExt->RemoveLock, Irp);
+    return status;
+}
+
+_IRQL_requires_max_(PASSIVE_LEVEL)
+static NTSTATUS
+HandleGetDebounce(
+    _In_ PIRP Irp,
+    _In_ PIO_STACK_LOCATION IrpSp,
+    _In_opt_ PVOID SystemBuffer,
+    _Out_ PULONG BytesReturned
+    )
+{
+    ULONG inputLen = IrpSp->Parameters.DeviceIoControl.InputBufferLength;
+    ULONG outputLen = IrpSp->Parameters.DeviceIoControl.OutputBufferLength;
+    PKBDLAYER_GET_DEBOUNCE_INPUT input = (PKBDLAYER_GET_DEBOUNCE_INPUT)SystemBuffer;
+    PDEVICE_EXTENSION devExt;
+    KBDLAYER_GET_DEBOUNCE_OUTPUT out;
+    NTSTATUS status;
+
+    *BytesReturned = 0;
+
+    if (SystemBuffer == NULL || inputLen < sizeof(KBDLAYER_GET_DEBOUNCE_INPUT)) {
+        return STATUS_INVALID_PARAMETER;
+    }
+    if (outputLen < sizeof(KBDLAYER_GET_DEBOUNCE_OUTPUT)) {
+        return STATUS_BUFFER_TOO_SMALL;
+    }
+
+    devExt = FindDeviceExtensionByUniqId(input->Target.UniqId, Irp);
+    if (devExt == NULL) {
+        return STATUS_NOT_FOUND;
+    }
+
+    status = GetDebounceForDevice(devExt, input->Id, &out);
+    IoReleaseRemoveLock(&devExt->RemoveLock, Irp);
+    if (!NT_SUCCESS(status)) {
+        return status;
+    }
+
+    // METHOD_BUFFERED: 入力と出力は同じSystemBufferを共有する（HandleGetComboと同じ）。
+    *(PKBDLAYER_GET_DEBOUNCE_OUTPUT)SystemBuffer = out;
+    *BytesReturned = sizeof(KBDLAYER_GET_DEBOUNCE_OUTPUT);
+    return STATUS_SUCCESS;
+}
+
+_IRQL_requires_max_(PASSIVE_LEVEL)
+static NTSTATUS
 HandleSetKeyOverride(
     _In_ PIRP Irp,
     _In_ PIO_STACK_LOCATION IrpSp,
@@ -1710,6 +1783,12 @@ DispatchControlIoctl(
         break;
     case IOCTL_KBDLAYER_GET_COMBO:
         status = HandleGetCombo(Irp, irpSp, systemBuffer, &bytesReturned);
+        break;
+    case IOCTL_KBDLAYER_SET_DEBOUNCE:
+        status = HandleSetDebounce(Irp, irpSp, systemBuffer, &bytesReturned);
+        break;
+    case IOCTL_KBDLAYER_GET_DEBOUNCE:
+        status = HandleGetDebounce(Irp, irpSp, systemBuffer, &bytesReturned);
         break;
     case IOCTL_KBDLAYER_SET_KEY_OVERRIDE:
         status = HandleSetKeyOverride(Irp, irpSp, systemBuffer, &bytesReturned);

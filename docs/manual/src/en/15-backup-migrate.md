@@ -41,7 +41,7 @@ settings folder\
 
 | Folder | Contents | Back it up? | Safe to delete? |
 |---|---|---|---|
-| `_keyboards\<UniqId>\project.json` | The settings of one keyboard (layers, macros, combos, tap dances, key overrides, timing, NICOLA, the layout name, measured scan codes, the name you gave it) | Yes | Deleting it resets that keyboard's settings in the editor |
+| `_keyboards\<UniqId>\project.json` | The settings of one keyboard (layers, macros, combos, tap dances, key overrides, debounce, timing, NICOLA, the layout name, measured scan codes, the name you gave it) | Yes | Deleting it resets that keyboard's settings in the editor |
 | `_keyboards\<UniqId>\helper.json` | That keyboard's helper actions, triggers, and per-app layers | Yes | Same as above |
 | `_config\tray.json` | The tray settings (IME link, color mode, display language, and so on) and the helper settings shared by all keyboards. **Files in this folder are the ones meant for hand editing** (quit kasane first) | Yes | Deleting it resets the tray settings |
 | `Layouts\kle-<name>.json` | Layouts saved with "Add from KLE" | Yes. Without it, settings that use that layout cannot be opened | Please do not delete |

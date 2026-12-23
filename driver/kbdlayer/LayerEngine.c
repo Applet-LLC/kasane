@@ -53,6 +53,9 @@
 // そちらの形式（384/1536バイト）は変えない。値が無い・長さが合わないときは、条件付きの件を読み込まない。
 #define KBDLAYER_KEYOVERRIDE_LAYERS_VALUE_NAME L"KeyOverrideLayers"
 #define KBDLAYER_KEYOVERRIDE_LAYERS_BLOB_BYTES (KBDLAYER_MAX_KEY_OVERRIDE_COUNT * sizeof(USHORT))
+// チャタリング防止（2026-12-23）。KBDLAYER_MAX_DEBOUNCE_COUNT個のKBDLAYER_DEBOUNCE_ENTRY（ScanCode=0は未登録）。
+#define KBDLAYER_DEBOUNCE_VALUE_NAME L"Debounce"
+#define KBDLAYER_DEBOUNCE_BLOB_BYTES (KBDLAYER_MAX_DEBOUNCE_COUNT * sizeof(KBDLAYER_DEBOUNCE_ENTRY))
 #define KBDLAYER_REGTEMP_POOL_TAG 'tLdK'
 
 // 緊急時の解除手段（release-roadmap-priority.md 項番3）。ドライバ全体で1つの設定
@@ -4027,8 +4030,10 @@ CopyPersistedSettings(
     }
 
     {
-        static const PCWSTR fixedNames[] = { KBDLAYER_COMBOS_VALUE_NAME, KBDLAYER_TAPDANCES_VALUE_NAME };
-        static const ULONG fixedSizes[] = { KBDLAYER_COMBO_PERSIST_BLOB_BYTES, KBDLAYER_TAPDANCE_PERSIST_BLOB_BYTES };
+        static const PCWSTR fixedNames[] = { KBDLAYER_COMBOS_VALUE_NAME, KBDLAYER_TAPDANCES_VALUE_NAME,
+                                             KBDLAYER_DEBOUNCE_VALUE_NAME };
+        static const ULONG fixedSizes[] = { KBDLAYER_COMBO_PERSIST_BLOB_BYTES, KBDLAYER_TAPDANCE_PERSIST_BLOB_BYTES,
+                                            KBDLAYER_DEBOUNCE_BLOB_BYTES };
         for (ULONG i = 0; i < RTL_NUMBER_OF(fixedNames); i++) {
             actualLength = 0;
             if (NT_SUCCESS(RegReadBinary(KBDLAYER_SERVICE_NAME, srcPath, fixedNames[i],
@@ -4465,6 +4470,8 @@ AbortLiveStateForDevice(
 
     FinishAbortLiveState(devExt, &releases);
     KanaSyncActivationEx(devExt, FALSE);
+    // 無効の間はチャタリング防止を通らないので、押下の状態を持ち越さない。
+    DebounceResetStatesLocked(devExt);
     KeReleaseSpinLock(&devExt->OutputLock, outputIrql);
 
     LayerNotifyIfChanged(devExt);
@@ -4992,6 +4999,12 @@ LoadPersistedKeyOverridesForDevice(
 
 _IRQL_requires_max_(PASSIVE_LEVEL)
 static VOID
+LoadPersistedDebounceForDevice(
+    _In_ PDEVICE_EXTENSION devExt
+    );
+
+_IRQL_requires_max_(PASSIVE_LEVEL)
+static VOID
 LoadPersistedKanaLayoutForDevice(
     _In_ PDEVICE_EXTENSION devExt
     );
@@ -5086,6 +5099,7 @@ LoadPersistedLayerMapForDevice(
     LoadPersistedCombosForDevice(devExt);
     LoadPersistedTapDancesForDevice(devExt);
     LoadPersistedKeyOverridesForDevice(devExt);
+    LoadPersistedDebounceForDevice(devExt);
     LoadPersistedKanaLayoutForDevice(devExt);
 }
 
@@ -5839,6 +5853,178 @@ LoadPersistedKeyOverridesForDevice(
     }
     ExFreePoolWithTag(layersBuffer, KBDLAYER_REGTEMP_POOL_TAG);
     ExFreePoolWithTag(buffer, KBDLAYER_REGTEMP_POOL_TAG);
+}
+
+// ---------------------------------------------------------------------------
+// チャタリング防止（2026-12-23）。判定はDebounceCore.h。表・状態・回数はOutputLockで保護する。
+// ---------------------------------------------------------------------------
+
+_IRQL_requires_max_(DISPATCH_LEVEL)
+VOID
+DebounceResetStatesLocked(
+    _In_ PDEVICE_EXTENSION devExt
+    )
+{
+    for (ULONG i = 0; i < KBDLAYER_MAX_DEBOUNCE_COUNT; i++) {
+        DebounceResetState(&devExt->Debounce[i]);
+    }
+    devExt->DebounceSkipAfterE1 = FALSE;
+}
+
+_IRQL_requires_max_(DISPATCH_LEVEL)
+PKEYBOARD_INPUT_DATA
+DebounceFilterInput(
+    _In_ PDEVICE_EXTENSION devExt,
+    _In_ PKEYBOARD_INPUT_DATA InputDataStart,
+    _In_ PKEYBOARD_INPUT_DATA InputDataEnd
+    )
+{
+    ULONG64 qpc;
+    // KeQueryInterruptTimeは最悪15.6ms刻みで、数十msの判定には粗い。
+    ULONGLONG now = KeQueryInterruptTimePrecise(&qpc);
+    PKEYBOARD_INPUT_DATA write = InputDataStart;
+
+    for (PKEYBOARD_INPUT_DATA p = InputDataStart; p < InputDataEnd; p++) {
+        if (DebounceFilterEvent(devExt->Debounce, KBDLAYER_MAX_DEBOUNCE_COUNT, &devExt->DebounceSkipAfterE1,
+                                p->MakeCode, p->Flags, now)) {
+            continue;
+        }
+        if (write != p) {
+            *write = *p;
+        }
+        write++;
+    }
+    return write;
+}
+
+// 表の全体をレジストリへ書き込む（ベストエフォート）。
+_IRQL_requires_max_(PASSIVE_LEVEL)
+static VOID
+PersistAllDebounce(
+    _In_ PDEVICE_EXTENSION devExt
+    )
+{
+    WCHAR subKeyPath[64];
+    KBDLAYER_DEBOUNCE_ENTRY buffer[KBDLAYER_MAX_DEBOUNCE_COUNT];
+    KIRQL outputIrql;
+
+    KeAcquireSpinLock(&devExt->OutputLock, &outputIrql);
+    for (ULONG i = 0; i < KBDLAYER_MAX_DEBOUNCE_COUNT; i++) {
+        buffer[i].ScanCode = devExt->Debounce[i].ScanCode;
+        buffer[i].TimeMs = devExt->Debounce[i].TimeMs;
+    }
+    KeReleaseSpinLock(&devExt->OutputLock, outputIrql);
+
+    BuildLayerMapsSubKeyPath(devExt, subKeyPath, RTL_NUMBER_OF(subKeyPath));
+    CheckPersistResult(devExt, KBDLAYER_DEBOUNCE_VALUE_NAME,
+        RegWriteBinary(KBDLAYER_SERVICE_NAME, subKeyPath, KBDLAYER_DEBOUNCE_VALUE_NAME, buffer, sizeof(buffer)));
+}
+
+// SET_DEBOUNCE: Entry=NULLならそのIdをクリアする。捨てている途中のキーを消した・変えたときは、その解放が
+// 対の無い解放として通る（下流では余分なbreakになるだけで害がない）。
+_IRQL_requires_max_(PASSIVE_LEVEL)
+NTSTATUS
+SetDebounceForDevice(
+    _In_ PDEVICE_EXTENSION devExt,
+    _In_ ULONG Id,
+    _In_opt_ const KBDLAYER_DEBOUNCE_ENTRY* Entry
+    )
+{
+    KIRQL outputIrql;
+    PDEBOUNCE_SLOT slot;
+    USHORT scanCode = (Entry != NULL) ? Entry->ScanCode : 0;
+    USHORT timeMs = (Entry != NULL) ? Entry->TimeMs : 0;
+    ULONG count = 0;
+
+    if (Id >= KBDLAYER_MAX_DEBOUNCE_COUNT) {
+        return STATUS_INVALID_PARAMETER;
+    }
+    if (Entry != NULL && !DebounceIsValidEntry(scanCode, timeMs)) {
+        return STATUS_INVALID_PARAMETER;
+    }
+
+    KeAcquireSpinLock(&devExt->OutputLock, &outputIrql);
+    slot = &devExt->Debounce[Id];
+    if (slot->ScanCode != scanCode || slot->TimeMs != timeMs) {
+        RtlZeroMemory(slot, sizeof(*slot)); // 状態と回数も初めに戻す
+        slot->ScanCode = scanCode;
+        slot->TimeMs = timeMs;
+        for (ULONG i = 0; i < KBDLAYER_MAX_DEBOUNCE_COUNT; i++) {
+            if (devExt->Debounce[i].ScanCode != 0) {
+                count++;
+            }
+        }
+        if (devExt->DebounceCount == 0) {
+            devExt->DebounceSkipAfterE1 = FALSE; // 登録が無かった間の入力は見ていない
+        }
+        devExt->DebounceCount = count;
+    }
+    KeReleaseSpinLock(&devExt->OutputLock, outputIrql);
+
+    PersistAllDebounce(devExt);
+    return STATUS_SUCCESS;
+}
+
+_IRQL_requires_max_(PASSIVE_LEVEL)
+NTSTATUS
+GetDebounceForDevice(
+    _In_ PDEVICE_EXTENSION devExt,
+    _In_ ULONG Id,
+    _Out_ PKBDLAYER_GET_DEBOUNCE_OUTPUT Out
+    )
+{
+    KIRQL outputIrql;
+    DEBOUNCE_SLOT slot;
+
+    RtlZeroMemory(Out, sizeof(*Out));
+    if (Id >= KBDLAYER_MAX_DEBOUNCE_COUNT) {
+        return STATUS_INVALID_PARAMETER;
+    }
+
+    KeAcquireSpinLock(&devExt->OutputLock, &outputIrql);
+    slot = devExt->Debounce[Id];
+    KeReleaseSpinLock(&devExt->OutputLock, outputIrql);
+
+    if (slot.ScanCode != 0) {
+        Out->Used = 1;
+        Out->Entry.ScanCode = slot.ScanCode;
+        Out->Entry.TimeMs = slot.TimeMs;
+        Out->DropCount = slot.DropCount;
+        Out->ShortestIntervalUs = slot.ShortestIntervalUs;
+    }
+    return STATUS_SUCCESS;
+}
+
+// AddDeviceから呼ばれる: レジストリの"Debounce"値を読む（devExtはまだ公開されていないので、ロック無しに書き込む）。
+// 長さが合わなければ全体を、値が正しくない件はその件だけを、読み込まない。
+_IRQL_requires_max_(PASSIVE_LEVEL)
+static VOID
+LoadPersistedDebounceForDevice(
+    _In_ PDEVICE_EXTENSION devExt
+    )
+{
+    WCHAR subKeyPath[64];
+    KBDLAYER_DEBOUNCE_ENTRY buffer[KBDLAYER_MAX_DEBOUNCE_COUNT];
+    ULONG actualLength = 0;
+    ULONG count = 0;
+    NTSTATUS status;
+
+    RtlZeroMemory(buffer, sizeof(buffer));
+    BuildLayerMapsSubKeyPath(devExt, subKeyPath, RTL_NUMBER_OF(subKeyPath));
+    status = RegReadBinary(KBDLAYER_SERVICE_NAME, subKeyPath, KBDLAYER_DEBOUNCE_VALUE_NAME,
+                            buffer, sizeof(buffer), &actualLength);
+    if (!NT_SUCCESS(status) || actualLength != KBDLAYER_DEBOUNCE_BLOB_BYTES) {
+        return;
+    }
+    for (ULONG i = 0; i < KBDLAYER_MAX_DEBOUNCE_COUNT; i++) {
+        RtlZeroMemory(&devExt->Debounce[i], sizeof(devExt->Debounce[i]));
+        if (DebounceIsValidEntry(buffer[i].ScanCode, buffer[i].TimeMs)) {
+            devExt->Debounce[i].ScanCode = buffer[i].ScanCode;
+            devExt->Debounce[i].TimeMs = buffer[i].TimeMs;
+            count++;
+        }
+    }
+    devExt->DebounceCount = count;
 }
 
 // AddDeviceから呼ばれる: レジストリの"Combos"/"ComboTermMs"値を読み、

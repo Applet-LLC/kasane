@@ -392,6 +392,7 @@ public static class KarabinerExporter
             if (h != null && h.AppLayerRules.Count > 0) Say(ConvLevel.Skipped, Loc.T($"アプリ別レイヤーの規則({h.AppLayerRules.Count}件)は Karabiner に書き出せません(Windows のアプリを Mac のアプリに読み替えられません)", $"Per-app layer rules ({h.AppLayerRules.Count}) cannot be exported to Karabiner (Windows apps cannot be mapped to Mac apps)"));
             if (h != null && h.Triggers.Count > 0) Say(ConvLevel.Skipped, Loc.T($"ヘルパーのトリガー({h.Triggers.Count}件)は Karabiner に書き出せません", $"Helper triggers ({h.Triggers.Count}) cannot be exported to Karabiner"));
             if (h?.ImeLayers != null && h.ImeLayers.IsActive) Say(ConvLevel.Skipped, Loc.T("IME とレイヤーの連動は Karabiner に書き出せません", "The IME / layer link cannot be exported to Karabiner"));
+            if (_kb.Debounces?.Any(d => !d.Disabled) == true) Say(ConvLevel.Skipped, Loc.T("チャタリング防止は Karabiner に書き出せません", "Debounce entries cannot be exported to Karabiner"));
             if (_kb.Nicola != null) Say(ConvLevel.Skipped, Loc.T("NICOLA(親指シフト)の設定は Karabiner に書き出せません", "NICOLA (thumb shift) settings cannot be exported to Karabiner"));
             if (_kb.KanaLayout != null) Say(ConvLevel.Skipped, Loc.T("かな配列は Karabiner に書き出せません", "Kana layouts cannot be exported to Karabiner"));
         }

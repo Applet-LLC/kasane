@@ -467,6 +467,49 @@ typedef struct _KBDLAYER_GET_KEY_OVERRIDE_OUTPUT_EX {
     USHORT Reserved;
 } KBDLAYER_GET_KEY_OVERRIDE_OUTPUT_EX, *PKBDLAYER_GET_KEY_OVERRIDE_OUTPUT_EX;
 
+// --- チャタリング防止（2026-12-23） ---
+//
+// 接点が傷んだキーは、離したときや押し始めに、短い間隔で余分な押下を出す（チャタリング）。登録したキーごとに、
+// 離してから TimeMs 未満で来た押下を捨てる。判定は DebounceCore.h。
+//   - 対象は物理キー（レイヤーで割り当てる前のスキャンコード）。レイヤー・コンボ・タップダンス・MT/LTなどより前に
+//     判定するので、それらは、余分な押下が無い入力を受け取る。
+//   - 捨てた押下と対になる解放も捨てる。押し始めのチャタリングのあとに押し続けたときは、TimeMsを過ぎて届く
+//     オートリピートの押下から通す。
+//   - レイヤーマップがOFFの間も働く（キーの故障への対策で、割り当ての変更ではないため）。ライセンスが実効で
+//     ない間は働かない。緊急時の解除手段は、チャタリング防止より前の入力を見る。
+//   - Pause（0xE11D）は登録できない。機能別ON/OFF（SET_FEATURES）の対象ではなく、登録が無ければ何もしない。
+#define KBDLAYER_MAX_DEBOUNCE_COUNT  16
+#define KBDLAYER_DEBOUNCE_MIN_MS     5
+#define KBDLAYER_DEBOUNCE_MAX_MS     200
+#define KBDLAYER_DEFAULT_DEBOUNCE_MS 30 // 設定画面の既定値。ドライバは使わない
+
+typedef struct _KBDLAYER_DEBOUNCE_ENTRY {
+    USHORT ScanCode; // 物理スキャンコード（Enc16。0x00xx か 0xE0xx）
+    USHORT TimeMs;   // KBDLAYER_DEBOUNCE_MIN_MS〜MAX_MS
+} KBDLAYER_DEBOUNCE_ENTRY, *PKBDLAYER_DEBOUNCE_ENTRY;
+
+// IOCTL_KBDLAYER_SET_DEBOUNCE の入力バッファ。Entry.TimeMs == 0 は、そのIdのクリア。
+// 同じ内容を書き直しても、捨てた回数は消えない。内容が変わると、回数と押下の状態を初めに戻す。
+typedef struct _KBDLAYER_SET_DEBOUNCE_INPUT {
+    KBDLAYER_TARGET Target;
+    ULONG Id; // 0 <= Id < KBDLAYER_MAX_DEBOUNCE_COUNT
+    KBDLAYER_DEBOUNCE_ENTRY Entry;
+} KBDLAYER_SET_DEBOUNCE_INPUT, *PKBDLAYER_SET_DEBOUNCE_INPUT;
+
+// IOCTL_KBDLAYER_GET_DEBOUNCE の入力バッファ。
+typedef struct _KBDLAYER_GET_DEBOUNCE_INPUT {
+    KBDLAYER_TARGET Target;
+    ULONG Id;
+} KBDLAYER_GET_DEBOUNCE_INPUT, *PKBDLAYER_GET_DEBOUNCE_INPUT;
+
+// IOCTL_KBDLAYER_GET_DEBOUNCE の出力バッファ。Used=0なら未設定。回数は、キーボードを接続してからの数で、保存しない。
+typedef struct _KBDLAYER_GET_DEBOUNCE_OUTPUT {
+    ULONG Used;
+    KBDLAYER_DEBOUNCE_ENTRY Entry;
+    ULONG DropCount;          // 捨てた押下の回数
+    ULONG ShortestIntervalUs; // 捨てた押下のうち、離してから押すまでの最短の間隔（マイクロ秒）。DropCount > 0 のとき有効
+} KBDLAYER_GET_DEBOUNCE_OUTPUT, *PKBDLAYER_GET_DEBOUNCE_OUTPUT;
+
 // --- Phase 4: コンボ ---
 //
 // v1のスコープ限定（.plans/...md 検討時の合意事項）:
@@ -1285,6 +1328,10 @@ typedef struct _KBDLAYER_PRIORITY_STATE_OUTPUT {
 // かな配列エンジン（KBDLAYER_KANA_HEADER）。NICOLA もこの形式で渡す。
 #define IOCTL_KBDLAYER_SET_KANA_LAYOUT      CTL_CODE(FILE_DEVICE_KBDLAYER, 0x828, METHOD_BUFFERED, FILE_WRITE_ACCESS)
 #define IOCTL_KBDLAYER_GET_KANA_LAYOUT      CTL_CODE(FILE_DEVICE_KBDLAYER, 0x829, METHOD_BUFFERED, FILE_READ_ACCESS)
+
+// チャタリング防止（KBDLAYER_DEBOUNCE_ENTRY。2026-12-23）。1.04以降のドライバが処理する。
+#define IOCTL_KBDLAYER_SET_DEBOUNCE         CTL_CODE(FILE_DEVICE_KBDLAYER, 0x82A, METHOD_BUFFERED, FILE_WRITE_ACCESS)
+#define IOCTL_KBDLAYER_GET_DEBOUNCE         CTL_CODE(FILE_DEVICE_KBDLAYER, 0x82B, METHOD_BUFFERED, FILE_READ_ACCESS)
 
 // ライセンスの状態（KBDLAYER_REVALIDATE_LICENSE_OUTPUT::State）。
 #define KBDLAYER_LICENSE_STATE_INVALID      0UL // 無効

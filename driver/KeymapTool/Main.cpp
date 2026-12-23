@@ -852,6 +852,56 @@ int CmdGetKeyOverride(IoctlClient* client, ULONG uniqId, ULONG id) {
     return 0;
 }
 
+// --set-debounce <UniqIdHex> <Id> [<Key> <TimeMs>]: キーと時間を省略すると、そのIdを消す。
+int CmdSetDebounce(IoctlClient* client, ULONG uniqId, ULONG id, int argc, char** argv) {
+    if (id >= KBDLAYER_MAX_DEBOUNCE_COUNT) {
+        fprintf(stderr, "--set-debounce: Id must be 0-%d\n", KBDLAYER_MAX_DEBOUNCE_COUNT - 1);
+        return 1;
+    }
+    if (argc == 0) {
+        if (!client->SetDebounce(uniqId, id, nullptr)) return 1;
+        printf("Cleared debounce %lu for UniqId=%08X\n", id, uniqId);
+        return 0;
+    }
+    if (argc != 2) {
+        fprintf(stderr, "--set-debounce: expected <Key> <TimeMs>, or none to clear\n");
+        return 1;
+    }
+    KeycodeMapping key;
+    if (!KeycodeTable::Resolve(argv[0], &key) || key.ActionType != KBDLAYER_ACTION_KEY || key.Param2 == 0) {
+        fprintf(stderr, "--set-debounce: Key \"%s\" must be a plain key (KC_xxx)\n", argv[0]);
+        return 1;
+    }
+    char* end = nullptr;
+    unsigned long timeMs = strtoul(argv[1], &end, 10);
+    if (end == argv[1] || *end != '\0' || timeMs < KBDLAYER_DEBOUNCE_MIN_MS || timeMs > KBDLAYER_DEBOUNCE_MAX_MS) {
+        fprintf(stderr, "--set-debounce: TimeMs \"%s\" must be %d-%d\n", argv[1], KBDLAYER_DEBOUNCE_MIN_MS, KBDLAYER_DEBOUNCE_MAX_MS);
+        return 1;
+    }
+    KBDLAYER_DEBOUNCE_ENTRY entry = {};
+    entry.ScanCode = key.Param2;
+    entry.TimeMs = (USHORT)timeMs;
+    if (!client->SetDebounce(uniqId, id, &entry)) return 1;
+    printf("Set debounce %lu for UniqId=%08X: ScanCode=0x%04X TimeMs=%u\n", id, uniqId, entry.ScanCode, entry.TimeMs);
+    return 0;
+}
+
+// --get-debounce <UniqIdHex>: 登録した件と、捨てた回数を表示する。
+int CmdGetDebounce(IoctlClient* client, ULONG uniqId) {
+    bool any = false;
+    for (ULONG id = 0; id < KBDLAYER_MAX_DEBOUNCE_COUNT; id++) {
+        KBDLAYER_GET_DEBOUNCE_OUTPUT out = {};
+        if (!client->GetDebounce(uniqId, id, &out)) return 1;
+        if (out.Used == 0) continue;
+        any = true;
+        printf("Id=%lu ScanCode=0x%04X TimeMs=%u Dropped=%lu", id, out.Entry.ScanCode, out.Entry.TimeMs, out.DropCount);
+        if (out.DropCount > 0) printf(" ShortestMs=%lu.%03lu", out.ShortestIntervalUs / 1000, out.ShortestIntervalUs % 1000);
+        printf("\n");
+    }
+    if (!any) printf("UniqId=%08X: (no debounce entries)\n", uniqId);
+    return 0;
+}
+
 void PrintEmergencyReleaseConfig(const KBDLAYER_EMERGENCY_RELEASE_CONFIG& c) {
     printf("KeyCount=%lu HoldMs=%u ScanCodes=", c.KeyCount, KBDLAYER_EMERGENCY_HOLD_MS);
     for (ULONG i = 0; i < c.KeyCount; i++) {
@@ -1670,6 +1720,12 @@ void PrintUsage() {
         "      Example: MOD_LCTL KC_L LCTL(KC_PGUP) layers=3. Omit the last three arguments to clear it.\n"
         "  KeymapTool.exe --get-key-override <UniqIdHex> <Id>\n"
         "      Show the current definition of a key override.\n"
+        "  KeymapTool.exe --set-debounce <UniqIdHex> <Id> [<Key> <TimeMs>]\n"
+        "      Ignore a press of <Key> (KC_xxx, the physical key) that comes within <TimeMs> (5-200)\n"
+        "      after its release, to hide key chatter. Id is 0-15. Omit the last two arguments to\n"
+        "      clear it. Needs driver 1.04 or later.\n"
+        "  KeymapTool.exe --get-debounce <UniqIdHex>\n"
+        "      Show the debounce entries and how many presses each one has dropped.\n"
         "  KeymapTool.exe --set-features <UniqIdHex> <macro:0|1> <combo:0|1> <tapdance:0|1> [keyoverride:0|1]\n"
         "      Enable/disable Macro, Combo, TapDance and Key Override on this keyboard (all enabled by\n"
         "      default; an omitted keyoverride flag keeps its current value).\n"
@@ -1922,6 +1978,19 @@ int main(int rawArgc, char** rawArgv) {
         ULONG uniqId;
         if (argc < 6 || !ParseHexU32(argv[2], &uniqId)) { PrintUsage(); return 1; }
         return CmdSetFeatures(&client, uniqId, argv[3], argv[4], argv[5], (argc >= 7) ? argv[6] : nullptr);
+    }
+
+    if (strcmp(cmd, "--set-debounce") == 0) {
+        ULONG uniqId;
+        if (argc < 4 || !ParseHexU32(argv[2], &uniqId)) { PrintUsage(); return 1; }
+        ULONG id = (ULONG)strtoul(argv[3], nullptr, 10);
+        return CmdSetDebounce(&client, uniqId, id, argc - 4, argv + 4);
+    }
+
+    if (strcmp(cmd, "--get-debounce") == 0) {
+        ULONG uniqId;
+        if (argc < 3 || !ParseHexU32(argv[2], &uniqId)) { PrintUsage(); return 1; }
+        return CmdGetDebounce(&client, uniqId);
     }
 
     if (strcmp(cmd, "--set-key-override") == 0) {

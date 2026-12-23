@@ -49,6 +49,8 @@ public partial class MainWindow
         BtnCombos.Content = Loc.T("コンボ...", "Combos...");
         BtnTapDances.Content = Loc.T("タップダンス...", "Tap dances...");
         BtnKeyOverrides.Content = Loc.T("キー置換...", "Key overrides...");
+        BtnDebounces.Content = Loc.T("チャタリング防止...", "Debounce...");
+        BtnDebounces.ToolTip = Loc.T("1回押しただけで2回入力されるキーの、余分な入力を取り除きます", "Removes the extra presses of a key that types twice when pressed once");
         BtnSettings.Content = AccessKeys.Label(Loc.T("設定...", "Settings..."), 'S');
         BtnSettings.ToolTip = Loc.T(
             "機能のON/OFF・タイミング・NICOLA・緊急解除・共有範囲",

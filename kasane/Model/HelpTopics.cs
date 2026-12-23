@@ -34,6 +34,7 @@ public static class HelpTopics
     public const string Combo = "combo";
     public const string TapDance = "tapdance";
     public const string KeyOverride = "key-override";
+    public const string Debounce = "debounce";
     public const string ImeLayer = "ime-layer";
     public const string NicolaTable = "nicola-table";
     public const string NicolaImeLink = "nicola-ime-link";
@@ -90,6 +91,7 @@ public static class HelpTopics
         [Combo] = new("09-advanced.html", "combo"),
         [TapDance] = new("09-advanced.html", "tapdance"),
         [KeyOverride] = new("09-advanced.html", "key-override"),
+        [Debounce] = new("09-advanced.html", "debounce"),
         [ImeLayer] = new("10-ime-nicola.html", "ime-layer"),
         [NicolaTable] = new("10-ime-nicola.html", "nicola-table"),
         [NicolaImeLink] = new("10-ime-nicola.html", "nicola-ime-link"),

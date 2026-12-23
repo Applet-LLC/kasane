@@ -1023,6 +1023,7 @@ public static class DvorakJExporter
                 Say(ConvLevel.Skipped, Loc.T($"キー置換 {o.Mods}+{o.Key} → {o.Replacement}: 書き出しません", $"Key override {o.Mods}+{o.Key} → {o.Replacement}: not exported"));
             foreach (var o in (_kb.KeyOverrides ?? new List<KeyOverrideDef>()).Where(o => !o.Disabled && o.Physical))
                 Say(ConvLevel.Skipped, Loc.T($"キー置換 {o.Mods}+{o.Key} → {o.Replacement}: 物理キーで判定するキー置換は、DvorakJ に書き出せません", $"Key override {o.Mods}+{o.Key} → {o.Replacement}: an override matched by the physical key cannot be exported to DvorakJ"));
+            if (_kb.Debounces?.Any(d => !d.Disabled) == true) Say(ConvLevel.Skipped, Loc.T("チャタリング防止は、DvorakJ に書き出せません", "Debounce entries cannot be exported to DvorakJ"));
             int combos = _kb.Combos?.Count(c => !c.Disabled) ?? 0;
             if (combos > 0) Say(ConvLevel.Skipped, Loc.T($"コンボ({combos} 個)は、DvorakJ に書き出せません", $"Combos ({combos}) cannot be exported to DvorakJ"));
             int dances = _kb.TapDances?.Count(t => !t.Disabled) ?? 0;

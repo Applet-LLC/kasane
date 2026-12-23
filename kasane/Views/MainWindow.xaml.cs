@@ -349,8 +349,8 @@ public partial class MainWindow : Window
     private void ChangeLayout(KeyboardLayout layout, bool bundled)
     {
         bool goOn = ChoiceBox.Confirm(this,
-            Loc.T("レイアウトを変えると、キーの割り当て・実測値・コンボはリセットされます(マクロ・タップダンス・キー置換と、設定ダイアログの内容は残ります)。続けますか？",
-                  "Changing the layout resets key assignments, measured values, and combos (macros, tap dances, key overrides, and the Settings dialog contents are kept). Continue?"),
+            Loc.T("レイアウトを変えると、キーの割り当て・実測値・コンボはリセットされます(マクロ・タップダンス・キー置換・チャタリング防止と、設定ダイアログの内容は残ります)。続けますか？",
+                  "Changing the layout resets key assignments, measured values, and combos (macros, tap dances, key overrides, debounce entries, and the Settings dialog contents are kept). Continue?"),
             DialogCaption, StatusKind.Warn, Loc.T("リセットして続ける", "Reset and continue"));
         if (!goOn)
         {
@@ -368,6 +368,8 @@ public partial class MainWindow : Window
         p.ComboNames = _project.ComboNames;
         p.TapDanceNames = _project.TapDanceNames;
         p.KeyOverrideNames = _project.KeyOverrideNames;
+        if (_layout != null) p.Debounces = ProjectService.MoveDebounces(_project, _layout, p, layout);
+        p.DebounceNames = _project.DebounceNames;
         p.TapTermMs = _project.TapTermMs;
         p.ComboTermMs = _project.ComboTermMs;
         p.TapDanceTermMs = _project.TapDanceTermMs;
@@ -810,7 +812,7 @@ public partial class MainWindow : Window
         BtnRemoveLayer.IsEnabled = editable;
         BtnImportExport.IsEnabled = editable;
         BtnCalibrateAll.IsEnabled = !ViewingShared;
-        BtnMacros.IsEnabled = BtnCombos.IsEnabled = BtnTapDances.IsEnabled = BtnKeyOverrides.IsEnabled = !ViewingShared;
+        BtnMacros.IsEnabled = BtnCombos.IsEnabled = BtnTapDances.IsEnabled = BtnKeyOverrides.IsEnabled = BtnDebounces.IsEnabled = !ViewingShared;
         if (_sharedView != null) UpdateSharedBanner(); // 編集画面を開いている間は、帯のボタンも押せなくする
         // 編集画面を開いている間は、状態の印「編集中」に出す（ステータス欄のメッセージは、閉じる直前の結果を消してしまうので使わない。2026-11-09）。
         UpdateIndicators();
@@ -820,6 +822,7 @@ public partial class MainWindow : Window
     private void BtnCombos_Click(object sender, RoutedEventArgs e) => OpenCombos();
     private void BtnTapDances_Click(object sender, RoutedEventArgs e) => OpenTapDances();
     private void BtnKeyOverrides_Click(object sender, RoutedEventArgs e) => OpenKeyOverrides();
+    private void BtnDebounces_Click(object sender, RoutedEventArgs e) => OpenDebounces();
 
     private void OpenMacros(Action<MacroEditorWindow>? request = null)
     {
@@ -860,6 +863,19 @@ public partial class MainWindow : Window
             _project.KeyOverrides = w.Result;
             _project.KeyOverrideNames = w.ResultNames;
         }, request);
+    }
+
+    private void OpenDebounces()
+    {
+        if (_project == null || _layout == null) return;
+        uint uniqId = _project.UniqId;
+        // 捨てた回数は、開いているキーボードがつながっていて、ドライバが対応しているときだけ読める。
+        Func<int, DebounceStatus?>? read = _client is { } client && IsOnline ? id => client.GetDebounce(uniqId, id) : null;
+        OpenEditor("debounces", () => new DebounceEditorWindow(_project, _layout, read), w =>
+        {
+            _project.Debounces = w.Result;
+            _project.DebounceNames = w.ResultNames;
+        });
     }
 
     /// <summary>
@@ -1268,6 +1284,7 @@ public partial class MainWindow : Window
         BtnCombos.Content = KeyMarks.ButtonText(Loc.T("コンボ", "Combos"), p?.Combos.Count ?? 0, p == null || KeyMarks.FeatureOn(p, KbdLayerClient.FeatureCombo), p?.Combos.Count(d => d.Disabled) ?? 0, accessKey: Loc.IsJapanese ? 'O' : 'o');
         BtnTapDances.Content = KeyMarks.ButtonText(Loc.T("タップダンス", "Tap dances"), p?.TapDances.Count ?? 0, p == null || KeyMarks.FeatureOn(p, KbdLayerClient.FeatureTapDance), p?.TapDances.Count(d => d.Disabled) ?? 0, accessKey: 'T');
         BtnKeyOverrides.Content = KeyMarks.ButtonText(Loc.T("キー置換", "Key overrides"), p?.KeyOverrides.Count ?? 0, p == null || KeyMarks.FeatureOn(p, KbdLayerClient.FeatureKeyOverride), p?.KeyOverrides.Count(d => d.Disabled) ?? 0, accessKey: Loc.IsJapanese ? 'R' : 'v');
+        BtnDebounces.Content = KeyMarks.ButtonText(Loc.T("チャタリング防止", "Debounce"), p?.Debounces.Count ?? 0, true, p?.Debounces.Count(d => d.Disabled) ?? 0, accessKey: 'B');
     }
 
     // ドライバの状態（今リマップが効いているか・画面の変更を適用したか）。状態の印のツールチップに出す。

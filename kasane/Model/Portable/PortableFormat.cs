@@ -167,6 +167,16 @@ public sealed class PortableTiming
     public uint? RepressDelayMs { get; set; }
 }
 
+/// <summary>チャタリング防止1件。キーはスキャンコード（"SC_XXXX"）で持つ。</summary>
+public sealed class PortableDebounce
+{
+    public int Id { get; set; }
+    public string Key { get; set; } = "";
+    public int TimeMs { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Disabled { get; set; }
+}
+
 public sealed class PortableKeyboard
 {
     /// <summary>"0xCDEC0000"。</summary>
@@ -185,11 +195,14 @@ public sealed class PortableKeyboard
     public List<PortableCombo>? Combos { get; set; }
     public List<TapDanceDef>? TapDances { get; set; }
     public List<KeyOverrideDef>? KeyOverrides { get; set; }
+    /// <summary>チャタリング防止。対応していない古い版の kasane は、この項目を読み飛ばす。</summary>
+    public List<PortableDebounce>? Debounces { get; set; }
     /// <summary>マクロ・コンボ・タップダンス・キー置換の名前（番号 → 名前。任意）。中身が空の番号の名前も入る。</summary>
     public Dictionary<int, string>? MacroNames { get; set; }
     public Dictionary<int, string>? ComboNames { get; set; }
     public Dictionary<int, string>? TapDanceNames { get; set; }
     public Dictionary<int, string>? KeyOverrideNames { get; set; }
+    public Dictionary<int, string>? DebounceNames { get; set; }
     public PortableTiming? Timing { get; set; }
     public uint? EnabledFeatures { get; set; }
     public NicolaDef? Nicola { get; set; }

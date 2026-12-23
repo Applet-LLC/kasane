@@ -169,7 +169,7 @@ public class ClearServiceTests : IDisposable
     [Fact]
     public void Names_ListsEveryCategory()
     {
-        Assert.Equal(10, ClearOptions.Everything().Names().Count);
+        Assert.Equal(11, ClearOptions.Everything().Names().Count);
         Assert.Empty(new ClearOptions().Names());
         Assert.True(ClearOptions.Everything().Any);
         Assert.False(new ClearOptions().Any);

@@ -49,7 +49,7 @@ try {
     Start-Sleep -Milliseconds 500
 
     # 一覧と詳細を持つエディタ（IdListEditorWindow の Row が、ラベルを結ぶ）。
-    foreach ($btn in @("BtnMacros", "BtnCombos", "BtnTapDances", "BtnKeyOverrides")) {
+    foreach ($btn in @("BtnMacros", "BtnCombos", "BtnTapDances", "BtnKeyOverrides", "BtnDebounces")) {
         $before = Get-AllTopWindowHandles $proc.Id
         Invoke-Element (Find-ChildByAutomationId $main $btn)
         $ed = Find-NewTopWindow $proc.Id $before -timeoutMs 6000

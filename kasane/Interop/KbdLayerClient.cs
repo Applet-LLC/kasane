@@ -22,6 +22,12 @@ public sealed record DeviceInfo(uint UniqId, bool HasLayerMap, bool Enabled, uin
 public sealed record MacroStep(ushort ScanCode, bool IsBreak);
 
 public sealed record ComboEntry(ushort ScanCode1, ushort ScanCode2, KeyAction Output);
+/// <summary>チャタリング防止1件（KBDLAYER_DEBOUNCE_ENTRY）。ScanCode は物理キーの Enc16。</summary>
+public sealed record DebounceEntry(ushort ScanCode, ushort TimeMs);
+
+/// <summary>チャタリング防止1件の今の設定と、捨てた押下の回数・最短の間隔（マイクロ秒。DropCount が 0 なら意味を持たない）。</summary>
+public sealed record DebounceStatus(DebounceEntry Entry, uint DropCount, uint ShortestIntervalUs);
+
 /// <summary>KBDLAYER_KEY_OVERRIDE_ENTRY。TriggerModsはKBDLAYER_MOD_*のOR、TriggerScanCodeは出力キー（Enc16）。</summary>
 /// <remarks>
 /// Layers は、効くレイヤーのマスク（bit n = レイヤー n。0 = 全レイヤー）。0 以外のときだけ、SetKeyOverride が FlagLayers を立てて
@@ -129,7 +135,14 @@ public sealed partial class KbdLayerClient : IDisposable
     private static readonly uint IOCTL_SET_I8042_CONFIG = CtlCode(0x81D, FILE_WRITE_ACCESS);
     private static readonly uint IOCTL_SET_KANA_LAYOUT = CtlCode(0x828, FILE_WRITE_ACCESS);
     private static readonly uint IOCTL_GET_KANA_LAYOUT = CtlCode(0x829, FILE_READ_ACCESS);
+    private static readonly uint IOCTL_SET_DEBOUNCE = CtlCode(0x82A, FILE_WRITE_ACCESS);
+    private static readonly uint IOCTL_GET_DEBOUNCE = CtlCode(0x82B, FILE_READ_ACCESS);
     public const int MaxKeyOverrideCount = 128; // KBDLAYER_MAX_KEY_OVERRIDE_COUNT（ドライバの値と必ず一致させる。旧ドライバは32）
+
+    public const int MaxDebounceCount = 16;     // KBDLAYER_MAX_DEBOUNCE_COUNT（ドライバの値と必ず一致させる）
+    public const int MinDebounceMs = 5;         // KBDLAYER_DEBOUNCE_MIN_MS
+    public const int MaxDebounceMs = 200;       // KBDLAYER_DEBOUNCE_MAX_MS
+    public const int DefaultDebounceMs = 30;    // KBDLAYER_DEFAULT_DEBOUNCE_MS
 
     public const int MaxLayers = 16;            // KBDLAYER_MAX_LAYERS（ドライバの値と必ず一致させる）
     public const int MaxKeys = 256;             // KBDLAYER_MAX_KEYS
@@ -438,6 +451,30 @@ public sealed partial class KbdLayerClient : IDisposable
         // Flags の FlagLayers は、Layers から決まる（呼び出し側が二重に持たない）。
         var e = new KeyOverrideEntry(mods, triggerScanCode, action, (byte)(flags & ~KeyOverrideEntry.FlagLayers), layers);
         return used ? e : null;
+    }
+
+    /// <summary>チャタリング防止の1件を書き込む。entry=null はそのIDのクリア（TimeMs=0がクリアの合図）。1.04より前のドライバは対応していない。</summary>
+    public void SetDebounce(uint uniqId, int id, DebounceEntry? entry) =>
+        Ioctl(Loc.T($"チャタリング防止{id}の書き込み", $"Writing debounce {id}"), IOCTL_SET_DEBOUNCE, Build(w =>
+        {
+            w.Write(uniqId);
+            w.Write((uint)id);
+            w.Write((ushort)(entry?.ScanCode ?? 0));
+            w.Write((ushort)(entry?.TimeMs ?? 0));
+        }), 0);
+
+    /// <summary>チャタリング防止の1件と、捨てた回数（キーボードを接続してからの数）。未設定なら null。</summary>
+    public DebounceStatus? GetDebounce(uint uniqId, int id)
+    {
+        var data = Ioctl(Loc.T($"チャタリング防止{id}の取得", $"Getting debounce {id}"), IOCTL_GET_DEBOUNCE, Build(w =>
+        {
+            w.Write(uniqId);
+            w.Write((uint)id);
+        }), 4 + 4 + 4 + 4);
+        using var r = new BinaryReader(new MemoryStream(data));
+        bool used = r.ReadUInt32() != 0;
+        var s = new DebounceStatus(new DebounceEntry(r.ReadUInt16(), r.ReadUInt16()), r.ReadUInt32(), r.ReadUInt32());
+        return used ? s : null;
     }
 
     /// <summary>entry=null はそのタップダンスIDのクリア（SingleTap.Type=NONEがクリアの合図）。</summary>

@@ -116,6 +116,7 @@ public static partial class ProjectService
         project.ComboNames = CleanNames(project.ComboNames, KbdLayerClient.MaxComboCount);
         project.TapDanceNames = CleanNames(project.TapDanceNames, KbdLayerClient.MaxTapDanceCount);
         project.KeyOverrideNames = CleanNames(project.KeyOverrideNames, KbdLayerClient.MaxKeyOverrideCount);
+        project.DebounceNames = CleanNames(project.DebounceNames, KbdLayerClient.MaxDebounceCount);
         // 効くレイヤーは、重複を除いて昇順にし、空なら null（全レイヤー。ファイルに書かない）にする。
         foreach (var ko in project.KeyOverrides) ko.Layers = NormalizeOverrideLayers(ko.Layers);
     }
@@ -476,6 +477,80 @@ public static partial class ProjectService
         return tokens;
     }
 
+    /// <summary>チャタリング防止1件をドライバへ送る形にする。キーか時間が正しくなければエラー。</summary>
+    public static DebounceEntry? DebounceToEntry(KeymapProject project, KeyboardLayout layout, DebounceDef d, List<string> errors)
+    {
+        if (d.Slot < 0 || d.Slot >= layout.Slots.Count)
+        {
+            errors.Add(Loc.T($"チャタリング防止{d.Id}: キーがレイアウトにありません", $"Debounce {d.Id}: the key is not in the layout"));
+            return null;
+        }
+        var slot = layout.Slots[d.Slot];
+        if (EffectiveScanCode(project, slot) is not ushort sc)
+        {
+            errors.Add(Loc.T($"チャタリング防止{d.Id}: キーのスキャンコードが不明です", $"Debounce {d.Id}: the key's scan code is unknown"));
+            return null;
+        }
+        // ドライバの DebounceIsValidEntry と同じ範囲。Pause（0xE11D）は、押したことしか届かない。
+        if ((sc & 0xFF00) is not (0x0000 or 0xE000))
+        {
+            errors.Add(Loc.T($"チャタリング防止{d.Id}: 「{slot.PrintedLabel}」には使えません", $"Debounce {d.Id}: \"{slot.PrintedLabel}\" cannot be used"));
+            return null;
+        }
+        if (d.TimeMs < KbdLayerClient.MinDebounceMs || d.TimeMs > KbdLayerClient.MaxDebounceMs)
+        {
+            errors.Add(Loc.T($"チャタリング防止{d.Id}: 時間は {KbdLayerClient.MinDebounceMs}〜{KbdLayerClient.MaxDebounceMs}ms にしてください", $"Debounce {d.Id}: the time must be {KbdLayerClient.MinDebounceMs}-{KbdLayerClient.MaxDebounceMs} ms"));
+            return null;
+        }
+        return new DebounceEntry(sc, (ushort)d.TimeMs);
+    }
+
+    // 有効なチャタリング防止をすべて送る形にする。同じキーが2件あれば、どちらの時間が効くか分からないのでエラー。
+    private static Dictionary<int, DebounceEntry?> CompileDebounces(KeymapProject project, KeyboardLayout layout, List<string> errors)
+    {
+        var result = new Dictionary<int, DebounceEntry?>();
+        var used = new Dictionary<ushort, int>();
+        foreach (var d in project.Debounces.Where(d => !d.Disabled))
+        {
+            if (d.Id < 0 || d.Id >= KbdLayerClient.MaxDebounceCount)
+            {
+                errors.Add(Loc.T($"チャタリング防止の番号 {d.Id} が範囲外です", $"Debounce number {d.Id} is out of range"));
+                continue;
+            }
+            var e = DebounceToEntry(project, layout, d, errors);
+            result[d.Id] = e;
+            if (e == null) continue;
+            if (used.TryGetValue(e.ScanCode, out int other))
+                errors.Add(Loc.T($"チャタリング防止{other}と{d.Id}: 同じキーが登録されています", $"Debounce {other} and {d.Id}: the same key is registered twice"));
+            else used[e.ScanCode] = d.Id;
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// レイアウトを変えたときに、チャタリング防止を、同じスキャンコードのキーへ移す（キーボードの故障への対策なので、レイアウトを変えても要る）。
+    /// 新しいレイアウトに無いキーの件は落とす。
+    /// </summary>
+    public static List<DebounceDef> MoveDebounces(KeymapProject from, KeyboardLayout fromLayout, KeymapProject to, KeyboardLayout toLayout)
+    {
+        var bySc = SlotsByScanCode(to, toLayout);
+        var moved = new List<DebounceDef>();
+        foreach (var d in from.Debounces)
+        {
+            if (d.Slot < 0 || d.Slot >= fromLayout.Slots.Count) continue;
+            if (EffectiveScanCode(from, fromLayout.Slots[d.Slot]) is ushort sc && bySc.TryGetValue(sc, out var slot))
+                moved.Add(new DebounceDef { Id = d.Id, Slot = slot.Index, TimeMs = d.TimeMs, Disabled = d.Disabled });
+        }
+        return moved;
+    }
+
+    /// <summary>ドライバがチャタリング防止（GET_DEBOUNCE）に対応しているか（1.04 より前のドライバは IOCTL が無い）。</summary>
+    public static bool SupportsDebounce(KbdLayerClient client, uint uniqId)
+    {
+        try { client.GetDebounce(uniqId, 0); return true; }
+        catch (KbdLayerException) { return false; }
+    }
+
     public static ComboEntry? ComboToEntry(KeymapProject project, KeyboardLayout layout, ComboDef combo, List<string> errors)
     {
         if (combo.Slot1 < 0 || combo.Slot1 >= layout.Slots.Count || combo.Slot2 < 0 || combo.Slot2 >= layout.Slots.Count)
@@ -571,6 +646,8 @@ public static partial class ProjectService
         var tapDances = project.TapDances.Where(t => !t.Disabled).ToDictionary(t => t.Id, t => TapDanceToEntry(t, errors));
         var keyOverrides = project.KeyOverrides.Where(k => !k.Disabled).ToDictionary(k => k.Id, k => KeyOverrideToEntry(k, errors));
 
+        var debounces = CompileDebounces(project, layout, errors);
+
         // かな配列（NICOLA を含む）。ドライバに置けるのは 1 台に 1 つ。
         byte[]? kanaBlob = null;
         if (project.Nicola != null && project.KanaLayout != null)
@@ -602,11 +679,11 @@ public static partial class ProjectService
         return new DriverSettings(blob, project.TapTermMs, project.ComboTermMs, project.TapDanceTermMs,
                                   project.TapHoldMode, project.QuickTapTermMs, project.TappingToggle,
                                   macroSteps, combos, tapDances, keyOverrides, project.EnabledFeatures,
-                                  kanaBlob, project.ClearNicola, warnings, project.RepressDelayMs);
+                                  kanaBlob, project.ClearNicola, warnings, project.RepressDelayMs, debounces);
     }
 
     /// <summary>
-    /// ドライバへ一括適用する: 検証 → OFF → レイヤーマップ → タイミング → マクロ/コンボ/タップダンス/キー置換
+    /// ドライバへ一括適用する: 検証 → OFF → レイヤーマップ → タイミング → マクロ/コンボ/タップダンス/キー置換/チャタリング防止
     /// → 機能のON/OFF → かな配列（NICOLA を含む） → ON。
     /// 検証エラーがあれば何も送らずに例外を投げる。戻り値は警告の一覧。
     /// </summary>
@@ -621,6 +698,12 @@ public static partial class ProjectService
         var kanaBlob = settings.KanaLayout;
 
         uint id = project.UniqId;
+        // 途中まで書いて止まらないように、対応していないドライバかどうかは先に確かめる。
+        var debounces = settings.Debounces ?? new Dictionary<int, DebounceEntry?>();
+        bool supportsDebounce = SupportsDebounce(client, id);
+        if (debounces.Count > 0 && !supportsDebounce)
+            throw new InvalidOperationException(Loc.T("このドライバはチャタリング防止に対応していません。ドライバを 1.04 以降に更新するか、チャタリング防止を無効にしてから適用してください",
+                                                      "This driver does not support debounce. Update the driver to 1.04 or later, or disable the debounce entries before applying"));
         client.SetEnabled(id, false);
         if (blob != null) client.SetLayerMap(id, blob);
         else client.ClearLayerMap(id);
@@ -661,6 +744,19 @@ public static partial class ProjectService
                 else if (client.GetKeyOverride(id, k) != null) { client.SetKeyOverride(id, k, null); keyOverrideSent = true; }
             }
             if (!keyOverrideSent) client.SetKeyOverride(id, 0, null);
+        }
+
+        // チャタリング防止。同じ内容を書き直しても、ドライバが数えた回数は消えない。キー置換と同じく、
+        // 1つも送らなかったときも空を1回送り、保存先に残った古い登録を消す。
+        if (supportsDebounce)
+        {
+            bool debounceSent = false;
+            for (int d = 0; d < KbdLayerClient.MaxDebounceCount; d++)
+            {
+                if (debounces.TryGetValue(d, out var e) && e != null) { client.SetDebounce(id, d, e); debounceSent = true; }
+                else if (client.GetDebounce(id, d) != null) { client.SetDebounce(id, d, null); debounceSent = true; }
+            }
+            if (!debounceSent) client.SetDebounce(id, 0, null);
         }
 
         // 機能別ON/OFF。キー置換より前のドライバはFeatureKeyOverrideのビットを知らないので、
@@ -750,6 +846,17 @@ public static partial class ProjectService
                 DoubleTap = KeycodeTable.ToToken(td.DoubleTap),
                 TripleTap = KeycodeTable.ToToken(td.TripleTap),
             });
+        }
+        if (SupportsDebounce(client, device.UniqId))
+        {
+            for (int d = 0; d < KbdLayerClient.MaxDebounceCount; d++)
+            {
+                if (client.GetDebounce(device.UniqId, d) is not { } s) continue;
+                if (bySc.TryGetValue(s.Entry.ScanCode, out var slot))
+                    project.Debounces.Add(new DebounceDef { Id = d, Slot = slot.Index, TimeMs = s.Entry.TimeMs });
+                else
+                    warnings.Add(Loc.T($"チャタリング防止{d}のキーがレイアウト上に見つからないため読み込めませんでした", $"The key of debounce {d} was not found in the layout, so it could not be loaded"));
+            }
         }
         if (SupportsKeyOverride(client, device.UniqId))
         {
@@ -898,8 +1005,8 @@ public static partial class ProjectService
         sb.Append("  ]\n}\n");
         File.WriteAllText(profilePath, sb.ToString(), new UTF8Encoding(false));
 
-        if (project.Macros.Count + project.Combos.Count + project.TapDances.Count + project.KeyOverrides.Count > 0)
-            warnings.Add(Loc.T("マクロ・コンボ・タップダンス・キー置換はkeymap.jsonに含まれません(CLIでは --set-macro / --set-combo / --set-tapdance / --set-key-override で別途登録します)", "Macros, combos, tap dances, and key overrides are not included in keymap.json (with the CLI, register them separately using --set-macro / --set-combo / --set-tapdance / --set-key-override)"));
+        if (project.Macros.Count + project.Combos.Count + project.TapDances.Count + project.KeyOverrides.Count + project.Debounces.Count > 0)
+            warnings.Add(Loc.T("マクロ・コンボ・タップダンス・キー置換・チャタリング防止はkeymap.jsonに含まれません(CLIでは --set-macro / --set-combo / --set-tapdance / --set-key-override / --set-debounce で別途登録します)", "Macros, combos, tap dances, key overrides, and debounce entries are not included in keymap.json (with the CLI, register them separately using --set-macro / --set-combo / --set-tapdance / --set-key-override / --set-debounce)"));
         return warnings;
     }
 }

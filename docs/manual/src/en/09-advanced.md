@@ -9,6 +9,8 @@ With **Macros...**, **Combos...**, **Tap dances...**, and **Key overrides...** a
 | Tap dance | Changes the action by the number of taps or a long press. Up to 16 (0 to 15) |
 | Key override | Replaces a combination of modifiers and a key with another key or action. Up to 128 (0 to 127) |
 
+**Debounce...** fixes a key that has started to type twice when you press it once ([Debounce](#debounce)).
+
 In the "Features" tab of the settings dialog, you can turn off features you do not use ([13. Settings Dialog](13-settings.html)). Even if you turn one off, the contents of the definitions are not deleted.
 
 You can also start from a key in the keyboard diagram. With **Combo**, **Key override**, and **Macro / Tap dance** in the key assignment window, or with the key's right-click menu, you can open the definitions that involve that key, or make a definition that includes that key ([8. Assigning Keys](08-key-assign.html#combo-keyoverride)).
@@ -230,3 +232,35 @@ If you keep holding the key, the macro does not repeat by default. If you want i
 When the macro feature is OFF, this replacement does not work, and Ctrl+F1 reaches the app as it is.
 
 > If you want to run a procedure that includes strings, waits (delays), or mouse operations with Ctrl+F1 in the same way, use a helper action trigger ([11. Helper Actions and Per-App Layers](11-helper-apprules.html)). However, the tray must be running.
+
+<a id="debounce"></a>
+## Debounce
+
+When a key switch wears out, pressing the key once can type it twice (chattering). If you register that key with **Debounce...**, the driver drops a press that comes too soon after the key was released. This needs driver version 1.04 or later.
+
+![Editing debounce](../img/ja/debounce-editor.png)
+
+1. Open **Debounce...** and select an unused number.
+2. In **Key**, choose the key that types twice.
+3. In **Time**, enter a value from 5 to 200 in milliseconds. You can leave the default, 30, to begin with.
+4. Press **OK**, then **Apply to keyboard (ON)**.
+
+You can register up to 16 keys. The same key cannot be registered in two numbers. Keys you have not registered behave as before.
+
+### Choosing the time
+
+After you apply it and use the keyboard for a while, open this window again. **Dropped** shows something like "12 times (shortest interval 8.5 ms)". Press **Refresh** to read it again.
+
+- If the key still types twice, increase the time by 10.
+- If the key types only once when you quickly press it twice, reduce the time.
+- If the count does not go up, the double typing may have another cause.
+
+The count returns to 0 when you apply a different key or time, and when the keyboard is reconnected.
+
+### Things to know
+
+- If chattering happens at the moment you press the key, the key is treated as released even while you hold it. It returns to being held when the keyboard's auto-repeat starts (usually 0.25 to 1 second later). If you register Shift or Ctrl, the modifier may not work during that time.
+- It keeps working while remapping is stopped with **OFF** and after an emergency release. To stop it, check **Disable** for that number or delete the entry, and apply again.
+- It looks at the physical key you press, not the key assigned on a layer.
+- It cannot be used for the Pause key.
+- It does not repair the switch. If a longer time does not help, consider having the keyboard repaired or replaced.

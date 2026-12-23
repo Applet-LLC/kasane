@@ -196,6 +196,7 @@ kasane の設定ファイルの、項目と値の書き方をまとめます。�
   "ComboNames": null,
   "TapDanceNames": null,
   "KeyOverrideNames": null,
+  "DebounceNames": null,
   "Macros": [
     { "Id": 0, "Keys": [ "KC_A", "LSFT(KC_B)" ] },
     { "Id": 1, "Text": "user@example.com{KC_ENTER}" }
@@ -204,6 +205,7 @@ kasane の設定ファイルの、項目と値の書き方をまとめます。�
   "Combos": [ { "Id": 0, "Slot1": 30, "Slot2": 31, "Output": "KC_ESC" } ],
   "TapDances": [ { "Id": 0, "SingleTap": "KC_X", "SingleHold": "KC_LCTL", "DoubleTap": "KC_Y", "TripleTap": "" } ],
   "KeyOverrides": [ { "Id": 0, "Mods": "MOD_LCTL", "Key": "KC_H", "Replacement": "KC_BSPC", "Layers": [ 1 ] } ],
+  "Debounces": [ { "Id": 0, "Slot": 30, "TimeMs": 30 } ],
   "TapTermMs": 0,
   "ComboTermMs": 0,
   "TapDanceTermMs": 0,
@@ -229,12 +231,13 @@ kasane の設定ファイルの、項目と値の書き方をまとめます。�
 | `MeasuredScanCodes` | オブジェクト | 実測したスキャンコード。キーはスロット番号（文字列）、値はスキャンコード（10 進の数。例 E0 4B は 57419）。既定と違うキーだけ |
 | `Layers` | 配列の配列 | レイヤーごとの、スロット順のキーコード（第 2 節）。レイヤー 0 が最初 |
 | `LayerNames` | 配列 / null | レイヤーの名前（`Layers` と同じ並び。名前の無いレイヤーは null） |
-| `MacroNames`・`ComboNames`・`TapDanceNames`・`KeyOverrideNames` | オブジェクト / null | 番号 → 名前（画面の表示だけ）。中身の無い番号にも付けられる |
+| `MacroNames`・`ComboNames`・`TapDanceNames`・`KeyOverrideNames`・`DebounceNames` | オブジェクト / null | 番号 → 名前（画面の表示だけ）。中身の無い番号にも付けられる |
 | `Macros` | 配列 | マクロ（3.4） |
 | `TextLayout` | 文字列 / null | テキストマクロの文字を翻訳する出力配列の Id（`jis`・`us`・自分で足した配列。3.10）。null か `auto` なら、`LayoutName` に `jp` を含めば `jis`、それ以外は `us`。書かれていないときは null |
 | `Combos` | 配列 | コンボ（3.5） |
 | `TapDances` | 配列 | タップダンス（3.6） |
 | `KeyOverrides` | 配列 | キー置換（3.7） |
+| `Debounces` | 配列 | チャタリング防止（3.11） |
 | `TapTermMs` | 数 | `MT`・`LT` で、これより長く押すと長押し（ms。0 = 既定の 200。0〜10000） |
 | `ComboTermMs` | 数 | コンボの 2 キーを押す間隔の上限（ms。0 = 既定の 50。0〜10000） |
 | `TapDanceTermMs` | 数 | タップダンスのタップの間隔と長押しの判定（ms。0 = 既定の 200。0〜10000） |
@@ -380,6 +383,19 @@ DvorakJ から取り込んだ配列など、NICOLA 以外のかな配列です�
 - ファイルが読めない、キーコードが解決できない、`TextLayout` の `Id` が見つからないときは、適用がエラーになります。別の配列に黙って切り替えることはしません。
 - 交換ファイルに書き出すとき、自分で足した表は、ファイルの中身ごと同梱します。取り込むときは、同じ `Id` の表が手元に無ければ `text-layouts` に保存します。あって中身が違うときは、上書きせずに警告します。
 
+### 3.11 チャタリング防止（`Debounces`）
+
+キーを離してから `TimeMs` より短い間隔で来た、同じキーの押下を捨てます。1.04 以降のドライバが必要です。
+
+| 項目 | 意味 |
+|---|---|
+| `Id` | 番号（0〜15） |
+| `Slot` | 対象のキーのスロット番号（スキャンコードではない） |
+| `TimeMs` | 時間（ms。5〜200。既定 30） |
+| `Disabled` | 3.4 と同じ |
+
+有効な件どうしで同じキーを使うと、適用はエラーになります。Pause キーには使えません。`EnabledFeatures` の対象ではなく、リマップが OFF の間も働きます。
+
 ## 4. 交換ファイル（*.kasane.json）
 
 エクスポートで書き出し、インポートで読み込むファイルです。キーはスロット番号ではなく、スキャンコード（`SC_XXXX`）で持つので、レイアウトの違うキーボードにも持っていけます。
@@ -438,8 +454,9 @@ DvorakJ から取り込んだ配列など、NICOLA 以外のかな配列です�
 | `HardwareId`・`Name`・`LayoutName` | project.json と同じ（表示と対応づけの手がかり） |
 | `Layers` | レイヤーの配列（4.5） |
 | `Macros`・`TapDances`・`KeyOverrides` | project.json と同じ形（3.4・3.6・3.7） |
+| `Debounces` | チャタリング防止。`Id`、`Key`（スキャンコード `SC_XXXX`）、`TimeMs`、`Disabled`（3.11） |
 | `Combos` | コンボ。`Id`、`Key1`・`Key2`（スキャンコード `SC_XXXX`）、`Output`、`Disabled` |
-| `MacroNames`・`ComboNames`・`TapDanceNames`・`KeyOverrideNames` | project.json と同じ |
+| `MacroNames`・`ComboNames`・`TapDanceNames`・`KeyOverrideNames`・`DebounceNames` | project.json と同じ |
 | `Timing` | `TapTermMs`・`ComboTermMs`・`TapDanceTermMs`・`TapHoldMode`・`QuickTapTermMs`・`TappingToggle`（意味は 3.2） |
 | `EnabledFeatures`・`Nicola`・`KanaLayout` | project.json と同じ |
 | `Helper` | そのキーボードの helper.json の中身（[HELPER.md](HELPER.md)） |

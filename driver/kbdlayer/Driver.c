@@ -628,6 +628,13 @@ NTSTATUS DispatchInternalIoctl(IN PDEVICE_OBJECT DeviceObject, IN PIRP Irp) {
         // DeviceId/LicenseはPnP初期化後にユーザーモードから設定されるため、
         // ここでは値の有無を問わず必ずhookする。ExtraInfo書き込み判定はServiceCallback内で行う。
         if (connectData != NULL) {
+            KIRQL outputIrql;
+
+            // 接続し直す前に押していたキーの解放は届かないことがあるので、チャタリング防止の状態を持ち越さない。
+            KeAcquireSpinLock(&devExt->OutputLock, &outputIrql);
+            DebounceResetStatesLocked(devExt);
+            KeReleaseSpinLock(&devExt->OutputLock, outputIrql);
+
             devExt->OriginalClassDeviceObject = connectData->ClassDeviceObject;
 #pragma warning(suppress: 4152)
             devExt->OriginalClassService      = connectData->ClassService;
@@ -725,6 +732,20 @@ VOID ServiceCallback(
         // 生の物理キーの押下・解放を、WAIT_KEY_EVENTで待っている設定画面へ渡す（観測のみ。
         // 所有者がいなければ、すぐ戻る）。ResolveCalibrationの入力抑止より前に見るので、抑止中のキーも見える。
         KeyStreamObserve(devExt, InputDataStart, InputDataEnd);
+
+        // チャタリング防止（登録したキーだけ）。レイヤーなどの判定と、キャプチャの記録より前に、余分な押下を
+        // 取り除く。上のKeyStreamObserveは、取り除く前の入力を見る（設定画面で余分な押下が見えるように）。
+        // 詳細はDebounceCore.h参照。
+        if (devExt->DebounceCount != 0) {
+            PKEYBOARD_INPUT_DATA debounceEnd = DebounceFilterInput(devExt, InputDataStart, InputDataEnd);
+            if (debounceEnd != InputDataEnd) {
+                compacted = TRUE;
+                InputDataEnd = debounceEnd;
+                if (InputDataEnd == InputDataStart) {
+                    goto consumed;
+                }
+            }
+        }
 
         // キャリブレーション（キャプチャ記録・入力抑止）。キャプチャを取りこぼさない
         // よう、どのResolve*よりも先に処理する。抑止中に捨てたイベントはここで配列から

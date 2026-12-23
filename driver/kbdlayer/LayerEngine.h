@@ -616,6 +616,41 @@ GetKeyOverrideForDevice(
     _Out_ PBOOLEAN OutUsed
     );
 
+// SET_DEBOUNCE / GET_DEBOUNCE（チャタリング防止、2026-12-23）。Entry=NULLはクリア。値が正しくなければ
+// STATUS_INVALID_PARAMETER。
+_IRQL_requires_max_(PASSIVE_LEVEL)
+NTSTATUS
+SetDebounceForDevice(
+    _In_ PDEVICE_EXTENSION devExt,
+    _In_ ULONG Id,
+    _In_opt_ const KBDLAYER_DEBOUNCE_ENTRY* Entry
+    );
+
+_IRQL_requires_max_(PASSIVE_LEVEL)
+NTSTATUS
+GetDebounceForDevice(
+    _In_ PDEVICE_EXTENSION devExt,
+    _In_ ULONG Id,
+    _Out_ PKBDLAYER_GET_DEBOUNCE_OUTPUT Out
+    );
+
+// チャタリング防止。捨てたイベントを配列から取り除き、詰めた後の終端を返す（元と同じなら、何も捨てていない）。
+// OutputLock保持中に呼ぶこと。
+_IRQL_requires_max_(DISPATCH_LEVEL)
+PKEYBOARD_INPUT_DATA
+DebounceFilterInput(
+    _In_ PDEVICE_EXTENSION devExt,
+    _In_ PKEYBOARD_INPUT_DATA InputDataStart,
+    _In_ PKEYBOARD_INPUT_DATA InputDataEnd
+    );
+
+// 登録したキーの押下の状態を初めに戻す（登録と回数は残す）。OutputLock保持中に呼ぶこと。
+_IRQL_requires_max_(DISPATCH_LEVEL)
+VOID
+DebounceResetStatesLocked(
+    _In_ PDEVICE_EXTENSION devExt
+    );
+
 // SET_CONFIG v2: 判定方式（KBDLAYER_TAPHOLD_MODE_*）・QuickTapTermMs・TappingToggleを変え、永続化する。
 // 範囲外ならSTATUS_INVALID_PARAMETER（何も変えない）。
 _IRQL_requires_max_(PASSIVE_LEVEL)
