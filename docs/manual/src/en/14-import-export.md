@@ -155,6 +155,25 @@ For a per-keyboard file, you can choose the **First layer to import into**. The 
 
 In the **Import** tab, choose **Emacs example** under **Format** and press **Open**, and the Emacs-style key operation example bundled with the installation (`samples\emacs\emacs.kasane.json`) is loaded (the same folder also has <a href="../../samples/emacs/EMACS-KEYBINDINGS.en-US.html" target="_blank" rel="noopener">EMACS-KEYBINDINGS.en-US.html</a>, which explains how to use it; click it to open it in a new window). Choose the three items "Layers", "Macros", and "Key overrides", set the mode to **Replace**, check the contents, and press **Import**. Then press **Apply to keyboard (ON)**.
 
+<a id="locale-samples"></a>
+### Importing the examples that match the keycaps
+
+Two examples are included for typing what is printed on the keys when the Windows input language does not match the keyboard. They are in `samples\locale` in the installation folder.
+
+| File | Keyboard | When it works |
+|---|---|---|
+| `jp109-on-us-layout.kasane.json` | Japanese keyboard (109 keys) | The input language is English (United States) |
+| `us104-on-jp-layout.kasane.json` | English keyboard (104 keys) | The input language is Japanese |
+
+1. In the editor, choose the keyboard to set up.
+2. In the **Import** tab, choose **kasane settings file...** under **Format**, press **Open**, and choose the file.
+3. Choose the items "Layers", "Key overrides", and "Helper settings", set the mode to **Add**, and press **Import**.
+4. Press **Apply to keyboard (ON)**.
+
+The assignments go into layer 1, and an [input language rule](11-helper-apprules.html#input-language) turns layer 1 on and off. If you already use layer 1, move them to a free layer with **First layer to import into**. The layer number in the rule moves with them. The tray must be running for the switching to work.
+
+If the input language is Japanese but the keyboard type in Windows is set to the English keyboard (101/102 keys), you do not need `us104-on-jp-layout.kasane.json`.
+
 <a id="nodoka"></a>
 ## Importing nodoka settings
 

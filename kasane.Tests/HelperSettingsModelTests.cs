@@ -345,6 +345,20 @@ public class HelperSummaryTests
     }
 
     [Fact]
+    public void InputLocaleRule_ValidatesSummarizesAndClones()
+    {
+        var rule = new AppLayerRule { Match = { InputLocales = new() { "0411", "04090409" } }, Layers = { 1 } };
+        Assert.Empty(HelperSettingsModel.ValidateRule(rule, "x"));
+        Assert.Contains("入力言語=0411,04090409", HelperSummary.Rule(rule));
+        Assert.Equal(new[] { "0411", "04090409" }, HelperSummary.CloneRule(rule).Match.InputLocales!);
+
+        var bad = new AppLayerRule { Match = { InputLocales = new() { "ja-JP", "0411" } }, Layers = { 1 } };
+        Assert.Contains("ja-JP", Assert.Single(HelperSettingsModel.ValidateRule(bad, "x")));
+        // 空の並びは、条件が無いのと同じ。
+        Assert.NotEmpty(HelperSettingsModel.ValidateRule(new AppLayerRule { Match = { InputLocales = new() } }, "x"));
+    }
+
+    [Fact]
     public void Clones_AreIndependentCopies()
     {
         var a = new HelperAction { Id = 1, Name = "a", Action = new HelperActionBody { Type = HelperActionBody.AppLayer, Layers = new() { 1 } } };

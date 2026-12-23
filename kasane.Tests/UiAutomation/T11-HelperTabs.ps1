@@ -53,6 +53,27 @@ try {
     Start-Sleep -Milliseconds 300
     Chk "a broken regex is reported" ((Find-ChildByAutomationId $ed "RuleStatus").Current.Name -match "TitleRegex")
     Set-ElementValue (Find-ChildByAutomationId $ed "RuleTitleRegex") ""
+    # 入力言語: 入力欄の書き方の検証と、入っている言語のチェックとの連動（2026-12-23）
+    $loc = Find-ChildByAutomationId $ed "RuleInputLocales"
+    Set-ElementValue $loc "ja-JP"
+    Start-Sleep -Milliseconds 300
+    Chk "a malformed input language is reported" ((Find-ChildByAutomationId $ed "RuleStatus").Current.Name -match "ja-JP")
+    Set-ElementValue $loc "0412"
+    $isLocaleBox = { param($e) $e.Current.AutomationId -match '^RuleInputLocale[0-9A-F]{8}$' }
+    $boxes = @($ed.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition) | Where-Object { & $isLocaleBox $_ })
+    Chk "the installed input languages are listed ($($boxes.Count))" ($boxes.Count -ge 1)
+    $pick = $boxes | Where-Object { $_.Current.AutomationId -notmatch '0412$' } | Select-Object -First 1
+    $lang = $pick.Current.AutomationId.Substring($pick.Current.AutomationId.Length - 4)
+    Set-ToggleState $pick $true
+    Start-Sleep -Milliseconds 300
+    $text = $loc.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value
+    Chk "checking a language adds it and keeps the others ($text)" ($text -match '0412' -and $text -match "$lang")
+    Set-ToggleState $pick $false
+    Start-Sleep -Milliseconds 300
+    $text = $loc.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value
+    Chk "unchecking removes only that language ($text)" ($text -eq '0412')
+    Chk "a rule with only an input language is valid" ((Find-ChildByAutomationId $ed "RuleStatus").Current.Name -eq "OK")
+    Set-ElementValue $loc ""
     Set-ElementValue (Find-ChildByAutomationId $ed "RuleExe") "t11test.exe"
     Set-ToggleState (Find-ChildByAutomationId $ed "RuleLayer3") $true
     Start-Sleep -Milliseconds 300

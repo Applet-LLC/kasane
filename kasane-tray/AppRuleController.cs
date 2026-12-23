@@ -124,9 +124,9 @@ public sealed class AppRuleController
             VerifyLayers(now);
             return;
         }
-        // 同じウィンドウのまま、結果だけが変わった（選択のあり・なし）ときは、待たずに決める。
-        // ウィンドウが変わったときの待ちは、Alt+Tab 中のちらつきを抑えるためのもので、選択の変化には要らない。
-        if (sameWindow && _pending == null && config.HasAnySelectionRules)
+        // 同じウィンドウのまま、結果だけが変わった（選択のあり・なし、入力言語）ときは、待たずに決める。
+        // ウィンドウが変わったときの待ちは、Alt+Tab 中のちらつきを抑えるためのもので、選択や入力言語の変化には要らない。
+        if (sameWindow && _pending == null && (config.HasAnySelectionRules || config.HasAnyInputLocaleRules))
         {
             ApplyDecisions(decisions);
             return;

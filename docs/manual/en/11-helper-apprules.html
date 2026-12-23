@@ -48,7 +48,7 @@
 <li><a href="#example-sending-a-string-from-ctrlf1-with-a-trigger">Example: sending a string from Ctrl+F1 with a trigger</a><ul><li><a href="#trigger-notes">Triggers and key assignments</a></li><li><a href="#notes-on-triggers">Notes on triggers</a></li></ul></li>
 <li><a href="#pausing-and-resuming-with-a-key">Pausing and resuming with a key</a></li>
 <li><a href="#cut-to-end-of-line-emacs-c-k">Cut to end of line (Emacs C-k)</a></li>
-<li><a href="#app-rules">Per-app layers</a><ul><li><a href="#example-changing-layers-only-in-a-specific-app">Example: changing layers only in a specific app</a></li><li><a href="#switching-on-text-selection">Switching on text selection</a></li></ul></li>
+<li><a href="#app-rules">Per-app layers</a><ul><li><a href="#example-changing-layers-only-in-a-specific-app">Example: changing layers only in a specific app</a></li><li><a href="#input-language">Switching on the input language</a></li><li><a href="#switching-on-text-selection">Switching on text selection</a></li></ul></li>
 <li><a href="#when-it-works-and-its-limits">When it works, and its limits</a></li>
 <li><a href="#when-it-does-not-work">When it does not work</a></li>
 </ul></nav>
@@ -588,6 +588,10 @@ vk LSHIFT+F1         Join modifiers with +
 <td>Choose <strong>Any</strong>, <strong>Selected</strong>, or <strong>Not selected</strong> (see &quot;Switching on text selection&quot; below)</td>
 </tr>
 <tr>
+<td>Input language</td>
+<td>The Windows input language. Check the installed languages you want (see &quot;Switching on the input language&quot; below)</td>
+</tr>
+<tr>
 <td>Same matching as nodoka</td>
 <td>A regular expression against the same string as nodoka's <code>window</code> (exe full path:class:…:focus class, or exe full path:title:…). If you check <strong>Nodoka conditions: either one is enough</strong>, it matches when either the class or the title matches (otherwise, both)</td>
 </tr>
@@ -595,6 +599,36 @@ vk LSHIFT+F1         Join modifiers with +
 </table></div>
 <p>A rule with <strong>Default rule</strong> checked is used when no rule matches. The conditions you specify match when all of them match. Empty items are not looked at. A rule with no conditions specified is not used. The layers you enable overlap with other layers, such as IME linking, separately.</p>
 <p>Even if the tray crashes, a keyboard whose remapping was turned OFF goes back ON at the next start. While paused, this OFF switching is not done.</p>
+<p><a id="input-language"></a></p>
+<h3 id="switching-on-the-input-language">Switching on the input language</h3>
+<p>With <strong>Input language</strong>, you can switch layers to follow the Windows input language (the one Win+Space changes). Use it, for example, to type what is printed on a Japanese keyboard even while the input language is English. If you leave the app conditions empty, the rule works in every app.</p>
+<p>The languages installed on this PC are listed under the box. Checking one puts it in the box. If you choose two or more, any one of them is enough to match. For a language that is not on this PC, type it in the box.</p>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Form</th>
+<th>Example</th>
+<th>What it matches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4 digits (language ID)</td>
+<td><code>0411</code></td>
+<td>Every layout of that language</td>
+</tr>
+<tr>
+<td>8 digits (input locale identifier, HKL)</td>
+<td><code>04110411</code></td>
+<td>Only that layout of that language</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>It takes about 0.1 seconds for a language change to reach the layers.</li>
+<li>Only the input language is looked at. To switch on whether the IME is on or off, use the settings in <a href="10-ime-nicola.html">10. IME Linking and Kana Layouts</a>.</li>
+<li>Examples for using Japanese and English keyboards as printed are included (<a href="14-import-export.html#locale-samples">14. Export and Import</a>).</li>
+</ul>
 <h3 id="switching-on-text-selection">Switching on text selection</h3>
 <p>With <strong>Text selection</strong>, you can switch layers depending on whether text is selected. For example, you can use different assignments only while something is selected. The tray only checks whether there is a selection; it does not read the selected text. If no rule uses this condition, nothing is checked.</p>
 <ul>

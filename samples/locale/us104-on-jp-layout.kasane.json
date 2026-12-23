@@ -8,7 +8,7 @@
       "Name": "US104 のキー刻印どおりに打つ（Windows の入力レイアウトが JP のとき）",
       "Layers": [
         {
-          "Index": 0,
+          "Index": 1,
           "Name": "US104 on JP layout",
           "Keys": {
             "SC_000D": "LSFT(KC_MINUS)",
@@ -21,17 +21,17 @@
         }
       ],
       "KeyOverrides": [
-        { "Id": 0, "Mods": "MOD_LSFT", "Key": "KC_2",        "Replacement": "KC_LBRACKET",     "Layers": [0] },
-        { "Id": 1, "Mods": "MOD_LSFT", "Key": "KC_6",        "Replacement": "KC_EQUAL",        "Layers": [0] },
-        { "Id": 2, "Mods": "MOD_LSFT", "Key": "KC_7",        "Replacement": "LSFT(KC_6)",      "Layers": [0] },
-        { "Id": 3, "Mods": "MOD_LSFT", "Key": "KC_8",        "Replacement": "LSFT(KC_QUOTE)",  "Layers": [0] },
-        { "Id": 4, "Mods": "MOD_LSFT", "Key": "KC_9",        "Replacement": "LSFT(KC_8)",      "Layers": [0] },
-        { "Id": 5, "Mods": "MOD_LSFT", "Key": "KC_0",        "Replacement": "LSFT(KC_9)",      "Layers": [0] },
-        { "Id": 6, "Mods": "MOD_LSFT", "Key": "KC_MINUS",    "Replacement": "LSFT(KC_RO)",     "Layers": [0] },
-        { "Id": 7, "Mods": "MOD_LSFT", "Key": "KC_SCOLON",   "Replacement": "KC_QUOTE",        "Layers": [0] },
-        { "Id": 8, "Mods": "MOD_LSFT", "Key": "KC_LBRACKET", "Replacement": "LSFT(KC_EQUAL)",  "Layers": [0] },
-        { "Id": 9,  "Mods": "MOD_LSFT", "Key": "SC_0028", "Physical": true, "Replacement": "LSFT(KC_2)",      "Layers": [0] },
-        { "Id": 10, "Mods": "MOD_LSFT", "Key": "SC_000D", "Physical": true, "Replacement": "LSFT(KC_SCOLON)", "Layers": [0] }
+        { "Id": 0, "Mods": "MOD_LSFT", "Key": "KC_2",        "Replacement": "KC_LBRACKET",     "Layers": [1] },
+        { "Id": 1, "Mods": "MOD_LSFT", "Key": "KC_6",        "Replacement": "KC_EQUAL",        "Layers": [1] },
+        { "Id": 2, "Mods": "MOD_LSFT", "Key": "KC_7",        "Replacement": "LSFT(KC_6)",      "Layers": [1] },
+        { "Id": 3, "Mods": "MOD_LSFT", "Key": "KC_8",        "Replacement": "LSFT(KC_QUOTE)",  "Layers": [1] },
+        { "Id": 4, "Mods": "MOD_LSFT", "Key": "KC_9",        "Replacement": "LSFT(KC_8)",      "Layers": [1] },
+        { "Id": 5, "Mods": "MOD_LSFT", "Key": "KC_0",        "Replacement": "LSFT(KC_9)",      "Layers": [1] },
+        { "Id": 6, "Mods": "MOD_LSFT", "Key": "KC_MINUS",    "Replacement": "LSFT(KC_RO)",     "Layers": [1] },
+        { "Id": 7, "Mods": "MOD_LSFT", "Key": "KC_SCOLON",   "Replacement": "KC_QUOTE",        "Layers": [1] },
+        { "Id": 8, "Mods": "MOD_LSFT", "Key": "KC_LBRACKET", "Replacement": "LSFT(KC_EQUAL)",  "Layers": [1] },
+        { "Id": 9,  "Mods": "MOD_LSFT", "Key": "SC_0028", "Physical": true, "Replacement": "LSFT(KC_2)",      "Layers": [1] },
+        { "Id": 10, "Mods": "MOD_LSFT", "Key": "SC_000D", "Physical": true, "Replacement": "LSFT(KC_SCOLON)", "Layers": [1] }
       ],
       "KeyOverrideNames": {
         "0": "US104: Shift+2 -> @",
@@ -45,6 +45,12 @@
         "8": "US104: Shift+` -> ~",
         "9": "US104: Shift+' -> \"",
         "10": "US104: Shift+= -> +"
+      },
+      "Helper": {
+        "Version": 1,
+        "AppLayerRules": [
+          { "Name": "US104: 入力言語が日本語のとき", "Match": { "InputLocales": ["0411"] }, "Layers": [1] }
+        ]
       }
     }
   ]

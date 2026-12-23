@@ -144,6 +144,12 @@ public static class NodokaExporter
                     Skip(Loc.T($"{label}: プログラム名・パスでの照合は、のどかの window に書けません(クラス名とタイトルだけです)", $"{label}: matching by program name or path cannot be written as a Nodoka window (only class name and title)"));
                     continue;
                 }
+                // 条件を落として書き出すと、元より広く効く規則になるので、書けない条件があれば規則ごと飛ばす。
+                if (m.HasInputLocales || m.Selection != null || !string.IsNullOrEmpty(m.FocusClass))
+                {
+                    Skip(Loc.T($"{label}: 入力言語・テキストの選択・FocusClass での照合は、のどかの window に書けません", $"{label}: matching by input language, text selection or FocusClass cannot be written as a Nodoka window"));
+                    continue;
+                }
                 string? cls = !string.IsNullOrEmpty(m.NodokaClass) ? m.NodokaClass : !string.IsNullOrEmpty(m.Class) ? "^" + System.Text.RegularExpressions.Regex.Escape(m.Class) + "$" : null;
                 string? title = !string.IsNullOrEmpty(m.NodokaTitle) ? m.NodokaTitle : !string.IsNullOrEmpty(m.TitleRegex) ? m.TitleRegex : null;
                 if (cls == null && title == null) { Skip(Loc.T($"{label}: 照合の条件が空のため、書き出しません", $"{label}: not exported because the match condition is empty")); continue; }

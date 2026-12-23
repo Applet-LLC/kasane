@@ -186,6 +186,17 @@ public sealed class AppMatch
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Selection { get; set; }
 
+    /// <summary>
+    /// 入力言語（Windows の入力方式、2026-12-23）。8 桁の 16 進は入力ロケール識別子（HKL）、4 桁は言語 ID。どれか 1 つに合えば一致する。
+    /// 無指定なら見ない。書き方と比べ方は <see cref="InputLocale"/>。
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<string>? InputLocales { get; set; }
+
+    /// <summary>入力言語の条件があるか。</summary>
+    [JsonIgnore]
+    public bool HasInputLocales => InputLocales is { Count: > 0 };
+
     // 正規表現は、最初に使うときに作って持つ（不正な式は「一致しない」）。
     private Regex? _path, _title, _nodokaClass, _nodokaTitle;
     private bool _compiled;
@@ -222,7 +233,7 @@ public sealed class AppMatch
     public bool IsEmpty =>
         string.IsNullOrEmpty(Exe) && string.IsNullOrEmpty(PathRegex) && string.IsNullOrEmpty(TitleRegex) &&
         string.IsNullOrEmpty(Class) && string.IsNullOrEmpty(NodokaClass) && string.IsNullOrEmpty(NodokaTitle) &&
-        string.IsNullOrEmpty(FocusClass) && Selection == null;
+        string.IsNullOrEmpty(FocusClass) && Selection == null && !HasInputLocales;
 
     private void EnsureCompiled()
     {
@@ -256,6 +267,7 @@ public sealed class AppMatch
         if (!string.IsNullOrEmpty(Class) && !string.Equals(w.ClassName, Class, StringComparison.OrdinalIgnoreCase)) return false;
         if (!string.IsNullOrEmpty(FocusClass) && !string.Equals(w.FocusClassName, FocusClass, StringComparison.OrdinalIgnoreCase)) return false;
         if (Selection is bool wantSelection && wantSelection != w.HasSelection) return false;
+        if (HasInputLocales && !InputLocales!.Any(e => InputLocale.Matches(e, w.Hkl))) return false;
 
         if (_nodokaClass != null || _nodokaTitle != null)
         {
@@ -285,6 +297,9 @@ public sealed record ForegroundWindowInfo(string ExePath, string ClassName, stri
 
     /// <summary>テキストが選択されているか（取れなければ false）。</summary>
     public bool HasSelection { get; init; }
+
+    /// <summary>入力ロケール識別子（HKL）の下位 32 ビット。取れなければ 0。</summary>
+    public uint Hkl { get; init; }
 }
 
 /// <summary>HLP(id) で動かす動作（P3）。</summary>
@@ -515,6 +530,11 @@ public sealed class HelperConfigSet
     public bool HasAnySelectionRules =>
         (Global?.AppLayerRules.Any(r => r.Match.Selection != null) ?? false) ||
         PerDevice.Values.Any(c => c.AppLayerRules.Any(r => r.Match.Selection != null));
+
+    /// <summary>入力言語（<see cref="AppMatch.InputLocales"/>）で決める規則が1つでもあるか（無ければ、トレイは入力言語の変化を見張らない）。</summary>
+    public bool HasAnyInputLocaleRules =>
+        (Global?.AppLayerRules.Any(r => r.Match.HasInputLocales) ?? false) ||
+        PerDevice.Values.Any(c => c.AppLayerRules.Any(r => r.Match.HasInputLocales));
 
     public bool HasAnyRules => (Global?.AppLayerRules.Count ?? 0) > 0 || PerDevice.Values.Any(c => c.AppLayerRules.Count > 0);
 

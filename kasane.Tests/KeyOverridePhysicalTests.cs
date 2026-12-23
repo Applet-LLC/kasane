@@ -214,7 +214,7 @@ public class SampleLocaleTests
         foreach (var (sc, legend) in printed)
         {
             var slot = layout.Slots.First(s => ProjectService.EffectiveScanCode(p, s) == sc);
-            Assert.True(KeycodeTable.TryResolve(KeyMarks.EffectiveToken(p, 0, slot), out var action));
+            Assert.True(KeycodeTable.TryResolve(KeyMarks.EffectiveToken(p, 1, slot), out var action));
             for (int shift = 0; shift < 2; shift++)
             {
                 if (legend[shift] == ' ') continue;
@@ -243,5 +243,23 @@ public class SampleLocaleTests
         Assert.True(PortableIO.TryRead(PathOf(file), out var f, out _));
         Assert.Equal(f!.RequiredVersion, f.Version);
         Assert.Equal(2, f.Version);
+    }
+
+    // 割り当てとキー置換はレイヤー 1 だけにあり、OS の入力言語の規則でレイヤー 1 が有効になる。レイヤー 0 は変えない。
+    [Theory]
+    [InlineData("jp109-on-us-layout.kasane.json", 0x04090409u, 0x04110411u)]
+    [InlineData("us104-on-jp-layout.kasane.json", 0x04110411u, 0x04090409u)]
+    public void Samples_TurnOnLayer1ByInputLanguage(string file, uint on, uint off)
+    {
+        Assert.True(PortableIO.TryRead(PathOf(file), out var f, out _));
+        var kb = f!.Keyboards[0];
+        Assert.Equal(1, Assert.Single(kb.Layers!).Index);
+        Assert.All(kb.KeyOverrides!, o => Assert.Equal(new[] { 1 }, o.Layers!));
+        var rule = Assert.Single(kb.Helper!.AppLayerRules);
+        Assert.Empty(HelperSettingsModel.ValidateRule(rule, "x"));
+        Assert.Equal(new[] { 1 }, rule.Layers);
+        var w = new ForegroundWindowInfo(@"C:\x\a.exe", "Win", "", "", "");
+        Assert.True(rule.Match.IsMatch(w with { Hkl = on }));
+        Assert.False(rule.Match.IsMatch(w with { Hkl = off }));
     }
 }

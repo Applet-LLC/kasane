@@ -411,6 +411,12 @@ internal sealed class AppRuleTick : ILinkedTick
     private System.Threading.Timer? _inputWatch;
     private long _watchedInput = long.MinValue;
 
+    // 入力言語の見張り（10 回/秒、入力言語の規則があるあいだだけ）。言語の切り替えは、前面のウィンドウの変化としては届かないので、
+    // HKL が変わったときだけ IME 連動のスレッドを起こす。変わらないあいだは、規則の照合もしない。
+    private const int LocaleWatchTicks = 4; // InputWatchMs の 4 回に 1 回 = 100 ms
+    private int _localeWatchCount;
+    private uint _watchedHkl;
+
     /// <summary>IME 連動のスレッドを起こす（ImeLinkHost が、サービスを作ったあとで入れる）。</summary>
     public Action? Wake { get; set; }
 
@@ -419,7 +425,19 @@ internal sealed class AppRuleTick : ILinkedTick
         _inputWatch ??= new System.Threading.Timer(_ =>
         {
             var wake = Wake;
-            if (wake == null || !_store.Current.HasAnySelectionRules) return;
+            if (wake == null) return;
+            var config = _store.Current;
+            if (config.HasAnyInputLocaleRules && ++_localeWatchCount >= LocaleWatchTicks)
+            {
+                _localeWatchCount = 0;
+                uint hkl = ForegroundInfo.CurrentInputLocale();
+                if (hkl != 0 && hkl != _watchedHkl)
+                {
+                    _watchedHkl = hkl;
+                    wake();
+                }
+            }
+            if (!config.HasAnySelectionRules) return;
             long input = SelectionWatcher.LastInputTick();
             if (input == _watchedInput) return;
             _watchedInput = input;

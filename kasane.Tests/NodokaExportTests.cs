@@ -181,6 +181,7 @@ public class NodokaExportTests
                 {
                     new AppLayerRule { Name = "Editor", Layers = new() { 1 }, Match = new AppMatch { NodokaClass = "^Notepad$" } },
                     new AppLayerRule { Name = "Browser", Layers = new() { 2 }, Match = new AppMatch { NodokaClass = "Chrome_.*", NodokaTitle = "a/b" } },
+                    new AppLayerRule { Name = "Locale", Layers = new() { 1 }, Match = new AppMatch { NodokaClass = "x", InputLocales = new() { "0409" } } },
                     new AppLayerRule { Name = "Exe", Layers = new() { 1 }, Match = new AppMatch { Exe = "foo.exe" } },
                 },
             },
@@ -189,6 +190,8 @@ public class NodokaExportTests
         Assert.Contains("window Editor /^Notepad$/", e.Text);
         Assert.Contains(@"window Browser (/Chrome_.*/ && /a\/b/)", e.Text);
         Assert.Contains(e.Lines, l => l.Level == ConvLevel.Skipped && l.Text.Contains("Exe"));
+        // 書けない条件（入力言語など）を落とすと、元より広く効く規則になるので、規則ごと飛ばす。
+        Assert.Contains(e.Lines, l => l.Level == ConvLevel.Skipped && l.Text.Contains("Locale"));
         var c = Read(e.Text);
         Assert.DoesNotContain(c.Lines, l => l.Level is ConvLevel.Error);
         var rules = Kb(c).Helper!.AppLayerRules;

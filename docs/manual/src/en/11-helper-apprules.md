@@ -356,11 +356,28 @@ Rules are checked from the top, and the first one that matches is used. The rule
 | Class | The window's class name (exact match) |
 | FocusClass | The class name of the window that is receiving keys (exact match) |
 | Text selection | Choose **Any**, **Selected**, or **Not selected** (see "Switching on text selection" below) |
+| Input language | The Windows input language. Check the installed languages you want (see "Switching on the input language" below) |
 | Same matching as nodoka | A regular expression against the same string as nodoka's `window` (exe full path:class:…:focus class, or exe full path:title:…). If you check **Nodoka conditions: either one is enough**, it matches when either the class or the title matches (otherwise, both) |
 
 A rule with **Default rule** checked is used when no rule matches. The conditions you specify match when all of them match. Empty items are not looked at. A rule with no conditions specified is not used. The layers you enable overlap with other layers, such as IME linking, separately.
 
 Even if the tray crashes, a keyboard whose remapping was turned OFF goes back ON at the next start. While paused, this OFF switching is not done.
+
+<a id="input-language"></a>
+### Switching on the input language
+
+With **Input language**, you can switch layers to follow the Windows input language (the one Win+Space changes). Use it, for example, to type what is printed on a Japanese keyboard even while the input language is English. If you leave the app conditions empty, the rule works in every app.
+
+The languages installed on this PC are listed under the box. Checking one puts it in the box. If you choose two or more, any one of them is enough to match. For a language that is not on this PC, type it in the box.
+
+| Form | Example | What it matches |
+|---|---|---|
+| 4 digits (language ID) | `0411` | Every layout of that language |
+| 8 digits (input locale identifier, HKL) | `04110411` | Only that layout of that language |
+
+- It takes about 0.1 seconds for a language change to reach the layers.
+- Only the input language is looked at. To switch on whether the IME is on or off, use the settings in [10. IME Linking and Kana Layouts](10-ime-nicola.html).
+- Examples for using Japanese and English keyboards as printed are included ([14. Export and Import](14-import-export.html#locale-samples)).
 
 ### Switching on text selection
 

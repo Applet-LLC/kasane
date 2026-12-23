@@ -228,6 +228,9 @@ public sealed class HelperSettingsModel
             if (rule.Match.IsEmpty) errors.Add(Loc.T($"{owner}: 照合条件がありません(Default にするか、条件を1つ以上書きます)", $"{owner}: no match conditions (make it Default or add at least one condition)"));
             string? bad = rule.Match.InvalidRegexField;
             if (bad != null) errors.Add(Loc.T($"{owner}: {bad} の正規表現が正しくありません", $"{owner}: invalid regular expression in {bad}"));
+            foreach (string entry in rule.Match.InputLocales ?? new List<string>())
+                if (!InputLocale.TryParse(entry, out _, out _))
+                    errors.Add(Loc.T($"{owner}: 入力言語 '{entry}' が正しくありません(4 桁または 8 桁の 16 進数で書きます)", $"{owner}: invalid input language '{entry}' (use 4 or 8 hexadecimal digits)"));
         }
         if (rule.Layers.Any(l => l is < 0 or >= 16)) errors.Add(Loc.T($"{owner}: レイヤーは 0〜15 です", $"{owner}: layers must be between 0 and 15"));
         return errors;
@@ -312,6 +315,7 @@ public static class HelperSummary
             if (!string.IsNullOrEmpty(m.Class)) cond.Add("class=" + m.Class);
             if (!string.IsNullOrEmpty(m.FocusClass)) cond.Add("focus=" + m.FocusClass);
             if (m.Selection is bool sel) cond.Add(sel ? Loc.T("選択あり", "selected") : Loc.T("選択なし", "not selected"));
+            if (m.HasInputLocales) cond.Add(Loc.T("入力言語=", "input language=") + string.Join(",", m.InputLocales!));
             if (!string.IsNullOrEmpty(m.NodokaClass)) cond.Add(Loc.T("のどかclass~", "Nodoka class~") + m.NodokaClass);
             if (!string.IsNullOrEmpty(m.NodokaTitle)) cond.Add(Loc.T("のどかtitle~", "Nodoka title~") + m.NodokaTitle);
             if (cond.Count == 0) cond.Add(Loc.T("(条件なし)", "(no conditions)"));

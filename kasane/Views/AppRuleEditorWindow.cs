@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using Kasane.Interop;
 using Kasane.Model;
 
 namespace Kasane.Views;
@@ -20,6 +21,9 @@ public sealed class AppRuleEditorWindow : Window
     private readonly TextBox _class = Box("RuleClass", 320);
     private readonly TextBox _focusClass = Box("RuleFocusClass", 320);
     private readonly ComboBox _selection = new() { Name = "RuleSelection", Width = 320, HorizontalAlignment = HorizontalAlignment.Left };
+    private readonly TextBox _inputLocales = Box("RuleInputLocales", 320);
+    private readonly List<(uint Hkl, CheckBox Box)> _installedLocales = new();
+    private bool _syncingLocales; // 入力欄に合わせてチェックを直している間（チェックの側からは書き戻さない）
     private readonly TextBox _nodokaClass = Box("RuleNodokaClass", 320);
     private readonly TextBox _nodokaTitle = Box("RuleNodokaTitle", 320);
     private readonly CheckBox _nodokaOr = new() { Name = "RuleNodokaOr", Content = Loc.T("のどかの条件は、どちらかが一致すればよい", "Nodoka conditions: either one is enough"), ToolTip = Loc.T("チェックしないと、両方が一致したときだけ一致します", "If unchecked, both must match"), Margin = new Thickness(0, 3, 0, 3) };
@@ -60,6 +64,8 @@ public sealed class AppRuleEditorWindow : Window
         _selection.ToolTip = Loc.T("キーを押した次の入力から反映されます。調べられないアプリは「選択していない」として扱います", "Applies from the next key press. Apps that cannot be checked count as \"Not selected\"");
         System.Windows.Automation.AutomationProperties.SetName(_selection, Loc.T("テキストの選択", "Text selection"));
         _matchPanel.Children.Add(Row(Loc.T("テキストの選択", "Text selection"), _selection));
+        _matchPanel.Children.Add(Row(Loc.T("入力言語", "Input language"), _inputLocales, Loc.T("4 桁は言語 ID(例: 0411)、8 桁は HKL(例: 04110411)。カンマで区切ると、どれか 1 つに合えば一致します", "4 digits: language ID (e.g. 0411). 8 digits: HKL (e.g. 04110411). Separate with commas; any one is enough")));
+        _matchPanel.Children.Add(BuildInstalledLocales());
         _matchPanel.Children.Add(Row("NodokaClass", _nodokaClass, Loc.T("正規表現(のどかの window と同じ文字列)", "Regular expression (same string as Nodoka's window)")));
         _matchPanel.Children.Add(Row("NodokaTitle", _nodokaTitle, Loc.T("正規表現(のどかの window と同じ文字列)", "Regular expression (same string as Nodoka's window)")));
         _matchPanel.Children.Add(_nodokaOr);
@@ -104,7 +110,8 @@ public sealed class AppRuleEditorWindow : Window
         Content = root;
 
         Load(rule);
-        foreach (var t in new[] { _name, _exe, _pathRegex, _titleRegex, _class, _focusClass, _nodokaClass, _nodokaTitle }) t.TextChanged += (_, _) => Revalidate();
+        foreach (var t in new[] { _name, _exe, _pathRegex, _titleRegex, _class, _focusClass, _inputLocales, _nodokaClass, _nodokaTitle }) t.TextChanged += (_, _) => Revalidate();
+        _inputLocales.TextChanged += (_, _) => SyncInstalledLocales();
         _selection.SelectionChanged += (_, _) => Revalidate();
         _default.Click += (_, _) => { _matchPanel.IsEnabled = _default.IsChecked != true; Revalidate(); };
         _loading = false;
@@ -123,12 +130,51 @@ public sealed class AppRuleEditorWindow : Window
         _class.Text = r.Match.Class ?? "";
         _focusClass.Text = r.Match.FocusClass ?? "";
         _selection.SelectedIndex = r.Match.Selection switch { true => 1, false => 2, _ => 0 };
+        _inputLocales.Text = string.Join(", ", r.Match.InputLocales ?? new List<string>());
+        SyncInstalledLocales();
         _nodokaClass.Text = r.Match.NodokaClass ?? "";
         _nodokaTitle.Text = r.Match.NodokaTitle ?? "";
         _nodokaOr.IsChecked = r.Match.NodokaOr;
         _mapOff.IsChecked = r.MapOff;
         foreach (int l in r.Layers)
             if (l >= 0 && l < KbdLayerLayers) _layers[l].IsChecked = true;
+    }
+
+    // この PC に入っている入力言語のチェックの並び。チェックは入力欄の内容を書き換えるだけで、条件の本体は入力欄（入っていない言語も残る）。
+    private WrapPanel BuildInstalledLocales()
+    {
+        var panel = new WrapPanel { Margin = new Thickness(110, 0, 0, 3) };
+        foreach (var locale in InputLocaleList.Enumerate())
+        {
+            var box = new CheckBox
+            {
+                Name = "RuleInputLocale" + InputLocale.FormatHkl(locale.Hkl),
+                Content = new TextBlock { Text = locale.Name }, // 名前の「_」を、アクセスキーにしない
+                ToolTip = "HKL " + InputLocale.FormatHkl(locale.Hkl),
+                Margin = new Thickness(0, 2, 16, 2),
+            };
+            System.Windows.Automation.AutomationProperties.SetName(box, Loc.T("入力言語 ", "Input language ") + locale.Name);
+            // Click ではなく Checked / Unchecked で受ける（UI Automation で切り替えたとき、Click は起きない）。
+            RoutedEventHandler changed = (_, _) =>
+            {
+                if (_syncingLocales) return;
+                _inputLocales.Text = string.Join(", ", InputLocale.Toggle(
+                    InputLocale.Split(_inputLocales.Text), _installedLocales.Select(i => i.Hkl).ToList(), locale.Hkl, box.IsChecked == true));
+            };
+            box.Checked += changed;
+            box.Unchecked += changed;
+            _installedLocales.Add((locale.Hkl, box));
+            panel.Children.Add(box);
+        }
+        return panel;
+    }
+
+    private void SyncInstalledLocales()
+    {
+        var entries = InputLocale.Split(_inputLocales.Text);
+        _syncingLocales = true;
+        foreach (var (hkl, box) in _installedLocales) box.IsChecked = entries.Any(e => InputLocale.Matches(e, hkl));
+        _syncingLocales = false;
     }
 
     private static string? NullIfEmpty(string s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
@@ -153,6 +199,7 @@ public sealed class AppRuleEditorWindow : Window
                 Class = NullIfEmpty(_class.Text),
                 FocusClass = NullIfEmpty(_focusClass.Text),
                 Selection = _selection.SelectedIndex switch { 1 => true, 2 => false, _ => null },
+                InputLocales = InputLocale.Split(_inputLocales.Text) is { Count: > 0 } locales ? locales : null,
                 NodokaClass = NullIfEmpty(_nodokaClass.Text),
                 NodokaTitle = NullIfEmpty(_nodokaTitle.Text),
                 NodokaOr = _nodokaOr.IsChecked == true,

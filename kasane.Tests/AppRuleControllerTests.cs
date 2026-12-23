@@ -492,4 +492,79 @@ public class AppRuleControllerTests
         Assert.False(new HelperConfigSet(new HelperConfig { AppLayerRules = { new AppLayerRule { Match = { Exe = "a.exe" } } } },
             new Dictionary<uint, HelperConfig>()).HasAnySelectionRules);
     }
+
+    // ------------------------------------------------------------------
+    // 入力言語の規則（AppMatch.InputLocales、2026-12-23）
+    // ------------------------------------------------------------------
+
+    private const uint Jp = 0x04110411, Us = 0x04090409, JpIme = 0xE0010411;
+
+    [Fact]
+    public void Match_InputLocales_LanguageIdHklAndOr()
+    {
+        var w = Window(@"C:\x\a.exe");
+        var lang = new AppMatch { InputLocales = new() { "0411" } };
+        Assert.False(lang.IsEmpty);
+        Assert.True(lang.IsMatch(w with { Hkl = Jp }));
+        Assert.True(lang.IsMatch(w with { Hkl = JpIme }));
+        Assert.False(lang.IsMatch(w with { Hkl = Us }));
+        Assert.False(lang.IsMatch(w)); // 取れないときは一致しない
+
+        var exact = new AppMatch { InputLocales = new() { "0x04110411" } };
+        Assert.True(exact.IsMatch(w with { Hkl = Jp }));
+        Assert.False(exact.IsMatch(w with { Hkl = JpIme }));
+
+        var any = new AppMatch { InputLocales = new() { "bad", "0412", "e0010411" } };
+        Assert.True(any.IsMatch(w with { Hkl = JpIme }));
+        Assert.False(any.IsMatch(w with { Hkl = Jp }));
+
+        var withExe = new AppMatch { Exe = "a.exe", InputLocales = new() { "0409" } };
+        Assert.True(withExe.IsMatch(w with { Hkl = Us }));
+        Assert.False(withExe.IsMatch(w with { Hkl = Jp }));
+        Assert.False(withExe.IsMatch(Window(@"C:\x\b.exe") with { Hkl = Us }));
+        Assert.True(new AppMatch { InputLocales = new() }.IsEmpty);
+    }
+
+    [Fact]
+    public void Tick_InputLocaleRule_FollowsLanguageInSameWindowWithoutDebounce()
+    {
+        var c = Make(Device(Kb1));
+        var cfg = Rules(new AppLayerRule { Match = { InputLocales = new() { "0409" } }, Layers = { 1 } });
+        Assert.True(cfg.HasAnyInputLocaleRules);
+        Assert.False(cfg.HasAnySelectionRules);
+
+        var w = Window(@"C:\x\a.exe");
+        Settle(c, w with { Hkl = Jp }, cfg);
+        Assert.False(_layers.Bit(Kb1, 1));
+        c.Tick(w with { Hkl = Us }, cfg, true, false);
+        Assert.True(_layers.Bit(Kb1, 1));
+        c.Tick(null, cfg, true, false); // タスクバーなどで前面が取れない間は、保つ
+        Assert.True(_layers.Bit(Kb1, 1));
+        c.Tick(w with { Hkl = Jp }, cfg, true, false);
+        Assert.False(_layers.Bit(Kb1, 1));
+    }
+
+    [Fact]
+    public void InputLocale_JsonOmitsWhenUnset()
+    {
+        string plain = System.Text.Json.JsonSerializer.Serialize(new AppLayerRule { Match = { Exe = "a.exe" } });
+        Assert.DoesNotContain("InputLocales", plain);
+    }
+
+    [Fact]
+    public void InputLocale_SplitAndToggle()
+    {
+        Assert.Equal(new[] { "0411", "E0010411", "ja" }, InputLocale.Split(" 0x0411、e0010411, ja,0411"));
+
+        var one = new uint[] { Jp, Us };
+        Assert.Equal(new[] { "0411" }, InputLocale.Toggle(Array.Empty<string>(), one, Jp, true));
+        Assert.Empty(InputLocale.Toggle(new[] { "0411" }, one, Jp, false));
+
+        // 同じ言語のレイアウトが 2 つあるときは、HKL で区別する。言語 ID から 1 つを外すと、残りの HKL になる。
+        var two = new uint[] { Jp, JpIme, Us };
+        Assert.Equal(new[] { "04110411" }, InputLocale.Toggle(Array.Empty<string>(), two, Jp, true));
+        Assert.Equal(new[] { "E0010411" }, InputLocale.Toggle(new[] { "0411" }, two, Jp, false));
+        // 入っていない言語の条件は残る。
+        Assert.Equal(new[] { "0412" }, InputLocale.Toggle(new[] { "0412", "0409" }, two, Us, false));
+    }
 }

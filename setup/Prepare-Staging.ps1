@@ -506,6 +506,12 @@ New-Item -ItemType Directory -Path $emacsStaging -Force | Out-Null
 foreach ($f in 'emacs.kasane.json', 'emacs-excel.kasane.json', 'apply-emacs.ps1', 'EMACS-KEYBINDINGS.md', 'EMACS-KEYBINDINGS.html', 'EMACS-KEYBINDINGS.en-US.md', 'EMACS-KEYBINDINGS.en-US.html') {
     Copy-Item -LiteralPath (Join-Path $repoRoot "samples/emacs/$f") -Destination $emacsStaging -Force
 }
+# 日本語キーボードと英語キーボードを、刻印どおりに使う設定例（入力言語の規則つき。samples\locale\ に入る）。
+$localeStaging = Join-Path $samplesStaging "locale"
+New-Item -ItemType Directory -Path $localeStaging -Force | Out-Null
+foreach ($f in 'jp109-on-us-layout.kasane.json', 'us104-on-jp-layout.kasane.json') {
+    Copy-Item -LiteralPath (Join-Path $repoRoot "samples/locale/$f") -Destination $localeStaging -Force
+}
 Write-Host "[samples] staged: $((Get-ChildItem $samplesStaging -Recurse -File).Count) files"
 
 # サードパーティノーティス: リポジトリ直下の THIRD-PARTY-NOTICES.txt はインストール先の直下に、third-party\ の各ライセンスのファイルは
