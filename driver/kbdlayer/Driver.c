@@ -440,9 +440,8 @@ NTSTATUS AddDevice(IN PDRIVER_OBJECT DriverObject, IN PDEVICE_OBJECT PhysicalDev
         LoadPersistedLayerMapForDevice(devExt);
     }
 
-    KIRQL oldIrql;
-    KeAcquireSpinLock(&g_listLock, &oldIrql);
 #if DBG
+    // %wsはPASSIVE_LEVELでしか使えないので、ロックの外で出す。
     if (wcsncmp(devExt->HardwareId, L"HID\\", 4) == 0 || wcsncmp(devExt->HardwareId, L"ACPI\\", 5) == 0) {
         DbgPrint("kbdlayer: %ws device (HardwareId=%ws) detected, using DeviceId: %08X\n",
                  wcsncmp(devExt->HardwareId, L"HID\\", 4) == 0 ? L"HID" : L"PS/2", devExt->HardwareId, devExt->DeviceId);
@@ -451,6 +450,8 @@ NTSTATUS AddDevice(IN PDRIVER_OBJECT DriverObject, IN PDEVICE_OBJECT PhysicalDev
                  devExt->HardwareId, PhysicalDeviceObject->DeviceType, devExt->DeviceId);
     }
 #endif
+    KIRQL oldIrql;
+    KeAcquireSpinLock(&g_listLock, &oldIrql);
     InsertTailList(&g_deviceList, &devExt->ListEntry);
     KeReleaseSpinLock(&g_listLock, oldIrql);
 

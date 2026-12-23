@@ -705,6 +705,21 @@ ConsumeOneShotLayerLocked(
     devExt->OneShotLayerPending = FALSE;
 }
 
+// タップダンス・コンボの出力が確定したときの、OSL(layer)の消費（EngineLock保持中）。KEY・修飾付きキーは
+// ConsumeOneShotLayerLockedの規則で消費し、キーを出さない件（スキャンコード0）とほかの型では消費しない
+// （2026-12-23。それまで、この2つの経路はKEY・修飾付きキーで消費していなかった）。
+_IRQL_requires_max_(DISPATCH_LEVEL)
+static VOID
+ConsumeOneShotLayerForOutputLocked(
+    _In_ PDEVICE_EXTENSION devExt,
+    _In_ const KBDLAYER_ACTION* Action
+    )
+{
+    if ((Action->Type == KBDLAYER_ACTION_KEY || Action->Type == KBDLAYER_ACTION_MODDED_KEY) && Action->Param2 != 0) {
+        ConsumeOneShotLayerLocked(devExt, Action->Param2);
+    }
+}
+
 // TG・DF・OSL・TO・CUSTOMの副作用（レイヤーの状態・ヘルパーイベント）を行う。EngineLock保持中、
 // かつOutputLock保持中に呼ぶ前提（CUSTOMのModifiersに使うRealModsDownがOutputLock保護のため）。
 // レイヤーマップに割り当てたとき（LayerEngineShouldDropEntry）と、Key Overrideの置き換え先に
@@ -2198,10 +2213,13 @@ PrepareTapDanceTapLocked(
     if (Action->Type == KBDLAYER_ACTION_MACRO && (devExt->EnabledFeatures & KBDLAYER_FEATURE_MACRO)) {
         // マクロの機能がOFFなら何も送らない（MACRO(id)のキーと同じ扱い）。
         Out->StepCount = CopyMacroStepsLocked(devExt, Action->Param1, Out->Steps);
+        ConsumeOneShotLayerLocked(devExt, 0); // マクロの実行も消費する（ResolveMacroと同じ）
     } else if (IsTapDanceLayerActionType(Action->Type)) {
         // レイヤー操作は、ここ（EngineLock保持中）で済ませる。確定のきっかけが別のキーの割り込みなら、
         // そのキーは切り替えたあとのレイヤーで解決される。
         ApplyStateActionLocked(devExt, Action, FALSE, FALSE);
+    } else {
+        ConsumeOneShotLayerForOutputLocked(devExt, Action);
     }
 }
 
@@ -3180,6 +3198,7 @@ ResolveCombo(
             } else if (outputAction.Type == KBDLAYER_ACTION_MACRO) {
                 PrepareTapDanceTapLocked(devExt, &outputAction, &macroOut);
             }
+            ConsumeOneShotLayerForOutputLocked(devExt, &outputAction); // マクロは上で消費済み
             KeReleaseSpinLock(&devExt->EngineLock, oldIrql);
 
             KeCancelTimer(&devExt->ComboTimer);
@@ -3309,6 +3328,7 @@ ConfirmTapDanceHoldLocked(
         // 長押しが決まったときに1回。解放（ReleaseTapDanceHoldLocked）では戻さない。
         ApplyStateActionLocked(devExt, HoldAction, FALSE, FALSE);
     }
+    ConsumeOneShotLayerForOutputLocked(devExt, HoldAction); // マクロは、続けて呼ぶPrepareTapDanceTapLockedで消費する
     devExt->TapDancePendingActive = FALSE;
     devExt->TapDanceHoldConfirmed = TRUE;
 }
