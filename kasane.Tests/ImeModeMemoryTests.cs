@@ -131,6 +131,45 @@ public class ImeModeMemoryTests : IDisposable
         Assert.Equal(Hira, _port.States[A]);
     }
 
+    // 同じプロセスのウィンドウどうし（新しいメモ帳など）では、前面になって約 100 ms 後に、直前のウィンドウの状態が写される。
+    [Theory]
+    [InlineData(ImeMemoryMode.PerWindow, 100)]
+    [InlineData(ImeMemoryMode.Carry, 100)]
+    [InlineData(ImeMemoryMode.PerWindow, 300)] // 重くて遅れたとき
+    [InlineData(ImeMemoryMode.Carry, 300)]
+    public void StateCopiedFromPreviousWindow_IsUndone(ImeMemoryMode mode, int copiedAfterMs)
+    {
+        Go(A, mode: mode); _port.States[A] = Hira; Run(500, mode);
+        Go(B, mode: mode);
+        var want = mode == ImeMemoryMode.PerWindow ? Off : Hira;
+        for (int i = 0; i < 3; i++)
+        {
+            foreach (var (t, own) in new[] { (A, Hira), (B, want) })
+            {
+                Go(t, copiedAfterMs, mode);                     // ここまでの確認では、まだ元の状態
+                _port.States[t] = Same(own, Hira) ? Off : Hira; // ここで写される
+                Run(1000, mode);
+                Assert.Equal(own, _port.States[t]);
+            }
+        }
+        Assert.Empty(_log);
+
+        static bool Same(ImeState a, ImeState b) => ImeModeMemory.Same(a, b);
+    }
+
+    // 2 回目の確認のあとは、利用者の切り替えを戻さない。
+    [Fact]
+    public void UserChangeAfterSecondCheckIsKept()
+    {
+        Go(A); _port.States[A] = Hira; Run(500); Go(B);
+        _port.Writes.Clear();
+        Go(A, 250); _port.States[A] = Off; _inputAge = 0; Run(500); _inputAge = long.MaxValue; Run(500);
+        Assert.Equal(Off, _port.States[A]);
+        Assert.Empty(_port.Writes);
+        Go(B); _port.States[A] = Hira; Go(A);
+        Assert.Equal(Off, _port.States[A]);
+    }
+
     [Fact]
     public void UnreadableWindowIsNotWritten_UntilItBecomesReadable()
     {

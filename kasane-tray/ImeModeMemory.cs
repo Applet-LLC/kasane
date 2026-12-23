@@ -46,6 +46,10 @@ public sealed class ImeActivity
 /// 復元と観測の手順・時間は、ImeModePersistence（MIT ライセンス）の設計書を参考にした（コードは使っていない）。
 ///  - 前面になってから 60 ms 待って書き、読み直して確かめる。違えば 120・250・500 ms あけて、合わせて 4 回まで試す。
 ///    それでも変わらなければ、そのウィンドウの状態を受け入れる（アプリと取り合わない）。
+///  - 合っていても、3 回目（前面になって 430 ms 後）まで確かめてから終える。同じプロセスのウィンドウどうし（新しいメモ帳など）
+///    では、前面になって 90〜170 ms 後に、直前のウィンドウの状態が写される。それより前に読むと、まだ元の状態なので、
+///    そこで終えると、写された状態を利用者の操作として覚えてしまう（2026-12-24 に実機で確認）。
+///    2 回目で合ったあとに、入力があって状態が変わっていれば、利用者の操作とみなして戻さない。
 ///  - 戻したあと 250 ms は観測しない（自分の書き込みを、利用者の操作と取り違えないため）。
 ///  - 同じ状態が 150 ms 続いたら、利用者が選んだものとして覚える。
 ///  - 読めないウィンドウには書かない。あとで読めるようになったら、そこから復元を始める。
@@ -55,6 +59,8 @@ public sealed class ImeActivity
 public sealed class ImeModeMemory
 {
     public static readonly IReadOnlyList<long> RestoreDelaysMs = new long[] { 60, 120, 250, 500 };
+    /// <summary>何回目の確認で合えば、復元を終えるか（0 から数える。前面になって 430 ms 後）。</summary>
+    public const int ConfirmAttempt = 2;
     public const long SuppressMs = 250;
     public const long StableMs = 150;
     public const long ObserveIntervalMs = 100;
@@ -78,6 +84,7 @@ public sealed class ImeModeMemory
     private ImeState? _want;                // 復元する状態（復元中、または読めるようになるのを待っている）
     private bool _restoring;
     private int _attempt;
+    private long? _matchedAt;               // 復元中に、2 回目以降の確認で合った時刻
     private long _dueAt;
     private long _suppressUntil;
     private ImeState? _settled;             // このウィンドウで落ち着いた状態（これと違えば、利用者が変えたとみなす）
@@ -175,6 +182,7 @@ public sealed class ImeModeMemory
     {
         _restoring = true;
         _attempt = 0;
+        _matchedAt = null;
         _dueAt = dueAt;
     }
 
@@ -184,10 +192,22 @@ public sealed class ImeModeMemory
         var state = _port.Read(target);
         if (state.Known && !Same(state, want))
         {
+            if (_matchedAt is { } matched && _inputAgeMs() <= now - matched)
+            {
+                // 一度合ったあとの入力で変わった。すぐに観測を始めて、利用者が選んだものとして覚える。
+                Settle(target, want, now);
+                _suppressUntil = 0;
+                return;
+            }
             _port.Write(target, want);
             state = _port.Read(target);
         }
-        if (state.Known && Same(state, want)) { Settle(target, state, now); return; }
+        if (state.Known && Same(state, want))
+        {
+            // 直前のウィンドウの状態が、これから写されることがあるので、合っていてもすぐには終えない。
+            if (_attempt >= ConfirmAttempt) { Settle(target, state, now); return; }
+            if (_attempt > 0) _matchedAt ??= now;
+        }
 
         if (++_attempt < RestoreDelaysMs.Count) { _dueAt = now + RestoreDelaysMs[_attempt]; return; }
 
