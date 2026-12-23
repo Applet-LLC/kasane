@@ -24,6 +24,9 @@
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <Platforms>x64</Platforms>
     <PlatformTarget>x64</PlatformTarget>
+    <!-- Visual Studio は、このプロジェクトのファイルだけを見て「最新」と判断し、ビルドを省く。アプリやインストーラーの定義の変更が
+         入らない古い MSI が残るので、毎回ビルドする（2026-12-23）。 -->
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <ProDriverBuild Condition="'$(ProDriverBuild)' == ''">true</ProDriverBuild>
     <ProInstallerBuild Condition="'$(ProInstallerBuild)' == ''">true</ProInstallerBuild>
