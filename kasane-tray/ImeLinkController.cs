@@ -6,6 +6,8 @@ public static class ImeConversion
     public const uint Native = 0x0001;     // IME_CMODE_NATIVE（かな）
     public const uint Katakana = 0x0002;   // IME_CMODE_KATAKANA
     public const uint FullShape = 0x0008;  // IME_CMODE_FULLSHAPE
+    /// <summary>入力モード（ひらがな・全角カタカナ・半角カタカナ・全角英数・半角英数）を決めるビット。</summary>
+    public const uint ModeMask = Native | Katakana | FullShape;
 }
 
 /// <summary>フォーカス中のウィンドウのIMEの状態。取れなかったときは Known=false。</summary>

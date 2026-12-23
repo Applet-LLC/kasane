@@ -69,6 +69,27 @@ public static class ImeSwitches
         Enum.TryParse<ImeKeyPath>(text?.Trim(), ignoreCase: true, out var m) && Enum.IsDefined(m) ? m : ImeKeyPath.Auto;
 }
 
+/// <summary>
+/// ウィンドウを切り替えたときの IME の状態（tray.json の ImeMemory。設定の「ウィンドウ切り替え時の IME」。2026-12-23）。
+/// 名前は保存に使うので変えないこと。
+/// </summary>
+public enum ImeMemoryMode
+{
+    /// <summary>既定。何もしない（Windows とアプリに任せる）。</summary>
+    Off,
+    /// <summary>ウィンドウごとに覚えて、前面に戻ったときに戻す。</summary>
+    PerWindow,
+    /// <summary>利用者が最後に選んだ状態を、次のウィンドウに引き継ぐ。</summary>
+    Carry,
+}
+
+public static class ImeMemoryModes
+{
+    /// <summary>名前から。無い・知らない名前は既定（Off）。大文字小文字は区別しない。</summary>
+    public static ImeMemoryMode Parse(string? text) =>
+        Enum.TryParse<ImeMemoryMode>(text?.Trim(), ignoreCase: true, out var m) && Enum.IsDefined(m) ? m : ImeMemoryMode.Off;
+}
+
 /// <summary>IME を変える実際の経路。</summary>
 public enum ImeRoute
 {
@@ -938,7 +959,8 @@ public sealed class ActionExecutor
         {
             if (wrap != null)
             {
-                bool ok = _env.SetIme(ImeTarget.OffRemember, wrap.Method);
+                // 戻さない設定なら、ただの OFF（OffRemember は「あとで必ず Restore する」一時的な OFF として、IME の記憶にも伝わる）。
+                bool ok = _env.SetIme(wrap.Restore ? ImeTarget.OffRemember : ImeTarget.Off, wrap.Method);
                 restore = wrap.Restore; // 戻せるものが無ければ、環境側が何もしない
                 if (!ok && wrap.Abort)
                 {

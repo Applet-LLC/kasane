@@ -77,6 +77,8 @@ public sealed class PortableTraySettings
     public string? ImeSwitch { get; set; }
     /// <summary>IME のキーの送り方（<see cref="ImeKeyPath"/> の名前。2026-11-20）。無い（以前のエクスポート）なら変えない。</summary>
     public string? ImeKeyPath { get; set; }
+    /// <summary>ウィンドウ切り替え時の IME（<see cref="ImeMemoryMode"/> の名前。2026-12-23）。無い（以前のエクスポート）なら変えない。</summary>
+    public string? ImeMemory { get; set; }
     public string? ColorMode { get; set; }
     public string? UiLanguage { get; set; }
     public bool? ShowLayerOnIcon { get; set; }

@@ -42,7 +42,7 @@
 <h1 id="ime">10. IME 連動とかな配列</h1>
 <nav class="pagetoc" id="pagetoc" aria-label="この章の内容"><p class="pagetoc-title">この章の内容</p>
 <ul>
-<li><a href="#ime-layer">IME に合わせてレイヤーを切り替える</a><ul><li><a href="#ime-2">IME の状態の取得方法</a></li><li><a href="#ime-3">IME の切り替え方</a></li></ul></li>
+<li><a href="#ime-layer">IME に合わせてレイヤーを切り替える</a><ul><li><a href="#ime-2">IME の状態の取得方法</a></li><li><a href="#ime-3">IME の切り替え方</a></li><li><a href="#ime-memory">ウィンドウを切り替えたときの IME</a></li></ul></li>
 <li><a href="#kana-layout">かな配列タブ</a><ul><li><a href="#nicola">NICOLA を使う</a></li></ul></li>
 <li><a href="#kana-layout-window">かな配列を見る・直す</a><ul><li><a href="#nicola-table">NICOLA の表で直す</a></li><li><a href="#nicola-ime-link">IME 連動</a></li><li><a href="#enter-space">例: 無変換と変換を Enter と Space にする</a></li></ul></li>
 <li><a href="#dvorakj">DvorakJ 形式のかな配列</a></li>
@@ -153,6 +153,36 @@
 </table></div>
 <p>その下の <strong>IME のキーの送り方</strong> で、IME を切り替えるキーをドライバ経由で送るか、SendInput で送るかを選べます（既定は自動。トレイが管理者として動いているときだけドライバ経由）。</p>
 <p>詳しい動きは <a href="11-helper-apprules.html#helper-ime">ヘルパー動作とアプリ別レイヤー</a> にあります。</p>
+<p><a id="ime-memory"></a></p>
+<h3 id="ime-4">ウィンドウを切り替えたときの IME</h3>
+<p>IME のオン・オフと入力モード（ひらがな、カタカナなど）を、ウィンドウを切り替えたときに自動で戻せます。タブの一番下の <strong>IME の状態</strong> で選びます。</p>
+<div class="table-wrap" role="region" aria-label="表" tabindex="0"><table>
+<thead>
+<tr>
+<th>選択</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>変えない(既定)</td>
+<td>何もしない</td>
+</tr>
+<tr>
+<td>ウィンドウごとに覚える</td>
+<td>ウィンドウに戻ったとき、前にそこで使っていた状態に戻す。初めて開いたウィンドウは変えない</td>
+</tr>
+<tr>
+<td>直前の状態を引き継ぐ</td>
+<td>最後に選んだ状態を、次のウィンドウでも使う</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>ウィンドウが前面に出てから戻るまで、少し間があります（ふつうは 0.1 秒以内）。</li>
+<li>IME の状態を読めないアプリや、切り替えを受け付けないアプリでは戻りません。その場合は、アプリの今の状態のままになります。</li>
+<li>覚えた内容は、トレイを終了すると消えます。</li>
+</ul>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="kana-layout"></a></p>
 <h2 id="section">かな配列タブ</h2>
@@ -240,7 +270,7 @@
 </ul>
 <p>ローマ字入力では、「゛」「゜」だけを出す綴りがありません。規格書の配列の「゛」「゜」の面は、キーボードに送るときに空になり、かな配列タブに注意が出ます。</p>
 <p><a id="nicola-ime-link"></a></p>
-<h3 id="ime-4">IME 連動</h3>
+<h3 id="ime-5">IME 連動</h3>
 <p>かな配列タブの <strong>IME 連動: IME が日本語入力モードのときだけ、かな配列を使う</strong> にチェックを付けると、IME が日本語入力モード（ひらがな、カタカナ）のときだけ、トレイの kasane が、かな配列のレイヤーを自動で有効にします。半角英数のモードのときは、IME が ON でも有効にしません。ローマ字入力かかな入力かは区別しないので、どちらの IME でも使えます。切り替えるキーは要りません。既定はオフです。DvorakJ の配列を IME 連動にして読み込むと、チェックが入ります。</p>
 <ul>
 <li>止めたいときは、チェックを外します。</li>

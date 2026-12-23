@@ -53,6 +53,17 @@ public sealed class TrayConfig
     public ImeKeyPath ImeKeyPathValue => ImeSwitches.ParseKeyPath(ImeKeyPathName);
 
     /// <summary>
+    /// ウィンドウを切り替えたときの IME の状態（<see cref="Model.ImeMemoryMode"/> の名前。Off / PerWindow / Carry。2026-12-23）。
+    /// null（既定）は Off。設定の「IME連動」タブで選ぶ。
+    /// </summary>
+    [JsonPropertyName("ImeMemory")]
+    public string? ImeMemoryName { get; set; }
+
+    /// <summary><see cref="ImeMemoryName"/> を解釈したもの（保存はしない）。</summary>
+    [JsonIgnore]
+    public ImeMemoryMode ImeMemoryValue => ImeMemoryModes.Parse(ImeMemoryName);
+
+    /// <summary>
     /// 色のモード（<see cref="Model.ColorMode"/> の名前。Light / Dark。2026-10-21）。既定は Light。kasane の全画面・トレイのメニューとバージョン情報・ライセンス管理に効く。
     /// 無い・読めない値は既定。設定の「全般」タブで選ぶ。
     /// </summary>

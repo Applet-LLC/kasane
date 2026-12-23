@@ -54,6 +54,7 @@ public sealed class ImeLinkHost : IDisposable
     private readonly IntPtr _nameChangeHook;
     private readonly AppLayerArbiter _arbiter;
     private readonly AppRuleTick _ruleTick;
+    private readonly ImeModeMemoryTick _memoryTick;
     private readonly ActionLayerController _actions;
     private volatile bool _enabled;     // NICOLAのIME連動、またはレイヤーだけの連動のどちらかが有効（IMEの状態を見る）
     private volatile bool _nicolaLink;  // tray.json の ImeLink（全キーボード共通の、NICOLAの IME 連動。キーボードごとの設定が先）
@@ -98,9 +99,11 @@ public sealed class ImeLinkHost : IDisposable
             _imeSource,
             () => _enabled,
             () => SessionActive,
-            _ruleTick);
+            new CompositeTick(_ruleTick, _memoryTick = new ImeModeMemoryTick()));
 
         _ruleTick.Wake = _service.Poke;
+        _memoryTick.Wake = _service.Poke;
+        _memoryTick.Mode = config.ImeMemoryValue;
         _winEventProc = (_, _, _, _, _, _, _) => _service.Poke();
         // 前面のウィンドウが変わったら、Emacs のマークモード（MARK）を終わらせる。フォーカスの変化（同じウィンドウの中）では終わらせない。
         _foregroundProc = (_, _, _, _, _, _, _) => { _service.Poke(); ClearMarkInBackground(); };
@@ -181,6 +184,7 @@ public sealed class ImeLinkHost : IDisposable
         _enabled = Store.Current.AnyNicolaLink(_nicolaLink) || Store.Current.HasAnyImeLayerLink;
         SetImeSwitch(config.ImeSwitchValue, config.ImeKeyPathValue);
         ApplyImeSource(config);
+        _memoryTick.Mode = config.ImeMemoryValue;
         if (!reloaded) return false;
         _service.Poke();
         return true;
@@ -275,7 +279,7 @@ public sealed class ImeLinkHost : IDisposable
     /// <summary>一時停止中か（トレイのタイマーから伝える）。一時停止中は、前面のアプリの規則を止める。</summary>
     public bool Paused
     {
-        set { if (_ruleTick.Paused != value) { _ruleTick.Paused = value; _service.Poke(); StateChanged?.Invoke(); } }
+        set { if (_ruleTick.Paused != value) { _ruleTick.Paused = value; _memoryTick.Paused = value; _service.Poke(); StateChanged?.Invoke(); } }
     }
 
     // セッションの変化は、状態を持つのではなく、「今すぐ確かめ直す」きっかけにする。
@@ -375,6 +379,82 @@ public sealed class ImeLinkHost : IDisposable
     [DllImport("user32.dll", SetLastError = true)] private static extern IntPtr OpenInputDesktop(uint flags, bool inherit, uint desiredAccess);
     [DllImport("user32.dll")] private static extern bool CloseDesktop(IntPtr desktop);
     [DllImport("kernel32.dll")] private static extern bool ProcessIdToSessionId(uint processId, out uint sessionId);
+}
+
+/// <summary>IME 連動のスレッドで動かすものを、順に呼ぶ。1 つが失敗しても、ほかは動かす。</summary>
+internal sealed class CompositeTick : ILinkedTick
+{
+    private readonly ILinkedTick[] _ticks;
+
+    public CompositeTick(params ILinkedTick[] ticks) => _ticks = ticks;
+
+    public void Tick(bool sessionActive) => ForEach(t => t.Tick(sessionActive));
+
+    public long? DueInMs => _ticks.Select(t => t.DueInMs).Min(); // null は除いて、いちばん早いもの（すべて null なら null）
+
+    public void Shutdown() => ForEach(t => t.Shutdown());
+
+    // 最初の例外は、全部を呼び終えてから投げる（呼び出し側が記録して、少し待つ）。
+    private void ForEach(Action<ILinkedTick> action)
+    {
+        Exception? first = null;
+        foreach (var t in _ticks)
+        {
+            try { action(t); }
+            catch (Exception ex) { first ??= ex; }
+        }
+        if (first != null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(first).Throw();
+    }
+}
+
+/// <summary>ウィンドウを切り替えたときの IME の状態（<see cref="ImeModeMemory"/>）を、IME 連動のスレッドで動かす部分。</summary>
+internal sealed class ImeModeMemoryTick : ILinkedTick
+{
+    private readonly ImeModeMemory _memory = new(new Win32ImeSource(), ImeActivity.Shared, () => Environment.TickCount64, SelectionWatcher.LastInputAgeMs, TrayLog.Write);
+    private readonly object _timerLock = new();
+    private System.Threading.Timer? _inputWatch;
+    private long _watchedInput = long.MinValue;
+    private volatile Kasane.Model.ImeMemoryMode _mode;
+    private volatile bool _paused;
+
+    public Action? Wake { get; set; }
+    public bool Paused { set => _paused = value; }
+
+    /// <summary>設定（tray.json の ImeMemory）。使うときだけ、入力の見張り（10 回/秒、GetLastInputInfo だけ）を動かす。</summary>
+    public Kasane.Model.ImeMemoryMode Mode
+    {
+        set
+        {
+            if (value == _mode) return;
+            _mode = value;
+            lock (_timerLock)
+            {
+                _inputWatch?.Dispose();
+                _inputWatch = value == Kasane.Model.ImeMemoryMode.Off ? null
+                    : new System.Threading.Timer(_ => WatchInput(), null, ImeModeMemory.ObserveIntervalMs, ImeModeMemory.ObserveIntervalMs);
+            }
+            TrayLog.Write($"ImeMemory: {value}");
+            Wake?.Invoke();
+        }
+    }
+
+    // 入力があったときだけ起こす（利用者が IME を切り替えるのは、キーかマウスの入力のとき）。
+    private void WatchInput()
+    {
+        long input = SelectionWatcher.LastInputTick();
+        if (input == _watchedInput) return;
+        _watchedInput = input;
+        Wake?.Invoke();
+    }
+
+    public void Tick(bool sessionActive) => _memory.Tick(_mode, sessionActive && !_paused);
+
+    public long? DueInMs => _memory.DueInMs;
+
+    public void Shutdown()
+    {
+        lock (_timerLock) { _inputWatch?.Dispose(); _inputWatch = null; }
+    }
 }
 
 /// <summary>

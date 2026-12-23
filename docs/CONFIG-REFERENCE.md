@@ -478,7 +478,7 @@ DvorakJ から取り込んだ配列など、NICOLA 以外のかな配列です�
 
 | 項目 | 意味 |
 |---|---|
-| `TraySettings` | tray.json のうち、`ImeSource`・`ImeSwitch`・`ImeKeyPath`・`ColorMode`・`UiLanguage`・`ShowLayerOnIcon`・`RemapOnlyWhileTrayRuns`・`DesktopViewMode`（意味は第 5 節） |
+| `TraySettings` | tray.json のうち、`ImeSource`・`ImeSwitch`・`ImeKeyPath`・`ImeMemory`・`ColorMode`・`UiLanguage`・`ShowLayerOnIcon`・`RemapOnlyWhileTrayRuns`・`DesktopViewMode`（意味は第 5 節） |
 | `EmergencyRelease` | 緊急解除の組み合わせ（スキャンコードの数の配列） |
 | `I8042` | i8042prt の設定（`Enabled` と、型番ごとの `Profiles`） |
 | `Priority` | 優先キーボードの設定（`Enabled`、`Mode`、`AllowInternal`、`Entries`） |
@@ -497,6 +497,7 @@ DvorakJ から取り込んだ配列など、NICOLA 以外のかな配列です�
 | `ImeSource` | IME の状態の取り方。`Imm32`（既定）、`ImmThenTsf`、`TsfThenImm` |
 | `ImeSwitch` | ヘルパー動作の IME の切り替え方。`Auto`（既定。書かない場合も）、`ImeKeys`、`Henkan`、`Toggle`、`Imm` |
 | `ImeKeyPath` | IME を切り替えるキーの送り方。`Auto`（既定。書かない場合も）、`Driver`、`SendInput` |
+| `ImeMemory` | ウィンドウを切り替えたときの IME の状態。`Off`（既定。書かない場合も）、`PerWindow`（ウィンドウごとに覚える）、`Carry`（直前の状態を引き継ぐ） |
 | `ColorMode` | 色。`Light`（既定）か `Dark` |
 | `UiLanguage` | 表示言語。`Auto`（既定。Windows に合わせる）、`Japanese`、`English`。変更は再起動後に効く |
 | `ShowLayerOnIcon` | トレイのアイコンに、今のレイヤー番号を重ねる（true） |
@@ -506,7 +507,7 @@ DvorakJ から取り込んだ配列など、NICOLA 以外のかな配列です�
 | `DesktopViewMode` | トレイの起動時に、デスクトップのアイコンの表示方法を合わせる。0 = 通常表示、1 = 詳細表示、2 = 小さなアイコン表示、3 = リスト表示、4 = タイル表示。無ければ何もしない |
 | `Helper` | 全キーボード共通のヘルパー設定（[HELPER.md](HELPER.md)） |
 
-`ImeSource`・`ImeSwitch`・`ImeKeyPath`・`ColorMode`・`UiLanguage` の値は、大文字・小文字を区別しません。知らない値は既定として扱います。
+`ImeSource`・`ImeSwitch`・`ImeKeyPath`・`ImeMemory`・`ColorMode`・`UiLanguage` の値は、大文字・小文字を区別しません。知らない値は既定として扱います。
 
 ## 6. 関連するコード
 

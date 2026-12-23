@@ -42,7 +42,7 @@
 <h1 id="ime-linking-and-kana-layouts">10. IME Linking and Kana Layouts</h1>
 <nav class="pagetoc" id="pagetoc" aria-label="On this page"><p class="pagetoc-title">On this page</p>
 <ul>
-<li><a href="#ime-layer">Switching layers to match the IME</a><ul><li><a href="#how-to-get-the-ime-state">How to get the IME state</a></li><li><a href="#how-to-switch-the-ime">How to switch the IME</a></li></ul></li>
+<li><a href="#ime-layer">Switching layers to match the IME</a><ul><li><a href="#how-to-get-the-ime-state">How to get the IME state</a></li><li><a href="#how-to-switch-the-ime">How to switch the IME</a></li><li><a href="#ime-memory">The IME when you switch windows</a></li></ul></li>
 <li><a href="#kana-layout">The Kana layout tab</a><ul><li><a href="#using-nicola">Using NICOLA</a></li></ul></li>
 <li><a href="#kana-layout-window">Viewing and editing a kana layout</a><ul><li><a href="#nicola-table">Editing in the NICOLA table</a></li><li><a href="#nicola-ime-link">IME link</a></li><li><a href="#example-making-muhenkan-and-henkan-into-enter-and-space">Example: making Muhenkan and Henkan into Enter and Space</a></li></ul></li>
 <li><a href="#dvorakj-style-kana-layouts">DvorakJ-style kana layouts</a></li>
@@ -153,6 +153,36 @@
 </table></div>
 <p><strong>How to send IME keys</strong> below it chooses whether the keys that switch the IME are sent through the driver or with SendInput (the default is Automatic: through the driver only when the tray runs as administrator).</p>
 <p>The detailed behavior is in <a href="11-helper-apprules.html#helper-ime">Helper Actions and Per-App Layers</a>.</p>
+<p><a id="ime-memory"></a></p>
+<h3 id="the-ime-when-you-switch-windows">The IME when you switch windows</h3>
+<p>The IME's on/off state and input mode (hiragana, katakana, and so on) can be restored automatically when you switch windows. Choose it with <strong>IME state</strong> at the bottom of the tab.</p>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Leave as is (default)</td>
+<td>Does nothing</td>
+</tr>
+<tr>
+<td>Remember per window</td>
+<td>When you return to a window, restores the state you last used there. A window opened for the first time is not changed</td>
+</tr>
+<tr>
+<td>Carry over the last state</td>
+<td>Uses the state you last chose in the next window too</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>There is a short delay between the window coming to the front and the state being restored (normally within 0.1 seconds).</li>
+<li>The state is not restored in apps whose IME state cannot be read, or in apps that do not accept the change. In that case the app keeps its current state.</li>
+<li>What is remembered is lost when you exit the tray.</li>
+</ul>
 <p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="kana-layout"></a></p>
 <h2 id="the-kana-layout-tab">The Kana layout tab</h2>

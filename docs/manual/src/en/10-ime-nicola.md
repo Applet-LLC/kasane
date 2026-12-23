@@ -58,6 +58,21 @@ You choose how helper actions turn the IME on or off with **How to switch the IM
 
 The detailed behavior is in [Helper Actions and Per-App Layers](11-helper-apprules.html#helper-ime).
 
+<a id="ime-memory"></a>
+### The IME when you switch windows
+
+The IME's on/off state and input mode (hiragana, katakana, and so on) can be restored automatically when you switch windows. Choose it with **IME state** at the bottom of the tab.
+
+| Choice | Contents |
+|---|---|
+| Leave as is (default) | Does nothing |
+| Remember per window | When you return to a window, restores the state you last used there. A window opened for the first time is not changed |
+| Carry over the last state | Uses the state you last chose in the next window too |
+
+- There is a short delay between the window coming to the front and the state being restored (normally within 0.1 seconds).
+- The state is not restored in apps whose IME state cannot be read, or in apps that do not accept the change. In that case the app keeps its current state.
+- What is remembered is lost when you exit the tray.
+
 <a id="kana-layout"></a>
 ## The Kana layout tab
 

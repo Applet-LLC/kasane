@@ -20,10 +20,11 @@ public interface IImeSource
 /// タスクバーやメニューなどのシェルのウィンドウ・トレイ自身は、IMEの状態を見ない（トレイのメニューを開いただけで
 /// NICOLAが切れるのを防ぐ）。
 /// </summary>
-public sealed class Win32ImeSource : IImeSource
+public sealed class Win32ImeSource : IImeSource, IImeModePort
 {
     private const uint WM_IME_CONTROL = 0x0283;
     private const int IMC_GETCONVERSIONMODE = 0x0001;
+    private const int IMC_SETCONVERSIONMODE = 0x0002;
     private const int IMC_GETOPENSTATUS = 0x0005;
     private const int IMC_SETOPENSTATUS = 0x0006;
     private const uint SMTO_ABORTIFHUNG = 0x0002;
@@ -167,6 +168,39 @@ public sealed class Win32ImeSource : IImeSource
         return result != IntPtr.Zero;
     }
 
+    // ---- IME の記憶（ImeModeMemory）が使う操作 ----
+
+    ImeMemoryTarget? IImeModePort.Current()
+    {
+        if (!TryGetTarget(wantDetail: false, out IntPtr foreground, out _, out _, out _, out _)) return null;
+        // 閉じたあとも前面として残る、表示されていないウィンドウ（検索・スタートメニューなど）は、切り替え先と数えない。
+        if (DwmGetWindowAttribute(foreground, DWMWA_CLOAKED, out int cloaked, sizeof(int)) == 0 && cloaked != 0) return null;
+        if (!IsWindowVisible(foreground)) return null;
+        GetWindowThreadProcessId(foreground, out uint pid);
+        return pid == 0 ? null : new ImeMemoryTarget(foreground, pid);
+    }
+
+    ImeState IImeModePort.Read(ImeMemoryTarget target)
+    {
+        if (GetForegroundWindow() != target.Hwnd) return ImeState.Unknown;
+        var state = Read();
+        return GetForegroundWindow() == target.Hwnd ? state : ImeState.Unknown; // 読んでいる間に切り替わった
+    }
+
+    void IImeModePort.Write(ImeMemoryTarget target, ImeState want)
+    {
+        if (!TryGetImeWindow(out IntPtr imeWindow, out _) || GetForegroundWindow() != target.Hwnd) return;
+        if (!SetOpenStatus(imeWindow, want.Open) || !want.Open) return;
+        // 入力モードのビットだけを入れ替え、ローマ字入力・かな入力などの設定は、相手のアプリのものを残す。
+        if (!Query(imeWindow, IMC_GETCONVERSIONMODE, out long current)) return;
+        uint mode = ((uint)current & ~ImeConversion.ModeMask) | (want.ConversionMode & ImeConversion.ModeMask);
+        if (mode == (uint)current) return;
+        SendMessageTimeout(imeWindow, WM_IME_CONTROL, (IntPtr)IMC_SETCONVERSIONMODE, (IntPtr)mode, SMTO_ABORTIFHUNG, QueryTimeoutMs, out _);
+    }
+
+    bool IImeModePort.IsAlive(ImeMemoryTarget target) =>
+        IsWindow(target.Hwnd) && GetWindowThreadProcessId(target.Hwnd, out uint pid) != 0 && pid == target.Pid;
+
     /// <summary>前面でもIMEの状態を見ないウィンドウか（クラス名、またはプロセス名で判断する）。</summary>
     internal static bool IsShellWindow(string windowClass, string processName)
     {
@@ -229,6 +263,10 @@ public sealed class Win32ImeSource : IImeSource
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
     [DllImport("user32.dll")] private static extern bool GetGUIThreadInfo(uint idThread, ref GUITHREADINFO info);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(IntPtr hWnd, StringBuilder text, int maxCount);
+    private const int DWMWA_CLOAKED = 14;
+    [DllImport("dwmapi.dll")] private static extern int DwmGetWindowAttribute(IntPtr hWnd, int attribute, out int value, int size);
+    [DllImport("user32.dll")] private static extern bool IsWindow(IntPtr hWnd);
+    [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hWnd);
     [DllImport("imm32.dll")] private static extern IntPtr ImmGetDefaultIMEWnd(IntPtr hWnd);
     [DllImport("user32.dll", SetLastError = true)]
     private static extern IntPtr SendMessageTimeout(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam, uint flags, uint timeout, out IntPtr result);

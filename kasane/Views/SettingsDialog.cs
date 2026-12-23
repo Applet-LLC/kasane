@@ -63,6 +63,7 @@ public sealed class SettingsDialog : Window
     private CheckBox _notifyStateByBalloon = null!;
     private ComboBox _imeSourceBox = null!; // IME の状態の取得方法（tray.json の ImeSource）
     private ComboBox _imeSwitchBox = null!; // ヘルパー動作の IME の切り替え方（tray.json の ImeSwitch）
+    private ComboBox _imeMemoryBox = null!; // ウィンドウ切り替え時の IME（tray.json の ImeMemory）
     private ComboBox _imeKeyPathBox = null!; // IME のキーの送り方（tray.json の ImeKeyPath）
     private ComboBox _languageBox = null!;  // 表示言語（tray.json の UiLanguage）。変更は再起動後に効く。
     /// <summary>表示言語を変えて保存した。呼び出し側が、再起動を案内する。</summary>
@@ -511,6 +512,9 @@ public sealed class SettingsDialog : Window
         root.Children.Add(BuildImeSourceRow());
         root.Children.Add(BuildImeSwitchRow());
         root.Children.Add(BuildImeKeyPathRow());
+        root.Children.Add(new Separator { Margin = new Thickness(0, 14, 0, 10) });
+        root.Children.Add(new TextBlock { Text = Loc.T("ウィンドウを切り替えたとき", "When you switch windows"), FontWeight = FontWeights.Bold, FontSize = 14, Margin = new Thickness(0, 0, 0, 6) });
+        root.Children.Add(BuildImeMemoryRow());
         return root;
     }
 
@@ -545,6 +549,21 @@ public sealed class SettingsDialog : Window
         _imeSwitchBox = new ComboBox { Name = "ImeSwitchBox", Width = 360, ItemsSource = ImeSwitchItems(), SelectedIndex = (int)_trayConfig.ImeSwitchValue };
         Row(panel, Loc.T("IME の切り替え方", "How to switch the IME"), _imeSwitchBox,
             Loc.T("ヘルパー動作で IME を ON/OFF にする方法", "How helper actions turn the IME on or off"), labelWidth: 170);
+        return panel;
+    }
+
+    // ウィンドウ切り替え時の IME（ImeMemoryMode の順。Off / PerWindow / Carry）。
+    private static List<ComboBoxItem> ImeMemoryItems() => Items(
+        (Loc.T("変えない(既定)", "Leave as is (default)"), Loc.T("Windows とアプリに任せます", "Left to Windows and the app")),
+        (Loc.T("ウィンドウごとに覚える", "Remember per window"), Loc.T("ウィンドウに戻ったとき、前にそこで使っていた状態に戻します", "When you return to a window, restores the state you last used there")),
+        (Loc.T("直前の状態を引き継ぐ", "Carry over the last state"), Loc.T("最後に選んだ状態を、次のウィンドウでも使います", "Uses the state you last chose in the next window too")));
+
+    private UIElement BuildImeMemoryRow()
+    {
+        var panel = new StackPanel { Margin = new Thickness(0, 4, 0, 0) };
+        _imeMemoryBox = new ComboBox { Name = "ImeMemoryBox", Width = 360, ItemsSource = ImeMemoryItems(), SelectedIndex = (int)_trayConfig.ImeMemoryValue };
+        Row(panel, Loc.T("IME の状態", "IME state"), _imeMemoryBox,
+            Loc.T("ON/OFF と、ひらがな・カタカナなどの入力モードが対象です。トレイが動いている間だけ働きます", "Covers on/off and the input mode (hiragana, katakana and so on). Works only while the tray is running"), labelWidth: 170);
         return panel;
     }
 
@@ -1496,13 +1515,15 @@ public sealed class SettingsDialog : Window
         bool imeSwitchChanged = imeSwitch != _trayConfig.ImeSwitchValue;
         var imeKeyPath = (ImeKeyPath)Math.Max(0, _imeKeyPathBox.SelectedIndex);
         bool imeKeyPathChanged = imeKeyPath != _trayConfig.ImeKeyPathValue;
+        var imeMemory = (ImeMemoryMode)Math.Max(0, _imeMemoryBox.SelectedIndex);
+        bool imeMemoryChanged = imeMemory != _trayConfig.ImeMemoryValue;
         string colorMode = ((ColorMode)Math.Max(0, _colorModeBox.SelectedIndex)).ToString();
         bool colorChanged = colorMode != _trayConfig.ColorModeName;
         string language = ((UiLanguage)Math.Max(0, _languageBox.SelectedIndex)).ToString();
         bool languageChanged = language != _trayConfig.UiLanguageName;
         int keyboardScale = 50 + Math.Max(0, _keyboardScaleBox.SelectedIndex) * 10;
         bool scaleChanged = keyboardScale != UiScale.ClampPercent(_trayConfig.KeyboardScalePercent);
-        if (scaleChanged || languageChanged || colorChanged || imeSwitchChanged || imeKeyPathChanged || imeSource != _trayConfig.ImeSource || imeLink != _trayConfig.ImeLink || showLayer != _trayConfig.ShowLayerOnIcon || notifyBalloon != _trayConfig.NotifyStateByBalloon || remapOnlyWhileTray != _trayConfig.RemapOnlyWhileTrayRuns
+        if (scaleChanged || languageChanged || colorChanged || imeSwitchChanged || imeKeyPathChanged || imeMemoryChanged || imeSource != _trayConfig.ImeSource || imeLink != _trayConfig.ImeLink || showLayer != _trayConfig.ShowLayerOnIcon || notifyBalloon != _trayConfig.NotifyStateByBalloon || remapOnlyWhileTray != _trayConfig.RemapOnlyWhileTrayRuns
             || desktopView != _trayConfig.DesktopViewMode)
         {
             try
@@ -1511,6 +1532,7 @@ public sealed class SettingsDialog : Window
                 _trayConfig.ImeSource = imeSource;
                 if (imeSwitchChanged) _trayConfig.ImeSwitchName = imeSwitch == ImeSwitch.Auto ? null : imeSwitch.ToString(); // 既定は書かない
                 if (imeKeyPathChanged) _trayConfig.ImeKeyPathName = imeKeyPath == ImeKeyPath.Auto ? null : imeKeyPath.ToString();
+                if (imeMemoryChanged) _trayConfig.ImeMemoryName = imeMemory == ImeMemoryMode.Off ? null : imeMemory.ToString();
                 _trayConfig.KeyboardScalePercent = keyboardScale;
                 _trayConfig.ColorModeName = colorMode;
                 _trayConfig.UiLanguageName = language;

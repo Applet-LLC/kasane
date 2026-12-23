@@ -70,11 +70,19 @@ internal sealed class ImeController
 
     public bool Set(ImeTarget target, ImeMethod method)
     {
-        try { return SetCore(target, method); }
+        try
+        {
+            ImeActivity.Shared.NoteChange(); // 進行中の復元（ImeModeMemory）より、こちらを優先する
+            return SetCore(target, method);
+        }
         catch (Exception ex)
         {
             TrayLog.Write("IME: 切り替え中に例外: " + ex.Message);
             return false;
+        }
+        finally
+        {
+            if (target == ImeTarget.Restore) ImeActivity.Shared.EndTemporary();
         }
     }
 
@@ -94,7 +102,7 @@ internal sealed class ImeController
         else if (target == ImeTarget.OffRemember)
         {
             var state = _state.Read();
-            if (state.Known) { _saved = state.Open; _savedWindow = _imm.ForegroundWindow(); }
+            if (state.Known) { _saved = state.Open; _savedWindow = _imm.ForegroundWindow(); ImeActivity.Shared.BeginTemporary(_savedWindow); }
             else _saved = null; // 元の状態が分からないので、戻さない
             target = ImeTarget.Off;
         }

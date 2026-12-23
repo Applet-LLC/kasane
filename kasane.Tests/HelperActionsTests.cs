@@ -366,7 +366,7 @@ public class HelperActionsTests
         var env = new FakeEnv { Typing = new TextTypingProfile(false, 5, 10, 25) };
         new ActionExecutor(env).Execute(Press(new HelperActionBody { Type = HelperActionBody.TextInput, Text = "ab", ImeOffDuring = true, ImeRestore = false }));
         Assert.Equal(new[] { 10, 10 }, env.Sleeps);
-        Assert.Equal(new[] { ImeTarget.OffRemember }, env.Imes.Select(i => i.Target));
+        Assert.Equal(new[] { ImeTarget.Off }, env.Imes.Select(i => i.Target)); // 戻さないので、一時的な OFF ではない
     }
 
     [Fact]
