@@ -764,6 +764,7 @@ public static partial class ProjectService
                     Key = KeycodeTable.KeyToken(ko.TriggerScanCode),
                     Replacement = KeycodeTable.ToToken(ko.Replacement),
                     RepeatMacro = (ko.Flags & KeyOverrideEntry.FlagRepeat) != 0,
+                    Physical = (ko.Flags & KeyOverrideEntry.FlagPhysical) != 0,
                     Layers = LayerMaskToList(ko.Layers),
                 });
             }
@@ -772,7 +773,7 @@ public static partial class ProjectService
     }
 
     /// <summary>
-    /// キー置換を 1 件書き込む。レイヤー条件つきを、条件に対応していない古いドライバが拒否したとき（STATUS_INVALID_PARAMETER =
+    /// キー置換を 1 件書き込む。物理キー指定やレイヤー条件つきを、対応していない古いドライバが拒否したとき（STATUS_INVALID_PARAMETER =
     /// Win32 の 87）は、原因が分かる文面にする。ドライバは、知らない Flags のビットを拒否するので、条件が黙って
     /// 全体に効くことはない。
     /// </summary>
@@ -780,6 +781,13 @@ public static partial class ProjectService
     {
         const int ErrorInvalidParameter = 87;
         try { client.SetKeyOverride(uniqId, id, entry); }
+        catch (KbdLayerException ex) when ((entry.Flags & KeyOverrideEntry.FlagPhysical) != 0 && ex.Win32Error == ErrorInvalidParameter)
+        {
+            throw new KbdLayerException(
+                Loc.T($"キー置換{id}を書き込めませんでした: このドライバは、物理キーで判定するキー置換に対応していません(ドライバを更新してください)",
+                      $"Could not write key override {id}: this driver does not support key overrides matched by the physical key (update the driver)"),
+                ex.Win32Error, true);
+        }
         catch (KbdLayerException ex) when (entry.Layers != 0 && ex.Win32Error == ErrorInvalidParameter)
         {
             throw new KbdLayerException(
@@ -812,6 +820,7 @@ public static partial class ProjectService
             errors.Add(Loc.T($"キー置換{ko.Id}: 置き換え先「{ko.Replacement}」はキー(KC_*)、修飾付きキー(LCTL(KC_Z)等)、マクロ(MACRO(n))、レイヤー操作(OSL(n)・TG(n)・TO(n)・DF(n))、ヘルパー動作(HLP(n))、マークモード(MARK(on)・MARK(off)・MARK(toggle))のどれかにしてください", $"Key override {ko.Id}: the replacement \"{ko.Replacement}\" must be a key (KC_*), a key with modifiers (such as LCTL(KC_Z)), a macro (MACRO(n)), a layer operation (OSL(n), TG(n), TO(n), DF(n)) a helper action (HLP(n)) or mark mode (MARK(on), MARK(off), MARK(toggle))"));
         // オートリピートの印は、置き換え先がマクロのときだけ有効（ドライバも、マクロ以外では受け付けない）。
         byte flags = ko.RepeatMacro && replacement.Type == ActionType.Macro ? KeyOverrideEntry.FlagRepeat : (byte)0;
+        if (ko.Physical) flags |= KeyOverrideEntry.FlagPhysical;
         // 効くレイヤー: マスクにする（null・空 = 0 = 全レイヤー）。範囲外（0〜15 以外）はエラー。
         ushort layerMask = 0;
         foreach (int n in ko.Layers ?? new List<int>())

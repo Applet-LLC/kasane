@@ -16,10 +16,14 @@ public enum PortableScope { All, Keyboard, Layer }
 public sealed class PortableFile
 {
     public const string FormatName = "kasane-export";
-    public const int CurrentVersion = 1;
+    /// <summary>
+    /// この版の kasane が読める、いちばん新しい版。1 = 最初の形、2 = 物理キーで比べるキー置換（<see cref="KeyOverrideDef.Physical"/>）を含む（2026-12-23）。
+    /// </summary>
+    public const int CurrentVersion = 2;
 
     public string Format { get; set; } = FormatName;
-    public int Version { get; set; } = CurrentVersion;
+    /// <summary>書き出すときは、中身が必要とする版（<see cref="RequiredVersion"/>）以上になる。古い kasane でも読めるように、必要なときだけ上げる。</summary>
+    public int Version { get; set; } = 1;
     /// <summary>"All" / "Keyboard" / "Layer"。</summary>
     public string Scope { get; set; } = nameof(PortableScope.Keyboard);
     public string? Exported { get; set; }
@@ -29,6 +33,10 @@ public sealed class PortableFile
     public PortableTray? Tray { get; set; }
     /// <summary>復旧用の設定（全体一括で、利用者が選んだときだけ。同じ PC への復元向け）。無ければ null。</summary>
     public PortableRecovery? Recovery { get; set; }
+
+    /// <summary>中身を正しく読むのに要る版。</summary>
+    [JsonIgnore]
+    public int RequiredVersion => Keyboards.Any(k => k?.KeyOverrides?.Any(o => o.Physical) == true) ? 2 : 1;
 
     [JsonIgnore]
     public PortableScope? ParsedScope =>
@@ -220,7 +228,11 @@ public static class PortableIO
         PropertyNameCaseInsensitive = true,
     };
 
-    public static string ToJson(PortableFile file) => JsonSerializer.Serialize(file, Options);
+    public static string ToJson(PortableFile file)
+    {
+        file.Version = Math.Max(file.Version, file.RequiredVersion);
+        return JsonSerializer.Serialize(file, Options);
+    }
 
     public static bool TryParse(string json, out PortableFile? file, out string? error)
     {

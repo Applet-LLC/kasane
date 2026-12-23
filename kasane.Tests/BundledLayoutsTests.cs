@@ -55,6 +55,7 @@ public class BundledLayoutApplyTests
 }
 
 /// <summary>キートップに出す短い名前（日本語の表示）。</summary>
+[Collection(LanguageSwitchingCollection.Name)] // 表示言語を切り替えるので、ほかのテストと並行に走らせない
 public class ShortNameTests
 {
     [Fact]

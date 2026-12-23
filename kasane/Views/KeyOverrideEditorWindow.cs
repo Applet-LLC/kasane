@@ -27,7 +27,7 @@ public sealed class KeyOverrideEditorWindow : IdListEditorWindow
         foreach (var k in keyOverrides)
             if (k.Id >= 0 && k.Id < _defs.Length)
             {
-                _defs[k.Id] = new KeyOverrideDef { Id = k.Id, Mods = k.Mods, Key = k.Key, Replacement = k.Replacement, RepeatMacro = k.RepeatMacro, Layers = k.Layers == null ? null : new List<int>(k.Layers) };
+                _defs[k.Id] = new KeyOverrideDef { Id = k.Id, Mods = k.Mods, Key = k.Key, Physical = k.Physical, Replacement = k.Replacement, RepeatMacro = k.RepeatMacro, Layers = k.Layers == null ? null : new List<int>(k.Layers) };
                 LoadDisabled(k.Id, k.Disabled);
             }
         LoadNames(names);
@@ -50,7 +50,7 @@ public sealed class KeyOverrideEditorWindow : IdListEditorWindow
     protected override bool CanReorder => true;
     protected override void ClearItem(int id) => _defs[id] = null;
     protected override void CopyItem(int from, int to) =>
-        _defs[to] = _defs[from] is { } k ? new KeyOverrideDef { Id = to, Mods = k.Mods, Key = k.Key, Replacement = k.Replacement, RepeatMacro = k.RepeatMacro, Layers = k.Layers == null ? null : new List<int>(k.Layers) } : null;
+        _defs[to] = _defs[from] is { } k ? new KeyOverrideDef { Id = to, Mods = k.Mods, Key = k.Key, Physical = k.Physical, Replacement = k.Replacement, RepeatMacro = k.RepeatMacro, Layers = k.Layers == null ? null : new List<int>(k.Layers) } : null;
     protected override void SwapItems(int a, int b)
     {
         (_defs[a], _defs[b]) = (_defs[b], _defs[a]);
@@ -67,7 +67,7 @@ public sealed class KeyOverrideEditorWindow : IdListEditorWindow
     }
 
     protected override string Summary(int id) =>
-        _defs[id] is { } k ? $"{k.Mods} + {k.Key} → {k.Replacement}" + (k.RepeatMacro ? Loc.T("(繰り返す)", " (repeat)") : "") + LayersSuffix(k) : "";
+        _defs[id] is { } k ? $"{KeyMarks.OverridePhysicalPrefix(k)}{k.Mods} + {k.Key} → {k.Replacement}" + (k.RepeatMacro ? Loc.T("(繰り返す)", " (repeat)") : "") + LayersSuffix(k) : "";
 
     /// <summary>一覧の要約に付ける、効くレイヤー（全レイヤーなら何も付けない）。</summary>
     private static string LayersSuffix(KeyOverrideDef k) =>
@@ -81,6 +81,26 @@ public sealed class KeyOverrideEditorWindow : IdListEditorWindow
         var mods = KeycodeBox(d?.Mods ?? "", "ModsBox");
         var key = KeycodeBox(d?.Key ?? "", "KeyBox");
         var replacement = KeycodeBox(d?.Replacement ?? "", "ReplacementBox");
+        // キーの判定: 割り当てたあとに出るキー（既定）か、押したキー自身か。
+        // GroupName は付けない（同じ親の中で 1 つだけ選べる）。付けると、別の番号を開いたときに新しいラジオが、画面から外した前の
+        // ラジオの選択を外し、その Unchecked が前の番号の定義を書き換えてしまう（2026-12-23、T6 で見つけた）。
+        var byOutput = new RadioButton
+        {
+            Name = "OverrideByOutputRadio",
+            Content = Loc.T("割り当てたあとに出るキー", "The key sent after assignment"),
+            IsChecked = d?.Physical != true, Margin = new Thickness(0, 0, 14, 0),
+        };
+        var byPhysical = new RadioButton
+        {
+            Name = "OverrideByPhysicalRadio",
+            Content = Loc.T("押した物理キー", "The physical key you press"),
+            ToolTip = Loc.T("レイヤーで別のキーを割り当てていても、押したキー自身で判定します。バージョン 1.04 以降のドライバが必要です",
+                            "Matches the key you press itself, even if a layer assigns another key to it. Needs driver version 1.04 or later"),
+            IsChecked = d?.Physical == true,
+        };
+        var matchPanel = new WrapPanel { MaxWidth = 560 };
+        matchPanel.Children.Add(byOutput);
+        matchPanel.Children.Add(byPhysical);
         var repeat = new CheckBox
         {
             Name = "RepeatMacroCheck",
@@ -125,6 +145,7 @@ public sealed class KeyOverrideEditorWindow : IdListEditorWindow
                 Id = id,
                 Mods = mods.Text.Trim(),
                 Key = key.Text.Trim(),
+                Physical = byPhysical.IsChecked == true,
                 Replacement = replacement.Text.Trim(),
                 RepeatMacro = repeat.IsChecked == true && IsMacro(replacement.Text),
                 Layers = ProjectService.NormalizeOverrideLayers(layerChecks.Where(c => c.IsChecked == true).Select(c => (int)c.Tag)),
@@ -136,6 +157,9 @@ public sealed class KeyOverrideEditorWindow : IdListEditorWindow
         }
         foreach (var b in new[] { mods, key, replacement }) b.TextChanged += (_, _) => Changed();
         // Click ではなく Checked/Unchecked で受ける（UI オートメーションの Toggle など、Click が起きない操作でも定義に反映するため）。
+        // 2 択なので、片方の Checked/Unchecked だけを見れば足りる。
+        byPhysical.Checked += (_, _) => Changed();
+        byPhysical.Unchecked += (_, _) => Changed();
         repeat.Checked += (_, _) => Changed();
         repeat.Unchecked += (_, _) => Changed();
         foreach (var c in layerChecks)
@@ -146,6 +170,7 @@ public sealed class KeyOverrideEditorWindow : IdListEditorWindow
 
         Detail.Children.Add(Row(Loc.T("修飾キー", "Modifiers"), ModsWithChecks(mods)));
         Detail.Children.Add(Row(Loc.T("キー", "Key"), KeycodeField.Wrap(key, allowMods: false)));
+        Detail.Children.Add(Row(Loc.T("キーの判定", "Match by"), matchPanel));
         Detail.Children.Add(Row(Loc.T("置き換え先", "Replace with"), KeycodeField.Wrap(replacement, acceptsMacro: true)));
         Detail.Children.Add(Row(Loc.T("効くレイヤー", "Active layers"), layerPanel));
         Detail.Children.Add(layerHint);

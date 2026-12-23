@@ -602,11 +602,11 @@ public static class NodokaExporter
                     Skip(Loc.T($"{label}: 置き換え先 {o.Replacement} は、キー(修飾キーつきも)だけ書き出せます", $"{label}: only a key (optionally with modifiers) can be exported as the replacement {o.Replacement}"));
                     continue;
                 }
-                // 置き換えるのは、レイヤー0 の出力。その出力になる物理のキーを探す。
+                // 置き換えるのは、レイヤー0 の出力。その出力になる物理のキーを探す（物理キーで比べるキー置換は、そのキー自身）。
                 var physical = new List<ushort>();
-                if (!layer0.ContainsKey(PortableExporter.ScName(key.Param2))) physical.Add(key.Param2);
+                if (o.Physical || !layer0.ContainsKey(PortableExporter.ScName(key.Param2))) physical.Add(key.Param2);
                 foreach (var (scName, token) in layer0)
-                    if (token == o.Key && KeycodeTable.TryParseRawScanCode(scName, out var psc)) physical.Add(psc);
+                    if (!o.Physical && token == o.Key && KeycodeTable.TryParseRawScanCode(scName, out var psc)) physical.Add(psc);
                 if (physical.Count == 0) { Skip(Loc.T($"{label}: {o.Key} を出すキーがレイヤー0 にありません", $"{label}: no key on layer 0 produces {o.Key}")); continue; }
                 ushort from = physical[0];
                 string left = Prefixes(mods) + KeyName(from);

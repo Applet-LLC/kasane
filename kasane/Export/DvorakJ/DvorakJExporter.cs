@@ -141,7 +141,7 @@ public static class DvorakJExporter
             _layoutName = kb.LayoutName;
             foreach (var m in kb.Macros ?? new List<MacroDef>()) if (!m.Disabled) _macros[m.Id] = m;
             foreach (var a in kb.Helper?.Actions ?? new List<HelperAction>()) _actions[a.Id] = a;
-            _overrides = (kb.KeyOverrides ?? new List<KeyOverrideDef>()).Where(o2 => !o2.Disabled).ToList();
+            _overrides = (kb.KeyOverrides ?? new List<KeyOverrideDef>()).Where(o2 => !o2.Disabled && !o2.Physical).ToList(); // 物理キーで比べるものは書き出せない（ReportUnsupported で知らせる）
         }
 
         private bool Us => _o.Us;
@@ -1021,6 +1021,8 @@ public static class DvorakJExporter
             }
             foreach (var o in _overrides.Where(o => !_usedOverrides.Contains(o) && IsShiftOnly(o.Mods)))
                 Say(ConvLevel.Skipped, Loc.T($"キー置換 {o.Mods}+{o.Key} → {o.Replacement}: 書き出しません", $"Key override {o.Mods}+{o.Key} → {o.Replacement}: not exported"));
+            foreach (var o in (_kb.KeyOverrides ?? new List<KeyOverrideDef>()).Where(o => !o.Disabled && o.Physical))
+                Say(ConvLevel.Skipped, Loc.T($"キー置換 {o.Mods}+{o.Key} → {o.Replacement}: 物理キーで判定するキー置換は、DvorakJ に書き出せません", $"Key override {o.Mods}+{o.Key} → {o.Replacement}: an override matched by the physical key cannot be exported to DvorakJ"));
             int combos = _kb.Combos?.Count(c => !c.Disabled) ?? 0;
             if (combos > 0) Say(ConvLevel.Skipped, Loc.T($"コンボ({combos} 個)は、DvorakJ に書き出せません", $"Combos ({combos}) cannot be exported to DvorakJ"));
             int dances = _kb.TapDances?.Count(t => !t.Disabled) ?? 0;

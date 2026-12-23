@@ -402,11 +402,24 @@ typedef struct _KBDLAYER_GET_MACRO_OUTPUT {
 //   - 古いドライバは、知らないFlagsのビットをSTATUS_INVALID_PARAMETERで拒否する（黙って全体に効くことはない）。
 //   - 保存は別の値 "KeyOverrideLayers"（件数 × USHORT）。"KeyOverrides"値の形式は変えない。
 
+// --- Key Overrideの物理キー指定（2026-12-23） ---
+//
+// Flags に KBDLAYER_KEY_OVERRIDE_FLAG_PHYSICAL を立てた件は、TriggerScanCodeを、レイヤーで解決した後の
+// 出力キーではなく、押したキー自身のスキャンコードと比べる。「^」のキーに LSFT(KC_6) を割り当てたときの
+// Shift面のように、同じ出力キーになる別のキーと区別したいときに使う。
+//   - 対象は出力キー指定と同じく、キーの解決結果がKEY・MODDED_KEY・マップに無いキーのとき。MO・MT・LT・
+//     MACRO・KC_NOなどに解決したキーでは働かない。
+//   - 出力キー指定と両方が当たるときは、レイヤー条件に関係なく物理キー指定を優先する。物理キー指定同士は、
+//     上の優先順位（レイヤー条件つき → 上のレイヤー → Idの小さいもの）で選ぶ。
+//   - 構造体・IOCTL・保存形式は変わらない。古いドライバは、知らないFlagsのビットとして拒否し、
+//     保存された値の読み込みでもその件を捨てる。
+
 // KBDLAYER_KEY_OVERRIDE_ENTRY.Flags のビット。
 #define KBDLAYER_KEY_OVERRIDE_FLAG_REPEAT 0x01 // オートリピートでマクロを繰り返す。ReplacementがMACROのときだけ指定できる
 #define KBDLAYER_KEY_OVERRIDE_FLAG_LAYERS 0x02 // レイヤー条件つき。_EX版の構造体のLayers（0以外）が条件
+#define KBDLAYER_KEY_OVERRIDE_FLAG_PHYSICAL 0x04 // TriggerScanCodeを、押したキー自身のスキャンコードと比べる
 #define KBDLAYER_KEY_OVERRIDE_FLAGS_KNOWN \
-    (KBDLAYER_KEY_OVERRIDE_FLAG_REPEAT | KBDLAYER_KEY_OVERRIDE_FLAG_LAYERS)
+    (KBDLAYER_KEY_OVERRIDE_FLAG_REPEAT | KBDLAYER_KEY_OVERRIDE_FLAG_LAYERS | KBDLAYER_KEY_OVERRIDE_FLAG_PHYSICAL)
 // Layersに立てられるビット（レイヤー数ぶん）。
 #define KBDLAYER_KEY_OVERRIDE_LAYERS_VALID ((1U << KBDLAYER_MAX_LAYERS) - 1U)
 

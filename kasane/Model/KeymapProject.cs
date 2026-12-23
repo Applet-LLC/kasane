@@ -52,8 +52,14 @@ public sealed class KeyOverrideDef
     public int Id { get; set; }
     /// <summary>条件の修飾キー（MOD_LSFT、MOD_LCTL|MOD_LSFT など。左右は区別しない）。</summary>
     public string Mods { get; set; } = "";
-    /// <summary>条件のキー（KC_*。レイヤーで解決した後の出力キー）。</summary>
+    /// <summary>条件のキー（KC_*）。レイヤーで解決した後の出力キー。<see cref="Physical"/> が true なら、押したキー自身。</summary>
     public string Key { get; set; } = "";
+    /// <summary>
+    /// <see cref="Key"/> を、出力キーではなく、押したキー自身（物理キー）と比べる（2026-12-23。既定は false）。
+    /// 出力キーで比べるキー置換より優先される。false のときはファイルに書かない。
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Physical { get; set; }
     /// <summary>置き換え先（KC_*、LCTL(KC_Z) のような修飾付きキー、または MACRO(n)）。</summary>
     public string Replacement { get; set; } = "";
     /// <summary>置き換え先が MACRO(n) のとき、キーを押し続けたときのオートリピートでマクロを繰り返す（既定はオフ）。</summary>

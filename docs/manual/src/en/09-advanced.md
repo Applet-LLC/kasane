@@ -150,7 +150,7 @@ A key override applies after key assignment. First, the assignment of the active
 
 So in the **Key** field of a key override, you write not the physical key, but the key that comes out after assignment. For example, when `LALT(KC_ZKHK)` is assigned to Caps Lock, to override Shift+Caps Lock you write `KC_ZKHK`, not `KC_CAPSLOCK`, in the **Key** field (see Example 6 in [12. Recipes](../ja/12-recipes.html#recipe6)).
 
-Because the comparison happens after assignment, the original physical key is not distinguished. A different physical key that produces the same output key will match the same key override. This is where it differs from a combo, which works on physical keys.
+Because the comparison happens after assignment, the original physical key is not distinguished. A different physical key that produces the same output key will match the same key override. This is where it differs from a combo, which works on physical keys. To tell the keys apart, use "Matching the physical key you press" below.
 
 - If you empty all three boxes, that number becomes unused.
 - While the replacement is in effect, the condition's modifiers are temporarily released. If you write something like `LSFT(KC_X)` as the replacement, that modifier is applied.
@@ -164,15 +164,33 @@ Because the comparison happens after assignment, the original physical key is no
 - Key overrides work only while the layer map of that keyboard is ON. On a keyboard that has no layer map (one you have not applied with **Apply to keyboard (ON)**) or one you have turned OFF, key overrides do not work even if you set them.
 - A key override with **Active layers** needs driver 1.03 or later. With an older driver, applying it gives an error. The condition is never ignored so that the override works on all layers.
 
+### Matching the physical key you press
+
+If you set **Match by** to **The physical key you press**, the override is matched against the key you press itself instead of the key sent after assignment. In the **Key** field, write the original key code of that key (such as `KC_EQUAL` or `SC_000D`).
+
+Use this when two physical keys send the same key and you want to override only one of them. For example, suppose you use a JIS keyboard on Windows with the US input layout. If you assign `LSFT(KC_6)` to the `^` key, that key and the number 6 key both send `KC_6`. To make Shift give `~` on the `^` key and `&` on the 6 key, create these two.
+
+| Modifiers | Key | Match by | Replace with |
+|---|---|---|---|
+| `MOD_LSFT` | `KC_EQUAL` (the `^` key) | The physical key you press | `LSFT(KC_GRAVE)` |
+| `MOD_LSFT` | `KC_6` | The key sent after assignment | `LSFT(KC_7)` |
+
+- When both kinds match, the override matched by the physical key comes first.
+- It works when an ordinary key or a key with modifiers is assigned to the key, or when the assignment is unchanged. It does not work on keys assigned `MO(n)`, `LT(n, kc)`, `MACRO(n)`, `KC_NO`, and the like.
+- It needs driver version 1.04 or later. With an older driver, applying it gives an error.
+- An older kasane that does not support this feature cannot import the exported file.
+- If you go back to an older kasane after using this, the override is treated as one matched by the key sent after assignment. Disable such overrides before going back.
+
 ### Limiting the layers where an override works
 
 A key override works only while one of the layers you check in **Active layers** is on. If you check no layer, it works on all layers (the same as before). If you check several layers, it works while any one of them is on.
 
 - A layer being "on" is about the layers that currently affect input, not the layer you have selected in the keyboard picture. This covers layer 0, layers turned on with `MO` or `TG`, and layers turned on by an per-app layer rule.
 - When several key overrides match the same key and modifiers, only one works. It is chosen as follows.
-  1. An override with active layers comes before one without.
-  2. Among overrides with active layers, the one whose condition is the higher-numbered layer among the layers that are on comes first.
-  3. If that still does not decide it, the override with the lower number comes first.
+  1. An override matched by the physical key comes before one matched by the key sent after assignment.
+  2. An override with active layers comes before one without.
+  3. Among overrides with active layers, the one whose condition is the higher-numbered layer among the layers that are on comes first.
+  4. If that still does not decide it, the override with the lower number comes first.
 - The R mark at the lower right of a key shows only while you view the condition layer. The assignment list shows "(while layer 3 is on)".
 
 ### Example: switch sheets only in Excel, with Ctrl+L and Ctrl+;

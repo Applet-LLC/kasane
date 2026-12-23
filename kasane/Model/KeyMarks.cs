@@ -26,7 +26,7 @@ public static class KeyMarks
     /// </summary>
     /// <param name="Token">レイヤーを通した、そのキーの割り当て（<see cref="EffectiveToken"/>）。</param>
     /// <param name="Combos">そのキーをメンバーに持つコンボ（番号の順）。</param>
-    /// <param name="KeyOverrides">そのキーの出力を条件にするキー置換（番号の順）。</param>
+    /// <param name="KeyOverrides">そのキーの出力、またはそのキー自身（物理キー指定）を条件にするキー置換（番号の順）。</param>
     /// <param name="MacroId">割り当てが MACRO(n) なら n。</param>
     /// <param name="TapDanceId">割り当てが TAPDANCE(n) なら n。</param>
     public sealed record Related(string Token, IReadOnlyList<ComboDef> Combos, IReadOnlyList<KeyOverrideDef> KeyOverrides, int? MacroId, int? TapDanceId);
@@ -46,9 +46,15 @@ public static class KeyMarks
         }
         var combos = project.Combos.Where(c => c.Slot1 == slot.Index || c.Slot2 == slot.Index).OrderBy(c => c.Id).ToList();
         var overrides = project.KeyOverrides
-            .Where(k => AppliesInLayer(project, k, layer, slot) && TriggersOverride(k, TokenForOverride(project, k, layer, slot, token)))
+            .Where(k => AppliesInLayer(project, k, layer, slot) && Triggers(k, TokenForOverride(project, k, layer, slot, token)))
             .OrderBy(k => k.Id).ToList();
         return new Related(token, combos, overrides, macro, tapDance);
+
+        // 物理キーで比べるキー置換は、そのキー自身のスキャンコードで見る。キーを出さない割り当て（MO など）では働かない（ドライバと同じ）。
+        bool Triggers(KeyOverrideDef k, string assigned) => !k.Physical
+            ? TriggersOverride(k, assigned)
+            : OverrideKeyFor(assigned) != null && KeycodeTable.TryResolve(k.Key?.Trim() ?? "", out var key) && key.Type == ActionType.Key &&
+              key.Param2 != 0 && key.Param2 == ProjectService.EffectiveScanCode(project, slot);
     }
 
     /// <summary>
@@ -100,6 +106,9 @@ public static class KeyMarks
         k.Layers is { Count: > 0 } l
             ? Loc.T($"(レイヤー {string.Join("・", l)} のとき)", $" (while layer {string.Join(", ", l)} is on)")
             : "";
+
+    /// <summary>物理キーで比べるキー置換の、一覧に付ける印（出力キーで比べるものは空）。</summary>
+    public static string OverridePhysicalPrefix(KeyOverrideDef k) => k.Physical ? Loc.T("[物理] ", "[physical] ") : "";
 
     /// <summary>
     /// ヘルパー動作とトリガー（helper.json）の、印に使う分（2026-11-09）。動作は Id → 説明、トリガーは (キー, 説明)。

@@ -129,7 +129,40 @@ try {
     Set-ToggleState (Find-ChildByAutomationId $dlg5 "ModCtrlCheck") $false
     Start-Sleep -Milliseconds 200
     Chk "clearing the Ctrl check removes it from the box" ((Get-ElementValue (Find-ChildByAutomationId $dlg5 "ModsBox")) -eq "MOD_LSFT")
-    Invoke-Element (Find-ChildByAutomationId $dlg5 "CancelButton")
+
+    Set-ElementValue (Find-ChildByAutomationId $dlg5 "ModsBox") ""   # leave no half-written item, so OK is not blocked below
+    Start-Sleep -Milliseconds 200
+
+    # 2026-12-23: "キーの判定" (Match by). The default is the key sent after assignment; the physical key choice round-trips.
+    Select-ListItemByIndex (Find-ChildByAutomationId $dlg5 "IdList") 4
+    Start-Sleep -Milliseconds 300
+    function Test-Radio($dlg, [string]$id) {
+        (Find-ChildByAutomationId $dlg $id).GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected
+    }
+    Chk "a new override matches the key sent after assignment by default" ((Test-Radio $dlg5 "OverrideByOutputRadio") -and -not (Test-Radio $dlg5 "OverrideByPhysicalRadio"))
+    Set-ElementValue (Find-ChildByAutomationId $dlg5 "ModsBox") "MOD_LSFT"
+    Set-ElementValue (Find-ChildByAutomationId $dlg5 "KeyBox") "SC_000D"
+    Set-ElementValue (Find-ChildByAutomationId $dlg5 "ReplacementBox") "LSFT(KC_GRAVE)"
+    (Find-ChildByAutomationId $dlg5 "OverrideByPhysicalRadio").GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    Start-Sleep -Milliseconds 300
+    Chk "an override matched by the physical key validates OK" ((Find-ChildByAutomationId $dlg5 "ValidationText").Current.Name -eq "OK")
+    # Moving to another item and back must keep the choice of each item.
+    Select-ListItemByIndex (Find-ChildByAutomationId $dlg5 "IdList") 2
+    Start-Sleep -Milliseconds 300
+    Chk "another override keeps matching the key sent after assignment" (Test-Radio $dlg5 "OverrideByOutputRadio")
+    Select-ListItemByIndex (Find-ChildByAutomationId $dlg5 "IdList") 4
+    Start-Sleep -Milliseconds 300
+    Chk "coming back shows the physical key choice again" (Test-Radio $dlg5 "OverrideByPhysicalRadio")
+    Invoke-Element (Find-ChildByAutomationId $dlg5 "OkButton")
+    Start-Sleep -Milliseconds 600
+
+    $before6 = Get-AllTopWindowHandles $proc.Id
+    Invoke-Element $btn
+    $dlg6 = Find-NewTopWindow $proc.Id $before6 -timeoutMs 6000
+    Select-ListItemByIndex (Find-ChildByAutomationId $dlg6 "IdList") 4
+    Start-Sleep -Milliseconds 300
+    Chk "the physical key choice round-trips" (Test-Radio $dlg6 "OverrideByPhysicalRadio")
+    Invoke-Element (Find-ChildByAutomationId $dlg6 "CancelButton")
     Start-Sleep -Milliseconds 300
 
     "=== FAIL COUNT: $fail ==="

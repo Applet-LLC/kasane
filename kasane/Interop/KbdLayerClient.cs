@@ -33,6 +33,8 @@ public sealed record KeyOverrideEntry(byte TriggerMods, ushort TriggerScanCode, 
     public const byte FlagRepeat = 0x01;
     /// <summary>KBDLAYER_KEY_OVERRIDE_FLAG_LAYERS。レイヤー条件つき（_EX 版の末尾の Layers が条件）。</summary>
     public const byte FlagLayers = 0x02;
+    /// <summary>KBDLAYER_KEY_OVERRIDE_FLAG_PHYSICAL。TriggerScanCode を、出力キーではなく、押したキー自身と比べる。</summary>
+    public const byte FlagPhysical = 0x04;
 }
 
 public sealed record TapDanceEntry(KeyAction SingleTap, KeyAction SingleHold, KeyAction DoubleTap, KeyAction TripleTap);

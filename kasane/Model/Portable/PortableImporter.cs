@@ -245,7 +245,7 @@ public static class PortableImporter
             }
 
             // 同じキーの置換は、読み込んだ方にする（先に今のものを外す）。
-            int replaced = target.KeyOverrides.RemoveAll(x => overrides.Any(k => x.Mods == k.Mods && x.Key == k.Key
+            int replaced = target.KeyOverrides.RemoveAll(x => overrides.Any(k => x.Mods == k.Mods && x.Key == k.Key && x.Physical == k.Physical
                 && (x.Layers ?? new List<int>()).OrderBy(n => n).SequenceEqual((ProjectService.NormalizeOverrideLayers(k.Layers) ?? new List<int>()).OrderBy(n => n))));
             if (replaced > 0) r.Info(Loc.T($"同じキーの Shift のキー置換{replaced}個を、読み込んだものに替えました", $"Replaced {replaced} Shift key override(s) on the same keys with the imported ones"));
             ImportKeyOverrides(overrides, target, ImportMode.Append, token => TokenIds.Rewrite(token, macroMap, null, null, 0), 0, null, r);
@@ -662,13 +662,13 @@ public static class PortableImporter
                 }
             }
             if (mode == ImportMode.Append &&
-                target.KeyOverrides.Any(x => x.Mods == k.Mods && x.Key == k.Key && x.Replacement == replacement && x.RepeatMacro == k.RepeatMacro && x.Disabled == k.Disabled
+                target.KeyOverrides.Any(x => x.Mods == k.Mods && x.Key == k.Key && x.Physical == k.Physical && x.Replacement == replacement && x.RepeatMacro == k.RepeatMacro && x.Disabled == k.Disabled
                                              && (x.Layers ?? new List<int>()).SequenceEqual(layers ?? new List<int>()))) continue;
             int id = k.Id;
             if (id < 0 || id >= KbdLayerClient.MaxKeyOverrideCount || target.KeyOverrides.Any(x => x.Id == id))
                 id = FreeId(target.KeyOverrides.Select(x => x.Id), KbdLayerClient.MaxKeyOverrideCount);
             if (id < 0) { r.Warn(Loc.T($"キー置換の空きが無いため、キー置換{k.Id}は読み込めませんでした(上限{KbdLayerClient.MaxKeyOverrideCount})", $"No free key override slot, so key override {k.Id} could not be imported (limit {KbdLayerClient.MaxKeyOverrideCount})")); continue; }
-            target.KeyOverrides.Add(new KeyOverrideDef { Id = id, Mods = k.Mods, Key = k.Key, Replacement = replacement, RepeatMacro = k.RepeatMacro, Layers = layers, Disabled = k.Disabled });
+            target.KeyOverrides.Add(new KeyOverrideDef { Id = id, Mods = k.Mods, Key = k.Key, Physical = k.Physical, Replacement = replacement, RepeatMacro = k.RepeatMacro, Layers = layers, Disabled = k.Disabled });
             map[k.Id] = id;
             added++;
         }

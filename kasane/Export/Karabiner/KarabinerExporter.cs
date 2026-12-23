@@ -348,8 +348,9 @@ public static class KarabinerExporter
                 var to = KeyEvents(o.Replacement, out string? reason);
                 if (to == null) { Say(ConvLevel.Skipped, $"{label}: {o.Replacement} — {reason}"); continue; }
                 var notes = new List<string>();
-                // kasane のキー置換の条件は、レイヤーで置き換えたあとのキー。Karabiner の from は物理キーなので、置き換えてあるキーなら知らせる。
-                if (layer0 != null && layer0.Keys.Any(kv => kv.Value == o.Key && kv.Key != PortableExporter.ScName(key.Param2)))
+                // kasane のキー置換の条件は、レイヤーで置き換えたあとのキー。Karabiner の from は物理キーなので、置き換えてあるキーなら知らせる
+                // （物理キーで比べるキー置換は、そのまま当てはまる）。
+                if (!o.Physical && layer0 != null && layer0.Keys.Any(kv => kv.Value == o.Key && kv.Key != PortableExporter.ScName(key.Param2)))
                     notes.Add(Loc.T("kasane では、レイヤーで置き換えたあとのキーが条件です。Karabiner では物理キーが条件になります", "In kasane, the condition is the key after layer remapping. In Karabiner, the condition is the physical key"));
                 var m = new JsonObject
                 {

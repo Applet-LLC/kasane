@@ -205,6 +205,7 @@ public static class QmkCExporter
         foreach (var o in overrides)
         {
             string label = Loc.T($"キー置換{o.Id}", $"Key override {o.Id}");
+            if (o.Physical) { Say(ConvLevel.Skipped, Loc.T($"{label}: 物理キーで判定するキー置換は、QMK に書き出せません", $"{label}: an override matched by the physical key cannot be exported to QMK")); continue; }
             if (o.RepeatMacro) { Say(ConvLevel.Skipped, Loc.T($"{label}: マクロのオートリピートは書き出せません", $"{label}: macro auto-repeat cannot be exported")); continue; }
             if (!KeycodeTable.TryParseModMask(o.Mods, out byte mods) || !KeycodeTable.TryResolve(o.Key, out var key) || key.Type != ActionType.Key
                 || QmkKeycodes.NameForScanCode(key.Param2) is not string keyName) { Say(ConvLevel.Skipped, Loc.T($"{label}: 条件({o.Mods} + {o.Key})を QMK の書き方にできません", $"{label}: the condition ({o.Mods} + {o.Key}) cannot be written for QMK")); continue; }

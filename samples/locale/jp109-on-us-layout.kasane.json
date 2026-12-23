@@ -1,0 +1,54 @@
+{
+  "Format": "kasane-export",
+  "Version": 2,
+  "Scope": "Keyboard",
+  "App": "samples/locale",
+  "Keyboards": [
+    {
+      "Name": "JP109 のキー刻印どおりに打つ（Windows の入力レイアウトが US のとき）",
+      "Layers": [
+        {
+          "Index": 0,
+          "Name": "JP109 on US layout",
+          "Keys": {
+            "SC_000D": "LSFT(KC_6)",
+            "SC_001A": "LSFT(KC_2)",
+            "SC_001B": "KC_LBRACKET",
+            "SC_0028": "LSFT(KC_SCOLON)",
+            "SC_002B": "KC_RBRACKET",
+            "SC_0073": "KC_BSLASH",
+            "SC_007D": "KC_BSLASH"
+          }
+        }
+      ],
+      "KeyOverrides": [
+        { "Id": 0, "Mods": "MOD_LSFT", "Key": "KC_2",      "Replacement": "LSFT(KC_QUOTE)",  "Layers": [0] },
+        { "Id": 1, "Mods": "MOD_LSFT", "Key": "KC_6",      "Replacement": "LSFT(KC_7)",      "Layers": [0] },
+        { "Id": 2, "Mods": "MOD_LSFT", "Key": "KC_7",      "Replacement": "KC_QUOTE",        "Layers": [0] },
+        { "Id": 3, "Mods": "MOD_LSFT", "Key": "KC_8",      "Replacement": "LSFT(KC_9)",      "Layers": [0] },
+        { "Id": 4, "Mods": "MOD_LSFT", "Key": "KC_9",      "Replacement": "LSFT(KC_0)",      "Layers": [0] },
+        { "Id": 5, "Mods": "MOD_LSFT", "Key": "KC_0",      "Replacement": "LSFT(KC_MINUS)",  "Layers": [0] },
+        { "Id": 6, "Mods": "MOD_LSFT", "Key": "KC_MINUS",  "Replacement": "KC_EQUAL",        "Layers": [0] },
+        { "Id": 7, "Mods": "MOD_LSFT", "Key": "KC_SCOLON", "Replacement": "LSFT(KC_EQUAL)",  "Layers": [0] },
+        { "Id": 8,  "Mods": "MOD_LSFT", "Key": "SC_000D", "Physical": true, "Replacement": "LSFT(KC_GRAVE)", "Layers": [0] },
+        { "Id": 9,  "Mods": "MOD_LSFT", "Key": "SC_001A", "Physical": true, "Replacement": "KC_GRAVE",       "Layers": [0] },
+        { "Id": 10, "Mods": "MOD_LSFT", "Key": "SC_0028", "Physical": true, "Replacement": "LSFT(KC_8)",     "Layers": [0] },
+        { "Id": 11, "Mods": "MOD_LSFT", "Key": "SC_0073", "Physical": true, "Replacement": "LSFT(KC_MINUS)", "Layers": [0] }
+      ],
+      "KeyOverrideNames": {
+        "0": "JP109: Shift+2 -> \"",
+        "1": "JP109: Shift+6 -> &",
+        "2": "JP109: Shift+7 -> '",
+        "3": "JP109: Shift+8 -> (",
+        "4": "JP109: Shift+9 -> )",
+        "5": "JP109: Shift+0 -> _",
+        "6": "JP109: Shift+- -> =",
+        "7": "JP109: Shift+; -> +",
+        "8": "JP109: Shift+^ -> ~",
+        "9": "JP109: Shift+@ -> `",
+        "10": "JP109: Shift+: -> *",
+        "11": "JP109: Shift+\\ -> _"
+      }
+    }
+  ]
+}

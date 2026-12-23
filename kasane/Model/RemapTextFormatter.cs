@@ -69,9 +69,9 @@ public static class RemapTextFormatter
                   $"tap {Field(project, t.SingleTap, device, global)} / hold {Field(project, t.SingleHold, device, global)} / 2 taps {Field(project, t.DoubleTap, device, global)} / 3 taps {Field(project, t.TripleTap, device, global)}"))));
 
         Section(Line, Loc.T("キー置換", "Key overrides"), project, KbdLayerClient.FeatureKeyOverride, project.KeyOverrides.OrderBy(k => k.Id).Select(k =>
-            new Row(Disabled(k.Disabled) + $"override {Numbered(k.Id, project.KeyOverrideNames)}: {ModsText(k.Mods)}{KeyText(k.Key)}",
+            new Row(Disabled(k.Disabled) + $"override {Numbered(k.Id, project.KeyOverrideNames)}: {KeyMarks.OverridePhysicalPrefix(k)}{ModsText(k.Mods)}{KeyText(k.Key)}",
                     Describe(project, k.Replacement, device, global) + (k.RepeatMacro ? Loc.T("(繰り返す)", " (repeat)") : "") + KeyMarks.OverrideLayersText(k),
-                    $"{k.Mods} + {k.Key} -> {k.Replacement}")));
+                    $"{KeyMarks.OverridePhysicalPrefix(k)}{k.Mods} + {k.Key} -> {k.Replacement}")));
 
         Section(Line, Loc.T("マクロ", "Macros"), project, KbdLayerClient.FeatureMacro, project.Macros.OrderBy(m => m.Id).Select(m =>
             new Row(Disabled(m.Disabled) + $"macro {Numbered(m.Id, project.MacroNames)}: {(m.Text != null ? "\"" + m.Text + "\"" : string.Join(" ", m.Keys.Select(KeyText)))}")));

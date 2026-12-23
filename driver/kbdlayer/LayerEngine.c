@@ -2285,8 +2285,9 @@ ModifierKindsOf(
     return result;
 }
 
-// Key Overrideの表から、出力キーOutScanCodeと今の修飾キーの状態・実効レイヤーに当てはまるものを探す
-// （候補が複数あれば、レイヤー条件つきを優先し、条件つき同士は条件の最上位のレイヤーが高いものを優先する。
+// Key Overrideの表から、出力キーOutScanCode（FLAG_PHYSICALの件は、押したキー自身のPhysScanCode）と
+// 今の修飾キーの状態・実効レイヤーに当てはまるものを探す
+// （候補が複数あれば、物理キー指定を優先し、その中ではレイヤー条件つきを優先し、条件つき同士は条件の最上位のレイヤーが高いものを優先する。
 // 同順位ならIdの小さいもの。KeyOverrideSelect.h）。当たったら、押下記録にするアクション（INTERNAL_KEY_OVERRIDE、Param1=置き換え先の
 // 修飾子マスク、Param2=置き換え先のキー）と、OS上で一時的に離す修飾キーを返す。
 // 条件: TriggerModsの種類（Ctrl・Shift・Alt・Win。左右は区別しない）が全部、押されている
@@ -2300,6 +2301,7 @@ _IRQL_requires_max_(DISPATCH_LEVEL)
 static BOOLEAN
 MatchKeyOverrideLocked(
     _In_ PDEVICE_EXTENSION devExt,
+    _In_ USHORT PhysScanCode,
     _In_ USHORT OutScanCode,
     _Out_ PKBDLAYER_ACTION OutAction,
     _Out_ PUCHAR OutSuppress
@@ -2323,14 +2325,17 @@ MatchKeyOverrideLocked(
     down = (UCHAR)(devExt->RealModsDown | AddedModsUnion(devExt));
     effectiveMask = EffectiveLayerMaskLocked(devExt);
 
-    // 条件（出力キー・修飾キー・レイヤー）に当たる候補の中から、最良の1件を選ぶ（優先順位は
+    // 条件（キー・修飾キー・レイヤー）に当たる候補の中から、最良の1件を選ぶ（優先順位は
     // KeyOverrideSelect.h）。同順位なら、先に見つかった（Idの小さい）ものを残す。
     for (ULONG i = 0; i < KBDLAYER_MAX_KEY_OVERRIDE_COUNT; i++) {
         BOOLEAN satisfied = TRUE;
+        BOOLEAN physical;
         LONG rank;
 
         entry = &devExt->KeyOverrides[i];
-        if (!devExt->KeyOverrideUsed[i] || entry->TriggerScanCode != OutScanCode) {
+        physical = (entry->Flags & KBDLAYER_KEY_OVERRIDE_FLAG_PHYSICAL) ? TRUE : FALSE;
+        if (!devExt->KeyOverrideUsed[i] ||
+            entry->TriggerScanCode != (physical ? PhysScanCode : OutScanCode)) {
             continue;
         }
         triggerKinds = ModifierKindsOf(entry->TriggerMods);
@@ -2349,7 +2354,7 @@ MatchKeyOverrideLocked(
             !(devExt->EnabledFeatures & KBDLAYER_FEATURE_MACRO)) {
             continue;
         }
-        rank = KeyOverrideCandidateRank(devExt->KeyOverrideLayers[i], effectiveMask);
+        rank = KeyOverrideCandidateRank(devExt->KeyOverrideLayers[i], effectiveMask, physical);
         if (KeyOverrideRankBeats(rank, bestRank)) {
             bestRank = rank;
             best = i;
@@ -2689,7 +2694,7 @@ ResolveModdedKey(
             // 条件の判定に使うのは、物理で押されているものと、他の記録が足しているものだけ）。
             // LM・OSM・Key Overrideの記録は出力キーを持たない（または内部の記録）ので対象外。
             if (resolved->Type == KBDLAYER_ACTION_MODDED_KEY &&
-                MatchKeyOverrideLocked(devExt, resolved->Param2, &action, &suppress)) {
+                MatchKeyOverrideLocked(devExt, scanCode, resolved->Param2, &action, &suppress)) {
                 overridden = TRUE;
             } else {
                 action = *resolved;
@@ -2715,7 +2720,7 @@ ResolveModdedKey(
                 KeReleaseSpinLock(&devExt->EngineLock, oldIrql);
                 return FALSE;
             }
-            if (MatchKeyOverrideLocked(devExt, outScanCode, &action, &suppress)) {
+            if (MatchKeyOverrideLocked(devExt, scanCode, outScanCode, &action, &suppress)) {
                 overridden = TRUE;
             } else if (devExt->MarkActive && IsMarkMovementScanCode(outScanCode)) {
                 // マークモード: 置き換えの無い移動キーも、Shift付きの修飾付きキー（LSFT(kc)）として押す。

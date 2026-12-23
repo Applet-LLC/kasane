@@ -46,7 +46,7 @@
 <li><a href="#macro">Macros</a><ul><li><a href="#text-macros">Text macros</a></li><li><a href="#putting-in-macron">Putting in MACRO(n)</a></li></ul></li>
 <li><a href="#combo">Combos</a></li>
 <li><a href="#tapdance">Tap dances</a></li>
-<li><a href="#key-override">Key overrides</a><ul><li><a href="#the-order-in-which-a-key-override-applies">The order in which a key override applies</a></li><li><a href="#limiting-the-layers-where-an-override-works">Limiting the layers where an override works</a></li><li><a href="#example-switch-sheets-only-in-excel-with-ctrll-and-ctrl">Example: switch sheets only in Excel, with Ctrl+L and Ctrl+;</a></li></ul></li>
+<li><a href="#key-override">Key overrides</a><ul><li><a href="#the-order-in-which-a-key-override-applies">The order in which a key override applies</a></li><li><a href="#matching-the-physical-key-you-press">Matching the physical key you press</a></li><li><a href="#limiting-the-layers-where-an-override-works">Limiting the layers where an override works</a></li><li><a href="#example-switch-sheets-only-in-excel-with-ctrll-and-ctrl">Example: switch sheets only in Excel, with Ctrl+L and Ctrl+;</a></li></ul></li>
 </ul></nav>
 
 <p>With <strong>Macros...</strong>, <strong>Combos...</strong>, <strong>Tap dances...</strong>, and <strong>Key overrides...</strong> at the bottom of the editor window, you make more complex actions. These four kinds of actions are processed by the driver, so they work even when the tray is not running.</p>
@@ -259,7 +259,7 @@
 <h3 id="the-order-in-which-a-key-override-applies">The order in which a key override applies</h3>
 <p>A key override applies after key assignment. First, the assignment of the active layer is applied to the key you pressed, and the output key is decided. Next, that output key, together with the modifiers you are holding, is compared with the key override definitions. If one matches, its replacement is sent.</p>
 <p>So in the <strong>Key</strong> field of a key override, you write not the physical key, but the key that comes out after assignment. For example, when <code>LALT(KC_ZKHK)</code> is assigned to Caps Lock, to override Shift+Caps Lock you write <code>KC_ZKHK</code>, not <code>KC_CAPSLOCK</code>, in the <strong>Key</strong> field (see Example 6 in <a href="../ja/12-recipes.html#recipe6">12. Recipes</a>).</p>
-<p>Because the comparison happens after assignment, the original physical key is not distinguished. A different physical key that produces the same output key will match the same key override. This is where it differs from a combo, which works on physical keys.</p>
+<p>Because the comparison happens after assignment, the original physical key is not distinguished. A different physical key that produces the same output key will match the same key override. This is where it differs from a combo, which works on physical keys. To tell the keys apart, use &quot;Matching the physical key you press&quot; below.</p>
 <ul>
 <li>If you empty all three boxes, that number becomes unused.</li>
 <li>While the replacement is in effect, the condition's modifiers are temporarily released. If you write something like <code>LSFT(KC_X)</code> as the replacement, that modifier is applied.</li>
@@ -273,12 +273,47 @@
 <li>Key overrides work only while the layer map of that keyboard is ON. On a keyboard that has no layer map (one you have not applied with <strong>Apply to keyboard (ON)</strong>) or one you have turned OFF, key overrides do not work even if you set them.</li>
 <li>A key override with <strong>Active layers</strong> needs driver 1.03 or later. With an older driver, applying it gives an error. The condition is never ignored so that the override works on all layers.</li>
 </ul>
+<h3 id="matching-the-physical-key-you-press">Matching the physical key you press</h3>
+<p>If you set <strong>Match by</strong> to <strong>The physical key you press</strong>, the override is matched against the key you press itself instead of the key sent after assignment. In the <strong>Key</strong> field, write the original key code of that key (such as <code>KC_EQUAL</code> or <code>SC_000D</code>).</p>
+<p>Use this when two physical keys send the same key and you want to override only one of them. For example, suppose you use a JIS keyboard on Windows with the US input layout. If you assign <code>LSFT(KC_6)</code> to the <code>^</code> key, that key and the number 6 key both send <code>KC_6</code>. To make Shift give <code>~</code> on the <code>^</code> key and <code>&amp;</code> on the 6 key, create these two.</p>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Modifiers</th>
+<th>Key</th>
+<th>Match by</th>
+<th>Replace with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MOD_LSFT</code></td>
+<td><code>KC_EQUAL</code> (the <code>^</code> key)</td>
+<td>The physical key you press</td>
+<td><code>LSFT(KC_GRAVE)</code></td>
+</tr>
+<tr>
+<td><code>MOD_LSFT</code></td>
+<td><code>KC_6</code></td>
+<td>The key sent after assignment</td>
+<td><code>LSFT(KC_7)</code></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>When both kinds match, the override matched by the physical key comes first.</li>
+<li>It works when an ordinary key or a key with modifiers is assigned to the key, or when the assignment is unchanged. It does not work on keys assigned <code>MO(n)</code>, <code>LT(n, kc)</code>, <code>MACRO(n)</code>, <code>KC_NO</code>, and the like.</li>
+<li>It needs driver version 1.04 or later. With an older driver, applying it gives an error.</li>
+<li>An older kasane that does not support this feature cannot import the exported file.</li>
+<li>If you go back to an older kasane after using this, the override is treated as one matched by the key sent after assignment. Disable such overrides before going back.</li>
+</ul>
 <h3 id="limiting-the-layers-where-an-override-works">Limiting the layers where an override works</h3>
 <p>A key override works only while one of the layers you check in <strong>Active layers</strong> is on. If you check no layer, it works on all layers (the same as before). If you check several layers, it works while any one of them is on.</p>
 <ul>
 <li>A layer being &quot;on&quot; is about the layers that currently affect input, not the layer you have selected in the keyboard picture. This covers layer 0, layers turned on with <code>MO</code> or <code>TG</code>, and layers turned on by an per-app layer rule.</li>
 <li>When several key overrides match the same key and modifiers, only one works. It is chosen as follows.
 <ol>
+<li>An override matched by the physical key comes before one matched by the key sent after assignment.</li>
 <li>An override with active layers comes before one without.</li>
 <li>Among overrides with active layers, the one whose condition is the higher-numbered layer among the layers that are on comes first.</li>
 <li>If that still does not decide it, the override with the lower number comes first.</li>

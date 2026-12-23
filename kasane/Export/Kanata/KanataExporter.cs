@@ -345,6 +345,7 @@ public static class KanataExporter
             {
                 string label = Loc.T($"キー置換{o.Id}", $"Key override {o.Id}");
                 if (o.Disabled) { Say(ConvLevel.Info, Loc.T($"{label}: 無効にしてあるため書き出しません", $"{label}: not exported because it is disabled")); continue; }
+                if (o.Physical) { Skip(Loc.T($"{label}: 物理キーで判定するキー置換は、Kanata に書き出せません", $"{label}: an override matched by the physical key cannot be exported to Kanata")); continue; }
                 if (!KeycodeTable.TryParseModMask(o.Mods, out var mods) || !KeycodeTable.TryResolve(o.Key, out var key) || key.Type != ActionType.Key
                     || KanataKeys.NameOf(key.Param2) is not string keyName)
                 {
