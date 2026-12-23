@@ -414,8 +414,14 @@ static bool ResolveTapDanceArg(const char* token, KeycodeMapping* out) {
     return KeycodeTable::Resolve(token, out);
 }
 
+// タップダンスの4つの欄に置けるレイヤー操作: TO(n)・TG(n)・DF(n)・OSL(n)。
+static bool IsTapDanceLayerAction(const KeycodeMapping& m) {
+    return m.ActionType == KBDLAYER_ACTION_LAYER_TO || m.ActionType == KBDLAYER_ACTION_TOGGLE ||
+           m.ActionType == KBDLAYER_ACTION_DEFAULT || m.ActionType == KBDLAYER_ACTION_ONESHOT_LAYER;
+}
+
 // タップダンスのタップ側（SingleTap/DoubleTap/TripleTap）に置けるか: 単純キー(KC_xxx)、
-// 修飾付きキー(LCTL(KC_C)等)、MACRO(n)、動作なし（KC_NO・空）。動作なしはKEY・スキャンコード0に
+// 修飾付きキー(LCTL(KC_C)等)、MACRO(n)、レイヤー操作、動作なし（KC_NO・空）。動作なしはKEY・スキャンコード0に
 // 置き換える（SingleTapのNONEはドライバ側で「クリア」の意味になるため）。
 static bool NormalizeTapDanceTapAction(KeycodeMapping* m) {
     if (m->ActionType == KBDLAYER_ACTION_NONE) {
@@ -426,7 +432,7 @@ static bool NormalizeTapDanceTapAction(KeycodeMapping* m) {
     }
     return m->ActionType == KBDLAYER_ACTION_KEY ||
            m->ActionType == KBDLAYER_ACTION_MODDED_KEY ||
-           m->ActionType == KBDLAYER_ACTION_MACRO;
+           m->ActionType == KBDLAYER_ACTION_MACRO || IsTapDanceLayerAction(*m);
 }
 
 // --set-tapdance <UniqIdHex> <TapDanceId> <SingleTap> <SingleHold> <DoubleTap> <TripleTap>
@@ -450,7 +456,7 @@ int CmdSetTapDance(IoctlClient* client, ULONG uniqId, ULONG tapDanceId, int argc
 
     KeycodeMapping singleTap, singleHold, doubleTap, tripleTap;
     if (!ResolveTapDanceArg(argv[0], &singleTap) || !NormalizeTapDanceTapAction(&singleTap)) {
-        fprintf(stderr, "--set-tapdance: SingleTap \"%s\" must be a key, a modified key (LCTL(kc)), MACRO(n), or KC_NO\n", argv[0]);
+        fprintf(stderr, "--set-tapdance: SingleTap \"%s\" must be a key, a modified key (LCTL(kc)), MACRO(n), TO/TG/DF/OSL(layer), or KC_NO\n", argv[0]);
         return 1;
     }
     if (!ResolveTapDanceArg(argv[1], &singleHold) ||
@@ -460,17 +466,17 @@ int CmdSetTapDance(IoctlClient* client, ULONG uniqId, ULONG tapDanceId, int argc
          singleHold.ActionType != KBDLAYER_ACTION_LAYERTAP &&
          singleHold.ActionType != KBDLAYER_ACTION_MODDED_KEY &&
          singleHold.ActionType != KBDLAYER_ACTION_LAYER_MOD &&
-         singleHold.ActionType != KBDLAYER_ACTION_MACRO)) {
+         singleHold.ActionType != KBDLAYER_ACTION_MACRO && !IsTapDanceLayerAction(singleHold))) {
         fprintf(stderr, "--set-tapdance: SingleHold \"%s\" must be a plain key, MT(mod,kc), LT(layer,kc), "
-                "a modified key (LCTL(kc)), LM(layer,mod), MACRO(n), or KC_NO\n", argv[1]);
+                "a modified key (LCTL(kc)), LM(layer,mod), MACRO(n), TO/TG/DF/OSL(layer), or KC_NO\n", argv[1]);
         return 1;
     }
     if (!ResolveTapDanceArg(argv[2], &doubleTap) || !NormalizeTapDanceTapAction(&doubleTap)) {
-        fprintf(stderr, "--set-tapdance: DoubleTap \"%s\" must be a key, a modified key (LCTL(kc)), MACRO(n), or KC_NO\n", argv[2]);
+        fprintf(stderr, "--set-tapdance: DoubleTap \"%s\" must be a key, a modified key (LCTL(kc)), MACRO(n), TO/TG/DF/OSL(layer), or KC_NO\n", argv[2]);
         return 1;
     }
     if (!ResolveTapDanceArg(argv[3], &tripleTap) || !NormalizeTapDanceTapAction(&tripleTap)) {
-        fprintf(stderr, "--set-tapdance: TripleTap \"%s\" must be a key, a modified key (LCTL(kc)), MACRO(n), or KC_NO\n", argv[3]);
+        fprintf(stderr, "--set-tapdance: TripleTap \"%s\" must be a key, a modified key (LCTL(kc)), MACRO(n), TO/TG/DF/OSL(layer), or KC_NO\n", argv[3]);
         return 1;
     }
 
@@ -1578,9 +1584,11 @@ void PrintUsage() {
         "  KeymapTool.exe --set-tapdance <UniqIdHex> <TapDanceId> [<SingleTap> <SingleHold> <DoubleTap> <TripleTap>]\n"
         "      Define tap-dance <TapDanceId> (0-15), played back via TAPDANCE(<TapDanceId>)\n"
         "      in a keymap.json. Limits: up to 3 taps are distinguished; SingleTap/\n"
-        "      DoubleTap/TripleTap may be a plain key, a modified key (LCTL(KC_C)), or\n"
-        "      MACRO(n); SingleHold may be a plain key, MT(mod,kc), LT(layer,kc), a modified\n"
-        "      key, LM(layer,mod), or MACRO(n) (played once when the hold is confirmed)\n"
+        "      DoubleTap/TripleTap may be a plain key, a modified key (LCTL(KC_C)),\n"
+        "      MACRO(n), or TO/TG/DF/OSL(layer); SingleHold may be a plain key, MT(mod,kc),\n"
+        "      LT(layer,kc), a modified key, LM(layer,mod), MACRO(n), or TO/TG/DF/OSL(layer).\n"
+        "      MACRO and TO/TG/DF/OSL in SingleHold run once when the hold is confirmed\n"
+        "      (a layer switch is not undone on release; use LT(layer,KC_NO) for that)\n"
         "      (the tap-kc argument in MT/LT is ignored here). KC_NO (or \"\") in any of\n"
         "      the four means \"do nothing\" for that tap count / the hold.\n"
         "      Omit all 4 actions to clear it.\n"

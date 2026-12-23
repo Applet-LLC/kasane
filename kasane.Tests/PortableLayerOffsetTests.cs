@@ -137,6 +137,34 @@ public class PortableLayerOffsetTests
     }
 
     [Fact]
+    public void Replace_OffsetThree_TapDanceLayerSwitchesAreShiftedInEverySlot()
+    {
+        var src = Source();
+        src.TapDances!.Clear();
+        src.TapDances.Add(new TapDanceDef { Id = 0, SingleTap = "TO(0)", SingleHold = "OSL(1)", DoubleTap = "TG(2)", TripleTap = "DF(1)" });
+        var target = Project(1);
+        Run(src, target, new ImportOptions { LayerOffset = 3 });
+        var td = target.TapDances.Single();
+        Assert.Equal(("TO(3)", "OSL(4)", "TG(5)", "DF(4)"), (td.SingleTap, td.SingleHold, td.DoubleTap, td.TripleTap));
+    }
+
+    /// <summary>存在しないレイヤーへ切り替えるタップダンスは、適用の前にエラーになる（無効にした件は見ない）。</summary>
+    [Theory]
+    [InlineData("TO(3)")]
+    [InlineData("LT(3,KC_NO)")]
+    public void Compile_TapDanceToAMissingLayer_IsAnError(string hold)
+    {
+        var p = Project(2);
+        p.TapDances.Add(new TapDanceDef { Id = 5, SingleTap = "KC_A", SingleHold = hold });
+        var ex = Assert.ThrowsAny<Exception>(() => ProjectService.Compile(p, Ten));
+        Assert.Contains("タップダンス5", ex.Message);
+        Assert.Contains("レイヤー3がありません", ex.Message);
+
+        p.TapDances[0].Disabled = true;
+        ProjectService.Compile(p, Ten);
+    }
+
+    [Fact]
     public void Replace_OffsetThree_ReportsHowToTurnTheLayerOn()
     {
         var res = Run(Source(), Project(1), new ImportOptions { LayerOffset = 3 });

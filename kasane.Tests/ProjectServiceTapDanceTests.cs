@@ -45,6 +45,40 @@ public class ProjectServiceTapDanceTests
         Assert.NotNull(entry);
     }
 
+    // TO・TG・DF・OSL は、4 つの欄のどれにも置ける（2026-12-23）。
+    [Theory]
+    [InlineData("TO(1)", ActionType.LayerTo)]
+    [InlineData("TG(1)", ActionType.Toggle)]
+    [InlineData("DF(1)", ActionType.Default)]
+    [InlineData("OSL(1)", ActionType.OneShotLayer)]
+    public void AllFourSlots_AcceptLayerSwitches(string token, byte type)
+    {
+        var td = new TapDanceDef { Id = 1, SingleTap = token, SingleHold = token, DoubleTap = token, TripleTap = token };
+        var errors = new List<string>();
+        var entry = ProjectService.TapDanceToEntry(td, errors);
+
+        Assert.Empty(errors);
+        Assert.NotNull(entry);
+        Assert.All(new[] { entry!.SingleTap, entry.SingleHold, entry.DoubleTap, entry.TripleTap }, a =>
+        {
+            Assert.Equal(type, a.Type);
+            Assert.Equal(1, a.Param1);
+            Assert.Equal(0, a.Param2);
+        });
+    }
+
+    // 押している間だけのレイヤー（MO・TT）は、長押しの LT(n,KC_NO) で書くので受け付けない。
+    [Theory]
+    [InlineData("MO(1)")]
+    [InlineData("TT(1)")]
+    public void AllFourSlots_RejectWhileHeldLayers(string token)
+    {
+        var td = new TapDanceDef { Id = 1, SingleTap = token, SingleHold = token, DoubleTap = token, TripleTap = token };
+        var errors = new List<string>();
+        Assert.Null(ProjectService.TapDanceToEntry(td, errors));
+        Assert.Equal(4, errors.Count);
+    }
+
     [Theory]
     [InlineData("KC_NO")]
     [InlineData("")]

@@ -121,8 +121,11 @@ With **Tap dances...**, you assign a different action to each of **Single tap**,
 
 ![Editing a tap dance](../img/ja/tapdance-editor.png)
 
-- For the single, double, and triple taps, besides an ordinary key, you can specify a key with modifiers such as `LCTL(KC_C)`, or `MACRO(n)`.
+- For the single, double, and triple taps, besides an ordinary key, you can specify a key with modifiers such as `LCTL(KC_C)`, `MACRO(n)`, or a layer switch: `TO(n)`, `TG(n)`, `DF(n)`, or `OSL(n)`.
 - For the hold, you can specify a modifier such as `MT(MOD_LCTL,KC_NO)`, a layer such as `LT(1,KC_NO)`, and also a key with modifiers (while held), `LM(1,MOD_LCTL)`, and `MACRO(n)` (once when the hold is recognized). The tap-side key of `MT` and `LT` is not used.
+- `TO(n)`, `TG(n)`, `DF(n)`, and `OSL(n)` in the hold run once when the hold is recognized. Releasing the key does not undo them.
+- The **Single tap** action is delayed by TapDanceTerm, until it is clear that no second tap is coming. If you press another key during the wait, the tap is settled right away, and the other key is typed on the layer you switched to.
+- Switching layers from a tap dance needs driver version 1.04 or later.
 - `MO(n)` cannot be used for the hold (applying gives an error). To enable layer n only while the key is held, use `LT(n,KC_NO)`. The layer turns on when the hold is recognized and turns off when you release the key.
 - The hold is recognized when you press another key while holding the tap dance key, or when TapDanceTerm has passed. A key you pressed before that does not get the layer.
 - A box left empty (or `KC_NO`) means "no action". Nothing happens for that number of taps or that hold. If you empty all four boxes, that number becomes unused.

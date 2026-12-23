@@ -219,8 +219,11 @@
 <p><strong>タップダンス...</strong> で、<strong>1回タップ</strong>、<strong>長押し</strong>、<strong>2回タップ</strong>、<strong>3回タップ</strong> に、それぞれ別の動作を割り当てます。各欄の右に、<strong>押して入力</strong>、<strong>選ぶ...</strong>、<strong>マクロ...</strong> のボタンがあります。作ったタップダンスは、キーに <code>TAPDANCE(n)</code> を割り当てて動かします。</p>
 <p><img src="../img/ja/tapdance-editor.png" alt="タップダンスの編集" /></p>
 <ul>
-<li>1 回、2 回、3 回のタップには、普通のキーのほか、<code>LCTL(KC_C)</code> のような修飾キー付きのキーや、<code>MACRO(n)</code> も指定できます。</li>
+<li>1 回、2 回、3 回のタップには、普通のキーのほか、<code>LCTL(KC_C)</code> のような修飾キー付きのキーや、<code>MACRO(n)</code>、レイヤーを切り替える <code>TO(n)</code>・<code>TG(n)</code>・<code>DF(n)</code>・<code>OSL(n)</code> も指定できます。</li>
 <li>長押しには、<code>MT(MOD_LCTL,KC_NO)</code> のような修飾キー、<code>LT(1,KC_NO)</code> のようなレイヤーのほか、修飾キー付きのキー（押している間）、<code>LM(1,MOD_LCTL)</code>、<code>MACRO(n)</code>（長押しが決まったときに 1 回）も指定できます。<code>MT</code>・<code>LT</code> のタップ側のキーは使われません。</li>
+<li>長押しの <code>TO(n)</code>・<code>TG(n)</code>・<code>DF(n)</code>・<code>OSL(n)</code> は、長押しが決まったときに 1 回だけ働き、キーを離しても元に戻りません。</li>
+<li><strong>1回タップ</strong> の動作は、2 回目のタップが来ないと分かるまで、TapDanceTerm の分だけ遅れます。待っている間に別のキーを押すと、その時点で決まり、別のキーは切り替えた後のレイヤーで入力されます。</li>
+<li>タップダンスでのレイヤーの切り替えには、バージョン 1.04 以降のドライバが必要です。</li>
 <li>長押しに <code>MO(n)</code> は指定できません（適用のときにエラーになります）。押している間だけレイヤー n を有効にしたいときは、<code>LT(n,KC_NO)</code> を指定します。長押しが決まるとレイヤーが有効になり、キーを離すと元に戻ります。</li>
 <li>長押しが決まるのは、タップダンスのキーを押したまま別のキーを押したとき、または TapDanceTerm が過ぎたときです。別のキーを先に押していた場合は、そのキーにレイヤーは掛かりません。</li>
 <li>空欄（または <code>KC_NO</code>）にした欄は「動作なし」です。そのタップ回数や長押しでは、何も起きません。4 つの欄を全部空にすると、その番号は未使用になります。</li>

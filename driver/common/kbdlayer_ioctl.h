@@ -525,6 +525,8 @@ typedef struct _KBDLAYER_GET_COMBO_OUTPUT {
 typedef struct _KBDLAYER_TAPDANCE_ENTRY {
     // 「動作なし」は、KEYのスキャンコード0（KC_NO）で表す。SingleHoldとDouble/TripleTapはNONEも可
     // （SingleTapのNONEはSET時に「クリア」の意味になるため、KEY・スキャンコード0を使うこと）。
+    // 2026-12-23から、4つの欄すべてに LAYER_TO/TOGGLE/DEFAULT/ONESHOT_LAYER（Param1=レイヤー、Param2=0）も許可
+    // （確定したときに1回実行し、離しても戻さない）。古いドライバはSTATUS_INVALID_PARAMETERで拒否する。
     KBDLAYER_ACTION SingleTapAction;  // KEY/MODDED_KEY/MACROを許可
     // NONE/KEY/MODTAP/LAYERTAP、2026-10-02からMODDED_KEY/LAYER_MOD（押している間、修飾キーを足す）/
     // MACRO（長押しの確定時に1回実行）を許可。

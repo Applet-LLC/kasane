@@ -644,6 +644,16 @@ ResolveEffectiveAction(
     return NULL; // どのレイヤーでも透過のまま -> 実質KC_NO
 }
 
+// タップダンスの各欄に置けるレイヤー操作か（2026-12-23）。確定したときに1回だけ実行し、離しても戻さない。
+static BOOLEAN
+IsTapDanceLayerActionType(
+    _In_ UCHAR Type
+    )
+{
+    return Type == KBDLAYER_ACTION_LAYER_TO || Type == KBDLAYER_ACTION_TOGGLE ||
+           Type == KBDLAYER_ACTION_DEFAULT || Type == KBDLAYER_ACTION_ONESHOT_LAYER;
+}
+
 // Key Overrideの置き換え先に使える、キーを出力せず状態だけを動かす型か（2026-11-03）。
 // 型を足すときは、IsValidKeyOverrideEntry・ApplyStateActionLocked・MatchKeyOverrideLocked・
 // ResolveModdedKeyの分岐も合わせる。
@@ -2185,6 +2195,10 @@ PrepareTapDanceTapLocked(
     if (Action->Type == KBDLAYER_ACTION_MACRO && (devExt->EnabledFeatures & KBDLAYER_FEATURE_MACRO)) {
         // マクロの機能がOFFなら何も送らない（MACRO(id)のキーと同じ扱い）。
         Out->StepCount = CopyMacroStepsLocked(devExt, Action->Param1, Out->Steps);
+    } else if (IsTapDanceLayerActionType(Action->Type)) {
+        // レイヤー操作は、ここ（EngineLock保持中）で済ませる。確定のきっかけが別のキーの割り込みなら、
+        // そのキーは切り替えたあとのレイヤーで解決される。
+        ApplyStateActionLocked(devExt, Action, FALSE, FALSE);
     }
 }
 
@@ -2195,6 +2209,7 @@ PrepareTapDanceTapLocked(
 //   OSでもう押されている修飾キー（OutputModsDown。物理的に押しているCtrlや、修飾付きキーが
 //   足しているもの）は送らない（押しも離しもしない。QMKのweak modsの考え方）。
 // - MACRO: コピーしておいたステップ列を送る。
+// - TO・TG・DF・OSL: PrepareTapDanceTapLockedで実行済みなので、何も送らない。
 // それ以外の型（読み込んだ古い設定などの想定外）は何もしない。
 _IRQL_requires_max_(DISPATCH_LEVEL)
 static VOID
@@ -3282,6 +3297,9 @@ ConfirmTapDanceHoldLocked(
         devExt->TapDanceAddedMods = (UCHAR)(HoldAction->Param1 & ~devExt->RealModsDown);
     } else if (HoldAction->Type == KBDLAYER_ACTION_LAYER_MOD) {
         devExt->TapDanceAddedMods = (UCHAR)((HoldAction->Param2 & 0xFF) & ~devExt->RealModsDown);
+    } else if (IsTapDanceLayerActionType(HoldAction->Type)) {
+        // 長押しが決まったときに1回。解放（ReleaseTapDanceHoldLocked）では戻さない。
+        ApplyStateActionLocked(devExt, HoldAction, FALSE, FALSE);
     }
     devExt->TapDancePendingActive = FALSE;
     devExt->TapDanceHoldConfirmed = TRUE;
@@ -5897,7 +5915,8 @@ PersistAllTapDances(
 }
 
 // タップダンスのタップ側（SingleTap/DoubleTap/TripleTap）に置けるアクションか。
-// NONE・KEY（スキャンコード0は動作なし）、MODDED_KEY（修飾子マスクが0でない）、MACRO（IDが範囲内）。
+// NONE・KEY（スキャンコード0は動作なし）、MODDED_KEY（修飾子マスクが0でない）、MACRO（IDが範囲内）、
+// TO・TG・DF・OSL（レイヤーが範囲内。2026-12-23）。
 _IRQL_requires_max_(PASSIVE_LEVEL)
 static BOOLEAN
 IsValidTapDanceTapAction(
@@ -5914,13 +5933,15 @@ IsValidTapDanceTapAction(
     case KBDLAYER_ACTION_MACRO:
         return Action->Param1 < KBDLAYER_MAX_MACRO_COUNT && Action->Param2 == 0;
     default:
-        return FALSE;
+        return IsTapDanceLayerActionType(Action->Type) &&
+               Action->Param1 < KBDLAYER_MAX_LAYERS && Action->Param2 == 0;
     }
 }
 
 // タップダンスの長押し（SingleHold）に置けるアクションか（F-3）。
 // NONE・KEY（スキャンコード0は動作なし）・MODTAP・LAYERTAP、2026-10-02から MODDED_KEY（修飾子マスクが0でない）・
-// LAYER_MOD（レイヤーが範囲内、修飾子マスクが0でない）・MACRO（IDが範囲内）。
+// LAYER_MOD（レイヤーが範囲内、修飾子マスクが0でない）・MACRO（IDが範囲内）、2026-12-23から
+// TO・TG・DF・OSL（レイヤーが範囲内）。
 _IRQL_requires_max_(PASSIVE_LEVEL)
 static BOOLEAN
 IsValidTapDanceHoldAction(
@@ -5940,7 +5961,8 @@ IsValidTapDanceHoldAction(
     case KBDLAYER_ACTION_MACRO:
         return Action->Param1 < KBDLAYER_MAX_MACRO_COUNT && Action->Param2 == 0;
     default:
-        return FALSE;
+        return IsTapDanceLayerActionType(Action->Type) &&
+               Action->Param1 < KBDLAYER_MAX_LAYERS && Action->Param2 == 0;
     }
 }
 

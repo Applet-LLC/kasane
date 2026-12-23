@@ -443,6 +443,9 @@ public partial class MainWindow : Window
         if (_project.Layers.Any(l => l.Any(t => ReferencesLayer(t, last))))
             SetStatus(Loc.T($"注意: まだレイヤー{last}を参照するキー(MO({last})等)が残っています。適用時にエラーになるので変更してください。",
                             $"Note: some keys (such as MO({last})) still refer to layer {last}. Applying will fail, so change them."), StatusKind.Warn);
+        else if (_project.TapDances.Any(d => !d.Disabled && new[] { d.SingleTap, d.SingleHold, d.DoubleTap, d.TripleTap }.Any(t => ReferencesLayer(t, last))))
+            SetStatus(Loc.T($"注意: まだレイヤー{last}を参照するタップダンス(TO({last})等)が残っています。適用時にエラーになるので変更してください。",
+                            $"Note: some tap dances (such as TO({last})) still refer to layer {last}. Applying will fail, so change them."), StatusKind.Warn);
         else if (_project.KeyOverrides.Any(k => !k.Disabled && k.Layers?.Contains(last) == true))
             SetStatus(Loc.T($"注意: まだレイヤー{last}を「効くレイヤー」にしたキー置換が残っています。適用時にエラーになるので変更してください。",
                             $"Note: some key overrides are still limited to layer {last}. Applying will fail, so change them."), StatusKind.Warn);

@@ -328,7 +328,11 @@ public static partial class ProjectService
         {
             foreach (var token in new[] { td.SingleTap, td.SingleHold, td.DoubleTap, td.TripleTap })
             {
-                if (KeycodeTable.TryResolve(token, out var a) && a.Type == ActionType.Macro && !macroIds.Contains(a.Param1))
+                if (!KeycodeTable.TryResolve(token, out var a)) continue;
+                // TO・TG・DF・OSL と、長押しの LT・LM。
+                if (ActionType.ReferencesLayer(a.Type) && a.Param1 >= project.Layers.Count)
+                    errors.Add(Loc.T($"タップダンス{td.Id}: {token} のレイヤー{a.Param1}がありません(レイヤーを追加してください)", $"Tap dance {td.Id}: {token} refers to layer {a.Param1}, which does not exist (add the layer)"));
+                if (a.Type == ActionType.Macro && !macroIds.Contains(a.Param1))
                     warnings.Add(NothingSet(token, a.Param1, disabledMacroIds, Loc.T($"タップダンス{td.Id}: ", $"Tap dance {td.Id}: "), "そこでは何も起きません", "nothing happens there"));
             }
         }
@@ -492,6 +496,10 @@ public static partial class ProjectService
         return new ComboEntry(s1.Value, s2.Value, output);
     }
 
+    /// <summary>タップダンスの 4 つの欄に置けるレイヤー操作か（ドライバの IsTapDanceLayerActionType と同じ範囲）。</summary>
+    private static bool IsTapDanceLayerAction(byte type) =>
+        type is ActionType.LayerTo or ActionType.Toggle or ActionType.Default or ActionType.OneShotLayer;
+
     public static TapDanceEntry? TapDanceToEntry(TapDanceDef td, List<string> errors)
     {
         // 空欄と KC_NO は「動作なし」（そのタップ回数・長押しでは何も出さない）。
@@ -505,9 +513,9 @@ public static partial class ProjectService
         {
             if (IsNoAction(token)) return new KeyAction(ActionType.Key, 0, 0);
             if (!KeycodeTable.TryResolve(token, out var a) ||
-                a.Type is not (ActionType.Key or ActionType.ModdedKey or ActionType.Macro))
+                !(a.Type is ActionType.Key or ActionType.ModdedKey or ActionType.Macro || IsTapDanceLayerAction(a.Type)))
             {
-                errors.Add(Loc.T($"タップダンス{td.Id}: {what}「{token}」はキー(KC_*)、修飾付きキー(LCTL(KC_C)等)、MACRO(n)、空欄(動作なし)のいずれかにしてください", $"Tap dance {td.Id}: {what} \"{token}\" must be a key (KC_*), a key with modifiers (such as LCTL(KC_C)), MACRO(n), or empty (no action)"));
+                errors.Add(Loc.T($"タップダンス{td.Id}: {what}「{token}」はキー(KC_*)、修飾付きキー(LCTL(KC_C)等)、MACRO(n)、レイヤー操作(TO・TG・DF・OSL)、空欄(動作なし)のいずれかにしてください", $"Tap dance {td.Id}: {what} \"{token}\" must be a key (KC_*), a key with modifiers (such as LCTL(KC_C)), MACRO(n), a layer switch (TO, TG, DF, OSL), or empty (no action)"));
                 return KeyAction.None;
             }
             return a;
@@ -519,14 +527,14 @@ public static partial class ProjectService
         KeyAction hold = KeyAction.None; // 長押しの動作なし
         if (!IsNoAction(td.SingleHold) &&
             (!KeycodeTable.TryResolve(td.SingleHold, out hold) ||
-             hold.Type is not (ActionType.Key or ActionType.ModTap or ActionType.LayerTap
-                 or ActionType.ModdedKey or ActionType.LayerMod or ActionType.Macro)))
+             !(hold.Type is ActionType.Key or ActionType.ModTap or ActionType.LayerTap
+                 or ActionType.ModdedKey or ActionType.LayerMod or ActionType.Macro || IsTapDanceLayerAction(hold.Type))))
         {
             errors.Add(Loc.T(
                 ($"タップダンス{td.Id}: ホールド「{td.SingleHold}」はKC_*、MT(mod,kc)、LT(layer,kc)、修飾付きキー(LCTL(KC_Z)等)、" +
-                 "LM(layer,mod)、MACRO(n)、空欄(動作なし)のいずれかにしてください"),
+                 "LM(layer,mod)、MACRO(n)、レイヤー操作(TO・TG・DF・OSL)、空欄(動作なし)のいずれかにしてください"),
                 ($"Tap dance {td.Id}: the hold \"{td.SingleHold}\" must be KC_*, MT(mod,kc), LT(layer,kc), a key with modifiers (such as LCTL(KC_Z)), " +
-                 "LM(layer,mod), MACRO(n), or empty (no action)")));
+                 "LM(layer,mod), MACRO(n), a layer switch (TO, TG, DF, OSL), or empty (no action)")));
         }
         return errors.Count == before ? new TapDanceEntry(single, hold, dbl, triple) : null;
     }
