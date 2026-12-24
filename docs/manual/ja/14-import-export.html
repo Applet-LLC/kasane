@@ -655,7 +655,7 @@
 <li>タップダンス・コンボ・キー置換・マクロは、keymap.c の中の定義にします。</li>
 <li>タップホールドの時間・判定方式・コンボの時間などは、<code>config.h</code> にします。必要な機能（<code>COMBO_ENABLE</code> など）は <code>rules.mk</code> で有効にします。</li>
 <li>ファイルの先頭に <code>SPDX-License-Identifier: GPL-2.0-or-later</code> を付けます（QMK に入れると、GPL のファームウェアになるため。外せます）。</li>
-<li>書き出すコードは、QMK 0.19 以降の書き方です（QMK の公開ドキュメントの書き方に合わせています）。<strong>実際の QMK でのコンパイルは、まだ確かめていません。</strong></li>
+<li>書き出すコードは、QMK 0.19 以降の書き方です（QMK の公開ドキュメントの書き方に合わせています）。<code>planck/rev6</code> と <code>crkbd/rev1</code> では、<code>qmk compile</code> が通ることを確かめました（2026-12-19 時点の QMK）。キーボードに書き込んだあとの動きは、まだ確かめていません。</li>
 </ul>
 <p class="backtotop"><a href="#pagetoc">↑ この章の内容へ</a></p>
 <p><a id="reset"></a></p>

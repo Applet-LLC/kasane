@@ -1,4 +1,4 @@
-kasane Pro - Installation Guide 1.03 2026-12-04 Applet LLC
+kasane Pro - Installation Guide 1.04 2026-XX-XX Applet LLC
 ==============================================================
 
 This package installs a key remapping tool named kasane. The installer
@@ -178,6 +178,98 @@ third-party folder.
 
 Release History
 ---------------
+2026-XX-XX 1.04
+New features and changes
+ Before you update
+  - Some of the new features need the 1.04 driver. Restart Windows after
+    installing. If the editor is open, close it before you install.
+  - The settings folder is now organized into folders such as _config and
+    _keyboards. Settings from an earlier version are moved automatically the
+    first time you start this version. Version 1.03 and earlier cannot read the
+    new locations, so export with "Everything" before you go back (see chapter
+    of the help).
+
+ Key assignments
+  - Added Debounce. Register a key that types twice because its switch is worn,
+    and the driver drops presses that come too soon. Also available in
+    KeymapTool (--set-debounce, --get-debounce).
+  - Key overrides can now match the physical key you press. Even when two keys
+    output the same key, each can have its own override.
+  - Added two setup examples (samples\locale) for typing what is printed on the
+    keycaps when the keyboard does not match the Windows input language.
+  - Each box of a tap dance can now hold a layer operation (TO, TG, DF, OSL).
+  - Added text macros. Write the text you want to type, and it is turned into
+    keys for the output layout (JIS, US, and others) when you apply.
+  - Mark mode (MARK) can now turn on a layer while the mark is active.
+  - OSL is no longer released when you press only a modifier key such as Ctrl
+    or Shift.
+  - kasane now warns you, when you set up a key and when you apply, about
+    assignments that make Windows reserved key operations (such as
+    Ctrl+Alt+Del) unusable.
+
+ Kana layouts
+  - Kana layouts other than NICOLA are now supported. Layouts that use
+    simultaneous presses of character keys, or prefix keys, can be imported
+    from DvorakJ layout files.
+  - Added the "Kana layout" tab to the Settings dialog. The NICOLA settings
+    moved there from the "IME link" tab.
+  - KeymapTool: added --set-kana, --get-kana, and --clear-kana.
+
+ IME and per-app layers
+  - Added a setting that restores the IME state (on/off and input mode) when
+    you switch windows. You can remember it per window or carry over the last
+    state (by default nothing is done).
+  - Per-app layer rules have new conditions: the Windows input language,
+    whether text is selected, and the class name of the focused control.
+
+ Export and import
+  - Added export and import of DvorakJ settings.
+  - Added export to nodoka settings.
+  - Added export and import of Kanata, Karabiner-Elements, and QMK
+    (keymap.json) settings, and export of a set of QMK keymap.c files (all
+    experimental implementations).
+  - Reset can now target all keyboards, including keyboards that are not
+    connected.
+
+ Windows and operation
+  - The editor, License Manager, the tray, and the installer can be used with
+    the keyboard alone, and support screen readers and high contrast.
+  - Added a setting that announces changes of the tray's state with an app
+    notification (OFF by default).
+  - The size of the keyboard view can be changed from 50% to 300%.
+  - In the confirmations for reset, import, and similar operations, pressing
+    Enter now goes back by default.
+  - About now shows the versions of the editor, the tray, and the driver.
+  - Changed the icon.
+
+ Help
+  - Added the FAQ chapter.
+  - Added how to use kasane with the keyboard alone.
+  - Added a reference for writing settings files (CONFIG-REFERENCE.md).
+
+Bug fixes
+  - On some Bluetooth LE keyboards, the hardware ID was empty and "Share across
+    the same model" could not be used (Issue #7).
+  - After you changed the sharing scope, the first reconnection of the keyboard
+    or restart of Windows turned remapping OFF and reset the timing settings to
+    their defaults.
+  - When you released Ctrl after a key override or a helper action sequence,
+    software that starts on a double press of Ctrl could react (Issue #9). The
+    wait before a released modifier is pressed again can be changed in "Timing"
+    of the Settings dialog.
+  - The key inserted for key overrides and helper actions that use Alt or Win
+    could collide with other shortcuts (Issue #10).
+  - OSL was not released by a tap of MT or LT, or by the output of a tap dance.
+  - When a keyboard was unplugged while the screen was locked and plugged in
+    again after unlocking, its remapping stayed OFF.
+  - When the screen was locked, the state of keys used for calibration or
+    triggers could be left over.
+  - When kasane was installed with the editor open, a later restart of Windows
+    could be blocked.
+  - Importing with "Add" did not import the NICOLA layout.
+  - The help links in the README opened pages without images (Issue #8). They
+    now open the published help.
+
 2026-12-04 1.03
 New features and changes
  License and installation

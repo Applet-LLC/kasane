@@ -381,7 +381,7 @@ This creates `keymap.c`, `config.h` and `rules.mk`. Put the chosen folder in `ke
 - Tap dances, combos, key overrides and macros become definitions in keymap.c.
 - Tap-hold times, the decision mode, the combo time and so on go to `config.h`. The features they need (such as `COMBO_ENABLE`) are turned on in `rules.mk`.
 - `SPDX-License-Identifier: GPL-2.0-or-later` is added at the top of the files (firmware built with QMK is GPL; you can turn it off).
-- The code follows the way QMK 0.19 and later is written (matched to QMK's public documentation). **It has not yet been compiled against a real QMK.**
+- The code follows the way QMK 0.19 and later is written (matched to QMK's public documentation). `qmk compile` has been confirmed to succeed for `planck/rev6` and `crkbd/rev1` (QMK as of 2026-12-19). How the firmware behaves after it is written to a keyboard has not been checked yet.
 
 <a id="reset"></a>
 ## Reset

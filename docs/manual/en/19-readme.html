@@ -42,7 +42,7 @@
 <h1 id="readme-and-background">19. README and Background</h1>
 <nav class="pagetoc" id="pagetoc" aria-label="On this page"><p class="pagetoc-title">On this page</p>
 <ul>
-<li><a href="#history">Version history</a><ul><li><a href="#section">2026-12-04 1.03</a></li><li><a href="#section-1">2026-11-17 1.02</a></li><li><a href="#section-2">2026-11-10 1.01</a></li><li><a href="#section-3">2026-11-01 1.00</a></li></ul></li>
+<li><a href="#history">Version history</a><ul><li><a href="#xx-xx-1.04">2026-XX-XX 1.04</a></li><li><a href="#section">2026-12-04 1.03</a></li><li><a href="#section-1">2026-11-17 1.02</a></li><li><a href="#section-2">2026-11-10 1.01</a></li><li><a href="#section-3">2026-11-01 1.00</a></li></ul></li>
 </ul></nav>
 
 <p>The kasane README is directly under the installation folder. It explains how to use the installer, the system requirements, and the installation steps. When you click a link, it opens in the Windows default app (such as Notepad).</p>
@@ -67,6 +67,70 @@
 <p>The installation steps are also in <a href="01-install.html">1. Installation</a> of this help, with screenshots.</p>
 <p><a id="history"></a></p>
 <h2 id="version-history">Version history</h2>
+<h3 id="xx-xx-1.04">2026-XX-XX 1.04</h3>
+<p>New features and changes</p>
+<h4 id="before-you-update">Before you update</h4>
+<ul>
+<li>Some of the new features need the 1.04 driver. Restart Windows after installing. If the editor is open, close it before you install.</li>
+<li>The settings folder is now organized into folders such as <code>_config</code> and <code>_keyboards</code>. Settings from an earlier version are moved automatically the first time you start this version. Version 1.03 and earlier cannot read the new locations, so export with <strong>Everything</strong> before you go back (<a href="15-backup-migrate.html#data-folder">15. Backup and Migration</a>).</li>
+</ul>
+<h4 id="key-assignments">Key assignments</h4>
+<ul>
+<li>Added Debounce. Register a key that types twice because its switch is worn, and the driver drops presses that come too soon. Also available in KeymapTool (<code>--set-debounce</code>, <code>--get-debounce</code>).</li>
+<li>Key overrides can now match the physical key you press. Even when two keys output the same key, each can have its own override.</li>
+<li>Added two setup examples (<code>samples\locale</code>) for typing what is printed on the keycaps when the keyboard does not match the Windows input language.</li>
+<li>Each box of a tap dance can now hold a layer operation (<code>TO</code>, <code>TG</code>, <code>DF</code>, <code>OSL</code>).</li>
+<li>Added text macros. Write the text you want to type, and it is turned into keys for the output layout (JIS, US, and others) when you apply.</li>
+<li>Mark mode (<code>MARK</code>) can now turn on a layer while the mark is active.</li>
+<li><code>OSL</code> is no longer released when you press only a modifier key such as Ctrl or Shift.</li>
+<li>kasane now warns you, when you set up a key and when you apply, about assignments that make Windows reserved key operations (such as Ctrl+Alt+Del) unusable.</li>
+</ul>
+<h4 id="kana-layouts">Kana layouts</h4>
+<ul>
+<li>Kana layouts other than NICOLA are now supported. Layouts that use simultaneous presses of character keys, or prefix keys, can be imported from DvorakJ layout files.</li>
+<li>Added the &quot;Kana layout&quot; tab to the Settings dialog. The NICOLA settings moved there from the &quot;IME link&quot; tab.</li>
+<li>KeymapTool: added <code>--set-kana</code>, <code>--get-kana</code>, and <code>--clear-kana</code>.</li>
+</ul>
+<h4 id="ime-and-per-app-layers">IME and per-app layers</h4>
+<ul>
+<li>Added a setting that restores the IME state (on/off and input mode) when you switch windows. You can remember it per window or carry over the last state (by default nothing is done).</li>
+<li>Per-app layer rules have new conditions: the Windows input language, whether text is selected, and the class name of the focused control.</li>
+</ul>
+<h4 id="export-and-import">Export and import</h4>
+<ul>
+<li>Added export and import of DvorakJ settings.</li>
+<li>Added export to nodoka settings.</li>
+<li>Added export and import of Kanata, Karabiner-Elements, and QMK (<code>keymap.json</code>) settings, and export of a set of QMK <code>keymap.c</code> files (all experimental implementations).</li>
+<li>Reset can now target all keyboards, including keyboards that are not connected.</li>
+</ul>
+<h4 id="windows-and-operation">Windows and operation</h4>
+<ul>
+<li>The editor, License Manager, the tray, and the installer can be used with the keyboard alone, and support screen readers and high contrast.</li>
+<li>Added a setting that announces changes of the tray's state with an app notification (OFF by default).</li>
+<li>The size of the keyboard view can be changed from 50% to 300%.</li>
+<li>In the confirmations for reset, import, and similar operations, pressing Enter now goes back by default.</li>
+<li>About now shows the versions of the editor, the tray, and the driver.</li>
+<li>Changed the icon.</li>
+</ul>
+<h4 id="help">Help</h4>
+<ul>
+<li>Added the FAQ chapter.</li>
+<li>Added how to use kasane with the keyboard alone.</li>
+<li>Added a reference for writing settings files (<code>CONFIG-REFERENCE.md</code>).</li>
+</ul>
+<p>Bug fixes</p>
+<ul>
+<li>On some Bluetooth LE keyboards, the hardware ID was empty and &quot;Share across the same model&quot; could not be used (Issue #7).</li>
+<li>After you changed the sharing scope, the first reconnection of the keyboard or restart of Windows turned remapping OFF and reset the timing settings to their defaults.</li>
+<li>When you released Ctrl after a key override or a helper action sequence, software that starts on a double press of Ctrl could react (Issue #9). The wait before a released modifier is pressed again can be changed in &quot;Timing&quot; of the Settings dialog.</li>
+<li>The key inserted for key overrides and helper actions that use Alt or Win could collide with other shortcuts (Issue #10).</li>
+<li><code>OSL</code> was not released by a tap of <code>MT</code> or <code>LT</code>, or by the output of a tap dance.</li>
+<li>When a keyboard was unplugged while the screen was locked and plugged in again after unlocking, its remapping stayed OFF.</li>
+<li>When the screen was locked, the state of keys used for calibration or triggers could be left over.</li>
+<li>When kasane was installed with the editor open, a later restart of Windows could be blocked.</li>
+<li>Importing with <strong>Add</strong> did not import the NICOLA layout.</li>
+<li>The help links in the README opened pages without images (Issue #8). They now open the published help.</li>
+</ul>
 <h3 id="section">2026-12-04 1.03</h3>
 <p>New features and changes</p>
 <h4 id="license-and-installation">License and installation</h4>
@@ -109,7 +173,7 @@
 <ul>
 <li>When you import a per-keyboard settings file, you can choose the first layer to import into. Settings can be added while your existing layers are kept.</li>
 </ul>
-<h4 id="help">Help</h4>
+<h4 id="help-1">Help</h4>
 <ul>
 <li>Added where to ask (the kasane-MCP server, GitHub Issues, and email) and a note about the keyboard layout setting tool &quot;Mana&quot;.</li>
 <li>Added &quot;In this chapter&quot; (a list of links to the subheadings) at the top of each chapter. Added a print layout.</li>

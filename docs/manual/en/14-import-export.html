@@ -654,7 +654,7 @@
 <li>Tap dances, combos, key overrides and macros become definitions in keymap.c.</li>
 <li>Tap-hold times, the decision mode, the combo time and so on go to <code>config.h</code>. The features they need (such as <code>COMBO_ENABLE</code>) are turned on in <code>rules.mk</code>.</li>
 <li><code>SPDX-License-Identifier: GPL-2.0-or-later</code> is added at the top of the files (firmware built with QMK is GPL; you can turn it off).</li>
-<li>The code follows the way QMK 0.19 and later is written (matched to QMK's public documentation). <strong>It has not yet been compiled against a real QMK.</strong></li>
+<li>The code follows the way QMK 0.19 and later is written (matched to QMK's public documentation). <code>qmk compile</code> has been confirmed to succeed for <code>planck/rev6</code> and <code>crkbd/rev1</code> (QMK as of 2026-12-19). How the firmware behaves after it is written to a keyboard has not been checked yet.</li>
 </ul>
 <p class="backtotop"><a href="#pagetoc">↑ On this page</a></p>
 <p><a id="reset"></a></p>
