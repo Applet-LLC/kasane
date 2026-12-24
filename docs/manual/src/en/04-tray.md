@@ -108,6 +108,8 @@ When **Remap only while the tray is running** in "General" of the settings dialo
 
 When the tray starts, and when the screen is unlocked, only the keyboards that this mechanism turned OFF go back to ON. Keyboards you stopped with emergency release or the **OFF** button do not come back.
 
+With a Bluetooth keyboard, the first few characters you type right after restarting Windows may not be remapped. After the keyboard connects, it can take up to about 3 seconds for the tray to turn remapping back ON. If you turn **Remap only while the tray is running** OFF, remapping works from the first character.
+
 When the tray ends abnormally (a crash, a forced exit, a power loss, and so on), or when the installer stops the tray, remapping cannot be turned OFF. If you want to keep using remapping while it is OFF, turn this setting OFF.
 
 ## Status notifications

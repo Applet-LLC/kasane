@@ -70,6 +70,7 @@ The IME's on/off state and input mode (hiragana, katakana, and so on) can be res
 | Carry over the last state | Uses the state you last chose in the next window too |
 
 - There is a short delay between the window coming to the front and the state being restored (normally within 0.1 seconds).
+- With "Remember per window", if you turn the IME on or off or change its input mode within about 0.2 seconds of switching windows, your change may be undone. If that happens, switch it again.
 - The state is not restored in apps whose IME state cannot be read, or in apps that do not accept the change. In that case the app keeps its current state.
 - What is remembered is lost when you exit the tray.
 
