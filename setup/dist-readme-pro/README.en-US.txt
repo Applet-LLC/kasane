@@ -187,7 +187,7 @@ New features and changes
     _keyboards. Settings from an earlier version are moved automatically the
     first time you start this version. Version 1.03 and earlier cannot read the
     new locations, so export with "Everything" before you go back (see chapter
-    of the help).
+    15 of the help).
 
  Key assignments
   - Added Debounce. Register a key that types twice because its switch is worn,
