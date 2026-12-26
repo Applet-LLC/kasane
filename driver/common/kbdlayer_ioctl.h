@@ -247,9 +247,19 @@ typedef struct _KBDLAYER_SET_CONFIG_INPUT {
     // KBDLAYER_REPRESS_DELAY_NONE = 待たない（すぐ押し直す）。1〜KBDLAYER_REPRESS_DELAY_MAX_MS = その値。それ以外は
     // STATUS_INVALID_PARAMETER（何も変えない）。v2以前のサイズの入力は、この項目を変えない。
     ULONG RepressDelayMs;
+    // --- 以下 v4（2026-12-26） ---
+    // マクロの送出間隔。MACRO(n) のステップ（キーの押下・解放）を1つ送るごとに待つ時間。続けて送ると、受け取りきれずに
+    // 文字を落とすアプリがあるため。0 = 既定(KBDLAYER_DEFAULT_MACRO_INTERVAL_MS)。KBDLAYER_MACRO_INTERVAL_NONE =
+    // 空けない（1.04 より前と同じ）。1〜KBDLAYER_MACRO_INTERVAL_MAX_MS = その値。それ以外は STATUS_INVALID_PARAMETER
+    // （何も変えない）。v3以前のサイズの入力は、この項目を変えない。
+    ULONG MacroIntervalMs;
 } KBDLAYER_SET_CONFIG_INPUT, *PKBDLAYER_SET_CONFIG_INPUT;
 #define KBDLAYER_SET_CONFIG_INPUT_V1_SIZE ((ULONG)FIELD_OFFSET(KBDLAYER_SET_CONFIG_INPUT, TapHoldMode)) // カーネルのFIELD_OFFSETはLONG
 #define KBDLAYER_SET_CONFIG_INPUT_V2_SIZE ((ULONG)FIELD_OFFSET(KBDLAYER_SET_CONFIG_INPUT, RepressDelayMs))
+#define KBDLAYER_SET_CONFIG_INPUT_V3_SIZE ((ULONG)FIELD_OFFSET(KBDLAYER_SET_CONFIG_INPUT, MacroIntervalMs))
+#define KBDLAYER_DEFAULT_MACRO_INTERVAL_MS 15UL      // Windows 11 のメモ帳が文字を落とさなかった間隔（10msでは、32文字のマクロで約4%の行が欠けた）
+#define KBDLAYER_MACRO_INTERVAL_MAX_MS 50UL          // 64ステップで約3.2秒
+#define KBDLAYER_MACRO_INTERVAL_NONE  0xFFFFFFFFUL   // SET_CONFIG: 間隔を空けない
 #define KBDLAYER_REPRESS_DELAY_MAX_MS 2000UL         // Cliborの2回押しの間隔の上限と同じ
 #define KBDLAYER_REPRESS_DELAY_NONE   0xFFFFFFFFUL   // SET_CONFIG: 待たない
 
@@ -266,9 +276,12 @@ typedef struct _KBDLAYER_GET_CONFIG_OUTPUT {
     ULONG TappingToggle;
     // --- 以下 v3（2026-12-20） ---
     ULONG RepressDelayMs; // 実効値（ms）。待たない設定は0。
+    // --- 以下 v4（2026-12-26） ---
+    ULONG MacroIntervalMs; // 実効値（ms）。間隔を空けない設定は0。
 } KBDLAYER_GET_CONFIG_OUTPUT, *PKBDLAYER_GET_CONFIG_OUTPUT;
 #define KBDLAYER_GET_CONFIG_OUTPUT_V1_SIZE ((ULONG)FIELD_OFFSET(KBDLAYER_GET_CONFIG_OUTPUT, TapHoldMode))
 #define KBDLAYER_GET_CONFIG_OUTPUT_V2_SIZE ((ULONG)FIELD_OFFSET(KBDLAYER_GET_CONFIG_OUTPUT, RepressDelayMs))
+#define KBDLAYER_GET_CONFIG_OUTPUT_V3_SIZE ((ULONG)FIELD_OFFSET(KBDLAYER_GET_CONFIG_OUTPUT, MacroIntervalMs))
 
 // --- 機能別ON/OFF（release-roadmap-priority.md 項番4） ---
 //

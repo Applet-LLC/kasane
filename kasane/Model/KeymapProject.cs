@@ -161,6 +161,11 @@ public sealed class KeymapProject
     /// 他のタイミングの「0 = 既定」とは違い、0 が「待たない」。ファイルに無ければ null（既定）。
     /// </summary>
     public uint? RepressDelayMs { get; set; }
+    /// <summary>
+    /// マクロがキーの押下・解放を1つ送るごとに空ける間隔（ms）。null = 既定（15）、0 = 空けない、1〜50 = その値。
+    /// ファイルに無ければ null（既定）。
+    /// </summary>
+    public uint? MacroIntervalMs { get; set; }
 
     /// <summary>
     /// 機能別ON/OFF（KbdLayerClient.Feature* のOR）。null = GUIでは管理しない（適用してもドライバの

@@ -27,4 +27,5 @@ public sealed record DriverSettings(
     bool ClearKanaLayout,
     List<string> Warnings,
     uint? RepressDelayMs = null,
-    IReadOnlyDictionary<int, DebounceEntry?>? Debounces = null);
+    IReadOnlyDictionary<int, DebounceEntry?>? Debounces = null,
+    uint? MacroIntervalMs = null);

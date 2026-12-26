@@ -24,6 +24,7 @@
 #include "KanaCore.h"
 #include "PriorityCore.h"
 #include "DebounceCore.h"
+#include "PaceCore.h"
 
 // カーネル内部専用の可変長レイヤーマップテーブル（1回のプール割り当てで確保する）。
 // ワイヤー/レジストリ形式（KBDLAYER_MAP_HEADER, common/kbdlayer_ioctl.h）と
@@ -176,6 +177,17 @@ typedef struct _DEVICE_EXTENSION {
     ULONG RepressDelayMs;
     KTIMER RepressTimer;
     KDPC RepressDpc;
+
+    // --- マクロの送出間隔（2026-12-26。PaceCore.h、LayerEngine.cのSendToClassService参照） ---
+    // kbdclassへ送るイベントの順番待ちの列。すべてOutputLockで保護する（MacroIntervalMsは、書くときだけ
+    // EngineLockも取る。GET_CONFIGがEngineLockで読むため）。
+    // PaceTimerは高精度タイマー。普通のKTIMERは、クロック割り込みの単位（既定15.6ms）でしか満了しない。
+    // NULL（確保に失敗した・削除中）なら、間隔を空けずに送る。
+    ULONG MacroIntervalMs;       // 実効値（ms）。0 = 空けない
+    BOOLEAN SendingMacro;        // マクロのステップを送っている間だけTRUE
+    BOOLEAN PaceTimerArmed;
+    PEX_TIMER PaceTimer;
+    PACE_QUEUE Pace;
 
     // --- チャタリング防止（2026-12-23。DebounceCore.h、LayerEngine.cのDebounceFilterInput参照） ---
     // すべてOutputLockで保護する。DebounceCountは登録した件数で、0なら判定を呼ばない。
@@ -449,6 +461,9 @@ typedef struct _DEVICE_EXTENSION {
 // Driver.c で定義されるグローバル（AddDevice/DispatchPnp/Unload で管理される
 // per-キーボード DEVICE_EXTENSION のリスト）。ControlDevice.c / LayerEngine.c から
 // UniqIdによるデバイス検索のために参照する。
+// DEVICE_OBJECT.Size は USHORT なので、デバイス拡張は64KBに収める。
+C_ASSERT(sizeof(DEVICE_EXTENSION) < 60 * 1024);
+
 extern LIST_ENTRY g_deviceList;
 extern KSPIN_LOCK g_listLock;
 

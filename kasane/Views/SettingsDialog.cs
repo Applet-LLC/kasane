@@ -48,7 +48,7 @@ public sealed class SettingsDialog : Window
     private readonly CheckBox[] _featureChecks = new CheckBox[4];
     private uint _initialFeatures;
     // タイミング
-    private TextBox _tap = null!, _combo = null!, _tapDance = null!, _quick = null!, _tt = null!, _repress = null!;
+    private TextBox _tap = null!, _combo = null!, _tapDance = null!, _quick = null!, _tt = null!, _repress = null!, _macroInterval = null!;
     private ComboBox _mode = null!;
     private CheckBox _quickEnabled = null!;
     // かな配列（NICOLA を含む）。作業用コピーは、どちらか一方だけを持つ（キーボードに置けるかな配列は 1 つ）。
@@ -450,6 +450,8 @@ public sealed class SettingsDialog : Window
                     currentText += Loc.T("\n(このドライバは判定方式・Quick Tap・TTの回数に対応していません。設定しても効きません)", "\n(This driver doesn't support the tap-hold mode, Quick Tap, or the TT count. These settings have no effect)");
                 if (current.HasRepressDelay)
                     currentText += Loc.T($" / 押し直しの待ち {current.RepressDelayMs}ms", $" / Re-press wait {current.RepressDelayMs}ms");
+                if (current.HasMacroInterval)
+                    currentText += Loc.T($" / マクロの間隔 {current.MacroIntervalMs}ms", $" / Macro interval {current.MacroIntervalMs}ms");
             }
             catch (KbdLayerException) { /* 古いドライバ等。現在値の表示を省くだけ */ }
         }
@@ -484,12 +486,18 @@ public sealed class SettingsDialog : Window
         _tt = new TextBox { Name = "TappingToggleBox", Text = _project.TappingToggle.ToString(), Width = 80 };
         Row(panel, Loc.T("TT の回数", "TT count"), _tt, Loc.T("TT(n) を固定するのに続けてタップする回数(0 = 既定の 5)", "Taps in a row to lock TT(n) (0 = default 5)"));
 
-        // 他の欄と違い、0 は「待たない」（既定は 600）。
+        // 押し直しの待ちとマクロの間隔は、他の欄と違い、0 が「待たない」「空けない」（既定は 600 と 15）。
         _repress = new TextBox { Name = "RepressDelayBox", Text = (_project.RepressDelayMs ?? KbdLayerClient.DefaultRepressDelayMs).ToString(), Width = 80 };
         var repressRow = Row(panel, Loc.T("押し直しの待ち", "Re-press wait"), _repress,
             Loc.T($"Key Override とヘルパーが離した修飾キーを、離してからこの時間が過ぎるまで押し直さない(0 = 待たない、既定は {KbdLayerClient.DefaultRepressDelayMs})",
                   $"A modifier released by Key Override or the helper isn't pressed again until this time has passed (0 = no wait, default {KbdLayerClient.DefaultRepressDelayMs})"));
         repressRow.Children.Add(new TextBlock { Text = "ms", Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Foreground = AppTheme.Palette.SubText });
+
+        _macroInterval = new TextBox { Name = "MacroIntervalBox", Text = (_project.MacroIntervalMs ?? KbdLayerClient.DefaultMacroIntervalMs).ToString(), Width = 80 };
+        var intervalRow = Row(panel, Loc.T("マクロの間隔", "Macro interval"), _macroInterval,
+            Loc.T($"マクロがキーを押す・離すたびに空ける時間。文字が抜けるアプリでは長くする(0 = 空けない、最大 {KbdLayerClient.MaxMacroIntervalMs}、既定は {KbdLayerClient.DefaultMacroIntervalMs})",
+                  $"Time to wait after each key press and release in a macro. Increase it if an app drops characters (0 = no wait, maximum {KbdLayerClient.MaxMacroIntervalMs}, default {KbdLayerClient.DefaultMacroIntervalMs})"));
+        intervalRow.Children.Add(new TextBlock { Text = "ms", Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Foreground = AppTheme.Palette.SubText });
         return panel;
     }
 
@@ -1441,6 +1449,11 @@ public sealed class SettingsDialog : Window
             Fail("TabTiming", Loc.T($"押し直しの待ちは0〜{KbdLayerClient.MaxRepressDelayMs}の整数で入力してください。", $"Enter an integer from 0 to {KbdLayerClient.MaxRepressDelayMs} for the re-press wait."), _repress);
             return false;
         }
+        if (!uint.TryParse(_macroInterval.Text, out var macroInterval) || macroInterval > KbdLayerClient.MaxMacroIntervalMs)
+        {
+            Fail("TabTiming", Loc.T($"マクロの間隔は0〜{KbdLayerClient.MaxMacroIntervalMs}の整数で入力してください。", $"Enter an integer from 0 to {KbdLayerClient.MaxMacroIntervalMs} for the macro interval."), _macroInterval);
+            return false;
+        }
         if (_kanaMode.SelectedIndex == 1 && _sharedMainName == null)
         {
             var errors = new List<string>();
@@ -1478,6 +1491,7 @@ public sealed class SettingsDialog : Window
             _project.QuickTapTermMs = q;
             _project.TappingToggle = n;
             _project.RepressDelayMs = repress == KbdLayerClient.DefaultRepressDelayMs ? null : repress;
+            _project.MacroIntervalMs = macroInterval == KbdLayerClient.DefaultMacroIntervalMs ? null : macroInterval;
 
             // 一度も触っていなければ「GUIでは管理しない」のまま（CLIで変えた値を、適用で上書きしないため）。
             uint features = SelectedFeatures();

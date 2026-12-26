@@ -39,6 +39,7 @@
 #define KBDLAYER_QUICKTAPTERM_VALUE_NAME L"QuickTapTermMs"
 #define KBDLAYER_TAPPINGTOGGLE_VALUE_NAME L"TappingToggle"
 #define KBDLAYER_REPRESSDELAY_VALUE_NAME L"RepressDelayMs" // 2026-12-20。実効値（ms）。0は待たない。値が無ければ既定
+#define KBDLAYER_MACROINTERVAL_VALUE_NAME L"MacroIntervalMs" // 2026-12-26。実効値（ms）。0は空けない。値が無ければ既定
 #define KBDLAYER_MACROS_VALUE_NAME L"Macros"
 #define KBDLAYER_COMBOS_VALUE_NAME L"Combos"
 #define KBDLAYER_COMBOTERM_VALUE_NAME L"ComboTermMs"
@@ -1074,6 +1075,196 @@ ModifierMaskOf(
     return 0;
 }
 
+// ---------------------------------------------------------------------------
+// マクロの送出間隔（2026-12-26。規則はPaceCore.h）
+//
+// kbdclassのサービスコールバックは、必ずSendToClassServiceを通して呼ぶ（ServiceCallbackの、DeviceIdが無い
+// キーボードの素通しだけは別。マクロを持てないので、列に並ぶものが無い）。
+// ---------------------------------------------------------------------------
+
+static EXT_CALLBACK PaceTimerCallback;
+
+_IRQL_requires_max_(DISPATCH_LEVEL)
+static ULONGLONG
+PaceNow(
+    VOID
+    )
+{
+    ULONG64 qpc;
+    // KeQueryInterruptTimeはクロック割り込みの単位でしか進まず、数msの間隔を測れない。
+    return KeQueryInterruptTimePrecise(&qpc);
+}
+
+// OutputLock保持中に呼ぶ。Delay は 100ns 単位。
+_IRQL_requires_max_(DISPATCH_LEVEL)
+static VOID
+ArmPaceTimer(
+    _In_ PDEVICE_EXTENSION devExt,
+    _In_ ULONGLONG Delay
+    )
+{
+    devExt->PaceTimerArmed = TRUE;
+    ExSetTimer(devExt->PaceTimer, (Delay != 0) ? -(LONGLONG)Delay : -1, 0, NULL);
+}
+
+// 列から取り出した1件を送る。OutputLock保持中に呼ぶ。
+_IRQL_requires_max_(DISPATCH_LEVEL)
+static VOID
+SendPacedItem(
+    _In_ PDEVICE_EXTENSION devExt,
+    _Inout_ PPACE_ITEM Item,
+    _In_ ULONGLONG Now
+    )
+{
+    ULONG dummyConsumed = 0;
+
+    devExt->OriginalClassService(devExt->OriginalClassDeviceObject, &Item->Data, &Item->Data + 1, &dummyConsumed);
+    PaceNoteSent(&devExt->Pace, Item->Paced, Now);
+}
+
+// kbdclassへ送る。マクロの送出中（devExt->SendingMacro）と、その後ろに並ぶイベントは、列に入れてPaceTimerが送る。
+// 列に入れたときは、元の件数を消費したと報告する。OutputLock保持中・EngineLock非保持で呼ぶこと。
+_IRQL_requires_max_(DISPATCH_LEVEL)
+static VOID
+SendToClassService(
+    _In_ PDEVICE_EXTENSION devExt,
+    _In_ PKEYBOARD_INPUT_DATA InputDataStart,
+    _In_ PKEYBOARD_INPUT_DATA InputDataEnd,
+    _Inout_opt_ PVOID SystemArgument3
+    )
+{
+    const ULONGLONG interval = (ULONGLONG)devExt->MacroIntervalMs * 10000ULL;
+    const BOOLEAN paced = devExt->SendingMacro;
+    ULONG dummyConsumed = 0;
+    ULONGLONG now = 0;
+
+    if (devExt->PaceTimer != NULL && (interval != 0 || devExt->Pace.Count != 0)) {
+        now = PaceNow();
+        if (!PaceCanSendNow(&devExt->Pace, paced, now, interval)) {
+            for (PKEYBOARD_INPUT_DATA p = InputDataStart; p < InputDataEnd; p++) {
+                if (!PacePush(&devExt->Pace, p, paced)) {
+                    PACE_ITEM oldest;
+                    // 満杯。先頭を、間隔を待たずに送って場所を空ける（捨てると、押しっぱなしになりうる）。
+                    if (PacePop(&devExt->Pace, &oldest)) {
+                        SendPacedItem(devExt, &oldest, now);
+                    }
+                    (VOID)PacePush(&devExt->Pace, p, paced);
+                }
+            }
+            if (!devExt->PaceTimerArmed) {
+                ArmPaceTimer(devExt, PaceHeadRemaining(&devExt->Pace, now, interval));
+            }
+            if (SystemArgument3 != NULL) {
+                *(PULONG)SystemArgument3 = (ULONG)(InputDataEnd - InputDataStart);
+            }
+            return;
+        }
+    }
+
+    devExt->OriginalClassService(
+        devExt->OriginalClassDeviceObject,
+        InputDataStart,
+        InputDataEnd,
+        (SystemArgument3 != NULL) ? SystemArgument3 : &dummyConsumed);
+    PaceNoteSent(&devExt->Pace, paced, now);
+}
+
+// PaceTimerの満了。送れるものを順に送り、残りがあれば仕掛け直す。DISPATCH_LEVELで呼ばれる。
+_Use_decl_annotations_
+static VOID
+PaceTimerCallback(
+    PEX_TIMER Timer,
+    PVOID Context
+    )
+{
+    PDEVICE_EXTENSION devExt = (PDEVICE_EXTENSION)Context;
+    KIRQL outputIrql;
+
+    UNREFERENCED_PARAMETER(Timer);
+
+    if (devExt == NULL) {
+        return;
+    }
+
+    KeAcquireSpinLock(&devExt->OutputLock, &outputIrql);
+    devExt->PaceTimerArmed = FALSE;
+    if (devExt->PaceTimer == NULL || devExt->RemovePending || devExt->OriginalClassService == NULL) {
+        devExt->Pace.Count = 0; // デバイスの削除中。届ける先も無くなる
+    }
+    for (ULONG sent = 0; devExt->Pace.Count != 0; sent++) {
+        const ULONGLONG interval = (ULONGLONG)devExt->MacroIntervalMs * 10000ULL;
+        const ULONGLONG now = PaceNow();
+        const ULONGLONG remaining = PaceHeadRemaining(&devExt->Pace, now, interval);
+        PACE_ITEM item;
+
+        if (remaining != 0) {
+            ArmPaceTimer(devExt, remaining);
+            break;
+        }
+        if (sent >= PACE_MAX_PER_TICK) {
+            ArmPaceTimer(devExt, PACE_HURRY_100NS);
+            break;
+        }
+        if (PacePop(&devExt->Pace, &item)) {
+            SendPacedItem(devExt, &item, now);
+        }
+    }
+    KeReleaseSpinLock(&devExt->OutputLock, outputIrql);
+}
+
+// 列に残っているものを、短い間隔で送り切らせる（OFF・緊急解除・ライセンスの無効化）。打ち切らないのは、
+// 押したキーの解放が届かなくなるため。OutputLock保持中に呼ぶ。
+_IRQL_requires_max_(DISPATCH_LEVEL)
+static VOID
+HurryMacroPacing(
+    _In_ PDEVICE_EXTENSION devExt
+    )
+{
+    if (devExt->Pace.Count != 0 && devExt->PaceTimer != NULL) {
+        devExt->Pace.Hurry = TRUE;
+        ArmPaceTimer(devExt, PACE_HURRY_100NS); // 仕掛けてあるタイマーは、この期限に置き換わる
+    }
+}
+
+_IRQL_requires_max_(PASSIVE_LEVEL)
+VOID
+InitializeMacroPacing(
+    _In_ PDEVICE_EXTENSION devExt
+    )
+{
+    RtlZeroMemory(&devExt->Pace, sizeof(devExt->Pace));
+    devExt->MacroIntervalMs = KBDLAYER_DEFAULT_MACRO_INTERVAL_MS;
+    devExt->SendingMacro = FALSE;
+    devExt->PaceTimerArmed = FALSE;
+    devExt->PaceTimer = ExAllocateTimer(PaceTimerCallback, devExt, EX_TIMER_HIGH_RESOLUTION);
+    if (devExt->PaceTimer == NULL) {
+        DbgPrintEx(DPFLTR_IHVDRIVER_ID, DPFLTR_ERROR_LEVEL,
+                   "kbdlayer: ExAllocateTimer failed, macros are sent without an interval\n");
+    }
+}
+
+_IRQL_requires_max_(PASSIVE_LEVEL)
+VOID
+TeardownMacroPacing(
+    _In_ PDEVICE_EXTENSION devExt
+    )
+{
+    PEX_TIMER timer;
+    KIRQL outputIrql;
+
+    // 先にNULLにして、以後は誰もタイマーを仕掛けないようにする。
+    KeAcquireSpinLock(&devExt->OutputLock, &outputIrql);
+    timer = devExt->PaceTimer;
+    devExt->PaceTimer = NULL;
+    devExt->Pace.Count = 0;
+    KeReleaseSpinLock(&devExt->OutputLock, outputIrql);
+
+    if (timer != NULL) {
+        // 取り消して、実行中のコールバックが終わるのを待つ。
+        ExDeleteTimer(timer, TRUE, TRUE, NULL);
+    }
+}
+
 // 修飾キー1つ（Enc16形式）のmake/breakを、ForwardToClassを通さずに単独で送る。
 // RealModsDown・OutputModsDownは変えない（呼び出し側が扱う）。OutputLock保持中・
 // EngineLock非保持で呼ぶこと。
@@ -1098,11 +1289,7 @@ SendRawModifierEvent(
     ev.MakeCode = makeCode;
     ev.Flags = flags;
     ev.ExtraInformation = devExt->DeviceId & 0xFFFF0000UL;
-    devExt->OriginalClassService(
-        devExt->OriginalClassDeviceObject,
-        &ev,
-        &ev + 1,
-        &dummyConsumed);
+    SendToClassService(devExt, &ev, &ev + 1, &dummyConsumed);
 }
 
 // Alt・Winの単独押し（メニューバー・スタートメニュー）を防ぐために間に挟むダミーのキー。
@@ -1154,7 +1341,9 @@ SendAddedModifiers(
             SendRawModifierEvent(devExt, s_ModifierScanCodes[bit], BreakBit);
             if (BreakBit == KEY_BREAK) {
                 devExt->OutputModsDown &= (UCHAR)~m;
-                devExt->ModBreakTime[bit] = KeQueryInterruptTime();
+                // マクロの送出間隔で列に並んでいれば、OSに届くのはその分だけ後になる。
+                devExt->ModBreakTime[bit] = KeQueryInterruptTime() +
+                    PaceBacklog(&devExt->Pace, (ULONGLONG)devExt->MacroIntervalMs * 10000ULL);
             } else {
                 devExt->OutputModsDown |= m;
                 devExt->LastOutputWasModifier = TRUE;
@@ -1384,6 +1573,14 @@ RepressNowOrDefer(
         return TRUE;
     }
     due = RepressDueTime(devExt, Mods);
+    if (devExt->Pace.Count != 0) {
+        // マクロをまだ送っている。マクロの中にも同じ修飾キーの解放がありうるので、送り終わってから待つ
+        // （すぐ押し直すと、マクロの最後の解放と合わせて、2回押しに見える）。
+        const ULONGLONG afterMacro = KeQueryInterruptTime() +
+            PaceBacklog(&devExt->Pace, (ULONGLONG)devExt->MacroIntervalMs * 10000ULL) +
+            (ULONGLONG)devExt->RepressDelayMs * 10000ULL;
+        due = max(due, afterMacro);
+    }
     if (KeQueryInterruptTime() >= due) {
         return TRUE;
     }
@@ -1530,11 +1727,7 @@ ForwardToClass(
     }
 
     if (writePtr != InputDataStart) {
-        devExt->OriginalClassService(
-            devExt->OriginalClassDeviceObject,
-            InputDataStart,
-            writePtr,
-            SystemArgument3);
+        SendToClassService(devExt, InputDataStart, writePtr, SystemArgument3);
     }
 
     // OSM: 次のキー（修飾キーでないキーのmake）を、修飾キーを押したまま送ったので、One Shotを使い切る。
@@ -2040,9 +2233,11 @@ SendMacroSteps(
     _In_ ULONG StepCount
     )
 {
+    devExt->SendingMacro = TRUE; // 送出間隔の対象（SendToClassService）
     for (ULONG i = 0; i < StepCount; i++) {
         SendDecodedEvent(devExt, Steps[i].ScanCode, Steps[i].IsBreak ? KEY_BREAK : KEY_MAKE);
     }
+    devExt->SendingMacro = FALSE;
 }
 
 // レイヤーのキーのMACRO(n)・コンボ・タップダンスが使うマクロの送出。SendMacroStepsに加えて、
@@ -2052,17 +2247,20 @@ SendMacroSteps(
 // OSでもう押されている修飾キーは押しも離しもしない考え方は、EmitTapDanceTapのMODDED_KEYと同じ。
 // キー置換の置き換え先のMACRO(n)（SendKeyOverrideMacro）は、条件の修飾キーをOS上で離してから送る必要が
 // あるので、これは使わない。EngineLock非保持で呼ぶこと。
+// Paced: 送出間隔を空けるか。かな配列の出力（KanaSend）は、打鍵のたびに遅れないよう、空けない。
 _IRQL_requires_max_(DISPATCH_LEVEL)
 static VOID
 SendMacroStepsKeepingHeldMods(
     _In_ PDEVICE_EXTENSION devExt,
     _In_reads_(StepCount) const KBDLAYER_MACRO_STEP* Steps,
-    _In_ ULONG StepCount
+    _In_ ULONG StepCount,
+    _In_ BOOLEAN Paced
     )
 {
     const UCHAR alreadyDown = (UCHAR)(devExt->RealModsDown & devExt->OutputModsDown & ~devExt->SuppressedMods);
     UCHAR skipped = 0; // 押しを送らなかった修飾キー（対応する離しも送らない）
 
+    devExt->SendingMacro = Paced;
     for (ULONG i = 0; i < StepCount; i++) {
         UCHAR mod = 0;
 
@@ -2085,6 +2283,7 @@ SendMacroStepsKeepingHeldMods(
         }
         SendDecodedEvent(devExt, Steps[i].ScanCode, Steps[i].IsBreak ? KEY_BREAK : KEY_MAKE);
     }
+    devExt->SendingMacro = FALSE;
 }
 
 _IRQL_requires_max_(DISPATCH_LEVEL)
@@ -2132,6 +2331,14 @@ ResolveMacro(
         if (isBreak || held->State != KBDLAYER_HELD_ACTION || held->Action.Type != KBDLAYER_ACTION_MACRO) {
             KeReleaseSpinLock(&devExt->EngineLock, oldIrql);
             return FALSE;
+        }
+        if (devExt->Pace.Count != 0) {
+            // 前の回を、まだ送っている。リピートのたびに足すと、離した後も長く続くので、この回は送らない。
+            KeReleaseSpinLock(&devExt->EngineLock, oldIrql);
+            if (SystemArgument3 != NULL) {
+                *(PULONG)SystemArgument3 = 1;
+            }
+            return TRUE;
         }
         recordedMacro = held->Action;
         action = &recordedMacro;
@@ -2181,7 +2388,7 @@ run:
     KeReleaseSpinLock(&devExt->EngineLock, oldIrql);
 
     // OriginalClassServiceはEngineLockを解放してから呼ぶ（既存の規律を踏襲）。
-    SendMacroStepsKeepingHeldMods(devExt, localSteps, stepCount);
+    SendMacroStepsKeepingHeldMods(devExt, localSteps, stepCount, TRUE);
 
     if (SystemArgument3 != NULL) {
         *(PULONG)SystemArgument3 = 1;
@@ -2270,7 +2477,7 @@ EmitTapDanceTap(
     }
 
     case KBDLAYER_ACTION_MACRO:
-        SendMacroStepsKeepingHeldMods(devExt, Out->Steps, Out->StepCount);
+        SendMacroStepsKeepingHeldMods(devExt, Out->Steps, Out->StepCount, TRUE);
         break;
 
     default:
@@ -2664,7 +2871,8 @@ ResolveModdedKey(
 
         if (isBreak) {
             SetHeldKeyLocked(devExt, scanCode, KBDLAYER_HELD_NONE, NULL);
-        } else if ((devExt->EnabledFeatures & KBDLAYER_FEATURE_MACRO) && LicenseIsEffectiveForDevice(devExt)) {
+        } else if ((devExt->EnabledFeatures & KBDLAYER_FEATURE_MACRO) && LicenseIsEffectiveForDevice(devExt) &&
+                   devExt->Pace.Count == 0) { // 前の回をまだ送っている間は、足さない（ResolveMacroと同じ）
             // まだ押されている条件の修飾キーだけを離す。
             UCHAR stillDown = (UCHAR)(held->Action.Param2 & (devExt->RealModsDown | AddedModsUnion(devExt)));
             BeginKeyOverrideMacroLocked(devExt, held->Action.Param1, stillDown,
@@ -4114,6 +4322,11 @@ CopyPersistedSettings(
                        KBDLAYER_DEFAULT_REPRESS_DELAY_MS);
         CheckPersistResult(devExt, KBDLAYER_REPRESSDELAY_VALUE_NAME,
             RegWriteDword(KBDLAYER_SERVICE_NAME, dstPath, KBDLAYER_REPRESSDELAY_VALUE_NAME, value));
+
+        RegReadDwordEx(KBDLAYER_SERVICE_NAME, srcPath, KBDLAYER_MACROINTERVAL_VALUE_NAME, &value,
+                       KBDLAYER_DEFAULT_MACRO_INTERVAL_MS);
+        CheckPersistResult(devExt, KBDLAYER_MACROINTERVAL_VALUE_NAME,
+            RegWriteDword(KBDLAYER_SERVICE_NAME, dstPath, KBDLAYER_MACROINTERVAL_VALUE_NAME, value));
     }
 
     DbgPrintEx(DPFLTR_IHVDRIVER_ID, DPFLTR_INFO_LEVEL,
@@ -4489,6 +4702,7 @@ FinishAbortLiveState(
     KeCancelTimer(&devExt->TapDanceTimer);
     SendAbortReleases(devExt, Releases);
     ReleaseLeakedModifiers(devExt);
+    HurryMacroPacing(devExt); // 送っている途中のマクロがあれば、短い間隔で送り切る
 }
 
 // ライセンスが無効になったときに、このキーボードの生きた状態を中止する。
@@ -5127,6 +5341,16 @@ LoadPersistedLayerMapForDevice(
     }
 
     {
+        // マクロの送出間隔（2026-12-26追加）。値が無ければ既定（0は「空けない」という設定）。
+        // 範囲外の値（手で書き換えた等）は既定値に戻す。
+        ULONG interval = KBDLAYER_DEFAULT_MACRO_INTERVAL_MS;
+        RegReadDwordEx(KBDLAYER_SERVICE_NAME, subKeyPath, KBDLAYER_MACROINTERVAL_VALUE_NAME, &interval,
+                       KBDLAYER_DEFAULT_MACRO_INTERVAL_MS);
+        devExt->MacroIntervalMs = (interval <= KBDLAYER_MACRO_INTERVAL_MAX_MS) ? interval
+                                                                               : KBDLAYER_DEFAULT_MACRO_INTERVAL_MS;
+    }
+
+    {
         // 機能別ON/OFF（項番4）。値が無ければ全機能有効（既定、旧バージョンの永続化データも同じ）。
         // 2026-10-01以降のドライバは、全ビットをEnabledFeaturesExにも書く。旧ドライバが書いた
         // EnabledFeaturesだけがある場合は、その後に増えた機能（Key Override）を有効として扱う
@@ -5249,6 +5473,41 @@ SetRepressDelayForDevice(
     BuildLayerMapsSubKeyPath(devExt, subKeyPath, RTL_NUMBER_OF(subKeyPath));
     CheckPersistResult(devExt, KBDLAYER_REPRESSDELAY_VALUE_NAME,
         RegWriteDword(KBDLAYER_SERVICE_NAME, subKeyPath, KBDLAYER_REPRESSDELAY_VALUE_NAME, effective));
+
+    return STATUS_SUCCESS;
+}
+
+_IRQL_requires_max_(PASSIVE_LEVEL)
+NTSTATUS
+SetMacroIntervalForDevice(
+    _In_ PDEVICE_EXTENSION devExt,
+    _In_ ULONG MacroIntervalMs
+    )
+{
+    KIRQL outputIrql;
+    WCHAR subKeyPath[64];
+    ULONG effective;
+
+    if (MacroIntervalMs == 0) {
+        effective = KBDLAYER_DEFAULT_MACRO_INTERVAL_MS;
+    } else if (MacroIntervalMs == KBDLAYER_MACRO_INTERVAL_NONE) {
+        effective = 0;
+    } else if (MacroIntervalMs <= KBDLAYER_MACRO_INTERVAL_MAX_MS) {
+        effective = MacroIntervalMs;
+    } else {
+        return STATUS_INVALID_PARAMETER;
+    }
+
+    // SendToClassService・PaceTimerCallbackはOutputLock、GetConfigForDeviceはEngineLockの下で読む。
+    KeAcquireSpinLock(&devExt->OutputLock, &outputIrql);
+    KeAcquireSpinLockAtDpcLevel(&devExt->EngineLock);
+    devExt->MacroIntervalMs = effective;
+    KeReleaseSpinLockFromDpcLevel(&devExt->EngineLock);
+    KeReleaseSpinLock(&devExt->OutputLock, outputIrql);
+
+    BuildLayerMapsSubKeyPath(devExt, subKeyPath, RTL_NUMBER_OF(subKeyPath));
+    CheckPersistResult(devExt, KBDLAYER_MACROINTERVAL_VALUE_NAME,
+        RegWriteDword(KBDLAYER_SERVICE_NAME, subKeyPath, KBDLAYER_MACROINTERVAL_VALUE_NAME, effective));
 
     return STATUS_SUCCESS;
 }
@@ -6840,6 +7099,7 @@ GetConfigForDevice(
     Out->QuickTapTermMs = devExt->QuickTapTermMs;
     Out->TappingToggle = devExt->TappingToggle;
     Out->RepressDelayMs = devExt->RepressDelayMs;
+    Out->MacroIntervalMs = devExt->MacroIntervalMs;
     KeReleaseSpinLock(&devExt->EngineLock, oldIrql);
 }
 
@@ -7015,7 +7275,7 @@ KanaSend(
             if (Emit->HasTable && item->Value < Emit->Table.Header->EntryCount) {
                 const KBDLAYER_KANA_ENTRY* entry = &Emit->Table.Entries[item->Value];
                 // 範囲はKanaCoreValidateで確かめてある。
-                SendMacroStepsKeepingHeldMods(devExt, &Emit->Table.Steps[entry->StepIndex], entry->StepCount);
+                SendMacroStepsKeepingHeldMods(devExt, &Emit->Table.Steps[entry->StepIndex], entry->StepCount, FALSE);
             }
             break;
         case KANA_OUT_TAP_MAKE:

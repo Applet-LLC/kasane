@@ -168,7 +168,7 @@ static const char* TapHoldModeName(ULONG mode) {
     }
 }
 
-// --set-config の key=value 引数（mode= / quicktap= / ttcount= / repress=）を解釈して options に反映する。
+// --set-config の key=value 引数（mode= / quicktap= / ttcount= / repress= / macrointerval=）を解釈して options に反映する。
 static bool ParseTapHoldOption(const char* arg, IoctlClient::TapHoldOptions* options) {
     const char* eq = strchr(arg, '=');
     if (eq == nullptr) return false;
@@ -199,6 +199,15 @@ static bool ParseTapHoldOption(const char* arg, IoctlClient::TapHoldOptions* opt
         options->SetRepress = true;
         return true;
     }
+    if (key == "macrointerval") {
+        if (value == "off") { options->MacroIntervalMs = KBDLAYER_MACRO_INTERVAL_NONE; options->SetMacroInterval = true; return true; }
+        if (value == "default") { options->MacroIntervalMs = 0; options->SetMacroInterval = true; return true; }
+        unsigned long v = strtoul(value.c_str(), &end, 10);
+        if (value.empty() || *end != '\0' || v < 1 || v > KBDLAYER_MACRO_INTERVAL_MAX_MS) return false;
+        options->MacroIntervalMs = v;
+        options->SetMacroInterval = true;
+        return true;
+    }
     if (key == "ttcount") {
         unsigned long v = strtoul(value.c_str(), &end, 10);
         if (value.empty() || *end != '\0' || v > KBDLAYER_MAX_TAPPING_TOGGLE) return false;
@@ -208,7 +217,7 @@ static bool ParseTapHoldOption(const char* arg, IoctlClient::TapHoldOptions* opt
     return false;
 }
 
-// --set-config <UniqIdHex> <TapTermMs> [ComboTermMs] [TapDanceTermMs] [mode=..] [quicktap=..] [ttcount=..] [repress=..]
+// --set-config <UniqIdHex> <TapTermMs> [ComboTermMs] [TapDanceTermMs] [mode=..] [quicktap=..] [ttcount=..] [repress=..] [macrointerval=..]
 // key=value を1つも書かなければ旧形式（v1）で送り、判定方式・Quick Tap・TTの回数は変えない。
 // 書いた場合は、今の値を読んでから、書いた項目だけを変えて送る（v2）。
 int CmdSetConfig(IoctlClient* client, ULONG uniqId, ULONG tapTermMs, ULONG comboTermMs, ULONG tapDanceTermMs,
@@ -219,7 +228,8 @@ int CmdSetConfig(IoctlClient* client, ULONG uniqId, ULONG tapTermMs, ULONG combo
         KBDLAYER_GET_CONFIG_OUTPUT current;
         bool hasV2 = false;
         bool hasV3 = false;
-        if (!client->GetConfig(uniqId, &current, &hasV2, &hasV3)) return 1;
+        bool hasV4 = false;
+        if (!client->GetConfig(uniqId, &current, &hasV2, &hasV3, &hasV4)) return 1;
         if (!hasV2) {
             fprintf(stderr, "--set-config: this kbdlayer driver does not support mode=/quicktap=/ttcount= "
                     "(update the driver)\n");
@@ -228,16 +238,23 @@ int CmdSetConfig(IoctlClient* client, ULONG uniqId, ULONG tapTermMs, ULONG combo
         tapHold.TapHoldMode = current.TapHoldMode;
         tapHold.QuickTapTermMs = current.QuickTapTermMs;
         tapHold.TappingToggle = current.TappingToggle;
+        // macrointerval= だけを指定したときも、押し直しの待ちの今の値を保つ（GETの0は「待たない」、SETの0は「既定」）。
+        tapHold.RepressDelayMs = current.RepressDelayMs != 0 ? current.RepressDelayMs : KBDLAYER_REPRESS_DELAY_NONE;
         for (int i = 0; i < optionCount; i++) {
             if (!ParseTapHoldOption(options[i], &tapHold)) {
                 fprintf(stderr, "--set-config: bad option \"%s\" (expected mode=hold|permissive|tap, "
-                        "quicktap=<ms>|off|default, ttcount=<1-%d>, repress=<1-%lu>|off|default)\n", options[i],
-                        KBDLAYER_MAX_TAPPING_TOGGLE, KBDLAYER_REPRESS_DELAY_MAX_MS);
+                        "quicktap=<ms>|off|default, ttcount=<1-%d>, repress=<1-%lu>|off|default, "
+                        "macrointerval=<1-%lu>|off|default)\n", options[i],
+                        KBDLAYER_MAX_TAPPING_TOGGLE, KBDLAYER_REPRESS_DELAY_MAX_MS, KBDLAYER_MACRO_INTERVAL_MAX_MS);
                 return 1;
             }
         }
         if (tapHold.SetRepress && !hasV3) {
             fprintf(stderr, "--set-config: this kbdlayer driver does not support repress= (update the driver)\n");
+            return 1;
+        }
+        if (tapHold.SetMacroInterval && !hasV4) {
+            fprintf(stderr, "--set-config: this kbdlayer driver does not support macrointerval= (update the driver)\n");
             return 1;
         }
     }
@@ -266,7 +283,8 @@ int CmdGetConfig(IoctlClient* client, ULONG uniqId) {
     KBDLAYER_GET_CONFIG_OUTPUT config;
     bool hasV2 = false;
     bool hasV3 = false;
-    if (!client->GetConfig(uniqId, &config, &hasV2, &hasV3)) return 1;
+    bool hasV4 = false;
+    if (!client->GetConfig(uniqId, &config, &hasV2, &hasV3, &hasV4)) return 1;
     printf("UniqId=%08X TapTermMs=%lu ComboTermMs=%lu TapDanceTermMs=%lu\n",
            uniqId, config.TapTermMs, config.ComboTermMs, config.TapDanceTermMs);
     if (hasV2) {
@@ -281,6 +299,11 @@ int CmdGetConfig(IoctlClient* client, ULONG uniqId) {
         printf("  repress=%s\n", config.RepressDelayMs == 0 ? "off (no wait)" : (std::to_string(config.RepressDelayMs) + "ms").c_str());
     } else {
         printf("  (this driver does not report repress)\n");
+    }
+    if (hasV4) {
+        printf("  macrointerval=%s\n", config.MacroIntervalMs == 0 ? "off (no interval)" : (std::to_string(config.MacroIntervalMs) + "ms").c_str());
+    } else {
+        printf("  (this driver does not report macrointerval)\n");
     }
     return 0;
 }
@@ -1624,8 +1647,11 @@ void PrintUsage() {
         "        ttcount=<1-32>  taps needed for TT(layer) to toggle (0 = default 5)\n"
         "        repress=<1-2000>|off|default  wait this many ms after Key Override / MACRO(n) releases a\n"
         "             modifier before pressing it again (off = no wait, default = 600)\n"
+        "        macrointerval=<1-50>|off|default  wait this many ms after each key press / release that a\n"
+        "             macro sends (off = no interval, default = 15)\n"
         "  KeymapTool.exe --get-config <UniqIdHex>\n"
-        "      Show the current TapTermMs / ComboTermMs / TapDanceTermMs and mode / quicktap / ttcount / repress.\n"
+        "      Show the current TapTermMs / ComboTermMs / TapDanceTermMs and mode / quicktap / ttcount / repress /\n"
+        "      macrointerval.\n"
         "  KeymapTool.exe --set-macro <UniqIdHex> <MacroId> [KC_xxx KC_yyy ...]\n"
         "      Define macro <MacroId> (0-127) as a sequence of key taps, played back\n"
         "      via MACRO(<MacroId>) in a keymap.json. Modified keys are allowed:\n"

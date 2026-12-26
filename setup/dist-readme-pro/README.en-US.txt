@@ -201,6 +201,10 @@ New features and changes
   - Added text macros. Write the text you want to type, and it is turned into
     keys for the output layout (JIS, US, and others) when you apply.
   - Mark mode (MARK) can now turn on a layer while the mark is active.
+  - Macros now wait between steps (15 ms by default), because some apps, such as
+    Notepad in Windows 11, drop characters when keys arrive with no gap. You can
+    change the interval on the Timing tab of the Settings dialog or with
+    KeymapTool (--set-config).
   - OSL is no longer released when you press only a modifier key such as Ctrl
     or Shift.
   - kasane now warns you, when you set up a key and when you apply, about

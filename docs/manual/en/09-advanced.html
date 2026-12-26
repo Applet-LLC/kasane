@@ -182,6 +182,9 @@
 <ul>
 <li>In the macro contents box, line up key codes separated by spaces (for example, <code>KC_H KC_I</code>). You can also write keys with modifiers, such as <code>LCTL(KC_C)</code> (<code>C(KC_C)</code> is the same; Ctrl+Shift+T is <code>LCTL(LSFT(KC_T))</code>).</li>
 <li>One macro can have up to 64 steps. One key uses 2 steps, and each modifier uses 2 more steps.</li>
+<li>A macro waits 15 milliseconds after each step. A macro of 32 steps (16 lowercase letters) takes about 0.5 seconds. This is because some apps, such as Notepad in Windows 11, drop characters when keys arrive with no gap. If characters are still missing, increase <strong>Macro interval</strong> on the Timing tab of the settings dialog (<a href="13-settings.html">13. The Settings Dialog</a>).</li>
+<li>Keys you type while a macro is running go in after the macro finishes, in the order you typed them.</li>
+<li>Holding the key repeats the macro, but the next round does not start until the previous one has finished.</li>
 <li><strong>Press to enter</strong> keeps capturing. Each key you press is added after the previous key, with a space between. Esc, or pressing the button again, ends it.</li>
 <li><strong>Pick...</strong> adds to the end of the box with <strong>Add</strong>. You can keep choosing with the window open. End with <strong>Close</strong>.</li>
 </ul>

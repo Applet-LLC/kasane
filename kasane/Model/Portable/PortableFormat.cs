@@ -167,6 +167,8 @@ public sealed class PortableTiming
     public uint TappingToggle { get; set; }
     /// <summary>null = 既定（600ms）、0 = 待たない。古いファイルには無い。</summary>
     public uint? RepressDelayMs { get; set; }
+    /// <summary>null = 既定（15ms）、0 = 空けない。古いファイルには無い。</summary>
+    public uint? MacroIntervalMs { get; set; }
 }
 
 /// <summary>チャタリング防止1件。キーはスキャンコード（"SC_XXXX"）で持つ。</summary>

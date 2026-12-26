@@ -178,6 +178,7 @@ Platform.
     <ClInclude Include="DeviceExtension.h" />
     <ClInclude Include="LayerEngine.h" />
     <ClInclude Include="DebounceCore.h" />
+    <ClInclude Include="PaceCore.h" />
     <ClInclude Include="KeyOverrideSelect.h" />
     <ClInclude Include="ControlDevice.h" />
     <ClInclude Include="NicolaCore.h" />

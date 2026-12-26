@@ -80,6 +80,9 @@ With **Macros...**, you make a sequence of keys to type in order. A macro you ma
 
 - In the macro contents box, line up key codes separated by spaces (for example, `KC_H KC_I`). You can also write keys with modifiers, such as `LCTL(KC_C)` (`C(KC_C)` is the same; Ctrl+Shift+T is `LCTL(LSFT(KC_T))`).
 - One macro can have up to 64 steps. One key uses 2 steps, and each modifier uses 2 more steps.
+- A macro waits 15 milliseconds after each step. A macro of 32 steps (16 lowercase letters) takes about 0.5 seconds. This is because some apps, such as Notepad in Windows 11, drop characters when keys arrive with no gap. If characters are still missing, increase **Macro interval** on the Timing tab of the settings dialog ([13. The Settings Dialog](13-settings.html)).
+- Keys you type while a macro is running go in after the macro finishes, in the order you typed them.
+- Holding the key repeats the macro, but the next round does not start until the previous one has finished.
 - **Press to enter** keeps capturing. Each key you press is added after the previous key, with a space between. Esc, or pressing the button again, ends it.
 - **Pick...** adds to the end of the box with **Add**. You can keep choosing with the window open. End with **Close**.
 

@@ -377,6 +377,7 @@ public partial class MainWindow : Window
         p.QuickTapTermMs = _project.QuickTapTermMs;
         p.TappingToggle = _project.TappingToggle;
         p.RepressDelayMs = _project.RepressDelayMs;
+        p.MacroIntervalMs = _project.MacroIntervalMs;
         p.EnabledFeatures = _project.EnabledFeatures;
         p.Nicola = _project.Nicola;
         p.KanaLayout = _project.KanaLayout;

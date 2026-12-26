@@ -611,6 +611,15 @@ IsValidRepressDelayRequest(
     return RepressDelayMs == KBDLAYER_REPRESS_DELAY_NONE || RepressDelayMs <= KBDLAYER_REPRESS_DELAY_MAX_MS;
 }
 
+// SET_CONFIG v4 の MacroIntervalMs の範囲。0（既定）・NONE（空けない）・1〜MAX。
+static BOOLEAN
+IsValidMacroIntervalRequest(
+    _In_ ULONG MacroIntervalMs
+    )
+{
+    return MacroIntervalMs == KBDLAYER_MACRO_INTERVAL_NONE || MacroIntervalMs <= KBDLAYER_MACRO_INTERVAL_MAX_MS;
+}
+
 _IRQL_requires_max_(PASSIVE_LEVEL)
 static NTSTATUS
 HandleSetConfig(
@@ -637,10 +646,12 @@ HandleSetConfig(
         return STATUS_NOT_FOUND;
     }
 
-    // v2・v3の項目は範囲を先に検証する（不正なら、v1の項目も含めて何も変えない）。
+    // v2〜v4の項目は範囲を先に検証する（不正なら、v1の項目も含めて何も変えない）。
     if (inputLen >= KBDLAYER_SET_CONFIG_INPUT_V2_SIZE) {
-        if (inputLen >= sizeof(KBDLAYER_SET_CONFIG_INPUT) &&
-            !IsValidRepressDelayRequest(input->RepressDelayMs)) {
+        if ((inputLen >= KBDLAYER_SET_CONFIG_INPUT_V3_SIZE &&
+             !IsValidRepressDelayRequest(input->RepressDelayMs)) ||
+            (inputLen >= sizeof(KBDLAYER_SET_CONFIG_INPUT) &&
+             !IsValidMacroIntervalRequest(input->MacroIntervalMs))) {
             status = STATUS_INVALID_PARAMETER;
             goto Done;
         }
@@ -649,8 +660,14 @@ HandleSetConfig(
         if (!NT_SUCCESS(status)) {
             goto Done;
         }
-        if (inputLen >= sizeof(KBDLAYER_SET_CONFIG_INPUT)) {
+        if (inputLen >= KBDLAYER_SET_CONFIG_INPUT_V3_SIZE) {
             status = SetRepressDelayForDevice(devExt, input->RepressDelayMs);
+            if (!NT_SUCCESS(status)) {
+                goto Done;
+            }
+        }
+        if (inputLen >= sizeof(KBDLAYER_SET_CONFIG_INPUT)) {
+            status = SetMacroIntervalForDevice(devExt, input->MacroIntervalMs);
             if (!NT_SUCCESS(status)) {
                 goto Done;
             }
@@ -1250,6 +1267,7 @@ HandleGetConfig(
     {
         KBDLAYER_GET_CONFIG_OUTPUT config;
         ULONG copyLen = (outputLen >= sizeof(config)) ? sizeof(config)
+                      : (outputLen >= KBDLAYER_GET_CONFIG_OUTPUT_V3_SIZE) ? KBDLAYER_GET_CONFIG_OUTPUT_V3_SIZE
                       : (outputLen >= KBDLAYER_GET_CONFIG_OUTPUT_V2_SIZE) ? KBDLAYER_GET_CONFIG_OUTPUT_V2_SIZE
                       : KBDLAYER_GET_CONFIG_OUTPUT_V1_SIZE;
 

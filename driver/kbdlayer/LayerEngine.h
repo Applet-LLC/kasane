@@ -673,6 +673,31 @@ SetRepressDelayForDevice(
     _In_ ULONG RepressDelayMs
     );
 
+// SET_CONFIG v4: マクロの送出間隔（MacroIntervalMs）を変え、永続化する。要求値は、
+// 0 = 既定（KBDLAYER_DEFAULT_MACRO_INTERVAL_MS）、KBDLAYER_MACRO_INTERVAL_NONE = 空けない（0msとして持つ）、
+// 1〜KBDLAYER_MACRO_INTERVAL_MAX_MS = その値。範囲外はSTATUS_INVALID_PARAMETER（何も変えない）。
+// 送っている途中のマクロにも、次のステップから効く。
+_IRQL_requires_max_(PASSIVE_LEVEL)
+NTSTATUS
+SetMacroIntervalForDevice(
+    _In_ PDEVICE_EXTENSION devExt,
+    _In_ ULONG MacroIntervalMs
+    );
+
+// マクロの送出間隔の状態を用意する（AddDevice）・片付ける（REMOVE・Unload）。片付けは、ほかのタイマーを止めて
+// KeFlushQueuedDpcsした後、デバイス拡張を解放する前に呼ぶ（ほかのDPCが、列に足してタイマーを仕掛けうるため）。
+_IRQL_requires_max_(PASSIVE_LEVEL)
+VOID
+InitializeMacroPacing(
+    _In_ PDEVICE_EXTENSION devExt
+    );
+
+_IRQL_requires_max_(PASSIVE_LEVEL)
+VOID
+TeardownMacroPacing(
+    _In_ PDEVICE_EXTENSION devExt
+    );
+
 // SET_CONFIG: devExt->TapTermMsを変更し、レジストリの"TapTermMs"値へ永続化する。
 // TapTermMs=0を渡すと既定値(KBDLAYER_DEFAULT_TAP_TERM_MS)にリセットする。
 // LayerMapEnabledの状態に関わらず常に成功する（TapTermMsはMT/LTの判定パラメータで

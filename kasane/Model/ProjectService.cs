@@ -672,6 +672,8 @@ public static partial class ProjectService
 
         if (project.RepressDelayMs is uint repress && repress > KbdLayerClient.MaxRepressDelayMs)
             errors.Add(Loc.T($"修飾キーを押し直すまでの待ち {repress}ms が上限 {KbdLayerClient.MaxRepressDelayMs}ms を超えています", $"The wait before re-pressing a modifier ({repress} ms) exceeds the limit of {KbdLayerClient.MaxRepressDelayMs} ms"));
+        if (project.MacroIntervalMs is uint interval && interval > KbdLayerClient.MaxMacroIntervalMs)
+            errors.Add(Loc.T($"マクロの間隔 {interval}ms が上限 {KbdLayerClient.MaxMacroIntervalMs}ms を超えています", $"The macro interval ({interval} ms) exceeds the limit of {KbdLayerClient.MaxMacroIntervalMs} ms"));
 
         if (errors.Count > 0) throw new InvalidOperationException(string.Join("\n", errors));
 
@@ -679,7 +681,7 @@ public static partial class ProjectService
         return new DriverSettings(blob, project.TapTermMs, project.ComboTermMs, project.TapDanceTermMs,
                                   project.TapHoldMode, project.QuickTapTermMs, project.TappingToggle,
                                   macroSteps, combos, tapDances, keyOverrides, project.EnabledFeatures,
-                                  kanaBlob, project.ClearNicola, warnings, project.RepressDelayMs, debounces);
+                                  kanaBlob, project.ClearNicola, warnings, project.RepressDelayMs, debounces, project.MacroIntervalMs);
     }
 
     /// <summary>
@@ -708,7 +710,8 @@ public static partial class ProjectService
         if (blob != null) client.SetLayerMap(id, blob);
         else client.ClearLayerMap(id);
         client.SetConfig(id, settings.TapTermMs, settings.ComboTermMs, settings.TapDanceTermMs,
-                         settings.TapHoldMode, settings.QuickTapTermMs, settings.TappingToggle, settings.RepressDelayMs);
+                         settings.TapHoldMode, settings.QuickTapTermMs, settings.TappingToggle, settings.RepressDelayMs,
+                         settings.MacroIntervalMs);
 
         // SET_MACROは1回ごとにマクロ全体（128個分、約33KB）をレジストリへ書くので、全IDには送らない。
         // 定義のあるものと、ドライバ側で空でないもの（消す必要があるもの）だけを送る。
@@ -814,6 +817,7 @@ public static partial class ProjectService
         project.TappingToggle = cfg.TappingToggle == KbdLayerClient.DefaultTappingToggle ? 0 : cfg.TappingToggle;
         // 古いドライバは返さない。実効値が既定と同じなら null（既定）として持つ。
         project.RepressDelayMs = cfg.HasRepressDelay && cfg.RepressDelayMs != KbdLayerClient.DefaultRepressDelayMs ? cfg.RepressDelayMs : null;
+        project.MacroIntervalMs = cfg.HasMacroInterval && cfg.MacroIntervalMs != KbdLayerClient.DefaultMacroIntervalMs ? cfg.MacroIntervalMs : null;
 
         for (int m = 0; m < KbdLayerClient.MaxMacroCount; m++)
         {

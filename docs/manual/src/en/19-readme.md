@@ -28,6 +28,7 @@ New features and changes
 - Added two setup examples (`samples\locale`) for typing what is printed on the keycaps when the keyboard does not match the Windows input language.
 - Each box of a tap dance can now hold a layer operation (`TO`, `TG`, `DF`, `OSL`).
 - Added text macros. Write the text you want to type, and it is turned into keys for the output layout (JIS, US, and others) when you apply.
+- Macros now wait between steps (15 ms by default), because some apps, such as Notepad in Windows 11, drop characters when keys arrive with no gap. You can change the interval on the Timing tab of the Settings dialog or with KeymapTool (`--set-config`).
 - Mark mode (`MARK`) can now turn on a layer while the mark is active.
 - `OSL` is no longer released when you press only a modifier key such as Ctrl or Shift.
 - kasane now warns you, when you set up a key and when you apply, about assignments that make Windows reserved key operations (such as Ctrl+Alt+Del) unusable.

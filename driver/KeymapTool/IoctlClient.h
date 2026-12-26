@@ -58,6 +58,11 @@ public:
         // 0 = 既定(600ms)、KBDLAYER_REPRESS_DELAY_NONE = 待たない、1〜KBDLAYER_REPRESS_DELAY_MAX_MS = その値。
         bool SetRepress;
         ULONG RepressDelayMs;
+        // v4: マクロの送出間隔。SetMacroIntervalがtrueのときだけ送る（falseなら、ドライバの値は変えない）。
+        // v4の入力はv3の項目も含むので、SetMacroIntervalをtrueにするときは、RepressDelayMsにも要求値を入れること。
+        // 0 = 既定、KBDLAYER_MACRO_INTERVAL_NONE = 空けない、1〜KBDLAYER_MACRO_INTERVAL_MAX_MS = その値。
+        bool SetMacroInterval;
+        ULONG MacroIntervalMs;
     };
 
     // Phase 2/4/5: TapTermMs（Mod-Tap/Layer-Tap判定閾値）・ComboTermMs（コンボ判定閾値）・
@@ -67,10 +72,10 @@ public:
     // nullptrなら旧サイズで送り、それらは変えない。
     bool SetConfig(ULONG uniqId, ULONG tapTermMs, ULONG comboTermMs, ULONG tapDanceTermMs,
                    const TapHoldOptions* tapHold = nullptr);
-    // 現在の実効値を取得する。古いドライバは先頭の3項目（v1）または6項目（v2）だけを返す。そのときは追加した
-    // 項目を既定値にし、*outHasTapHoldOptions（v2以降）・*outHasRepressDelay（v3）をfalseにする。
+    // 現在の実効値を取得する。古いドライバは先頭の3項目（v1）・6項目（v2）・7項目（v3）だけを返す。そのときは追加した
+    // 項目を既定値にし、*outHasTapHoldOptions（v2以降）・*outHasRepressDelay（v3以降）・*outHasMacroInterval（v4）をfalseにする。
     bool GetConfig(ULONG uniqId, KBDLAYER_GET_CONFIG_OUTPUT* out, bool* outHasTapHoldOptions = nullptr,
-                   bool* outHasRepressDelay = nullptr);
+                   bool* outHasRepressDelay = nullptr, bool* outHasMacroInterval = nullptr);
 
     // キャリブレーション用の入力抑止（オフモード）。有効中は対象デバイスのキー入力が
     // Windowsへ届かない。このハンドル（IoctlClient）をCloseすると（プロセス終了・

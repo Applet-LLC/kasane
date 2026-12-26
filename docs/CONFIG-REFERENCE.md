@@ -212,6 +212,8 @@ kasane の設定ファイルの、項目と値の書き方をまとめます。�
   "TapHoldMode": 0,
   "QuickTapTermMs": 0,
   "TappingToggle": 0,
+  "RepressDelayMs": null,
+  "MacroIntervalMs": null,
   "EnabledFeatures": null,
   "Nicola": null,
   "ClearNicola": false
@@ -244,6 +246,8 @@ kasane の設定ファイルの、項目と値の書き方をまとめます。�
 | `TapHoldMode` | 数 | `MT`・`LT` の判定方式。0 = 別のキーを押したらすぐ長押し（既定）、1 = 別のキーを押して離したら長押し、2 = 時間内に離せばタップ |
 | `QuickTapTermMs` | 数 | Quick Tap の時間（ms）。0 = `TapTermMs` と同じ、4294967295（0xFFFFFFFF）= 使わない |
 | `TappingToggle` | 数 | `TT` の固定に要るタップの回数。0 = 既定（5）。0〜32 |
+| `RepressDelayMs` | 数 / null | Key Override とヘルパーが離した修飾キーを、押し直すまでの待ち（ms）。null = 既定（600）、0 = 待たない。0〜2000 |
+| `MacroIntervalMs` | 数 / null | マクロがキーを押す・離すたびに空ける時間（ms）。null = 既定（15）、0 = 空けない。0〜50 |
 | `EnabledFeatures` | 数 / null | 機能の ON/OFF（ビットの和）。1 = マクロ、2 = コンボ、4 = タップダンス、8 = キー置換。null = エディタでは管理しない（ドライバの値を変えない） |
 | `Nicola` | オブジェクト / null | NICOLA（親指シフト。3.8）。null = エディタでは管理しない |
 | `ClearNicola` | 真偽 | true なら、適用のときにドライバのかな配列（NICOLA を含む）を消す |
@@ -457,7 +461,7 @@ DvorakJ から取り込んだ配列など、NICOLA 以外のかな配列です�
 | `Debounces` | チャタリング防止。`Id`、`Key`（スキャンコード `SC_XXXX`）、`TimeMs`、`Disabled`（3.11） |
 | `Combos` | コンボ。`Id`、`Key1`・`Key2`（スキャンコード `SC_XXXX`）、`Output`、`Disabled` |
 | `MacroNames`・`ComboNames`・`TapDanceNames`・`KeyOverrideNames`・`DebounceNames` | project.json と同じ |
-| `Timing` | `TapTermMs`・`ComboTermMs`・`TapDanceTermMs`・`TapHoldMode`・`QuickTapTermMs`・`TappingToggle`（意味は 3.2） |
+| `Timing` | `TapTermMs`・`ComboTermMs`・`TapDanceTermMs`・`TapHoldMode`・`QuickTapTermMs`・`TappingToggle`・`RepressDelayMs`・`MacroIntervalMs`（意味は 3.2） |
 | `EnabledFeatures`・`Nicola`・`KanaLayout` | project.json と同じ |
 | `Helper` | そのキーボードの helper.json の中身（[HELPER.md](HELPER.md)） |
 | `MeasuredScanCodes` | 実測したスキャンコード。スロット番号（文字列）→ `"SC_XXXX"`。同じ機器へのバックアップのときだけ |

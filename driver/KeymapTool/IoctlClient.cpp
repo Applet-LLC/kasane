@@ -212,6 +212,11 @@ bool IoctlClient::SetConfig(ULONG uniqId, ULONG tapTermMs, ULONG comboTermMs, UL
         inputSize = KBDLAYER_SET_CONFIG_INPUT_V2_SIZE; // 押し直しの待ちは、指定したときだけ送る（v2のサイズなら変わらない）
         if (tapHold->SetRepress) {
             input.RepressDelayMs = tapHold->RepressDelayMs;
+            inputSize = KBDLAYER_SET_CONFIG_INPUT_V3_SIZE;
+        }
+        if (tapHold->SetMacroInterval) {
+            input.RepressDelayMs = tapHold->RepressDelayMs;
+            input.MacroIntervalMs = tapHold->MacroIntervalMs;
             inputSize = sizeof(input);
         }
     }
@@ -229,7 +234,7 @@ bool IoctlClient::SetConfig(ULONG uniqId, ULONG tapTermMs, ULONG comboTermMs, UL
 }
 
 bool IoctlClient::GetConfig(ULONG uniqId, KBDLAYER_GET_CONFIG_OUTPUT* out, bool* outHasTapHoldOptions,
-                            bool* outHasRepressDelay) {
+                            bool* outHasRepressDelay, bool* outHasMacroInterval) {
     KBDLAYER_TARGET input;
     input.UniqId = uniqId;
     // METHOD_BUFFEREDなので入力と出力は同じバッファを共有する。出力用のバッファは、入力より
@@ -245,16 +250,19 @@ bool IoctlClient::GetConfig(ULONG uniqId, KBDLAYER_GET_CONFIG_OUTPUT* out, bool*
         fprintf(stderr, "IOCTL_KBDLAYER_GET_CONFIG failed. Error: %lu\n", GetLastError());
         return false;
     }
-    // 古いドライバは先頭の3項目（v1）または6項目（v2）だけを返す。そのときは追加した項目を既定値にしておく。
+    // 古いドライバは先頭の3項目（v1）・6項目（v2）・7項目（v3）だけを返す。そのときは追加した項目を既定値にしておく。
     bool hasV2 = bytesReturned >= KBDLAYER_GET_CONFIG_OUTPUT_V2_SIZE;
-    bool hasV3 = bytesReturned >= sizeof(output);
+    bool hasV3 = bytesReturned >= KBDLAYER_GET_CONFIG_OUTPUT_V3_SIZE;
+    bool hasV4 = bytesReturned >= sizeof(output);
     if (!hasV2) {
         output.TapHoldMode = KBDLAYER_TAPHOLD_MODE_HOLD_ON_OTHER_KEY;
         output.QuickTapTermMs = 0;
         output.TappingToggle = KBDLAYER_DEFAULT_TAPPING_TOGGLE;
     }
     if (!hasV3) output.RepressDelayMs = 600; // KBDLAYER_DEFAULT_REPRESS_DELAY_MS（ドライバの内部の定義）
+    if (!hasV4) output.MacroIntervalMs = 0; // 古いドライバは間隔を空けない
     *out = output;
+    if (outHasMacroInterval != nullptr) *outHasMacroInterval = hasV4;
     if (outHasTapHoldOptions != nullptr) *outHasTapHoldOptions = hasV2;
     if (outHasRepressDelay != nullptr) *outHasRepressDelay = hasV3;
     return true;

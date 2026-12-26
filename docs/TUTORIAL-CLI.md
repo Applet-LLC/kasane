@@ -357,6 +357,8 @@ PCを再起動し、ログイン後にもう一度手順8を試します。設�
   - `mode=tap` … 時間内（TapTerm）に MT/LT を離せば短押し扱い
   - `quicktap=<ミリ秒>|off|default`（短押し直後の押し続けでリピートする時間）、`ttcount=<回数>`（TT の固定に必要なタップ回数）
   - `repress=<1〜2000>|off|default`（Key Override が離した修飾キーを、押し直すまで待つ時間。`off` は待たない、`default` は 600 ミリ秒）
+  - `macrointerval=<1〜50>|off|default`（マクロがキーを押す・離すたびに空ける時間。`off` は空けない、`default` は 15 ミリ秒）。1.04 以降のドライバが必要です。
+    例: `KeymapTool --set-config <ID> 200 50 200 macrointerval=30`（文字が抜けるアプリ向けに、既定の 2 倍にする）
   - 書かなかった項目は今の値のままです。`--get-config <ID>` で確認できます。
 
 ### 出力に使えるキー（F13〜F24・ブラウザーキー・電源キー・任意のスキャンコード）

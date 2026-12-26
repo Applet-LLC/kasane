@@ -180,6 +180,8 @@ public sealed class PersistedSettings
 
         if (s.RepressDelayMs is uint repress && repress > KbdLayerClient.MaxRepressDelayMs)
             throw new InvalidOperationException(Loc.T($"修飾キーを押し直すまでの待ち {repress}ms が上限 {KbdLayerClient.MaxRepressDelayMs}ms を超えています", $"The wait before re-pressing a modifier ({repress} ms) exceeds the limit of {KbdLayerClient.MaxRepressDelayMs} ms"));
+        if (s.MacroIntervalMs is uint interval && interval > KbdLayerClient.MaxMacroIntervalMs)
+            throw new InvalidOperationException(Loc.T($"マクロの間隔 {interval}ms が上限 {KbdLayerClient.MaxMacroIntervalMs}ms を超えています", $"The macro interval ({interval} ms) exceeds the limit of {KbdLayerClient.MaxMacroIntervalMs} ms"));
 
         var values = new List<(string, object, RegistryValueKind)>();
         void Dword(string name, uint v) => values.Add((name, unchecked((int)v), RegistryValueKind.DWord));
@@ -194,6 +196,7 @@ public sealed class PersistedSettings
         Dword("QuickTapTermMs", s.QuickTapTermMs);
         Dword("TappingToggle", toggle);
         Dword("RepressDelayMs", s.RepressDelayMs ?? KbdLayerClient.DefaultRepressDelayMs);
+        Dword("MacroIntervalMs", s.MacroIntervalMs ?? KbdLayerClient.DefaultMacroIntervalMs);
         if (s.Macros.Values.Any(m => m.Count > 0)) Binary("Macros", SerializeMacros(s.Macros));
         if (s.Combos.Values.Any(c => c != null)) Binary("Combos", SerializeCombos(s.Combos));
         if (s.TapDances.Values.Any(t => t != null)) Binary("TapDances", SerializeTapDances(s.TapDances));

@@ -298,6 +298,7 @@ NTSTATUS AddDevice(IN PDRIVER_OBJECT DriverObject, IN PDEVICE_OBJECT PhysicalDev
     KeInitializeSpinLock(&devExt->EngineLock);
     devExt->LayerMap = NULL;
     devExt->LayerMapEnabled = FALSE;
+    InitializeMacroPacing(devExt);   // PaceTimerの確保を含む（マクロの送出間隔）
     InitializeTapHoldState(devExt);  // HoldTimer/HoldDpcの初期化含む（Phase 2）
     InitializeComboState(devExt);    // ComboTimer/ComboDpcの初期化含む（Phase 4）
     InitializeTapDanceState(devExt); // TapDanceTimer/TapDanceDpcの初期化含む（Phase 5）
@@ -569,6 +570,8 @@ NTSTATUS DispatchPnp(IN PDEVICE_OBJECT DeviceObject, IN PIRP Irp) {
         // 緊急時の解除手段のEmergencyTimer/EmergencyDpcも同様。
         KeCancelTimer(&devExt->EmergencyTimer);
         KeFlushQueuedDpcs();
+        // マクロの送出間隔のPaceTimer。上のDPCが仕掛けうるので、それらが終わってから消す。
+        TeardownMacroPacing(devExt);
 
         // この時点ではport driver側のREMOVE_DEVICE処理（上のIoCallDriver）が
         // 既に完了しておりServiceCallbackは再度呼ばれ得ないため、LayerMapを
@@ -1094,6 +1097,8 @@ VOID Unload(IN PDRIVER_OBJECT DriverObject) {
             // 緊急時の解除手段のEmergencyTimer/EmergencyDpcも同様。
             KeCancelTimer(&devExt->EmergencyTimer);
             KeFlushQueuedDpcs();
+            // PaceTimerも同様（上のDPCが仕掛けうるので、後で消す）。
+            TeardownMacroPacing(devExt);
 
             if (devExt->LayerMap != NULL) {
                 ExFreePoolWithTag(devExt->LayerMap, KBDLAYER_MAP_POOL_TAG);

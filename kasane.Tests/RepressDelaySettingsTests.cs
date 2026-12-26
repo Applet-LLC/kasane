@@ -20,8 +20,8 @@ public class RepressDelaySettingsTests
     [InlineData(2000u, 2000u)]
     public void SetConfigRequest_MapsTheWaitToTheDriversConvention(uint? ms, uint expected)
     {
-        var data = KbdLayerClient.BuildSetConfigRequest(0x55F70000, 200, 50, 200, 0, 0, 0, ms);
-        Assert.Equal(32, data.Length); // v3: UniqId + 7 項目
+        var data = KbdLayerClient.BuildSetConfigRequest(0x55F70000, 200, 50, 200, 0, 0, 0, ms, null);
+        Assert.Equal(36, data.Length); // v4: UniqId + 8 項目
         Assert.Equal(0x55F70000u, BitConverter.ToUInt32(data, 0));
         Assert.Equal(expected, BitConverter.ToUInt32(data, 28));
     }
