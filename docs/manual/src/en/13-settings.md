@@ -243,7 +243,7 @@ The two identifiers shown on the screen are 8-digit hexadecimal numbers, made fr
 Both are made from a 16-bit calculation result, so they occasionally match those of another keyboard.
 
 - "Share across all keyboards" gives unintended assignments if you mix keyboards with different layouts (such as JIS and a numeric keypad). If a keyboard of a different model is connected, a confirmation appears.
-- If the new scope has a main keyboard (see the next section), that keyboard's settings are applied to this keyboard right away. If it has none, you are asked whether to make this keyboard's settings the shared settings (the screen below). If you press **Yes**, this keyboard becomes the main keyboard, and the same settings are also applied to the connected keyboards in the same scope.
+- If the new scope has a main keyboard (see the next section), that keyboard's settings are applied to this keyboard right away. If it has none, you are asked whether to make this keyboard's settings the shared settings (the screen below). If you press **Use this keyboard's settings**, this keyboard becomes the main keyboard, and the same settings are also applied to the connected keyboards in the same scope.
 - For a keyboard whose model (ModelKey) cannot be read (such as some Bluetooth keyboards), "Share across the same model" works as settings for this keyboard only.
 
 ![Confirmation after changing the sharing scope](../img/ja/scope-change-confirm.png)
@@ -269,7 +269,7 @@ When you press **Apply to keyboard** on the main keyboard, the same settings are
 
 **OFF** also applies to all connected keyboards in the same scope, because the driver keeps ON and OFF as one value in the shared settings. To turn them back on, press **Apply to keyboard (ON)** on the main keyboard.
 
-If you apply in a scope that has no main keyboard yet, you are asked whether to replace the settings of the other keyboards. If you press **OK**, this keyboard becomes the main keyboard.
+If you apply in a scope that has no main keyboard yet, you are asked whether to replace the settings of the other keyboards. If you press **Replace**, this keyboard becomes the main keyboard.
 
 ![Confirmation when applying](../img/ja/apply-replace-shared-confirm.png)
 

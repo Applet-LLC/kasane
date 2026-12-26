@@ -101,7 +101,7 @@ If you specify the settings folder in the installer (the environment variable `K
 
 If the `ADMIN_` account cannot write to the folder you specified, **Fix data folder access…** appears in the tray menu. When you choose it, a single authentication prompt appears, and then it can be written to. The same guidance also appears in the notification when the tray starts.
 
-If you try to close the editor while it still cannot write, it shows that saving failed, along with the save location and the user it runs as. If you choose **Yes**, your current changes are discarded and it closes. If you choose **No**, you return to the editor.
+If you try to close the editor while it still cannot write, it shows that saving failed, along with the save location and the user it runs as. If you press **Continue without saving (discard changes)**, your current changes are discarded and it closes. If you press **Go back**, you return to the editor.
 
 The installer switches how the tray starts automatically depending on whether administrator protection is on ([4. Tray](04-tray.html)).
 

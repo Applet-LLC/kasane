@@ -100,7 +100,7 @@ You can put in `MACRO(n)` without typing the number.
 
 - Press **Macro...** to the right of an input box that can take `MACRO(n)` (a combo's "Output key", each tap and the hold of a tap dance, the replacement of a key override), and a list of "number: name — contents" appears. When you choose one, `MACRO(n)` goes in.
 - Another way: keep the macro window open, click once in the input box you want to fill in another window, and double-click a row of the list in the macro window. The button **Insert MACRO(n) into the field in the other window** does the same. It goes into the input box you clicked last.
-- There are two aids so that you do not forget to put it in. When you changed the macro's contents and have not put it in yet (you clicked the target input box, and that box does not contain `MACRO(n)`), the **Insert MACRO(n) into the field in the other window** button stands out in bold and in color. If you press **OK** in that state, you are asked whether to put it in before closing. **Yes** puts it in and closes, **No** closes without putting it in, and **Cancel** goes back without closing. The same goes for `TAPDANCE(n)` in the tap dance window.
+- There are two aids so that you do not forget to put it in. When you changed the macro's contents and have not put it in yet (you clicked the target input box, and that box does not contain `MACRO(n)`), the **Insert MACRO(n) into the field in the other window** button stands out in bold and in color. If you press **OK** in that state, you are asked whether to put it in before closing. The buttons are **Insert and close**, **Close without inserting**, and **Don't close**. The same goes for `TAPDANCE(n)` in the tap dance window.
 
 <a id="combo"></a>
 ## Combos

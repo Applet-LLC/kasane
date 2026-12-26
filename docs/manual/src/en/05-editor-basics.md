@@ -152,7 +152,7 @@ Check that **Layout** matches your keyboard.
 | `THINKPAD_JP` | The ThinkPad Japanese keyboard (made for the T480s) |
 | `10KEY` | A numeric keypad alone (17 keys) |
 
-The first time, `JP109` or `US104` is selected to match the Windows display language. If it is wrong, change it. When you change it, a confirmation says that the assignments will be reset; press **OK**.
+The first time, `JP109` or `US104` is selected to match the Windows display language. If it is wrong, change it. When you change it, a confirmation says that the assignments will be reset; press **Reset and continue**.
 
 <a id="kle-import"></a>
 ### Adding a layout from KLE
@@ -304,7 +304,7 @@ The editor has no Save button. The settings you edited are saved automatically w
 When there are settings that are saved but not yet reflected on the keyboard, a confirmation appears when you close.
 
 - In read-only mode: it says "The settings were saved but are not reflected on the keyboard. If needed, start kasane with administrator rights and reflect them with "Apply to keyboard (ON)". Close as it is?" **OK** closes, and **Cancel** takes you back without closing.
-- When started as administrator: it says "There are settings for 1 keyboard that are not reflected on the keyboard. Reflect them?" **Yes** reflects them and closes. **No** closes without reflecting (the settings are already saved). **Cancel** takes you back.
+- When started as administrator: it says "Settings for 1 keyboard(s) have not been applied. Apply them now?" Choose **Apply and close** or **Close without applying**. Either way, the settings are already saved. **Go back** returns you without closing.
 
 The confirmation in read-only mode:
 
