@@ -12,7 +12,17 @@ The installation steps are also in [1. Installation](01-install.html) of this he
 <a id="history"></a>
 ## Version history
 
-### 2026-XX-XX 1.04
+### 2026-12-28 1.04
+
+Overview
+
+- Key overrides can now match the physical key you press, and more actions can be assigned to keys.
+- The icons have a new design.
+- We took on exporting and importing settings files for other key remapping apps, keyboard layout apps, and QMK.
+- Debounce can now be set for each key on a keyboard.
+- Tap dance can now change layers depending on how many times you tap.
+- Text macros turn the text you want to type into key presses for you.
+- We also improved accessibility, brought in the fixes from nodoka 4.35, and extended per-app layers.
 
 New features and changes
 
