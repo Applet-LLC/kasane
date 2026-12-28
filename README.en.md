@@ -12,7 +12,7 @@ Because it uses a keyboard class filter driver, kasane achieves stable key handl
 
 ## Getting kasane and system requirements
 
-Prebuilt kasane 1.03 is sold on Gumroad.
+Prebuilt kasane 1.04 is sold on Gumroad.
 
 There is one installer. The kind of license key you enter decides what you can use.
 
