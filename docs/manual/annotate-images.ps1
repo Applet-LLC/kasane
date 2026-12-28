@@ -72,7 +72,7 @@ if ($strips | Where-Object { Test-Path (Join-Path $dir "$($_.File).png") }) {
 $raw = Join-Path $dir 'uninstall-off-raw.png'
 if (Test-Path $raw) {
     $img = [System.Drawing.Image]::FromFile($raw)
-    $kk = $img.Width / 1902.0; $topH = [int][math]::Round(34 * $kk); $botH = [int][math]::Round(64 * $kk); $c = New-Canvas $img.Width ($topH + 8 + $botH)
+    $kk = $img.Width / 1902.0; $topH = [int][math]::Round(34 * $kk); $botH = [int][math]::Round(94 * $kk); $c = New-Canvas $img.Width ($topH + 8 + $botH)
     $c.G.DrawImage($img, (New-Object System.Drawing.Rectangle(0, 0, $img.Width, $topH)), 0, 0, $img.Width, $topH, [System.Drawing.GraphicsUnit]::Pixel)
     $c.G.DrawLine((New-Object System.Drawing.Pen([System.Drawing.Color]::LightGray, 1)), 0, $topH + 4, $img.Width, $topH + 4)
     $c.G.DrawImage($img, (New-Object System.Drawing.Rectangle(0, ($topH + 8), $img.Width, $botH)), 0, $img.Height - $botH, $img.Width, $botH, [System.Drawing.GraphicsUnit]::Pixel)
